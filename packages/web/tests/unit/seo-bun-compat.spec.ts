@@ -6,19 +6,22 @@ import { describe, expect, test } from 'vitest'
 const webRoot = fileURLToPath(new URL('../..', import.meta.url))
 const seoEntry = Bun.resolveSync('@nuxtjs/seo', webRoot)
 const imageEntry = Bun.resolveSync('nuxt-og-image', webRoot)
+const aiEntry = Bun.resolveSync('nuxt-ai-ready', dirname(seoEntry))
+const devtoolsEntry = Bun.resolveSync('nuxtseo-devtools-host', webRoot)
+const sharedKit = (entry: string) => Bun.resolveSync('nuxtseo-shared/kit', dirname(entry))
+const seoSharedKit = sharedKit(seoEntry)
 const entries = [
-	['nuxt-og-image', imageEntry],
-	['nuxt-ai-ready', Bun.resolveSync('nuxt-ai-ready', dirname(seoEntry))],
-	['nuxtseo-devtools-host', Bun.resolveSync('nuxtseo-devtools-host', webRoot)],
-	['nuxtseo-shared', Bun.resolveSync('nuxtseo-shared/kit', dirname(seoEntry))],
-	['nuxtseo-shared', Bun.resolveSync('nuxtseo-shared/kit', dirname(imageEntry))],
+	['nuxt-og-image', imageEntry, pathToFileURL(sharedKit(imageEntry))],
+	['nuxt-ai-ready', aiEntry, pathToFileURL(sharedKit(aiEntry))],
+	['nuxtseo-devtools-host', devtoolsEntry, pathToFileURL(sharedKit(devtoolsEntry))],
+	['nuxtseo-shared', seoSharedKit, pathToFileURL(seoSharedKit)],
 ] as const
 
 describe('Bun SEO package metadata compatibility', () => {
-	for (const [name, entry] of entries) {
+	for (const [name, entry, resolver] of entries) {
 		test(`resolves ${name} metadata without Node findPackageJSON`, async () => {
 			const url = entry.startsWith('file:') ? new URL(entry) : pathToFileURL(entry)
-			const { findPackageJSON } = await import(new URL('./findPackageJSON.mjs', url).href)
+			const { findPackageJSON } = await import(resolver.href)
 			const manifest = findPackageJSON('./', url)
 			expect(JSON.parse(readFileSync(manifest, 'utf8')).name).toBe(name)
 			const absoluteManifest = new URL('../package.json', url)

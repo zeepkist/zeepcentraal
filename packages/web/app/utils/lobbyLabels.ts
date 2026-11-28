@@ -16,6 +16,7 @@ const labels = [
 	{ key: 'minPeak', labelKey: 'lobby.analytics.minPeak' },
 	{ key: 'onlineMax', labelKey: 'lobby.analytics.onlineMax' },
 	{ key: 'peakTime', labelKey: 'lobby.analytics.peakTime' },
+	{ key: 'playerLimit', labelKey: 'lobby.analytics.playerLimit' },
 	{ key: 'roomName', labelKey: 'lobby.analytics.roomName' },
 	{ key: 'roomsMax', labelKey: 'lobby.analytics.roomsMax' },
 	{ key: 'to', labelKey: 'lobby.analytics.to' },
