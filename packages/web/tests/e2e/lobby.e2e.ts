@@ -244,6 +244,8 @@ test('history filters, stable details, timeline and event pagination render', as
 	).toBeVisible()
 	await expect(page.getByRole('cell').filter({ hasText: 'Closure observed' })).toBeVisible()
 	await page.goto('/lobby/1001')
+	const legend = page.getByRole('group', { name: 'Room occupancy history', exact: true })
+	await expect(legend.getByRole('button')).toHaveText(['Players'])
 	const changes = page.getByRole('heading', { name: 'Recorded changes', exact: true })
 	await expect(changes).toBeVisible()
 	await changes.locator('..').getByRole('button', { name: 'Next', exact: true }).click()

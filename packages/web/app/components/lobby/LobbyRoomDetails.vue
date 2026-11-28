@@ -38,19 +38,19 @@ const points = computed<LobbyChartPoint[]>(() => {
 	for (const bucket of data.value?.lobbyOccupancyTimeline?.nodes ?? []) {
 		const first = Date.parse(String(bucket.firstObservedAt ?? '')), last = Date.parse(String(bucket.lastObservedAt ?? ''))
 		if (!Number.isFinite(first) || !Number.isFinite(last)) continue
-		const empty = (time: number, lifecycle = false): LobbyChartPoint => ({ time, break: lifecycle ? 1 : null,players:null,capacity:null })
+		const empty = (time: number, lifecycle = false): LobbyChartPoint => ({ time, break: lifecycle ? 1 : null, players: null })
 		if (bucket.hasGap || bucket.hasReopening) result.push(empty(first-1, !!bucket.hasReopening))
-		result.push({ time:first,players:bucket.firstPlayers ?? null,capacity:bucket.firstCapacity ?? null })
+		result.push({ time: first, players: bucket.firstPlayers ?? null })
 		if (last>first) {
 			if (bucket.hasGap || bucket.hasClosure || bucket.hasReopening) result.push(empty(last-1, !!(bucket.hasClosure || bucket.hasReopening)))
-			result.push({ time:last,players:bucket.lastPlayers ?? null,capacity:bucket.lastCapacity ?? null })
+			result.push({ time: last, players: bucket.lastPlayers ?? null })
 		}
 		if (bucket.hasClosure) result.push(empty(last+1, true))
 	}
 	return result
 })
 const series = computed(() => [
-	{ key:'players',label:t('lobby.analytics.players'),color:'var(--color-chart-1)' },{ key:'capacity',label:t('lobby.analytics.playerLimit'),color:'var(--color-chart-3)' },
+	{ key: 'players', label: t('lobby.analytics.players'), color: 'var(--color-chart-1)' },
 ])
 const names = computed(() => [...new Set(events.value.map(event => event.roomName))])
 const hosts = computed(() => [...new Map(events.value.map(event => [String(event.hostId),event.host])).entries()])
