@@ -12,6 +12,8 @@ noOrphans = true
 
 [install]
 logLevel = "warn"
+# Expose Nuxt's Vue dependency to workspace imports under Bun's isolated linker.
+publicHoistPattern = ["vue"]
 # Only install package versions published at least 3 days ago
 minimumReleaseAge = 259200
 
