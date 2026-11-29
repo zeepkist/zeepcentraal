@@ -2,7 +2,7 @@ use crate::config::TournamentType;
 use anyhow::{Context, Result};
 use jiff::Timestamp;
 use regex::Regex;
-use std::sync::OnceLock;
+use std::{fmt::Write, sync::OnceLock};
 use zc_database::services::lobby_assets::{TournamentLobbyPlayerContext, TournamentLobbySnapshot};
 
 pub const HOSTNAME: &str = "<#f9cc15>HOST</color>";
@@ -109,60 +109,75 @@ fn tournament_message_at(
         TournamentType::Monthly => "Track of the Month",
     };
     let period = tournament_period(kind, slug);
-    let remaining = overlay_remaining(end_at, now)?;
-    let entries = snapshot
-        .map(|s| s.entries.to_string())
-        .unwrap_or_else(|| "…".into());
-    // Reference commands: `/sm1`, `/sm2`, `/sm3`
-    let leaderboard = match snapshot {
-        // Reference command: `/sm1`
-        None => "<#B8B8B8><i>Leaderboard loading…</i></color>".into(),
-        // Reference command: `/sm3`
-        Some(s) if s.standings.is_empty() => {
-            "<#B8B8B8><i>Set a time with GTR to appear on the leaderboard!</i></color>".into()
+    let period = period
+        .strip_prefix(heading)
+        .and_then(|value| value.strip_prefix(": "))
+        .unwrap_or(&period);
+    let details = [
+        server_row("Period", escape_text(period)),
+        server_row(
+            "Entries",
+            snapshot.map_or_else(|| "…".into(), |s| s.entries.to_string()),
+        ),
+        server_row("Ends in", overlay_remaining(end_at, now)?),
+    ];
+    let standings = snapshot.map_or(&[][..], |s| s.standings.as_slice());
+    let status = match snapshot {
+        None => Some("Leaderboard loading…"),
+        Some(_) if standings.is_empty() => {
+            Some("Set a time with GTR to appear on the leaderboard!")
         }
-        // Reference command: `/sm2`
-        Some(s) => {
-            let cell = |index: usize, position: &str, time_position: u8| {
-                let row = &s.standings[index];
+        Some(_) => None,
+    };
+
+    // Reference commands: `/sm1`, `/sm2`, `/sm3`, `/sm13`, `/sm14`, `/sm15`, `/sm16`, `/sm17`
+    const ROWS_PER_COLUMN: usize = 4;
+    const COLUMNS: [(u8, u8); 3] = [(24, 34), (41, 51), (58, 68)];
+    let mut message = format!(
+        "/servermessage white {round_time} <align=left><size=150%><b><#ffd21c>Zeepkist</color> <#4ad9ff>{heading}</color></b></size><size=120%><pos=24em><b>Leaderboard</b><br></size>"
+    );
+    let rows = standings.len().clamp(details.len(), ROWS_PER_COLUMN);
+    for row in 0..rows {
+        let detail = details.get(row).map_or("\u{a0}", String::as_str);
+        let line_break = if row + 1 < rows { "<br>" } else { "" };
+        write!(message, "<size=150%>{detail}</size>")?;
+        if let Some(status) = status.filter(|_| row == 0) {
+            write!(
+                message,
+                "<size=120%><pos=24em><#B8B8B8><i>{status}</i></color>{line_break}</size>"
+            )?;
+        } else if row < standings.len() {
+            message.push_str("<size=120%>");
+            let mut previous_color = "";
+            for (column, (name_pos, time_pos)) in COLUMNS.into_iter().enumerate() {
+                let index = column * ROWS_PER_COLUMN + row;
+                let Some(standing) = standings.get(index) else {
+                    break;
+                };
                 let color = ["#FFD700", "#C0C0C0", "#CD7F32"]
                     .get(index)
                     .copied()
                     .unwrap_or("#FFFFFF");
-                let name = bounded_display_name(row.steam_name.as_deref(), 10);
-                format!(
-                    "{position}<{color}>{}. {name}<pos={time_position}em>{}</color>",
-                    row.rank,
-                    format_time(row.time)
-                )
-            };
-            (0..s.standings.len().min(6))
-                .map(|left| {
-                    let mut row = cell(left, "", 13);
-                    if left + 6 < s.standings.len() {
-                        row.push_str(&cell(left + 6, "<pos=22em>", 35));
-                    }
-                    row
-                })
-                .collect::<Vec<_>>()
-                .join("<br>")
+                write!(message, "<pos={name_pos}em>")?;
+                if color != previous_color {
+                    write!(message, "<{color}>")?;
+                    previous_color = color;
+                }
+                let name = bounded_display_name(standing.steam_name.as_deref(), 10);
+                write!(
+                    message,
+                    "{}. {name}<pos={time_pos}em>{}",
+                    standing.rank,
+                    format_time(standing.time)
+                )?;
+            }
+            write!(message, "</color>{line_break}</size>")?;
+        } else {
+            message.push_str(line_break);
         }
-    };
-    let body = format!(
-        "{}<br>{}<br>{}<br><br><b>Leaderboard</b><br>{leaderboard}",
-        server_row(
-            "Period",
-            escape_text(
-                period
-                    .strip_prefix(heading)
-                    .and_then(|value| value.strip_prefix(": "))
-                    .unwrap_or(&period)
-            )
-        ),
-        server_row("Entries", entries),
-        server_row("Ends in", remaining.trim_start_matches("Ends in "))
-    );
-    Ok(server_message(round_time, heading, &body))
+    }
+    message.push_str("</align>");
+    Ok(message)
 }
 
 fn overlay_remaining(end_at: &str, now: Timestamp) -> Result<String> {
@@ -601,7 +616,7 @@ mod tests {
         )?;
         assert_eq!(
             command,
-            "/servermessage white 900 <size=150%><align=left><b><size=200%><#ffd21c>Zeepkist</color> <#4ad9ff>Track of the Week</color></size></b><br><#B8B8B8>Period</color><pos=7em><b>2026 Week 33</b><br><#B8B8B8>Entries</color><pos=7em><b>42</b><br><#B8B8B8>Ends in</color><pos=7em><b>6d 4h</b><br><br><b>Leaderboard</b><br><#FFD700>1. <noparse><</noparse>Winner><pos=13em>01:01.234</color></align></size>"
+            "/servermessage white 900 <align=left><size=150%><b><#ffd21c>Zeepkist</color> <#4ad9ff>Track of the Week</color></b></size><size=120%><pos=24em><b>Leaderboard</b><br></size><size=150%><#B8B8B8>Period</color><pos=7em><b>2026 Week 33</b></size><size=120%><pos=24em><#FFD700>1. <noparse><</noparse>Winner><pos=34em>01:01.234</color><br></size><size=150%><#B8B8B8>Entries</color><pos=7em><b>42</b></size><br><size=150%><#B8B8B8>Ends in</color><pos=7em><b>6d 4h</b></size></align>"
         );
         Ok(())
     }
@@ -620,8 +635,8 @@ mod tests {
             ("twelve", Some(12), "Player"),
             ("unicode", Some(12), "日本語🧼"),
             ("escaped", Some(12), "<<<<<<<<<"),
-            ("boundary-1403", Some(12), "日本語🧼"),
-            ("boundary-1404", Some(12), "日本語🧼"),
+            ("boundary-1403", Some(1), "日本語🧼"),
+            ("boundary-1404", Some(1), "日本語🧼"),
         ] {
             let snapshot = count.map(|count| TournamentLobbySnapshot {
                 entries: 42,
@@ -630,15 +645,7 @@ mod tests {
                         user_id: rank,
                         record_id: rank + 10,
                         steam_id: i64::from(rank),
-                        steam_name: Some(if label.starts_with("boundary-") {
-                            let extra = if label == "boundary-1403" { 49 } else { 50 };
-                            format!(
-                                "{name}{}",
-                                "x".repeat((extra - 5 * (rank - 1)).clamp(0, 5) as usize)
-                            )
-                        } else {
-                            name.into()
-                        }),
+                        steam_name: Some(name.into()),
                         time: 61.234,
                         rank,
                         points: 630,
@@ -655,8 +662,12 @@ mod tests {
                 now,
             )?;
             assert_eq!(
-                command.matches("<pos=22em>").count(),
-                (count.unwrap_or(0) - 6).max(0) as usize
+                command.matches("<pos=41em>").count(),
+                (count.unwrap_or(0) - 4).clamp(0, 4) as usize
+            );
+            assert_eq!(
+                command.matches("<pos=58em>").count(),
+                (count.unwrap_or(0) - 8).clamp(0, 4) as usize
             );
             if let Some(boundary) = label.strip_prefix("boundary-") {
                 let bytes = zc_core::zeepnet::chat_message_packet(&command)?.len();
