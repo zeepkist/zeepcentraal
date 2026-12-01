@@ -10,7 +10,9 @@ use zc_core::{
     zeepnet::{decode_zeepkist_level_payload, encode_zeepkist_level_payload},
 };
 
-pub const VALIDATOR_VERSION: &str = "2";
+pub const VALIDATOR_VERSION: &str = "3";
+
+const FORBIDDEN_BLOCK_IDS: [i64; 9] = [42, 53, 54, 281, 1158, 1462, 2425, 2430, 2432];
 
 static CSV_NUMBER: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?$").expect("valid CSV number regex")
@@ -155,6 +157,11 @@ pub fn inspect_level(content: &str, name: &str, rules: &Rules) -> Result<Inspect
     let mut failures = Vec::new();
     if !(rules.min_blocks..=rules.max_blocks).contains(&blocks.len()) {
         failures.push("block-limit".into());
+    }
+    for id in FORBIDDEN_BLOCK_IDS {
+        if blocks.iter().any(|block| block.id == id) {
+            failures.push(format!("forbidden-block:{id}"));
+        }
     }
     if parsed.validation_time_author < rules.min_time {
         failures.push("minimum-time".into());
@@ -351,14 +358,66 @@ mod tests {
         );
     }
 
+    fn legacy_level(ids: &[i64]) -> String {
+        let fields = ",0".repeat(37);
+        let blocks = ids
+            .iter()
+            .map(|id| format!("{id}{fields}"))
+            .collect::<Vec<_>>()
+            .join("\r\n");
+        format!("Level,Author,fixture\r\n0,0,0,0,0,0,0,0\r\n40,45,50,60,0,0\r\n{blocks}")
+    }
+
+    fn assert_forbidden_block_failures(ids: &[i64], expected: &[&str]) {
+        let mut input = level();
+        let blocks = input["blox"].as_array_mut().unwrap();
+        let template = blocks[0].clone();
+        for id in ids {
+            let mut block = template.clone();
+            block["i"] = json!(id);
+            blocks.push(block);
+        }
+        assert_eq!(
+            inspect_level(&input.to_string(), "Fixture", &rules())
+                .unwrap()
+                .failures,
+            expected,
+            "JSON block IDs {ids:?}"
+        );
+
+        let mut csv_rules = rules();
+        csv_rules.min_checkpoints = 0;
+        assert_eq!(
+            inspect_level(&legacy_level(ids), "Legacy", &csv_rules)
+                .unwrap()
+                .failures,
+            expected,
+            "CSV block IDs {ids:?}"
+        );
+    }
+
+    #[test]
+    fn rejects_every_forbidden_block_in_json_and_legacy_csv() {
+        for id in [53, 54, 2430, 2432, 2425, 1462, 42, 281, 1158] {
+            assert_forbidden_block_failures(&[id], &[&format!("forbidden-block:{id}")]);
+        }
+    }
+
+    #[test]
+    fn reports_each_forbidden_block_once_in_ascending_order() {
+        assert_forbidden_block_failures(
+            &[2432, 42, 22, 2432, 53, 42],
+            &[
+                "forbidden-block:42",
+                "forbidden-block:53",
+                "forbidden-block:2432",
+            ],
+        );
+    }
+
     #[test]
     fn validates_legacy_numbers_before_permissive_core_parser() {
-        let block = std::iter::once("22")
-            .chain(std::iter::repeat_n("0", 37))
-            .collect::<Vec<_>>()
-            .join(",");
-        let content =
-            format!("Level,Author,fixture\r\n0,0,0,0,0,0,0,0\r\n40,45,50,60,0,0\r\n{block}");
+        let content = legacy_level(&[22]);
         let mut csv_rules = rules();
         csv_rules.min_checkpoints = 0;
         assert!(
