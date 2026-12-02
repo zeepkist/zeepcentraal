@@ -103,4 +103,16 @@ describe('native shared view transition contract', () => {
 			)
 		}
 	})
+
+	it('clips the tournament thumbnail snapshots to the card corners in both directions', () => {
+		expect(composable).toContain("entity === 'tournament' && part === 'media'")
+		expect(css).toMatch(
+			/::view-transition-image-pair\(tournament-media\)\s*{[^}]*overflow: hidden;/,
+		)
+		expect(css).toContain('animation: tournament-media-corners 360ms')
+		expect(css).toContain(
+			'html:active-view-transition-type(detail-back)::view-transition-image-pair(tournament-media)',
+		)
+		expect(css).toContain('animation-direction: reverse;')
+	})
 })

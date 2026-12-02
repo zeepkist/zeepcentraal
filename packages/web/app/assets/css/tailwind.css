@@ -219,22 +219,52 @@
 	animation: page-content-in 240ms var(--ease-out) both;
 }
 
-::view-transition-group(shared-media) {
+::view-transition-group(shared-media),
+::view-transition-group(tournament-media) {
 	animation-duration: 360ms;
 	animation-timing-function: var(--ease-out);
 }
 
-::view-transition-image-pair(shared-media) {
+::view-transition-image-pair(shared-media),
+::view-transition-image-pair(tournament-media) {
 	isolation: isolate;
 }
 
 ::view-transition-old(shared-media),
-::view-transition-new(shared-media) {
+::view-transition-new(shared-media),
+::view-transition-old(tournament-media),
+::view-transition-new(tournament-media) {
 	animation-duration: 360ms;
 	animation-timing-function: var(--ease-out);
 	height: 100%;
 	mix-blend-mode: normal;
 	object-fit: cover;
+}
+
+::view-transition-image-pair(tournament-media) {
+	/* The media snapshot sits outside the card's rounded, 1px border. */
+	--thumbnail-radius: calc(var(--radius-2xl) - 1px);
+	overflow: hidden;
+	border-radius: var(--thumbnail-radius) var(--thumbnail-radius) 0 0;
+}
+
+@media (width >= 64rem) {
+	::view-transition-image-pair(tournament-media) {
+		animation: tournament-media-corners 360ms var(--ease-out) both;
+	}
+
+	html:active-view-transition-type(detail-back)::view-transition-image-pair(tournament-media) {
+		animation-direction: reverse;
+	}
+}
+
+@keyframes tournament-media-corners {
+	from {
+		border-radius: var(--thumbnail-radius) var(--thumbnail-radius) 0 0;
+	}
+	to {
+		border-radius: var(--thumbnail-radius) 0 0 var(--thumbnail-radius);
+	}
 }
 
 ::view-transition-group(shared-title),
@@ -293,6 +323,7 @@
 
 @media (prefers-reduced-motion: reduce) {
 	::view-transition-group(*),
+	::view-transition-image-pair(tournament-media),
 	::view-transition-old(*),
 	::view-transition-new(*) {
 		animation: none;

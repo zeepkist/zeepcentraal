@@ -10,6 +10,12 @@ import {
 	type SharedViewTransitionSelection,
 } from '~/utils/sharedViewTransition'
 
+function transitionName(entity: SharedViewTransitionEntity, part: SharedViewTransitionPart) {
+	return entity === 'tournament' && part === 'media'
+		? 'tournament-media'
+		: SHARED_VIEW_TRANSITION_PARTS[part]
+}
+
 type BeginSharedViewTransitionOptions = {
 	event: MouseEvent
 	entity: SharedViewTransitionEntity
@@ -63,7 +69,7 @@ export function useSharedViewTransition() {
 			entityId,
 		)
 		if (selection.value?.sourceKey !== sourceKey) return undefined
-		return { viewTransitionName: SHARED_VIEW_TRANSITION_PARTS[part] }
+		return { viewTransitionName: transitionName(entity, part) }
 	}
 
 	function targetStyle(
@@ -74,7 +80,7 @@ export function useSharedViewTransition() {
 		if (!matchesSharedViewTransitionTarget(selection.value, route.fullPath, entity, entityId)) {
 			return undefined
 		}
-		return { viewTransitionName: SHARED_VIEW_TRANSITION_PARTS[part] }
+		return { viewTransitionName: transitionName(entity, part) }
 	}
 
 	function preview(
