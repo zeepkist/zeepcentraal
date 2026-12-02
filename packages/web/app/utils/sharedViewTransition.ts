@@ -1,3 +1,5 @@
+import type { TournamentFeature } from '~/types/tournament'
+
 export const SHARED_VIEW_TRANSITION_PARTS = {
 	media: 'shared-media',
 	title: 'shared-title',
@@ -22,6 +24,7 @@ export type SharedViewTransitionPreview = {
 	mediaUrl?: string | null
 	mediaAlt?: string
 	metric?: string | null
+	tournament?: TournamentFeature
 }
 
 export type SharedViewTransitionSelection = {

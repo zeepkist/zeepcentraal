@@ -90,4 +90,17 @@ describe('native shared view transition contract', () => {
 			expect(read(path)).toContain('transition-scope')
 		}
 	})
+
+	it('keeps the tournament showcase header mounted as detail data loads', () => {
+		const event = read('../../app/components/tournament/TournamentEvent.vue')
+		expect(event.match(/<TournamentEventHeader\b/g)).toHaveLength(1)
+		expect(event).toContain(':tournament="headerTournament"')
+		expect(event).toContain("transition.preview('tournament', transitionId.value)?.tournament")
+		expect(event).not.toContain('<SharedDetailPreview')
+		for (const card of ['TournamentCard', 'TournamentFeatureCard']) {
+			expect(read(`../../app/components/tournament/${card}.vue`)).toContain(
+				'tournament: props.tournament',
+			)
+		}
+	})
 })

@@ -1,6 +1,6 @@
 <template>
 	<DataState
-		:pending="result.fetching.value && !tournament"
+		:pending="pending && !headerTournament"
 		:error="result.error.value?.message"
 		:empty="!result.fetching.value && !tournament"
 		:loading-label="t('common.loading')"
@@ -9,16 +9,20 @@
 		class="space-y-6"
 	>
 		<template #pending>
-			<SharedDetailPreview
-				v-if="transitionPreview"
-				entity="tournament"
-				:entity-id="transitionId"
-				:preview="transitionPreview"
-			/>
-			<div v-else class="space-y-3">
+			<div class="space-y-3">
 				<USkeleton v-for="index in 4" :key="index" class="h-24 rounded-xl" />
 			</div>
 		</template>
+		<TournamentEventHeader
+			v-if="headerTournament"
+			:tournament="headerTournament"
+			:title="title"
+			:active="tournament ? active : isTrackTournamentActive(headerTournament)"
+			:total-count="tournament ? totalCount : headerTournament.participantCount"
+			:aria-busy="pending || undefined"
+		>
+			<template #actions><slot name="actions" /></template>
+		</TournamentEventHeader>
 		<template v-if="tournament">
 			<TournamentCountdown
 				v-if="future"
@@ -27,10 +31,6 @@
 				:back-to="tournamentPath(type)"
 			/>
 			<template v-else>
-				<TournamentEventHeader :tournament="tournament" :title="title" :active="active" :total-count="totalCount">
-					<template #actions><slot name="actions" /></template>
-				</TournamentEventHeader>
-
 				<TournamentPodium v-if="podium.length" :standings="podium" :supporters="supporters" />
 
 				<UAccordion v-if="showHowToJoin" :items="[{ label: t('tournaments.howToJoin.title') }]" :ui="{ item: 'rounded-xl border border-border bg-card px-4' }">
@@ -40,22 +40,22 @@
 				</UAccordion>
 
 				<section class="space-y-4">
-					<div class="flex flex-wrap items-end justify-between gap-4">
-						<SectionHeader :title="t(active ? 'tournaments.leaderboard' : 'tournaments.finalStandings')" />
-						<div v-if="active" class="flex items-center gap-2">
-							<UBadge :color="liveEnabled ? 'success' : 'neutral'" variant="soft">
+					<SectionHeader :title="t(active ? 'tournaments.leaderboard' : 'tournaments.finalStandings')" :single-row="active">
+						<div v-if="active" class="flex shrink-0 items-center gap-2 whitespace-nowrap">
+							<UBadge :color="liveEnabled ? 'success' : 'neutral'" variant="soft" size="sm">
 								{{ liveEnabled ? t('tournaments.liveUpdates') : t('tournaments.livePaused') }}
 							</UBadge>
 							<UButton
 								color="neutral"
 								variant="soft"
+								size="sm"
 								:icon="sounds.enabled.value ? 'i-tabler-volume' : 'i-tabler-volume-off'"
 								@click="sounds.setEnabled(!sounds.enabled.value)"
 							>
 								{{ sounds.enabled.value ? t('tournaments.soundOn') : t('tournaments.soundOff') }}
 							</UButton>
 						</div>
-					</div>
+					</SectionHeader>
 					<DataState
 						:pending="pagination.isInitialPending(result.fetching.value, standings.length)"
 						:error="result.error.value?.message"
@@ -98,6 +98,7 @@
 				:navigation="navigation"
 			/>
 		</template>
+		<p v-else-if="pending" role="status" class="sr-only">{{ t('common.loading') }}</p>
 	</DataState>
 </template>
 
@@ -105,6 +106,7 @@
 import type { TrackTournamentType } from '~/types/tournament'
 import {
 	formatTournamentPeriod,
+	isTrackTournamentActive,
 	shouldShowTournamentHowTo,
 	tournamentPath,
 } from '~/utils/tournament'
@@ -118,9 +120,6 @@ const props = defineProps<{
 const { locale, t } = useAppI18n()
 const transition = useSharedViewTransition()
 const transitionId = computed(() => `${props.type}:${props.slug}`)
-const transitionPreview = computed(() =>
-	props.detailPage ? transition.preview('tournament', transitionId.value) : null,
-)
 const session = useSessionStore()
 const viewerId = computed(() => session.user?.id)
 const slug = computed(() => props.slug)
@@ -157,6 +156,13 @@ watchEffect(() => {
 const future = computed(() =>
 	Boolean(tournament.value && Date.parse(tournament.value.startAt) > Date.now()),
 )
+const pending = computed(() => result.fetching.value && !tournament.value)
+const headerTournament = computed(() => {
+	if (tournament.value) return future.value ? null : tournament.value
+	if (!pending.value || !props.detailPage || result.error.value) return null
+	const preview = transition.preview('tournament', transitionId.value)?.tournament
+	return preview && Date.parse(preview.startAt) <= Date.now() ? preview : null
+})
 const periodLabel = computed(() =>
 	tournament.value
 		? formatTournamentPeriod(tournament.value.type, tournament.value.slug, locale.value, (period) =>

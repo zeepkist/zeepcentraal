@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useIntervalFn } from '@vueuse/core'
-import type { TournamentSummary } from '~/types/tournament'
+import type { TournamentFeature } from '~/types/tournament'
 import { formatTournamentPeriod } from '~/utils/tournament'
 
-const props = defineProps<{ tournament: TournamentSummary; title: string; active: boolean; totalCount: number }>()
+const props = defineProps<{ tournament: TournamentFeature; title: string; active: boolean; totalCount: number }>()
 const { locale, t } = useAppI18n()
 const transition = useSharedViewTransition()
 const now = useState('tournament-countdown-clock', () => Date.now())

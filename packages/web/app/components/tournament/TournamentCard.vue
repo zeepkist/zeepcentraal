@@ -75,9 +75,7 @@ function beginTransition(event: MouseEvent) {
 		targetRoute: targetRoute.value,
 		preview: {
 			title: props.tournament.level.name,
-			subtitle: props.tournament.level.authorName ?? undefined,
-			mediaUrl: props.tournament.level.imageUrl ?? null,
-			mediaAlt: props.tournament.level.name,
+			tournament: props.tournament,
 		},
 	})
 }
