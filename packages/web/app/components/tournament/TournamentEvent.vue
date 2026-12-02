@@ -6,7 +6,7 @@
 		:loading-label="t('common.loading')"
 		:error-title="t('common.error')"
 		:empty-title="t('tournaments.notFound')"
-		class="space-y-10"
+		class="space-y-6"
 	>
 		<template #pending>
 			<SharedDetailPreview
@@ -27,153 +27,21 @@
 				:back-to="tournamentPath(type)"
 			/>
 			<template v-else>
-				<section
-					class="relative isolate overflow-hidden rounded-3xl border border-primary/20 bg-linear-to-br from-card via-card to-primary/10 p-5 shadow-sm shadow-primary/5 sm:p-7 lg:p-9"
-				>
-					<div class="relative">
-						<div class="grid gap-7 lg:grid-cols-[minmax(0,1.25fr)_minmax(22rem,0.75fr)] lg:items-center">
-							<div class="min-w-0">
-								<div class="flex flex-wrap items-center gap-2">
-									<UBadge color="primary" variant="soft">{{ title }}</UBadge>
-									<UBadge color="neutral" variant="soft">{{ periodLabel }}</UBadge>
-									<UBadge v-if="active" color="success" variant="soft">
-										{{ t('tournaments.live') }}
-									</UBadge>
-									<UBadge v-else color="neutral" variant="soft">
-										{{ t('tournaments.finalized') }}
-									</UBadge>
-								</div>
-								<h1 class="mt-4 text-balance text-4xl font-black tracking-tight text-highlighted sm:text-5xl">
-									{{ tournament.level.name }}
-								</h1>
-								<p v-if="tournament.level.authorName" class="mt-2 text-lg text-muted">
-									{{ t('tournaments.byAuthor', { author: tournament.level.authorName }) }}
-								</p>
-								<div class="mt-7 flex flex-wrap items-center gap-3">
-									<UButton
-										:to="`/level/${tournament.level.xxHash}`"
-										icon="i-tabler-external-link"
-										size="lg"
-									>
-										{{ t('tournaments.openLevel') }}
-									</UButton>
-									<TournamentPlaylistActions :type="type" :slug="tournament.slug" :format-name="title" />
-								</div>
-							</div>
+				<TournamentEventHeader :tournament="tournament" :title="title" :active="active" :total-count="totalCount">
+					<template #actions><slot name="actions" /></template>
+				</TournamentEventHeader>
 
-							<div
-								class="w-full overflow-hidden rounded-2xl border border-border/70 bg-default/70 shadow-lg"
-								:style="transition.targetStyle('tournament', transitionId, 'media')"
-								data-shared-transition-target="media"
-							>
-								<NuxtImg
-									v-if="tournament.level.imageUrl"
-									:src="tournament.level.imageUrl"
-									:alt="tournament.level.name"
-									format="avif"
-									width="1600"
-									height="900"
-									sizes="100vw lg:40vw"
-									class="aspect-video w-full object-cover"
-									loading="eager"
-									preload
-									fetchpriority="high"
-								/>
-								<div v-else class="flex aspect-video items-center justify-center bg-muted">
-									<TablerIcon name="photo-off" class="size-12 text-muted-foreground" />
-								</div>
-							</div>
-						</div>
+				<TournamentPodium v-if="podium.length" :standings="podium" :supporters="supporters" />
 
-						<div class="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-							<StatCard
-								:label="t('tournaments.competitors')"
-								:value="numberFormat.format(totalCount)"
-								icon="users-group"
-							/>
-							<StatCard :label="t('tournaments.startDate')" icon="calendar-event">
-								<template #value>
-									<NuxtTime
-										:datetime="tournament.startAt"
-										class="whitespace-nowrap text-lg leading-tight 2xl:text-xl"
-										date-style="short"
-										time-style="short"
-									/>
-								</template>
-							</StatCard>
-							<StatCard :label="t('tournaments.endDate')" icon="calendar-check">
-								<template #value>
-									<NuxtTime
-										:datetime="tournament.endAt"
-										class="whitespace-nowrap text-lg leading-tight 2xl:text-xl"
-										date-style="short"
-										time-style="short"
-									/>
-								</template>
-							</StatCard>
-							<StatCard
-								:label="active ? t('tournaments.timeRemaining') : t('tournaments.endedAt')"
-								icon="hourglass"
-							>
-								<template #value>
-									<NuxtTime :datetime="tournament.endAt" relative />
-								</template>
-							</StatCard>
-						</div>
-					</div>
-				</section>
-
-				<TournamentHowToJoin
-					v-if="showHowToJoin"
-					:type="type"
-					:slug="tournament.slug"
-				/>
-
-				<section v-if="podium.length" class="space-y-4">
-					<SectionHeader
-						:title="t('tournaments.podium')"
-						:description="t('tournaments.podiumDescription')"
-					/>
-					<div class="grid gap-4 md:grid-cols-3">
-						<NuxtLink
-							v-for="entry in podium"
-							:key="entry.userId"
-							:to="`/record/${entry.recordId}`"
-							class="rounded-2xl border border-border bg-card/70 p-5 transition hover:border-primary/50"
-						>
-							<div class="flex items-center justify-between gap-3">
-								<span class="text-3xl font-black text-primary">#{{ entry.rank }}</span>
-								<span class="font-black tabular-nums">{{ formatTournamentTime(entry.time) }}</span>
-							</div>
-							<p class="mt-3 truncate font-bold text-highlighted">
-								{{ entry.steamName ?? entry.steamId ?? t('tournaments.unknownPlayer') }} <SupporterBadge :supporter="supporters[entry.userId]" />
-							</p>
-							<div class="mt-3 flex items-end justify-between gap-3 text-sm text-muted">
-								<span>{{ t('tournaments.pointsValue', { points: entry.points }) }}</span>
-								<span class="text-right text-xs">
-									<template v-if="entry.setAt">
-										{{ t('common.set') }}
-										<NuxtTime v-if="active" :datetime="entry.setAt" relative />
-										<NuxtTime
-											v-else
-											:datetime="entry.setAt"
-											date-style="medium"
-											time-style="short"
-										/>
-									</template>
-									<template v-else>{{ t('common.unavailable') }}</template>
-								</span>
-							</div>
-						</NuxtLink>
-					</div>
-				</section>
+				<UAccordion v-if="showHowToJoin" :items="[{ label: t('tournaments.howToJoin.title') }]" :ui="{ item: 'rounded-xl border border-border bg-card px-4' }">
+					<template #content>
+						<TournamentHowToJoin :type="type" :slug="tournament.slug" compact />
+					</template>
+				</UAccordion>
 
 				<section class="space-y-4">
 					<div class="flex flex-wrap items-end justify-between gap-4">
-						<SectionHeader
-							:title="t('tournaments.leaderboard')"
-							:description="t('tournaments.leaderboardDescription')"
-						/>
+						<SectionHeader :title="t(active ? 'tournaments.leaderboard' : 'tournaments.finalStandings')" />
 						<div v-if="active" class="flex items-center gap-2">
 							<UBadge :color="liveEnabled ? 'success' : 'neutral'" variant="soft">
 								{{ liveEnabled ? t('tournaments.liveUpdates') : t('tournaments.livePaused') }}
@@ -218,6 +86,7 @@
 				</section>
 
 				<TournamentGhostExplorer
+					:viewer-ghost="viewerGhost"
 					:standings="ghostStandings"
 					:level-id="tournament.level.id"
 					:missing-count="missingGhostCount"
@@ -236,7 +105,6 @@
 import type { TrackTournamentType } from '~/types/tournament'
 import {
 	formatTournamentPeriod,
-	formatTournamentTime,
 	shouldShowTournamentHowTo,
 	tournamentPath,
 } from '~/utils/tournament'
@@ -260,6 +128,7 @@ const {
 	active,
 	ghostStandings,
 	hasViewerTime,
+	viewerGhost,
 	liveEnabled,
 	missingGhostCount,
 	navigation,
@@ -288,7 +157,6 @@ watchEffect(() => {
 const future = computed(() =>
 	Boolean(tournament.value && Date.parse(tournament.value.startAt) > Date.now()),
 )
-const numberFormat = computed(() => getNumberFormatter(locale.value))
 const periodLabel = computed(() =>
 	tournament.value
 		? formatTournamentPeriod(tournament.value.type, tournament.value.slug, locale.value, (period) =>
@@ -322,9 +190,9 @@ useDiscordComponentEmbed(() => props.detailPage && tournament.value ? {
 	image: tournament.value.level.imageUrl,
 	rows: result.error.value ? undefined : standings.value.filter((row) => !row.pinned).slice(0, 3).map(discordStandingRow),
 	links: [
-		{ label: 'Overall standings', url: props.type === 0 ? '/totw/overall' : props.type === 2 ? '/totd/overall' : '/totm/overall' },
+		{ label: 'Overall standings', url: tournamentPath(props.type, 'overall') },
 		{ label: 'View level', url: `/level/${tournament.value.level.xxHash}` },
-		{ label: 'Events', url: props.type === 0 ? '/totw' : props.type === 2 ? '/totd' : '/totm' },
+		{ label: 'Events', url: tournamentPath(props.type, 'archive') },
 	],
 } : undefined)
 const { supporters } = useSupporterBadges()

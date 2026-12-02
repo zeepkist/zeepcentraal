@@ -5,6 +5,7 @@ import type {
 	Zc_TrackTournamentSummaryFragment,
 } from '@zeepkist/graphql/generated'
 import {
+	Zc_RecordDetailDocument,
 	Zc_TrackTournamentDetailDocument,
 	Zc_TrackTournamentIndexDocument,
 	Zc_TrackTournamentLiveDocument,
@@ -43,7 +44,7 @@ function mapGhostStanding(node: Zc_TrackTournamentGhostStandingFragment): Tourna
 	}
 }
 
-function mapTournament(
+export function mapTournament(
 	node: Zc_TrackTournamentSummaryFragment | null | undefined,
 ): TournamentSummary | null {
 	const feature = mapTournamentFeature(node)
@@ -186,6 +187,22 @@ export function useTrackTournamentDetail(
 	const ghostStandings = computed(() =>
 		(ghostConnection.value?.nodes ?? []).map(mapGhostStanding),
 	)
+	const viewerRecordId = computed(() => viewerNode.value?.recordId)
+	const viewerFeedGhost = computed(
+		() => ghostStandings.value.find((row) => row.recordId === viewerRecordId.value)?.ghost,
+	)
+	const viewerRecord = useQuery({
+		query: Zc_RecordDetailDocument,
+		variables: computed(() => ({ recordId: viewerRecordId.value ?? 0 })),
+		pause: computed(
+			() => import.meta.server || !viewerRecordId.value || !!viewerFeedGhost.value,
+		),
+	})
+	const viewerGhost = computed(() => {
+		if (viewerFeedGhost.value) return viewerFeedGhost.value
+		const record = viewerRecord.data.value?.record
+		return record && record.id === viewerRecordId.value ? mapGhostRecordSource(record) : null
+	})
 	const updateFeed = computed(
 		() =>
 			(liveEnabled.value ? live.data.value?.trackTournament?.updateFeed?.nodes : undefined) ??
@@ -223,5 +240,6 @@ export function useTrackTournamentDetail(
 		totalCount,
 		tournament,
 		updateFeed,
+		viewerGhost,
 	}
 }

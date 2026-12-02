@@ -16,13 +16,14 @@ describe('native shared view transition contract', () => {
 		expect(css).toContain('::view-transition-group(*)')
 	})
 
-	it('animates named content while shell stays outside its snapshot', () => {
+	it('fades page content in place while animating shared elements', () => {
 		expect(layout).toContain('class="app-page-content min-w-0 flex-1 px-4 py-5"')
 		expect(css).toContain('view-transition-name: page-content')
 		expect(css).toContain('view-transition-name: none')
 		expect(css).toContain('page-content-out 180ms var(--ease-out)')
 		expect(css).toContain('page-content-in 240ms var(--ease-out)')
-		expect(css).not.toMatch(/transform: translateY\([^)]*\) scale/)
+		expect(css).toMatch(/@keyframes page-content-out\s*{\s*to\s*{\s*opacity: 0;\s*}\s*}/)
+		expect(css).toMatch(/@keyframes page-content-in\s*{\s*from\s*{\s*opacity: 0;\s*}\s*}/)
 		expect(css).toContain('animation-duration: 360ms')
 		expect(css).toContain('::view-transition-group(shared-title)')
 		expect(css).toContain('animation-duration: 280ms')
@@ -64,7 +65,7 @@ describe('native shared view transition contract', () => {
 	it.each([
 		['level hero', '../../app/components/level/LevelDetailHero.vue'],
 		['mod hero', '../../app/components/mod/ModDetailHero.vue'],
-		['tournament hero', '../../app/components/tournament/TournamentEvent.vue'],
+		['tournament hero', '../../app/components/tournament/TournamentEventHeader.vue'],
 		['user hero', '../../app/components/user/UserDetailHero.vue'],
 		['record hero', '../../app/components/record/RecordDetailHero.vue'],
 		['Super League level hero', '../../app/components/zsl/ZslLevelHero.vue'],

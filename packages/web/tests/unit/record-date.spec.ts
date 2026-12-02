@@ -34,11 +34,12 @@ describe('record date highlighting', () => {
 		expect(component).toContain('<script setup lang="ts">')
 		expect(component).toContain('showFullDate?: boolean')
 		expect(component).toContain('showFullDate: false')
-		expect(component).toContain('v-if="showFullDate"')
+		expect(component).toMatch(/v-(?:else-)?if="showFullDate"/)
 		expect(component).toContain('date-style="medium"')
 		expect(component).toContain('time-style="short"')
-		expect(component).toContain('numeric="auto"')
+		expect(component).toContain(`:numeric="tournament ? 'always' : 'auto'"`)
 		expect(component).toContain('relative-style="short"')
+		expect(component).toContain("timeZone: mounted.value ? undefined : 'UTC'")
 		expect(component).toContain('useRecordDateNow()')
 		expect(clock).toContain('createSharedComposable')
 		expect(clock).toContain('useIntervalFn(update, 60_000)')
@@ -52,7 +53,7 @@ describe('record date highlighting', () => {
 		const history = read('../../app/components/record/RecordHistoryTable.vue')
 
 		expect(tournament).toContain(
-			'<RecordDate v-if="row.setAt" :datetime="row.setAt" :show-full-date="!active" />',
+			'<RecordDate v-if="row.setAt" :datetime="row.setAt" :show-full-date="!active" tournament />',
 		)
 		expect(tournament).toContain("t('common.unavailable')")
 		expect(history).toContain('<RecordDate :datetime="record.dateCreated" />')

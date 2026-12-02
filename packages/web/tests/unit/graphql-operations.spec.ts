@@ -98,12 +98,21 @@ describe('GraphQL operation conventions', () => {
 			if (source.includes('useQuery') || source.includes('useSubscription')) {
 				expect(
 					source.includes('@zeepkist/graphql/generated') ||
+						source.includes("from '~/graphql/") ||
 						source.includes('TypedDocumentNode'),
 				).toBe(true)
 				expect(source).not.toContain('query ZC_')
 				expect(source).not.toContain('subscription ZC_')
 			}
 		}
+	})
+
+	test('does not require credentialed CORS for development GraphQL requests', () => {
+		const client = readFileSync(
+			new URL('../../app/plugins/urql.client.ts', import.meta.url),
+			'utf8',
+		)
+		expect(client).toContain("credentials: import.meta.dev ? 'same-origin' : 'include'")
 	})
 
 	test('live subscriptions pause only while pages are hidden', () => {

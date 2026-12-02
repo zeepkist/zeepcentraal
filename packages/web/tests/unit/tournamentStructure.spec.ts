@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
+import { currentTournamentSeason } from '../../app/utils/tournamentSeason'
 
 function source(path: string) {
 	return readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
@@ -17,6 +18,9 @@ describe('shared tournament web implementation', () => {
 			)
 			expect(source(`app/pages/${root}/[slug].vue`)).toContain(
 				`<TournamentDetailPage :type="${type}"`,
+			)
+			expect(source(`app/pages/${root}/archive.vue`)).toContain(
+				`<TournamentArchivePage :type="${type}"`,
 			)
 		}
 	})
@@ -40,26 +44,29 @@ describe('shared tournament web implementation', () => {
 	})
 
 	test('presents tournament dates, live remaining time, competitors, and friendly periods', () => {
-		const event = source('app/components/tournament/TournamentEvent.vue')
+		const event = source('app/components/tournament/TournamentEventHeader.vue')
 		const composable = source('app/composables/useTrackTournaments.ts')
 		const card = source('app/components/tournament/TournamentCard.vue')
 		const query = source('../graphql/documents/web/queries/trackTournaments.graphql')
 		const liveOperation = query.slice(query.indexOf('subscription ZC_TrackTournamentLive'))
 		expect(event).toContain("t('tournaments.competitors')")
-		expect(event).toContain(':value="numberFormat.format(totalCount)"')
-		expect(event).not.toContain('numberFormat.format(tournament.participantCount)')
+		expect(event).toContain('number.format(totalCount)')
+		expect(event).not.toContain('number.format(tournament.participantCount)')
 		expect(composable).toContain(
 			'const totalCount = computed(() => connection.value?.totalCount ?? 0)',
 		)
 		expect(composable).toContain('pagination.isFirstPage.value')
 		expect(liveOperation).toMatch(/leaderboard: trackTournamentResults[\s\S]*?totalCount/)
-		expect(event).toContain(':datetime="tournament.startAt"')
-		expect(event).toContain('<NuxtTime :datetime="tournament.endAt" relative />')
+		expect(event).toContain(':datetime="tournament.endAt"')
+		expect(event).toContain("unitDisplay: 'long'")
 		expect(event).not.toContain('time-zone="UTC"')
-		expect(event).not.toContain('/> UTC')
-		expect(event).toContain('date-style="short"')
-		expect(event).toContain('whitespace-nowrap text-lg')
-		expect(event).toContain('class="aspect-video w-full object-cover"')
+		expect(event).toMatch(/<NuxtTime :datetime="tournament.endAt"[^>]+hour="2-digit"/)
+		const overall = source('app/components/tournament/TournamentOverallLeaderboard.vue')
+		expect(overall).toMatch(
+			/<NuxtTime[^>]+:datetime="String\(period.lastUpdatedAt\)"[^>]+time-style="short"/,
+		)
+		expect(event).toContain('<TournamentShowcaseHeader>')
+		expect(event).toContain('<TournamentLevelName')
 		expect(event).not.toContain('{{ tournament.slug }}')
 		expect(card).not.toContain('{{ tournament.slug }}')
 		expect(query).toContain('filter: { deleted: { equalTo: false } }')
@@ -101,12 +108,13 @@ describe('shared tournament web implementation', () => {
 		const event = source('app/components/tournament/TournamentEvent.vue')
 		const composable = source('app/composables/useTrackTournaments.ts')
 		const guide = source('app/components/tournament/TournamentHowToJoin.vue')
-		const heroIndex = event.indexOf('class="relative isolate overflow-hidden')
+		const podiumIndex = event.indexOf('<TournamentPodium')
 		const guideIndex = event.indexOf('<TournamentHowToJoin')
-		const podiumIndex = event.indexOf('v-if="podium.length"')
+		const leaderboardIndex = event.indexOf('<TournamentLeaderboardTable')
 
-		expect(guideIndex).toBeGreaterThan(heroIndex)
-		expect(podiumIndex).toBeGreaterThan(guideIndex)
+		expect(podiumIndex).toBeGreaterThanOrEqual(0)
+		expect(guideIndex).toBeGreaterThan(podiumIndex)
+		expect(leaderboardIndex).toBeGreaterThan(guideIndex)
 		expect(event).toContain('v-if="showHowToJoin"')
 		expect(event).toContain('shouldShowTournamentHowTo(')
 		expect(composable).toContain(
@@ -133,12 +141,9 @@ describe('shared tournament web implementation', () => {
 		expect(table).toContain(':datetime="row.setAt"')
 		expect(table).toContain("t('tournaments.delta')")
 		expect(table).toContain('formatTournamentDelta(row.time, fastestTime)')
-		expect(table).toContain(
-			'<RecordDate v-if="row.setAt" :datetime="row.setAt" :show-full-date="!active" />',
-		)
+		expect(table).toContain(':show-full-date="!active" tournament')
 		expect(table).toContain("t('common.set')")
-		expect(event).toContain(':datetime="entry.setAt"')
-		expect(event).toContain('v-if="active" :datetime="entry.setAt" relative')
+		expect(event).toContain('<TournamentPodium v-if="podium.length"')
 		expect(event).toContain(':fastest-time="podium[0]?.time"')
 		expect(source('app/utils/tournament.ts')).toContain('TOURNAMENT_GHOST_LIMIT = 200')
 	})
@@ -207,7 +212,7 @@ describe('shared tournament web implementation', () => {
 		const query = source('../graphql/documents/web/queries/tournamentPlaylist.graphql')
 		const endpoint = source('server/api/tournaments/playlist.get.ts')
 		const actions = source('app/components/tournament/TournamentPlaylistActions.vue')
-		const event = source('app/components/tournament/TournamentEvent.vue')
+		const event = source('app/components/tournament/TournamentEventHeader.vue')
 		const index = source('app/components/tournament/TournamentIndexPage.vue')
 		expect(query).toContain('filter: { deleted: { equalTo: false } }')
 		expect(query).toContain('worldRecordGlobal')
@@ -223,6 +228,25 @@ describe('shared tournament web implementation', () => {
 		expect(actions).toContain('tournamentPlaylistPath(props.type)')
 		expect(actions).toContain('tournamentPlaylistPath()')
 		expect(event).toContain('<TournamentPlaylistActions')
-		expect(index).toContain('v-if="!active && history.length > 0"')
+		expect(index).toMatch(/<div v-else[\s\S]*?<TournamentPlaylistActions v-if="history.length"/)
+	})
+
+	test('uses calendar season boundaries without changing the overall standings query', () => {
+		const at = new Date('2026-12-01T00:00:00Z')
+		for (const [type, start] of [
+			[2, '2026-12-01'],
+			[0, '2026-10-01'],
+			[1, '2026-01-01'],
+		] as const) {
+			const season = currentTournamentSeason(type, at)
+			expect(season.start.toISOString()).toBe(`${start}T00:00:00.000Z`)
+			expect(season.end.toISOString()).toBe('2027-01-01T00:00:00.000Z')
+		}
+		const overall = source('app/components/tournament/TournamentOverallLeaderboard.vue')
+		expect(overall).toMatch(/<USelect[^>]+disabled/)
+		expect(overall).toContain('<TournamentCardGrid')
+		expect(source('app/composables/useTrackTournamentOverall.ts')).toContain(
+			'Zc_TrackTournamentOverallDocument',
+		)
 	})
 })

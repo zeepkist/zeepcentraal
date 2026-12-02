@@ -4,18 +4,27 @@
 			<div><h2 class="text-2xl font-black text-highlighted">{{ t('tournaments.ghosts.title') }}</h2><p class="mt-1 text-muted-foreground">{{ t('tournaments.ghosts.description') }}</p></div>
 			<UButton
 				:icon="loaded ? (workspaceOpen ? 'i-tabler-chevron-up' : 'i-tabler-chevron-down') : 'i-tabler-ghost'"
-				:disabled="!loaded && available.length === 0"
+				:disabled="!loaded && !available.length && !viewerGhost?.ghostUrl"
 				@click="toggleWorkspace"
 			>
 				<template v-if="!loaded">
-					{{ t('tournaments.ghosts.load', { count: available.length }) }}
+					{{ t('tournaments.ghosts.load', { count: available.length || Number(!!viewerGhost?.ghostUrl) }) }}
 				</template>
 				<template v-else-if="workspaceOpen">{{ t('tournaments.ghosts.hide') }}</template>
 				<template v-else>{{ t('tournaments.ghosts.show') }}</template>
 			</UButton>
 		</div>
 		<p v-if="missingCount" class="text-sm text-warning">{{ t('tournaments.ghosts.missing', { count: missingCount }) }}</p>
-		<div v-if="loaded" v-show="workspaceOpen">
+		<div v-if="loaded" v-show="workspaceOpen" class="space-y-3">
+			<fieldset class="flex flex-wrap items-center gap-2">
+				<legend class="sr-only">{{ t('levels.detail.ghostExplorer.presetsTitle') }}</legend>
+				<UButton v-for="preset in presets" :key="preset.limit"
+					:color="limit === preset.limit ? 'primary' : 'neutral'" variant="soft"
+					:aria-pressed="limit === preset.limit" :disabled="!available.some((ghost) => inPreset(ghost, preset.limit))"
+					@click="limit = preset.limit"
+				>{{ preset.label }}</UButton>
+				<UCheckbox v-if="viewerGhost?.ghostUrl" v-model="compare" :label="t('tournaments.ghosts.compare')" />
+			</fieldset>
 			<ClientOnly>
 				<LazyRecordReplayWorkspace
 					:ghosts="playback.loaded.value"
@@ -64,12 +73,33 @@ const props = defineProps<{
 	standings: TournamentStanding[]
 	levelId: number
 	missingCount: number
+	viewerGhost?: GhostRecordSource | null
 }>()
 const { t, locale } = useAppI18n()
-const sources = shallowRef<GhostRecordSource[]>([])
 const workspaceOpen = ref(false)
 const available = computed(() => orderTournamentGhostSources(props.standings))
-const loaded = computed(() => sources.value.length > 0)
+const loaded = shallowRef(false)
+const limit = shallowRef(1)
+const compare = shallowRef(false)
+const ranks = computed(() => new Map(props.standings.map((row) => [row.recordId, row.rank])))
+const presets = computed(() => [
+	{ limit: 1, label: '#1' },
+	...[3, 10, 20].map((count) => ({ limit: count, label: t('tournaments.ghosts.top', { count }) })),
+	{ limit: 0, label: t('tournaments.ghosts.all') },
+])
+function inPreset(ghost: GhostRecordSource, count: number) {
+	return count === 0 || (ranks.value.get(ghost.recordId) ?? Infinity) <= count
+}
+const sources = computed<GhostRecordSource[]>(() => {
+	if (!loaded.value) return []
+	const selected = available.value.filter((ghost) => inPreset(ghost, limit.value))
+	const own = props.viewerGhost
+	if (!compare.value || !own?.ghostUrl) return selected
+	const personalBest = { ...own, isPersonalBest: true }
+	return selected.some((ghost) => ghost.recordId === own.recordId)
+		? selected.map((ghost) => (ghost.recordId === own.recordId ? personalBest : ghost))
+		: [...selected, personalBest]
+})
 const workspaceActive = computed(() => loaded.value && workspaceOpen.value)
 const levelId = computed(() => props.levelId)
 const primaryColor = ref('#facc15')
@@ -90,7 +120,9 @@ const geometry = useRecordLevelGeometry(levelId, workspaceActive)
 const performance = useGhostPerformancePreferences()
 function toggleWorkspace() {
 	if (!loaded.value) {
-		sources.value = [...available.value]
+		limit.value = presets.value.find((preset) => available.value.some((ghost) => inPreset(ghost, preset.limit)))?.limit ?? 1
+		compare.value = !available.value.length && !!props.viewerGhost?.ghostUrl
+		loaded.value = true
 		workspaceOpen.value = true
 		return
 	}

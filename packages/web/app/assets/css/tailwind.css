@@ -219,14 +219,6 @@
 	animation: page-content-in 240ms var(--ease-out) both;
 }
 
-html:active-view-transition-type(detail-back)::view-transition-old(page-content) {
-	animation-name: page-content-back-out;
-}
-
-html:active-view-transition-type(detail-back)::view-transition-new(page-content) {
-	animation-name: page-content-back-in;
-}
-
 ::view-transition-group(shared-media) {
 	animation-duration: 360ms;
 	animation-timing-function: var(--ease-out);
@@ -254,28 +246,12 @@ html:active-view-transition-type(detail-back)::view-transition-new(page-content)
 @keyframes page-content-out {
 	to {
 		opacity: 0;
-		transform: translateY(-6px);
 	}
 }
 
 @keyframes page-content-in {
 	from {
 		opacity: 0;
-		transform: translateY(8px);
-	}
-}
-
-@keyframes page-content-back-out {
-	to {
-		opacity: 0;
-		transform: translateY(6px);
-	}
-}
-
-@keyframes page-content-back-in {
-	from {
-		opacity: 0;
-		transform: translateY(-8px);
 	}
 }
 

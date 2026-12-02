@@ -1,8 +1,9 @@
 <template>
-	<section aria-labelledby="tournament-how-to-join-heading">
+	<section :aria-labelledby="compact ? undefined : 'tournament-how-to-join-heading'">
 		<div class="flex flex-col gap-8 lg:flex-row lg:gap-14">
 			<div class="max-w-md shrink-0 lg:w-80">
 				<SectionHeader
+					v-if="!compact"
 					id="tournament-how-to-join-heading"
 					:title="t('tournaments.howToJoin.title')"
 					:description="t('tournaments.howToJoin.description')"
@@ -107,6 +108,6 @@ import { tournamentPlaylistPath } from '~/utils/tournamentPlaylist'
 
 const { t } = useAppI18n()
 
-const props = defineProps<{ type: TrackTournamentType; slug: string }>()
+const props = defineProps<{ compact?: boolean; type: TrackTournamentType; slug: string }>()
 const playlistPath = computed(() => tournamentPlaylistPath(props.type, props.slug))
 </script>

@@ -1,11 +1,11 @@
 <template>
 	<NuxtLink
 		:to="targetRoute"
-		class="group block h-full overflow-hidden rounded-2xl border border-border bg-card/60 transition motion-hover motion-feedback hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+		class="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card/60 transition motion-hover motion-feedback hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
 		@click.capture="beginTransition"
 	>
 		<div
-			class="aspect-video w-full overflow-hidden bg-muted"
+			class="aspect-[2.15] w-full overflow-hidden bg-muted"
 			:style="transition.sourceStyle(transitionScope, 'tournament', transitionId, 'media')"
 			data-shared-transition-source="media"
 		>
@@ -24,11 +24,21 @@
 				<TablerIcon name="photo-off" class="size-10 text-muted-foreground" />
 			</div>
 		</div>
-		<div class="p-4">
-			<div class="flex items-center justify-between gap-3"><h3 class="truncate text-lg font-bold text-highlighted">{{ tournament.level.name }}</h3><UBadge variant="soft">{{ periodLabel }}</UBadge></div>
-			<p class="mt-1 truncate text-sm text-muted">{{ tournament.level.authorName }}</p>
-			<div class="mt-4 flex items-center justify-between text-sm"><span class="text-muted">{{ t('tournaments.participants', { count: tournament.participantCount }) }}</span><span v-if="winner" class="font-semibold text-primary">#1 {{ winner.steamName ?? winner.steamId }}</span></div>
+		<div class="min-w-0 flex-1 p-4">
+			<p class="text-xs font-bold text-muted-foreground">{{ periodLabel }}</p>
+			<TournamentLevelName as="h3" :name="tournament.level.name" class="mt-0.5 text-lg leading-tight group-hover:text-primary" />
+			<p v-if="tournament.level.authorName" class="mt-0.5 truncate text-sm text-muted-foreground">{{ t('tournaments.byAuthor', { author: tournament.level.authorName }) }}</p>
 		</div>
+		<dl class="flex justify-between gap-3 border-t border-border px-4 py-3 text-sm">
+			<div class="min-w-0">
+				<dt class="text-xs text-muted-foreground">{{ t('tournaments.winner') }}</dt>
+				<dd class="wrap-anywhere font-bold">{{ winner?.steamName ?? winner?.steamId ?? t('common.unavailable') }}</dd>
+			</div>
+			<div class="shrink-0 text-right">
+				<dt class="text-xs text-muted-foreground">{{ t('tournaments.entries') }}</dt>
+				<dd class="font-bold tabular-nums">{{ number.format(tournament.participantCount) }}</dd>
+			</div>
+		</dl>
 	</NuxtLink>
 </template>
 
@@ -39,14 +49,16 @@ import { formatTournamentPeriod, tournamentPath } from '~/utils/tournament'
 const props = defineProps<{
 	tournament: TournamentSummary
 	to?: string
+	fromOverall?: boolean
 	transitionScope: string
 }>()
 const { locale, t } = useAppI18n()
+const number = computed(() => getNumberFormatter(locale.value))
 const transition = useSharedViewTransition()
 const winner = computed(() => props.tournament.podium[0])
 const transitionId = computed(() => `${props.tournament.type}:${props.tournament.slug}`)
 const targetRoute = computed(
-	() => props.to ?? tournamentPath(props.tournament.type, props.tournament.slug),
+	() => props.to ?? tournamentPath(props.tournament.type, props.tournament.slug) + (props.fromOverall ? '?from=overall' : ''),
 )
 const periodLabel = computed(() =>
 	formatTournamentPeriod(props.tournament.type, props.tournament.slug, locale.value, (period) =>

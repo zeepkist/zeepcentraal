@@ -5,7 +5,7 @@
 		<p class="mt-2 text-lg text-muted">
 			{{ days > 0 ? t('tournaments.startingInDays', { days }) : t('tournaments.startingSoon') }}
 		</p>
-		<NuxtTime v-if="startAt" :datetime="startAt" class="mt-2 block text-sm text-muted" />
+		<NuxtTime v-if="startAt" :datetime="startAt" date-style="medium" time-style="short" class="mt-2 block text-sm text-muted" />
 		<UButton v-if="backTo" :to="backTo" class="mt-6" color="neutral" variant="soft" icon="i-tabler-arrow-left">
 			{{ t('tournaments.backToActive') }}
 		</UButton>

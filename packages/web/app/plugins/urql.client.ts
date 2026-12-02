@@ -40,7 +40,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 	const client = createClient({
 		url: config.public.graphqlHttpUrl,
 		preferGetMethod: false,
-		fetchOptions: { credentials: 'include' },
+		// Development can query the public GraphQL endpoint across origins without cookies.
+		fetchOptions: { credentials: import.meta.dev ? 'same-origin' : 'include' },
 		exchanges: [
 			cacheExchange,
 			ssr,

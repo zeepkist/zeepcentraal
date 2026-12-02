@@ -1,0 +1,99 @@
+@import "tailwindcss" source(none);
+@source "./index.html";
+@source "./preview.js";
+
+@font-face {
+	font-family: DINish;
+	src: url("DINish.woff2") format("woff2");
+	font-weight: 300 900;
+	font-display: swap;
+}
+
+@theme {
+	--font-sans: DINish, sans-serif;
+}
+
+@theme inline {
+	--color-page: var(--page);
+	--color-panel: var(--panel);
+	--color-raised: var(--raised);
+	--color-ink: var(--ink);
+	--color-subtle: var(--subtle);
+	--color-line: var(--line);
+	--color-brand: var(--brand);
+	--color-brand-text: var(--brand-text);
+	--color-on-brand: var(--on-brand);
+	--color-live: var(--live);
+}
+
+:root {
+	color-scheme: dark;
+	--page: #0c0a09;
+	--panel: #171513;
+	--raised: #292524;
+	--ink: #fafaf9;
+	--subtle: #a8a29e;
+	--line: #292524;
+	--brand: #facc15;
+	--brand-text: #facc15;
+	--on-brand: #0c0a09;
+	--live: #22c55e;
+}
+
+.light {
+	color-scheme: light;
+	--page: #f4f1eb;
+	--panel: #fff;
+	--raised: #ece8e1;
+	--ink: #292524;
+	--subtle: #6b625b;
+	--line: #d8d1c7;
+	--brand: #b77900;
+	--brand-text: #854d0e;
+	--on-brand: #1c1917;
+	--live: #15803d;
+}
+
+@layer base {
+	button:not(:disabled), summary, select { cursor: pointer; }
+	:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+}
+
+@layer components {
+	.control {
+		@apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-line bg-panel px-3 py-2 text-sm font-bold hover:bg-raised disabled:cursor-default disabled:opacity-45;
+	}
+	.primary {
+		@apply inline-flex min-h-10 items-center justify-center rounded-lg bg-brand px-4 py-2 text-sm font-black text-on-brand hover:brightness-110;
+	}
+	.format-link {
+		@apply rounded-lg px-1.5 py-1.5 text-xs font-bold text-subtle hover:bg-raised hover:text-ink sm:px-4 sm:text-sm;
+	}
+	.format-link[aria-current] { @apply bg-raised text-ink; }
+	.view-link {
+		@apply -mb-px flex items-center justify-center border-b-2 border-transparent px-0.5 py-2.5 text-center text-xs leading-tight font-bold text-subtle hover:text-ink sm:px-0 sm:text-base;
+	}
+	.view-link[aria-current] { @apply border-brand text-ink; }
+	.track-art {
+		@apply relative isolate block overflow-hidden bg-raised;
+	}
+	.track-art > span {
+		position: absolute;
+		inset: 0;
+		container-type: size;
+	}
+	.track-art > span::before {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: max(100cqw, 900cqh);
+		height: max(11.1112cqw, 100cqh);
+		transform: translate(-50%, -50%);
+		background-image: url("track-samples.png");
+		background-size: 100% 300%;
+	}
+	.track-art[data-art="canyon"] > span::before { background-position: center top; }
+	.track-art[data-art="reservoir"] > span::before { background-position: center center; }
+	.track-art[data-art="violet"] > span::before { background-position: center bottom; }
+}
