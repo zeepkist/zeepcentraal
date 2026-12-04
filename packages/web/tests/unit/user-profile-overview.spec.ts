@@ -157,9 +157,9 @@ describe('user profile overview', () => {
 		expect(winter.yearSince).toBe('2026-01-01T00:00:00.000Z')
 	})
 
-	it('places full-width progression charts beside compact career summary', () => {
-		expect(page).toContain('lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]')
-		expect(page).toContain('<MetricGrid :metrics="metrics" :columns="2" />')
+	it('stacks career charts and includes compact totals in the header', () => {
+		expect(page).toContain('<DetailColumns content-first>')
+		expect(page).toContain(':metrics="metrics"')
 		expect(careerHistory).toContain('class="space-y-4"')
 		expect(careerHistory).not.toContain('lg:grid-cols-3')
 		expect(careerHistory).toContain('value: -point.rank')
@@ -230,13 +230,10 @@ describe('user profile overview', () => {
 		)
 	})
 
-	it('places a separate voting distribution section after cosmetics', () => {
-		const cosmeticsIndex = page.indexOf('id="profile-cosmetics"')
-		const votesIndex = page.indexOf('id="profile-voting-distribution"')
-
-		expect(cosmeticsIndex).toBeGreaterThan(-1)
-		expect(votesIndex).toBeGreaterThan(cosmeticsIndex)
-		expect(page).toContain('<VoteDistributionChart')
+	it('places shared Level Ratings above Medals Unlocked', () => {
+		const ratings = page.indexOf('<RatingDistribution')
+		expect(ratings).toBeGreaterThan(page.indexOf('<template #sidebar>'))
+		expect(ratings).toBeLessThan(page.indexOf('<UserMedalDistribution'))
 		expect(page).toContain(':counts="data.voteDistribution.value"')
 	})
 

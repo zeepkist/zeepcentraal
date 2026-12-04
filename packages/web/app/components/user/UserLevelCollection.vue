@@ -1,6 +1,6 @@
 <template>
 	<section :aria-labelledby="id">
-		<SectionHeader :id="id" :title="title" :description="description">
+		<SectionHeader :id="id" :title="title">
 			<UButton :to="actionTo" color="neutral" variant="soft" trailing-icon="i-tabler-arrow-right">
 				{{ actionLabel }}
 			</UButton>
@@ -17,6 +17,7 @@
 				<LevelGridSkeleton :columns="columns" />
 			</template>
 			<LevelGrid
+				showcase
 				:levels="levels"
 				:adventure-label="labels.adventure"
 				:points-label="labels.points"
@@ -41,7 +42,6 @@ import type { LevelSummary } from '~/types/app'
 withDefaults(defineProps<{
 	id: string
 	title: string
-	description: string
 	actionLabel: string
 	actionTo: string
 	recordsLabel: string

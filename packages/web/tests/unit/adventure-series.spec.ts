@@ -68,14 +68,14 @@ describe('Adventure series definitions', () => {
 })
 
 describe('Adventure GraphQL loading', () => {
-	it('requests only count metadata for every tab', () => {
+	it('batches counts and one cover name per series', () => {
 		const countsOperation = query.slice(
 			query.indexOf('query ZC_AdventureSeriesCounts'),
 			query.indexOf('query ZC_AdventureSeries('),
 		)
 		expect(countsOperation).toContain('adventureLeaderboardScopes(first: 18)')
 		expect(countsOperation).toContain('totalLevels')
-		expect(countsOperation).not.toContain('levelItems')
+		expect(countsOperation).toContain('name: { inInsensitive: $coverNames }')
 	})
 
 	it('loads only requested series nodes with complete card data', () => {
@@ -104,21 +104,21 @@ describe('Adventure nested routes', () => {
 		expect(parent).toContain('<AdventureSeriesTabs')
 		expect(parent).toContain('<NuxtPage />')
 		expect(parent).toContain('await adventure.prefetch()')
-		expect(child).toContain('<LevelGrid')
-		expect(child).toContain('useAdventureContext()')
+		expect(child).toContain('<AdventureLeaderboard')
+		expect(child).toContain(':series="series.slug"')
 		expect(child).toContain('<script setup lang="ts">')
 	})
 
-	it('uses native route tabs with counts and no prefetch', () => {
-		expect(tabs).toContain(':to="`/adventure/')
+	it('shares section navigation styling and keeps native route tabs scrollable', () => {
+		expect(tabs).toContain('item.slug ? `/adventure/')
 		expect(tabs).toContain('item.slug')
-		expect(tabs).toContain('flex flex-wrap gap-2')
-		expect(tabs).not.toContain('overflow-x-auto')
+		expect(tabs).toContain('<SectionNavigation')
+		expect(tabs).toContain('tabsUi.list')
 		expect(tabs).toContain('{{ item.label }}')
-		expect(parent).toContain("t('adventure.series', { series: series.key })")
+		expect(tabs).toContain('label: key')
 		expect(tabs).toContain(':prefetch="false"')
 		expect(tabs).toContain('role="tab"')
-		expect(tabs).toContain('item.count')
+		expect(tabs).not.toContain('item.count')
 	})
 
 	it('renders global leaderboard, rejects unknown series, and links global navigation', () => {

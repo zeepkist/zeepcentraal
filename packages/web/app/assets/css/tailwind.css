@@ -187,6 +187,7 @@
 
 @layer base {
 	:root {
+		overflow-y: scroll;
 		view-transition-name: none;
 	}
 
@@ -220,14 +221,28 @@
 }
 
 ::view-transition-group(shared-media),
+::view-transition-group(shared-world-record),
 ::view-transition-group(tournament-media) {
 	animation-duration: 360ms;
 	animation-timing-function: var(--ease-out);
 }
 
 ::view-transition-image-pair(shared-media),
+::view-transition-image-pair(shared-world-record),
 ::view-transition-image-pair(tournament-media) {
 	isolation: isolate;
+}
+
+::view-transition-image-pair(shared-world-record) {
+	overflow: hidden;
+	border-radius: var(--radius-xl);
+}
+
+::view-transition-old(shared-world-record),
+::view-transition-new(shared-world-record) {
+	animation-duration: 360ms;
+	animation-timing-function: var(--ease-out);
+	mix-blend-mode: normal;
 }
 
 ::view-transition-old(shared-media),

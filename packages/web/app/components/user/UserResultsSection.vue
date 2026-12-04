@@ -1,6 +1,6 @@
 <template>
 	<section :aria-labelledby="id">
-		<SectionHeader :id="id" :title="title" :description="description">
+		<SectionHeader :id="id" :title="title">
 			<div
 				v-if="(sort && sortOptions?.length) || medal !== undefined"
 				class="flex max-w-full flex-wrap items-center gap-3"
@@ -44,6 +44,7 @@
 			:empty-title="labels.empty"
 		>
 			<RecordHistoryTable
+				compact
 				:records="records"
 				:supporters="supporters"
 				:labels="labels"
@@ -81,7 +82,6 @@ withDefaults(
 	defineProps<{
 		id: string
 		title: string
-		description: string
 		records: RecordHistoryRow[]
 		supporters?: SupporterMap
 		transitionScope: string

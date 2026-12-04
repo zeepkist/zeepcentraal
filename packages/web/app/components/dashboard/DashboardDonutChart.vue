@@ -1,14 +1,15 @@
 <template>
 	<div :class="layoutClass">
 		<div
-			class="telemetry-donut relative overflow-hidden rounded-xl from-primary/5 via-transparent to-secondary/5"
-			:class="compact ? 'min-h-40' : 'min-h-56'"
+			class="telemetry-donut relative overflow-hidden rounded-xl"
+			:class="stackedLegend ? 'min-w-0' : [compact ? 'min-h-40' : 'min-h-56', 'from-primary/5 via-transparent to-secondary/5']"
 			@pointermove.passive="moveTooltip"
 			@pointerdown.passive="moveTooltip"
 			@pointerleave="hover = null"
 		>
-			<div class="pointer-events-none absolute inset-1/4 rounded-full bg-primary/10 blur-3xl" />
+			<div v-if="!stackedLegend" class="pointer-events-none absolute inset-1/4 rounded-full bg-primary/10 blur-3xl" />
 			<DonutChart
+				:class="{ 'aspect-square h-auto!': stackedLegend }"
 				:data="chartValues"
 				:categories="categories"
 				:radius="chartRadius"
@@ -30,7 +31,8 @@
 						:class="{
 							'text-lg': !compact && !half,
 							'text-lg pt-12': !compact && half,
-							'text-sm': compact && !half,
+							'text-2xl': stackedLegend,
+							'text-sm': compact && !half && !stackedLegend,
 							'text-sm pt-12': compact && half,
 						}"
 					>
@@ -45,7 +47,7 @@
 				</div>
 			</Teleport>
 		</div>
-		<DashboardChartLegend :entries="entries" :total="total" :ariaLabel="ariaLabel" :compact="compact" />
+		<DashboardChartLegend :entries="entries" :total="total" :ariaLabel="ariaLabel" :compact="compact" :columns="stackedLegend ? 2 : 1" :full-width-key="fullWidthLegendKey" />
 	</div>
 </template>
 
@@ -60,18 +62,22 @@ const props = withDefaults(
 		ariaLabel: string
 		half?: boolean
 		compact?: boolean
+		stackedLegend?: boolean
+		fullWidthLegendKey?: string
 	}>(),
 	{ half: false, compact: false },
 )
 
 const layoutClass = computed(() =>
-	props.compact
+	props.stackedLegend
+		? 'grid min-w-0 gap-3'
+		: props.compact
 		? 'grid items-center gap-3 sm:grid-cols-[minmax(8rem,0.8fr)_minmax(8rem,1.2fr)]'
 		: 'grid items-center gap-5 md:grid-cols-[minmax(0,0.95fr)_minmax(13rem,1.05fr)]',
 )
 const chartHeight = computed(() => (props.compact ? 160 : 224))
 const chartRadius = computed(() => (props.compact ? (props.half ? 70 : 62) : props.half ? 96 : 88))
-const arcWidth = computed(() => (props.compact ? (props.half ? 26 : 22) : props.half ? 34 : 30))
+const arcWidth = computed(() => (props.stackedLegend ? 40 : props.compact ? (props.half ? 26 : 22) : props.half ? 34 : 30))
 const donutType = computed(() => (props.half ? 'half' : 'full') as DonutType)
 const chartDuration = useMotionDuration(650)
 // v3's renderer measures sector padding in degrees, rather than radians.

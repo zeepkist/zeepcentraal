@@ -1,9 +1,11 @@
+import type { LevelWorldRecordDisplay } from '~/types/app'
 import type { TournamentFeature } from '~/types/tournament'
 
 export const SHARED_VIEW_TRANSITION_PARTS = {
 	media: 'shared-media',
 	title: 'shared-title',
 	metric: 'shared-metric',
+	worldRecord: 'shared-world-record',
 } as const
 
 export type SharedViewTransitionPart = keyof typeof SHARED_VIEW_TRANSITION_PARTS
@@ -24,6 +26,7 @@ export type SharedViewTransitionPreview = {
 	mediaUrl?: string | null
 	mediaAlt?: string
 	metric?: string | null
+	worldRecord?: LevelWorldRecordDisplay
 	tournament?: TournamentFeature
 }
 

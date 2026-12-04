@@ -1,6 +1,6 @@
 <template>
 	<section :aria-labelledby="id">
-		<SectionHeader :id="id" :title="labels.title" :description="labels.description" />
+		<SectionHeader :id="id" :title="labels.title" />
 
 		<div class="mb-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-1">
 			<USelect
@@ -56,28 +56,24 @@
 					</div>
 				</div>
 
-				<div v-if="season.rounds.length > 0" class="overflow-hidden rounded-xl border border-border">
-					<div class="flex items-center justify-between gap-2 bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
-						<span>{{ labels.roundResults }}</span>
-						<span>{{ labels.bestOf(season.bestOf) }}</span>
-					</div>
-					<ul class="divide-y divide-border">
-						<li v-for="round in season.rounds" :key="round.id" class="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 bg-card/50 px-3 py-2.5">
-							<div class="min-w-0">
-								<p class="truncate text-sm font-semibold text-highlighted">{{ round.name }}</p>
-								<p class="text-xs text-muted-foreground">{{ labels.round(round.round) }}</p>
-							</div>
-							<UBadge color="neutral" variant="soft">#{{ number.format(round.position) }}</UBadge>
-							<span
-								class="w-10 text-right font-bold tabular-nums"
-								:class="round.counted ? 'text-highlighted' : 'text-muted-foreground'"
-								:aria-label="round.counted ? undefined : labels.excluded(season.bestOf)"
-								:title="round.counted ? undefined : labels.excluded(season.bestOf)"
-							>
-								{{ round.counted ? number.format(round.points) : labels.emptyValue }}
-							</span>
-						</li>
-					</ul>
+				<div v-if="season.schedule.length > 0" class="overflow-hidden rounded-xl border border-border">
+					<table class="w-full table-fixed text-xs" :aria-label="labels.roundResults">
+						<colgroup><col /><col :class="DETAIL_TABLE_WIDTHS.rank" /><col :class="DETAIL_TABLE_WIDTHS.points" /></colgroup>
+						<thead class="bg-muted/60 text-muted-foreground">
+							<tr><th scope="col" class="p-2 text-left">{{ t('users.profile.superLeague.roundLabel') }}</th><th scope="col" class="p-2 text-right">{{ t('common.rank') }}</th><th scope="col" class="p-2 text-right">{{ t('common.points') }}</th></tr>
+						</thead>
+						<tbody class="divide-y divide-border">
+							<tr v-for="round in season.schedule" :key="round.id">
+								<th scope="row" class="p-2 text-left">
+									<span class="block truncate font-semibold" :title="round.name">{{ round.name || labels.round(round.round) }}</span>
+									<span class="block font-normal text-muted-foreground"><NuxtTime v-if="round.eventDate" :datetime="round.eventDate" :locale="locale" day="numeric" month="short" year="numeric" /><template v-else>{{ labels.round(round.round) }}</template></span>
+								</th>
+								<td class="p-2 text-right tabular-nums">{{ round.position == null ? labels.emptyValue : `#${number.format(round.position)}` }}</td>
+								<td class="p-2 text-right tabular-nums" :class="{ 'font-bold': round.counted, 'text-muted-foreground': !round.counted }" :title="round.points != null && !round.counted ? labels.excluded(season.bestOf) : undefined">{{ round.points == null ? labels.emptyValue : number.format(round.points) }}</td>
+							</tr>
+						</tbody>
+					</table>
+					<p class="border-t border-border p-2 text-xs text-muted-foreground">{{ labels.bestOf(season.bestOf) }}</p>
 				</div>
 				<div v-else class="rounded-xl border border-dashed border-border p-5 text-center text-sm text-muted-foreground">
 					{{ labels.noResults }}
@@ -89,6 +85,7 @@
 
 <script setup lang="ts">
 import type { UserSuperLeagueSummary } from '~/types/app'
+import { DETAIL_TABLE_WIDTHS } from '~/utils/recordHistoryColumns'
 
 defineProps<{
 	id: string
@@ -100,7 +97,6 @@ defineProps<{
 	error?: string | null
 	labels: {
 		title: string
-		description: string
 		season: string
 		viewStandings: string
 		position: string
@@ -119,7 +115,7 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{ 'update:selectedSeasonId': [value: number] }>()
-const { locale } = useAppI18n()
+const { locale, t } = useAppI18n()
 const number = computed(() => new Intl.NumberFormat(locale.value))
 
 function selectSeason(value: unknown) {

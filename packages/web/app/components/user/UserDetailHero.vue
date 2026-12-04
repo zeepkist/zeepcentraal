@@ -1,57 +1,64 @@
 <template>
-	<section class="overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/10 p-5 shadow-lg shadow-primary/5 sm:p-7 lg:p-9">
-		<div class="grid gap-7 lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)] lg:items-center">
-			<div class="min-w-0">
-				<p class="text-sm font-bold uppercase tracking-[0.18em] text-primary">{{ labels.eyebrow }}</p>
-				<h1
-					class="mt-3 truncate text-4xl font-black tracking-tight text-highlighted md:text-6xl"
-					:style="transition.targetStyle('user', user.steamId, 'title')"
-					data-shared-transition-target="title"
-				>
-					{{ user.steamName ?? user.steamId }} <SupporterBadge :supporter="supporter" />
-				</h1>
-				<div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-					<span class="inline-flex items-center gap-2"><TablerIcon name="calendar" class="size-4" />{{ labels.joined }} <NuxtTime :datetime="user.dateCreated" relative /></span>
+	<section class="space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-7">
+		<div class="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(17rem,1fr)] lg:items-center">
+			<div class="min-w-0 space-y-4">
+				<div>
+					<ShowcaseTitle
+						:title="user.steamName ?? user.steamId"
+						class="leading-tight"
+						:style="transition.targetStyle('user', user.steamId, 'title')"
+						data-shared-transition-target="title"
+					>
+						<SupporterBadge :supporter="supporter" class="ml-1" />
+					</ShowcaseTitle>
+					<p class="mt-2 text-sm text-muted-foreground">{{ labels.joined }} <NuxtTime :datetime="user.dateCreated" day="numeric" month="short" year="numeric" /></p>
 				</div>
-				<div class="mt-6 flex flex-wrap gap-3">
+				<div class="flex flex-wrap gap-2">
 					<UButton v-if="profileUrl" :to="profileUrl" target="_blank" rel="noopener" color="primary" icon="i-tabler-brand-steam" trailing-icon="i-tabler-external-link">{{ labels.steamProfile }}</UButton>
 					<UButton v-if="workshopUrl" :to="workshopUrl" target="_blank" rel="noopener" color="neutral" variant="soft" icon="i-tabler-tools" trailing-icon="i-tabler-external-link">{{ labels.steamWorkshop }}</UButton>
 				</div>
 			</div>
-			<div class="grid grid-cols-2 gap-3">
-				<div class="col-span-2 rounded-2xl border border-primary/25 bg-primary/10 p-5">
-					<p class="text-xs font-bold uppercase tracking-wider text-primary">{{ labels.globalRank }}</p>
-					<p
-						class="mt-2 text-5xl font-black tabular-nums text-highlighted"
+			<dl class="grid grid-cols-2 gap-3">
+				<div class="col-span-2 rounded-xl border border-primary/30 bg-primary/10 p-4">
+					<dt class="text-xs font-semibold text-primary">{{ labels.globalRank }}</dt>
+					<dd
+						class="mt-1 text-4xl font-black tabular-nums"
 						:style="transition.targetStyle('user', user.steamId, 'metric')"
 						data-shared-transition-target="metric"
 					>
 						{{ rank }}
-					</p>
+					</dd>
 				</div>
-				<div class="rounded-xl border border-border/70 bg-default/65 p-4">
-					<p class="text-xs text-muted-foreground">{{ labels.rankedPoints }}</p>
-					<p class="mt-1 text-2xl font-black tabular-nums text-highlighted">{{ format(user.rankedPoints) }}</p>
+				<div>
+					<dt class="text-xs font-semibold text-muted-foreground">{{ labels.rankedPoints }}</dt>
+					<dd class="mt-1 text-xl font-black tabular-nums">{{ format(user.rankedPoints) }}</dd>
 				</div>
-				<div class="rounded-xl border border-border/70 bg-default/65 p-4">
-					<p class="text-xs text-muted-foreground">{{ labels.totalPoints }}</p>
-					<p class="mt-1 text-2xl font-black tabular-nums text-highlighted">{{ format(user.totalPoints) }}</p>
+				<div>
+					<dt class="text-xs font-semibold text-muted-foreground">{{ labels.totalPoints }}</dt>
+					<dd class="mt-1 text-xl font-black tabular-nums">{{ format(user.totalPoints) }}</dd>
 				</div>
-			</div>
+			</dl>
 		</div>
+		<dl class="grid grid-cols-2 gap-3 border-t border-border pt-4 sm:grid-cols-4">
+			<div v-for="metric in metrics" :key="metric.key" class="min-w-0">
+				<dt class="text-xs font-semibold text-muted-foreground">{{ metric.label }}</dt>
+				<dd class="mt-1 text-xl font-black tabular-nums"><NuxtLink v-if="metric.to" :to="metric.to" class="hover:text-primary">{{ metric.value }}</NuxtLink><template v-else>{{ metric.value }}</template></dd>
+			</div>
+		</dl>
 	</section>
 </template>
 
 <script setup lang="ts">
-import type { UserProfileSummary } from '~/types/app'
+import type { StatisticMetric, UserProfileSummary } from '~/types/app'
 import type { SupporterStatus } from '~/utils/supporters'
 
 const props = defineProps<{
 	user: UserProfileSummary
+	metrics: StatisticMetric[]
 	supporter?: SupporterStatus
 	profileUrl?: string
 	workshopUrl?: string
-	labels: { eyebrow: string; joined: string; globalRank: string; rankedPoints: string; totalPoints: string; unranked: string; steamProfile: string; steamWorkshop: string }
+	labels: { joined: string; globalRank: string; rankedPoints: string; totalPoints: string; unranked: string; steamProfile: string; steamWorkshop: string }
 }>()
 const { locale } = useAppI18n()
 const transition = useSharedViewTransition()

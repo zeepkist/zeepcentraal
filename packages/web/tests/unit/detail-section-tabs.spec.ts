@@ -6,6 +6,14 @@ const component = readFileSync(
 	'utf8',
 )
 const model = readFileSync(new URL('../../app/types/detailTabs.ts', import.meta.url), 'utf8')
+const navigation = readFileSync(
+	new URL('../../app/components/common/SectionNavigation.vue', import.meta.url),
+	'utf8',
+)
+const tournament = readFileSync(
+	new URL('../../app/components/tournament/TournamentFormatNavigation.vue', import.meta.url),
+	'utf8',
+)
 
 describe('detail section tabs', () => {
 	it('delegates keyboard and ARIA tab behavior to controlled NuxtUI tabs', () => {
@@ -27,11 +35,13 @@ describe('detail section tabs', () => {
 		expect(component).not.toMatch(/\$fetch|useFetch|useAsyncData|useQuery|useSubscription/)
 	})
 
-	it('matches record-analysis pill styling and accepts data-fed labels', () => {
-		expect(component).toContain('variant="pill"')
+	it('shares tournament spacing and underline styling with detail tabs', () => {
+		expect(component).toContain('<SectionNavigation')
+		expect(tournament).toContain('<SectionNavigation')
+		expect(navigation).toContain('border-b-2 border-transparent')
+		expect(navigation).toContain('aria-[current=page]:border-primary')
+		expect(component).toContain('data-[state=active]:border-primary')
 		expect(component).toContain('useScrollableTabs(tabsRoot, activeTab, tabItems)')
-		expect(component).toContain('rounded-xl border border-border bg-card/60')
-		expect(component).toContain("content: 'pt-6 outline-none'")
 		expect(model).toContain('value: T')
 		expect(model).toContain('label: string')
 	})

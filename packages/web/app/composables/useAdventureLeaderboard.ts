@@ -53,6 +53,7 @@ export function useAdventureLeaderboard(
 		},
 	)
 	const scope = computed(() => {
+		if (import.meta.server) return result.data.value?.adventureLeaderboard
 		if (lastLive.value?.key === operationKey.value) return live.data.value?.adventureLeaderboard
 		if (JSON.stringify(result.operation.value?.variables) === operationKey.value)
 			return result.data.value?.adventureLeaderboard

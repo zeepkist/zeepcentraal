@@ -21,7 +21,7 @@ describe('private level metadata presentation', () => {
 	it('filters every public level discovery surface', () => {
 		const visibilityFilter = 'publiclyVisible: { equalTo: true }'
 		const expectedFilterCounts = {
-			adventure: 0,
+			adventure: 1,
 			dashboard: 2,
 			dashboardViewer: 1,
 			homeStats: 0,

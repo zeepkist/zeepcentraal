@@ -183,6 +183,17 @@ test('totd event, metadata, and playlist use daily routes', async ({ page, reque
 	const detail = await page.goto('/totd/2026-11-11')
 	await waitForHydration(page)
 	expect(detail?.status()).toBe(200)
+	const formats = page.getByRole('navigation', { name: 'Tournament type' })
+	await expect(formats.getByRole('link')).toHaveText(['Day', 'Week', 'Month'])
+	await expect(formats.getByRole('link', { name: 'Day' })).toHaveAttribute('aria-current', 'page')
+	await expect(formats.getByRole('link', { name: 'Week' })).toHaveAttribute(
+		'href',
+		'/totw/archive',
+	)
+	await expect(formats.getByRole('link', { name: 'Month' })).toHaveAttribute(
+		'href',
+		'/totm/archive',
+	)
 	const preview = page.locator('script[id="discord:component-embed"]')
 	await expect(preview).toHaveCount(1)
 	await expect.poll(() => preview.textContent()).toContain('/totd/overall')

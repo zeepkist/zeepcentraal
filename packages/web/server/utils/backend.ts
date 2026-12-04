@@ -117,11 +117,13 @@ export async function fetchAuthenticatedBackend<T>(
 		method: 'GET' | 'POST' | 'DELETE'
 		body?: Record<string, unknown>
 		query?: Record<string, string>
+		cookieHeader?: string
 	},
 ) {
-	let cookie = getRequestHeader(event, 'cookie')
+	const { cookieHeader, ...request } = options
+	let cookie = cookieHeader ?? getRequestHeader(event, 'cookie')
 	let response = await tracedWebFetchRaw(new URL(path, getBackendBaseUrl()).toString(), {
-		...options,
+		...request,
 		headers: {
 			...(cookie ? { cookie } : {}),
 			...(getRequestHeader(event, 'origin')
@@ -136,7 +138,7 @@ export async function fetchAuthenticatedBackend<T>(
 		const refreshed = await refreshWebAuth(event)
 		cookie = mergeRequestCookies(cookie, refreshed.cookies)
 		response = await tracedWebFetchRaw(new URL(path, getBackendBaseUrl()).toString(), {
-			...options,
+			...request,
 			headers: {
 				...(cookie ? { cookie } : {}),
 				...(getRequestHeader(event, 'origin')

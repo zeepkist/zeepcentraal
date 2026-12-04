@@ -81,10 +81,12 @@ export type LevelSummary = {
 	adventure: boolean
 	dateCreated: string
 	points?: number | null
+	publishedAt?: string | null
 	rating?: number | null
 	voteCount?: number
 	recordCount?: number
 	personalBestCount?: number
+	worldRecordId?: number | null
 	worldRecordTime?: number | null
 	worldRecordMedal?: number | null
 	worldRecordAuthorName?: string | null
@@ -130,13 +132,18 @@ export type PlaylistImportReport = {
 	unresolvedLegacyUids: string[]
 }
 
-export type LevelWorldRecordSummary = {
+export type LevelWorldRecordDisplay = {
 	medal?: number | null
-	recordId: number
+	recordId?: number
 	time: number
-	dateCreated: string
+	dateCreated?: string
 	userName?: string | null
 	userSteamId?: string | null
+}
+
+export type LevelWorldRecordSummary = LevelWorldRecordDisplay & {
+	recordId: number
+	dateCreated: string
 }
 
 export type LevelScoreInsights = {
@@ -244,6 +251,12 @@ export type UserSuperLeagueSummary = {
 	position: number | null
 	points: number | null
 	rounds: UserSuperLeagueRoundResult[]
+	schedule: Array<
+		Omit<UserSuperLeagueRoundResult, 'position' | 'points'> & {
+			position: number | null
+			points: number | null
+		}
+	>
 }
 
 export type UserAchievementPreviewItem = {

@@ -34,6 +34,7 @@ function mapLevel(level: Zc_AdventureLevelCardFragment): LevelSummary {
 		recordCount: level.records.totalCount,
 		personalBestCount: level.personalBestGlobals.totalCount,
 		voteCount: level.votes.totalCount,
+		worldRecordId: level.worldRecordGlobal?.record?.id,
 		worldRecordTime: level.worldRecordGlobal?.record?.time,
 		worldRecordMedal: level.worldRecordGlobal?.record?.medal,
 		worldRecordAuthorName: level.worldRecordGlobal?.user?.steamName,
@@ -64,7 +65,7 @@ export function useAdventure(
 	})
 	const countsQuery = useQuery({
 		query: Zc_AdventureSeriesCountsDocument,
-		variables: {},
+		variables: { coverNames: ADVENTURE_SERIES.map(({ prefix }) => `${prefix}01`) },
 		requestPolicy: 'cache-first',
 	})
 	const seriesQuery = useQuery({
@@ -110,6 +111,16 @@ export function useAdventure(
 	const tabs = computed(() =>
 		ADVENTURE_SERIES.map((series) => ({ ...series, count: seriesCounts.value[series.slug] })),
 	)
+	const covers = computed(() => {
+		const images = countsQuery.data.value?.covers?.nodes ?? []
+		return new Map(
+			ADVENTURE_SERIES.map(({ slug, prefix }) => [
+				slug,
+				images.find((image) => image.imageUrl && image.name.toUpperCase() === `${prefix}01`)
+					?.imageUrl,
+			]),
+		)
+	})
 	const levels = computed(() => {
 		const series = selectedSeries.value
 		return series ? (cache.get(series.slug) ?? []) : []
@@ -141,6 +152,7 @@ export function useAdventure(
 
 	return {
 		countsQuery,
+		covers,
 		levels,
 		prefetch,
 		selectedError,

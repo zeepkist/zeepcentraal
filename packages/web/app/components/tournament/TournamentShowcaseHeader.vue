@@ -3,21 +3,10 @@ defineProps<{ imageUrl?: string | null; imageAlt?: string }>()
 </script>
 
 <template>
-	<section class="overflow-hidden rounded-2xl border border-border bg-card">
-		<div class="grid lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-			<div class="relative aspect-[2.05] overflow-hidden bg-muted lg:aspect-auto lg:min-h-80">
-				<slot name="media">
-					<NuxtImg v-if="imageUrl" :src="imageUrl" :alt="imageAlt ?? ''" format="avif" width="1600" height="900" sizes="100vw lg:60vw" class="absolute inset-0 size-full object-cover" />
-					<div v-else class="absolute inset-0 grid place-items-center" aria-hidden="true">
-						<TablerIcon name="photo-off" class="size-12 text-muted-foreground" />
-					</div>
-				</slot>
-			</div>
-			<div class="flex min-w-0 flex-col justify-center gap-5 p-5 sm:p-7 lg:p-8">
-				<div class="min-w-0"><slot /></div>
-				<dl v-if="$slots.facts" class="grid grid-cols-2 gap-4 border-y border-border py-3"><slot name="facts" /></dl>
-				<div v-if="$slots.actions"><slot name="actions" /></div>
-			</div>
-		</div>
-	</section>
+	<ShowcaseHeader :image-url="imageUrl" :image-alt="imageAlt">
+		<template v-if="$slots.media" #media><slot name="media" /></template>
+		<slot />
+		<template v-if="$slots.facts" #facts><slot name="facts" /></template>
+		<template v-if="$slots.actions" #actions><slot name="actions" /></template>
+	</ShowcaseHeader>
 </template>

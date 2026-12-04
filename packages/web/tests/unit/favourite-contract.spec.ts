@@ -28,7 +28,7 @@ describe('favourite level integration', () => {
 		expect(button).toContain('text-pink-500')
 		expect(button).toContain(':aria-label="accessibleLabel"')
 		expect(button).toContain(':disabled="pending"')
-		expect(card).toContain('class="mt-4 flex items-center gap-2"')
+		expect(card.match(/<FavouriteLevelButton/g)).toHaveLength(1)
 		expect(card).toContain('class="min-w-0 flex-1"')
 		expect(card.indexOf('<PlaylistAddButton')).toBeLessThan(
 			card.indexOf('<FavouriteLevelButton'),
@@ -96,7 +96,7 @@ describe('favourite level integration', () => {
 		expect(addRoute).toContain("'/favourite/add'")
 		expect(removeRoute).toContain("'/favourite/remove'")
 		expect(backend).toContain('body?: Record<string, unknown>')
-		expect(backend.match(/\.\.\.options/g)).toHaveLength(2)
+		expect(backend.match(/\.\.\.request,/g)).toHaveLength(2)
 	})
 
 	it('adds deferred newest-first paginated profile favourites after Workshop Items', () => {

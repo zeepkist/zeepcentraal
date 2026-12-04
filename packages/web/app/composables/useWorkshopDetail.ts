@@ -26,14 +26,15 @@ export function useWorkshopDetail(workshopId: Ref<string>, viewerId: Ref<number 
 			viewerId: viewerId.value ?? 0,
 			includeViewer: viewerId.value !== undefined,
 		})),
-		pause: computed(() => !workshop.value),
+		pause: computed(() => import.meta.server || !workshop.value),
 	})
 	const levels = computed(() => (result.data.value?.levels?.nodes ?? []).map(mapLevelSummary))
 	const page = computed(() => mapWorkshopPage(result.data.value?.levels?.pageInfo))
-	onServerPrefetch(async () => {
+	async function prefetch() {
 		if (!validId.value) return
-		await detail
-		if (workshop.value) await result
-	})
-	return { detail, workshop, result, levels, page, pagination, validId }
+		const { data } = await detail
+		if (String(data.value?.workshopItem?.workshopId) !== workshopId.value) return
+		await result.executeQuery()
+	}
+	return { detail, workshop, result, levels, page, pagination, validId, prefetch }
 }

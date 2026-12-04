@@ -1,17 +1,14 @@
 <template>
-	<PageContainer class="space-y-8 py-2">
-		<PageHeader
-			:eyebrow="t('pages.adventure.eyebrow')"
-			:title="t('pages.adventure.title')"
-			:description="t('pages.adventure.description')"
-		/>
-		<AdventureSeriesTabs
-			:series="seriesTabs"
-			:active-slug="seriesSlug"
-			:label="t('adventure.tabsLabel')"
-			:global-label="t('adventure.leaderboard.global')"
-			:unavailable-label="t('levels.card.unavailable')"
-		/>
+	<PageContainer class="space-y-6 py-2">
+		<header class="space-y-3">
+			<p class="text-3xl font-bold md:text-4xl">{{ t('adventure.title') }}</p>
+			<AdventureSeriesTabs
+				:series="ADVENTURE_SERIES"
+				:active-slug="seriesSlug"
+				:label="t('adventure.tabsLabel')"
+				:global-label="t('adventure.leaderboard.global')"
+			/>
+		</header>
 		<UAlert
 			v-if="adventure.countsQuery.error.value"
 			color="error"
@@ -24,6 +21,8 @@
 </template>
 
 <script setup lang="ts">
+import { ADVENTURE_SERIES } from '~/utils/adventureSeries'
+
 usePageSeo('adventure')
 
 const route = useRoute()
@@ -35,12 +34,6 @@ const seriesSlug = computed(() =>
 		: undefined,
 )
 const adventure = useAdventure(seriesSlug, computed(() => session.user?.id))
-const seriesTabs = computed(() =>
-	adventure.tabs.value.map((series) => ({
-		...series,
-		label: t('adventure.series', { series: series.key }),
-	})),
-)
 provideAdventureContext(adventure)
 
 await adventure.prefetch()

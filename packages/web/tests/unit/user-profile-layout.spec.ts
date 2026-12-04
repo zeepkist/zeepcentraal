@@ -15,40 +15,23 @@ const translations = JSON.parse(
 )
 
 describe('user profile layout', () => {
-	it('places career content and sidebar in requested desktop columns', () => {
-		expect(page).toContain('<DetailSectionTabs')
+	it('keeps the Hybrid sidebar outside the career tab', () => {
+		expect(page).toContain('<DetailColumns content-first>')
 		expect(page).toContain('v-model="activeTab"')
-		expect(page).toContain(':items="profileTabs"')
-		expect(page).toContain(':label="t(\'users.profile.tabs.label\')"')
 		expect(page).toContain("const activeTab = ref<UserProfileTab>('career')")
-
-		expect(page).toContain(
-			'class="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] lg:items-start"',
+		const sidebar = page.slice(
+			page.indexOf('<template #sidebar>'),
+			page.indexOf('<DetailSectionTabs'),
 		)
-		expect(page).toContain('class="min-w-0 space-y-8 lg:space-y-10"')
-		expect(page).toContain('<aside class="min-w-0 space-y-8 lg:space-y-10">')
-
-		const careerStart = page.indexOf('<template #career>')
-		const recordsStart = page.indexOf('<template #records>')
-		const leftIds = ['profile-history', 'profile-telemetry']
-		const leftPositions = leftIds.map((id) => page.indexOf(`id="${id}"`))
-		expect(leftPositions.every((position) => position > careerStart)).toBe(true)
-		expect(leftPositions).toEqual([...leftPositions].sort((left, right) => left - right))
-
-		const sidebarIds = [
-			'profile-summary',
-			'profile-super-league',
-			'profile-totd',
-			'profile-totw',
-			'profile-totm',
-			'profile-achievements',
-			'profile-cosmetics',
+		const blocks = [
+			'<RatingDistribution',
+			'<UserMedalDistribution',
+			'id="profile-tournaments"',
+			'<LazyUserSuperLeaguePanel',
 		]
-		const sidebarPositions = sidebarIds.map((id) => page.indexOf(`id="${id}"`))
-		expect(sidebarPositions.every((position) => position > careerStart)).toBe(true)
-		expect(sidebarPositions.every((position) => position < recordsStart)).toBe(true)
-		expect(sidebarPositions).toEqual([...sidebarPositions].sort((left, right) => left - right))
-		expect(Math.max(...leftPositions)).toBeLessThan(Math.min(...sidebarPositions))
+		const positions = blocks.map((block) => sidebar.indexOf(block))
+		expect(positions.every((position) => position >= 0)).toBe(true)
+		expect(positions).toEqual([...positions].sort((left, right) => left - right))
 	})
 
 	it('groups full-width records and workshop collections into force-mounted tabs', () => {

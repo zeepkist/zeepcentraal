@@ -15,9 +15,7 @@ const podiumMedals: Partial<Record<number, MedalTier>> = {
 </script>
 
 <template>
-	<section class="space-y-3">
-		<h2 class="text-xl font-black text-highlighted">{{ t('tournaments.podium') }}</h2>
-		<div class="grid gap-2 sm:grid-cols-3 sm:gap-3">
+	<StandingsPodium :title="t('tournaments.podium')">
 			<NuxtLink
 				v-for="entry in standings" :key="entry.userId" :to="`/record/${entry.recordId}`"
 				class="flex min-w-0 items-center gap-3 rounded-xl border bg-card px-3.5 py-3 hover:border-primary"
@@ -38,6 +36,5 @@ const podiumMedals: Partial<Record<number, MedalTier>> = {
 					{{ t('tournaments.pointsValue', { points: number.format(entry.points) }) }}
 				</span>
 			</NuxtLink>
-		</div>
-	</section>
+	</StandingsPodium>
 </template>

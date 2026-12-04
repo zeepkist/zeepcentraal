@@ -42,6 +42,7 @@ fragment ZC_LevelExplorerCard on Level {
 	}
 	worldRecordGlobal {
 		record {
+			id
 			time
 			medal
 		}

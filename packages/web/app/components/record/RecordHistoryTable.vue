@@ -16,8 +16,7 @@
 					<th
 						v-for="column in columns"
 						:key="column"
-						class="px-4 py-3"
-						:class="column === 'date' ? 'text-right' : ''"
+						:class="[compact ? (compactHeaderPadding[column] ?? 'px-2 py-3') : 'px-4 py-3', column === 'date' && 'text-right']"
 						scope="col"
 					>
 						<RecordPointsHeader
@@ -30,6 +29,7 @@
 							:label="labels.rankedPoints"
 							:help="labels.rankedPointsHelp"
 						/>
+						<span v-else-if="compact && column === 'medal'" class="sr-only">{{ columnLabel(column) }}</span>
 						<template v-else>{{ columnLabel(column) }}</template>
 					</th>
 				</tr>
@@ -41,6 +41,7 @@
 					:viewer="viewerUserId === record.userId"
 					:pinned="record.pinned"
 					:highlighted="highlightedRecordIds?.has(record.id)"
+					:compact="compact"
 					interactive
 				>
 					<template v-for="column in columns" :key="column">
@@ -73,7 +74,7 @@
 							<DataTableCellLink
 								:to="recordPath(record)"
 								:aria-label="recordAriaLabel(record)"
-								class="px-4 py-3"
+								:class="compact ? ['truncate', compactRankPadding] : 'px-4 py-3'"
 							>
 								<span v-if="record.levelPosition != null">
 									#{{ number.format(record.levelPosition) }}
@@ -86,7 +87,7 @@
 								:to="recordPath(record)"
 								:aria-label="recordAriaLabel(record)"
 								focusable
-								class="px-4 py-3"
+								:class="compact ? 'whitespace-nowrap py-3 pl-1 pr-2' : 'px-4 py-3'"
 								@click.capture="beginTransition($event, record)"
 							>
 								<span
@@ -97,14 +98,14 @@
 								</span>
 							</DataTableCellLink>
 						</td>
-						<td v-else-if="column === 'medal'" class="px-4 py-3">
-							<MedalBadge :tier="record.medal" />
+						<td v-else-if="column === 'medal'" :class="compact ? 'p-0' : 'px-4 py-3'">
+							<MedalBadge :tier="record.medal" :compact="compact" />
 						</td>
 						<td v-else-if="column === 'delta'" class="p-0 tabular-nums text-muted">
 							<DataTableCellLink
 								:to="recordPath(record)"
 								:aria-label="recordAriaLabel(record)"
-								class="px-4 py-3"
+								:class="compact ? 'truncate px-2 py-3' : 'px-4 py-3'"
 							>
 								{{
 									fastestTime === undefined
@@ -117,7 +118,7 @@
 							<DataTableCellLink
 								:to="recordPath(record)"
 								:aria-label="recordAriaLabel(record)"
-								class="px-4 py-3"
+								:class="compact ? 'truncate px-1 py-3' : 'px-4 py-3'"
 							>
 								<RecordStatusBadge
 									:status="visibleStatus(record)"
@@ -130,7 +131,8 @@
 							<DataTableCellLink :to="recordPath(record)" :aria-label="recordAriaLabel(record)">
 								<RecordPointValue
 									:points="record.levelDecayedPoints"
-									:decay-multiplier="record.levelDecayMultiplier"
+									:compact="compact"
+									:decay-multiplier="compact ? recordPointsRatio(record.levelDecayedPoints, record.levelPoints) : record.levelDecayMultiplier"
 									:not-ranked-label="labels.notRanked"
 									:decay-label="labels.decayPercentage"
 								/>
@@ -140,7 +142,8 @@
 							<DataTableCellLink :to="recordPath(record)" :aria-label="recordAriaLabel(record)">
 								<RecordPointValue
 									:points="record.playerDecayedPoints"
-									:decay-multiplier="record.globalDecayMultiplier"
+									:compact="compact"
+									:decay-multiplier="compact ? recordPointsRatio(record.playerDecayedPoints, record.levelDecayedPoints) : record.globalDecayMultiplier"
 									:not-ranked-label="labels.notRanked"
 									:decay-label="labels.decayPercentage"
 								/>
@@ -150,7 +153,7 @@
 							<DataTableCellLink
 								:to="recordPath(record)"
 								:aria-label="recordAriaLabel(record)"
-								class="px-4 py-3"
+								:class="compact ? 'whitespace-nowrap px-2 py-3' : 'px-4 py-3'"
 							>
 								<RecordDate :datetime="record.dateCreated" />
 							</DataTableCellLink>
@@ -165,8 +168,10 @@
 <script setup lang="ts">
 import type { RecordHistoryRow } from '~/types/app'
 import {
+	DETAIL_TABLE_WIDTHS,
 	getRecordHistoryColumns,
 	type RecordHistoryColumn,
+	recordPointsRatio,
 } from '~/utils/recordHistoryColumns'
 import type { SupporterMap } from '~/utils/supporters'
 import { formatTournamentDelta } from '~/utils/tournament'
@@ -182,6 +187,7 @@ const props = withDefaults(
 		showPlayer?: boolean
 		rankFirst?: boolean
 		showDelta?: boolean
+		compact?: boolean
 		fastestTime?: number
 		viewerUserId?: number
 		statusMode?: 'none' | 'world-record-only' | 'all'
@@ -218,6 +224,11 @@ const props = withDefaults(
 const { locale, t } = useAppI18n()
 const transition = useSharedViewTransition()
 const number = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }))
+const compactRankPadding = 'py-3 pl-4 pr-1'
+const compactHeaderPadding: Partial<Record<RecordHistoryColumn, string>> = {
+	medal: 'relative p-0',
+	rank: compactRankPadding,
+}
 const showStatus = computed(() => props.statusMode !== 'none')
 const showDeltaColumn = computed(
 	() => props.showDelta && props.fastestTime !== undefined,
@@ -232,6 +243,7 @@ const columns = computed(() =>
 	}),
 )
 const tableMinWidth = computed(() => {
+	if (props.compact) return showDeltaColumn.value ? 'min-w-[47rem]' : 'min-w-[42rem]'
 	if (props.showLevel && props.showPlayer) {
 		if (showStatus.value) return showDeltaColumn.value ? 'min-w-[75rem]' : 'min-w-[68rem]'
 		return showDeltaColumn.value ? 'min-w-[71rem]' : 'min-w-[64rem]'
@@ -241,6 +253,8 @@ const tableMinWidth = computed(() => {
 })
 
 function columnWidth(column: RecordHistoryColumn) {
+	if (props.compact && column === 'rank') return 'w-16 sm:w-[4.5rem]'
+	if (props.compact && column !== 'level' && column !== 'player') return DETAIL_TABLE_WIDTHS[column]
 	if (column === 'medal') return 'w-[5rem]'
 	if (column === 'player' && props.showLevel) return 'w-[11rem]'
 	if (column === 'rank') return 'w-[5rem]'

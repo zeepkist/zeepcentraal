@@ -415,7 +415,7 @@ test('collapsed sidebar remains stable through hydration', async ({ context, pag
 for (const [path, heading] of [
 	['/levels', 'Levels'],
 	['/users', 'Global Player Leaderboard'],
-	['/adventure/a', 'Adventure leaderboards'],
+	['/adventure/a', 'Series A'],
 	['/wiki', 'Zeepkist Wiki'],
 	['/developer', 'Developer Portal'],
 	['/developer/graphql', 'ZeepCentraal GraphQL API'],

@@ -4,7 +4,6 @@ import type { CursorPage, LevelSummary } from '~/types/app'
 defineProps<{
 	id: string
 	title: string
-	description: string
 	levels: LevelSummary[]
 	pending: boolean
 	paginationPending: boolean
@@ -40,7 +39,7 @@ defineEmits<{ first: []; previous: []; next: []; last: [] }>()
 
 <template>
 	<section :aria-labelledby="id">
-		<SectionHeader :id="id" :title="title" :description="description" />
+		<SectionHeader :id="id" :title="title" />
 		<DataState
 			:pending="pending"
 			:error="error"
@@ -53,6 +52,7 @@ defineEmits<{ first: []; previous: []; next: []; last: [] }>()
 				<LevelGridSkeleton :columns="3" />
 			</template>
 			<LevelGrid
+				showcase
 				:levels="levels"
 				:adventure-label="labels.adventure"
 				:points-label="labels.points"

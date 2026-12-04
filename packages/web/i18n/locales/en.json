@@ -39,6 +39,7 @@
 		"rankedPoints": "Ranked points",
 		"user": "Player",
 		"level": "Level",
+		"oneLevel": "1 level",
 		"levels": "Levels",
 		"time": "Time",
 		"delta": "Gap",
@@ -384,8 +385,7 @@
 		"features": {
 			"activeDescription": "Race the current daily, weekly and monthly tournament levels and submit your best time to appear on the live leaderboard.",
 			"activeTitle": "Active Time Attack Tournaments",
-			"levelDescription": "Explore this level’s Track of the Day, Track of the Week and Track of the Month appearances.",
-			"levelTitle": "Tournament appearances"
+			"levelTitle": "Tournament Appearances"
 		},
 		"ghosts": {
 			"description": "View ghost replays of tournament entries and compare racing lines.",
@@ -1304,7 +1304,9 @@
 			"notFound": "Player not found",
 			"eyebrow": "Player profile",
 			"joined": "Joined",
-			"globalRank": "Global rank",
+			"globalRank": "Global Rank",
+			"rankedPoints": "Ranked Points",
+			"totalPoints": "Total Points",
 			"unranked": "Unranked",
 			"steamProfile": "Steam profile",
 			"steamWorkshop": "Steam Workshop",
@@ -1316,31 +1318,24 @@
 				"workshopLevels": "Workshop Levels",
 				"favouriteLevels": "Favourite Levels"
 			},
-			"summary": {
-				"title": "Career Summary",
-				"description": "Lifetime racing stats."
-			},
 			"superLeague": {
 				"title": "Super League",
-				"description": "Season standing and round results.",
 				"season": "Super League season",
 				"viewStandings": "View season standings",
 				"position": "Season position",
 				"points": "Season points",
 				"roundsEntered": "Rounds entered",
-				"roundResults": "Round results",
+				"roundResults": "Round Results",
+				"roundLabel": "Round",
 				"bestOf": "Best {count} rounds count",
 				"excluded": "Excluded from season points under best {count} scoring",
 				"noSeasons": "No Super League seasons found",
 				"noResults": "This player did not enter this season."
 			},
 			"trackTournaments": {
-				"dailyDescription": "Daily tournament standings and results.",
-				"weeklyDescription": "Weekly tournament standings and results.",
-				"monthlyDescription": "Monthly tournament standings and results.",
+				"title": "Time Attack Tournaments",
 				"noResults": "This player has not entered any tournaments yet.",
-				"provisional": "Provisional",
-				"pagination": "{tournament} result pages"
+				"pagination": "Tournament result pages"
 			},
 			"achievements": {
 				"title": "Achievements",
@@ -1375,15 +1370,10 @@
 				}
 			},
 			"votingDistribution": {
-				"title": "Voting distribution",
-				"description": "How this player rates levels.",
-				"ariaLabel": "Player vote distribution",
-				"empty": "This player has not voted on any levels yet.",
-				"total": "{count} votes"
+				"title": "Level Ratings"
 			},
 			"telemetry": {
 				"title": "Driving Telemetry",
-				"description": "Ghost replay driving statistics from verified GTR submissions.",
 				"telemetryDescription": "Surface, movement and input breakdowns require GTR 1.2.0 or newer.",
 				"period": "Period",
 				"allTime": "All-time",
@@ -1404,7 +1394,6 @@
 			},
 			"history": {
 				"title": "Career Progression",
-				"description": "Track performance over the past year.",
 				"rankedPoints": "Ranked points",
 				"rankedPointsDescription": "Points contributing toward global rank.",
 				"totalPoints": "Total points",
@@ -1418,15 +1407,12 @@
 			},
 			"levels": {
 				"recentTitle": "Recent Levels",
-				"recentDescription": "Newest level creations on the Steam Workshop.",
-				"popularTitle": "Popular Levels",
-				"popularDescription": "Most-played levels this year.",
+				"popularTitle": "Popular Levels This Year",
 				"viewAll": "View all levels",
 				"empty": "No published levels found"
 			},
 			"favourites": {
 				"title": "Favourite Levels",
-				"description": "Levels this player has favourited.",
 				"empty": "No favourite levels found"
 			},
 			"medalFilter": {
@@ -1435,30 +1421,46 @@
 				"none": "No Medal"
 			},
 			"worldRecords": {
-				"title": "World Records",
-				"description": "Every level where this player holds the fastest submitted time."
+				"title": "World Records"
 			},
 			"personalBests": {
-				"title": "Personal Bests",
-				"description": "Best time on every level."
+				"title": "Personal Bests"
 			},
 			"recent": {
-				"title": "Recent Records",
-				"description": "Latest submitted record times."
+				"title": "Recent Records"
 			}
 		}
 	},
+	"ratings": {
+		"playerRatings": "Player Ratings",
+		"personalBestRequired": "You must set a time to vote",
+		"saveError": "Could not save your rating.",
+		"veryNegative": "Very negative",
+		"negative": "Negative",
+		"neutral": "Neutral",
+		"positive": "Positive",
+		"veryPositive": "Very positive"
+	},
 	"adventure": {
+		"title": "Adventure Mode",
 		"leaderboard": {
 			"title": "Leaderboard",
-			"global": "All Adventure",
-			"rules": "More completed levels rank first, then lower combined PB time. Incomplete totals are partial.",
+			"global": "Global",
+			"globalTitle": "Global Standings",
+			"rules": "Complete more levels to rank higher. Total time breaks ties.",
 			"rank": "Rank",
 			"player": "Player",
+			"players": "Players",
+			"officialLevels": "Official levels",
+			"officialSeries": "Official series",
 			"completed": "Completed",
 			"totalTime": "Total Time",
 			"remaining": "Remaining",
-			"partial": "Partial",
+			"partial": "Partial time on completed levels",
+			"globalDescription": "Fastest combined times on all Adventure Mode levels",
+			"seriesDescription": "Fastest combined times on all {series} levels",
+			"seriesDirectory": "Adventure Series",
+			"courseIndex": "Levels",
 			"yourProgress": "Your progress",
 			"unranked": "Unranked",
 			"timeGap": "Combined gap to #{rank} {player}: {time} (levels compared: {count}).",
@@ -1473,19 +1475,18 @@
 			"sortLevels": "Sort level times",
 			"personalBest": "Personal best",
 			"worldRecord": "World Record",
+			"noWorldRecord": "No world record",
 			"wrDelta": "Δ WR",
 			"notCompleted": "Not completed",
 			"retry": "Retry",
-			"downloadSeries": "Download Series {series}",
-			"downloadAll": "Download all Adventure",
+			"downloadSeries": "Download Series {series} playlist",
+			"downloadAll": "Download all levels",
 			"downloadMissing": "Download missing levels ({count})",
 			"downloadError": "Unable to download Adventure playlist. Refresh and try again.",
-			"participants": "{count} participants",
 			"empty": "No eligible Adventure PBs yet.",
 			"liveError": "Live updates unavailable. Refresh to load current standings."
 		},
 		"series": "Series {series}",
-		"count": "{count} official Adventure Mode levels",
 		"tabsLabel": "Adventure series",
 		"countsError": "Series counts could not be loaded.",
 		"notFound": "Adventure series not found"
@@ -1601,19 +1602,17 @@
 			"notFound": "Level not found",
 			"seoDescription": "Records, medals, and statistics for {name}.",
 			"similar": {
-				"title": "Similar levels",
-				"description": "Levels with similar block composition, most similar first.",
+				"title": "Similar Levels",
 				"empty": "No similar levels found"
 			},
 			"tabs": {
 				"label": "Level detail sections",
 				"records": "Records",
 				"telemetry": "Telemetry",
-				"ghosts": "Ghosts Explorer"
+				"ghosts": "Ghost Explorer"
 			},
 			"ghostExplorer": {
-				"title": "Ghosts Explorer",
-				"description": "Load racing lines from the World Record, leading Personal Bests, individual players, or batches of up to 200 records.",
+				"title": "Ghost Explorer",
 				"quickTitle": "Quick ghosts",
 				"quickDescription": "Add the current benchmarks without replacing your selection.",
 				"worldRecord": "World Record",
@@ -1646,15 +1645,14 @@
 				"unknownPlayer": "Unknown player"
 			},
 			"medals": {
-				"title": "Medal times",
-				"description": "Author-defined and calculated competitive target times.",
+				"title": "Medal Times",
 				"author": "Author",
 				"gold": "Gold",
 				"silver": "Silver",
 				"bronze": "Bronze"
 			},
 			"worldRecord": {
-				"title": "World record",
+				"title": "World Record",
 				"set": "Set",
 				"emptyTitle": "No world record yet",
 				"emptyDescription": "Install GTR and submit the first verified run for this level."
@@ -1742,12 +1740,10 @@
 				"excluded": "Excluded from scoring"
 			},
 			"recent": {
-				"title": "Recent records",
-				"description": "Latest submitted runs on this level."
+				"title": "Recent Records"
 			},
 			"personalBests": {
-				"title": "Leaderboard",
-				"description": "Current fastest time from each player."
+				"title": "Personal Bests"
 			},
 			"hero": {
 				"published": "Published",
@@ -1764,12 +1760,11 @@
 				"action": "View more levels"
 			},
 			"pointsHistory": {
-				"title": "Level points over time",
-				"description": "How this level’s ranked value changed during the past year.",
+				"title": "Points History",
 				"series": "Level points"
 			},
 			"splitAnalysis": {
-				"title": "Checkpoint analysis",
+				"title": "Split Analysis",
 				"description": "Compare split deltas and checkpoint speeds from the five fastest current personal bests.",
 				"empty": "No compatible checkpoint telemetry is available yet.",
 				"checkpoint": "CP",
@@ -1875,7 +1870,6 @@
 		"published": "Published",
 		"updated": "Updated",
 		"fileSize": "File size",
-		"id": "Workshop ID",
 		"viewOnSteam": "View on Steam",
 		"scan": {
 			"title": "Request Workshop Scan",
@@ -1900,14 +1894,11 @@
 		},
 		"detail": {
 			"notFound": "Workshop item not found",
-			"levelsTitle": "Included levels",
-			"levelsDescription": "{count} levels in this workshop item.",
+			"levelsTitle": "Included Levels",
 			"seoDescription": "Explore {name} and its included Zeepkist levels."
 		},
 		"levelSection": {
-			"title": "Workshop items",
-			"description": "Workshop items containing this level, newest published first.",
-			"empty": "No workshop items contain this level."
+			"title": "Workshop Items"
 		}
 	},
 	"medals": {
@@ -1919,8 +1910,7 @@
 		"bronze": "Bronze",
 		"none": "No medal",
 		"column": "Medal",
-		"distribution": "Medal distribution",
-		"description": "Highest medal earned on each available level.",
+		"distribution": "Medals Unlocked",
 		"empty": "No eligible personal bests on available levels.",
 		"settlesIn": "Settles in {duration}",
 		"calculating": "Calculating",

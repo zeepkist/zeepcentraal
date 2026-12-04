@@ -1,26 +1,29 @@
 <template>
 	<section ref="tabsRoot" class="min-w-0 max-w-full" :aria-label="label">
-		<UTabs
-			v-model="activeTab"
-			:items="tabItems"
-			:aria-label="label"
-			:unmount-on-hide="false"
-			color="primary"
-			variant="pill"
-			class="min-w-0 w-full max-w-full"
-			:ui="{
-				...tabsUi,
-				list: `${tabsUi.list} rounded-xl border border-border bg-card/60 p-1.5`,
-				indicator: 'inset-y-1.5',
-				content: 'pt-6 outline-none',
-			}"
-		>
-			<template v-for="item in items" :key="item.value" #[item.value]>
-				<div v-if="visitedTabs.has(item.value)" class="space-y-8 lg:space-y-10">
-					<slot :name="item.value" />
-				</div>
-			</template>
-		</UTabs>
+		<SectionNavigation v-slot="{ listClass, itemClass }" :label="label">
+			<UTabs
+				v-model="activeTab"
+				:items="tabItems"
+				:aria-label="label"
+				:unmount-on-hide="false"
+				color="primary"
+				variant="link"
+				class="min-w-0 w-full max-w-full gap-0"
+				:ui="{
+					...tabsUi,
+					list: `${tabsUi.list} ${listClass} m-0 border-0 p-0`,
+					trigger: `${tabsUi.trigger} ${itemClass} min-h-0 rounded-none data-[state=inactive]:text-muted-foreground hover:data-[state=inactive]:not-disabled:text-highlighted data-[state=active]:border-primary data-[state=active]:text-highlighted`,
+					indicator: 'hidden',
+					content: 'pt-6 outline-none',
+				}"
+			>
+				<template v-for="item in items" :key="item.value" #[item.value]>
+					<div v-if="visitedTabs.has(item.value)" class="space-y-8 lg:space-y-10">
+						<slot :name="item.value" />
+					</div>
+				</template>
+			</UTabs>
+		</SectionNavigation>
 	</section>
 </template>
 

@@ -16,7 +16,10 @@ export function useLevelWorkshops(levelId: Ref<number | undefined>) {
 		query: Zc_WorkshopsDocument,
 		variables: computed(() => ({
 			...pagination.variables.value,
-			filter: buildWorkshopFilter({ levelId: levelId.value ?? 0 }),
+			filter: {
+				...buildWorkshopFilter({ levelId: levelId.value ?? 0 }),
+				workshopId: { greaterThan: '1' },
+			},
 			orderBy: workshopOrderBy(WORKSHOP_SORTS.latest),
 		})),
 		pause: computed(() => levelId.value === undefined || !prefetch.active.value),

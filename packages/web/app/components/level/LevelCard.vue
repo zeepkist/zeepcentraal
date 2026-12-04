@@ -1,126 +1,65 @@
 <template>
 	<article
-		class="group h-full overflow-hidden rounded-xl border border-border bg-gradient-to-br from-card to-primary/5 p-4 transition motion-hover motion-feedback hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 motion-safe:hover:-translate-y-1"
+		class="relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card hover:border-primary/50"
 	>
-		<NuxtLink
-			:to="`/level/${level.xxHash}`"
-			class="block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-			@click.capture="beginTransition"
+		<div
+			class="relative aspect-[2.15] overflow-hidden bg-muted"
+			:style="transition.sourceStyle(transitionScope, 'level', level.xxHash, 'media')"
+			data-shared-transition-source="media"
 		>
-			<div
-				class="aspect-video overflow-hidden rounded-lg bg-muted"
-				:style="transition.sourceStyle(transitionScope, 'level', level.xxHash, 'media')"
-				data-shared-transition-source="media"
+			<NuxtImg
+				v-if="level.imageUrl"
+				:src="level.imageUrl"
+				alt=""
+				format="avif"
+				width="1600"
+				height="900"
+				sizes="100vw sm:50vw xl:25vw"
+				class="size-full object-cover"
+				loading="lazy"
+			/>
+			<TablerIcon v-else name="photo-off" class="absolute inset-0 m-auto size-8 text-muted-foreground" aria-hidden="true" />
+			<span v-if="publishLabel" class="pointer-events-none absolute right-2 bottom-2 z-10 rounded-md bg-black/75 px-2 py-1 text-xs font-bold text-white">
+				<span class="sr-only">{{ t('levels.card.created') }} </span><time :datetime="publishDate">{{ publishLabel }}</time>
+			</span>
+		</div>
+		<div class="flex flex-1 flex-col gap-3 p-3">
+			<div class="min-w-0">
+				<h3 class="truncate font-bold" :title="level.name"><NuxtLink :to="`/level/${level.xxHash}`" class="after:absolute after:inset-0 hover:text-primary" @click.capture="beginTransition">{{ level.name }}</NuxtLink></h3>
+				<p v-if="level.authorName" class="truncate text-sm text-muted-foreground" :title="level.authorName">
+					<NuxtLink v-if="level.authorSteamId" :to="`/user/${level.authorSteamId}`" class="relative z-10 hover:text-primary hover:underline">{{ level.authorName }}</NuxtLink>
+					<template v-else>{{ level.authorName }}</template>
+				</p>
+			</div>
+			<LevelCardStats :metrics="cardMetrics" />
+			<component
+				v-if="bestTime != null"
+				:is="recordTo ? NuxtLink : 'div'"
+				:to="recordTo"
+				class="mt-auto flex items-center gap-2 rounded-xl border p-2"
+				:class="recordTo ? 'relative z-10 border-primary/25 bg-primary/10 hover:border-primary' : 'border-border bg-muted'"
+				:style="isWorldRecord ? transition.sourceStyle(transitionScope, 'level', level.xxHash, 'worldRecord') : undefined"
+				:data-shared-transition-source="isWorldRecord ? 'worldRecord' : undefined"
 			>
-				<NuxtImg
-					v-if="level.imageUrl"
-					:src="level.imageUrl"
-					:alt="level.name"
-					format="avif"
-					width="1600"
-					height="900"
-					sizes="100vw sm:50vw xl:33vw 2xl:25vw"
-					class="size-full object-cover transition motion-hover motion-feedback motion-safe:group-hover:scale-105"
-					loading="lazy"
-				/>
-			</div>
-		</NuxtLink>
-		<NuxtLink
-			:to="`/level/${level.xxHash}`"
-			class="block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-			@click.capture="beginTransition"
-		>
-			<div class="mt-4 flex items-start justify-between gap-3">
-				<div class="min-w-0">
-					<h3 class="truncate text-lg font-semibold text-highlighted">{{ level.name }}</h3>
-					<p class="truncate text-sm text-muted-foreground">{{ level.authorName }}</p>
-				</div>
-				<div class="flex shrink-0 items-center gap-2">
-					<UBadge v-if="level.adventure" color="primary" variant="soft">{{ adventureLabel }}</UBadge>
-					<TablerIcon
-						name="chevron-right"
-						class="size-5 text-muted-foreground transition-transform motion-hover motion-feedback motion-safe:group-hover:translate-x-1"
-					/>
-				</div>
-			</div>
-			<div class="mt-4 grid grid-cols-4 gap-2 text-sm">
-				<div class="min-w-0">
-					<p class="text-xs text-muted-foreground">{{ pointsLabel }}</p>
-					<p class="font-semibold tabular-nums text-highlighted">
-						{{ level.points == null ? unavailableLabel : formatNumber(level.points) }}
-					</p>
-				</div>
-				<div class="min-w-0">
-					<p class="text-xs text-muted-foreground">{{ recordsLabel }}</p>
-					<p class="font-semibold tabular-nums text-highlighted">
-						{{ level.recordCount == null ? unavailableLabel : formatNumber(level.recordCount) }}
-					</p>
-				</div>
-				<div class="min-w-0">
-					<p class="text-xs text-muted-foreground">{{ personalBestsLabel }}</p>
-					<p class="font-semibold tabular-nums text-highlighted">
-						{{
-							level.personalBestCount == null
-								? unavailableLabel
-								: formatNumber(level.personalBestCount)
-						}}
-					</p>
-				</div>
-				<div class="min-w-0">
-					<p class="text-xs text-muted-foreground">{{ ratingLabel }}</p>
-					<p class="font-semibold tabular-nums text-highlighted">
-						{{
-							isLevelRatingAvailable(level.rating, level.voteCount)
-								? ratingFormat.format(level.rating)
-								: unavailableLabel
-						}}
-					</p>
-				</div>
-			</div>
-			<div
-				v-if="bestTime != null && bestTimeLabel"
-				class="mt-4 flex items-center justify-between gap-3 rounded-lg border px-3 py-2"
-				:class="{
-					'border-primary/25 bg-primary/10': isWorldRecord,
-					'border-purple-500/25 bg-purple-500/10': !isWorldRecord
-				}"
-			>
-				<div class="flex min-w-0 items-center gap-2">
-					<img v-if="isWorldRecord && worldRecordMedal" :src="worldRecordMedal.src" :alt="t(worldRecordMedal.labelKey)" :title="t(worldRecordMedal.labelKey)" width="32" height="32" class="size-8 shrink-0 object-contain" />
-					<div class="min-w-0">
-						<p
-							class="text-xs font-semibold uppercase tracking-wide"
-							:class="{
-								'text-primary': isWorldRecord,
-								'text-purple-700 dark:text-purple-300': !isWorldRecord
-							}"
-						>{{ bestTimeLabel }}</p>
-						<p v-if="bestTimeAuthor" class="truncate text-xs text-muted-foreground">
-							{{ byLabel ? `${byLabel} ${bestTimeAuthor}` : bestTimeAuthor }}
-						</p>
-					</div>
-				</div>
-				<p class="shrink-0 font-bold tabular-nums text-highlighted">{{ formatTime(bestTime) }}</p>
-			</div>
-			<div
-				v-if="createdLabel"
-				class="mt-4 flex items-center gap-2 text-xs text-muted-foreground"
-			>
-				<TablerIcon name="clock" class="size-4" />
-				<span>{{ createdLabel }}</span>
-				<NuxtTime :datetime="level.dateCreated" relative />
-			</div>
-		</NuxtLink>
-		<div class="mt-4 flex items-center gap-2">
+				<MedalBadge v-if="isWorldRecord && worldRecordMedal" :tier="worldRecordMedal.tier" compact />
+				<span class="min-w-0 flex-1">
+					<span class="block text-xs font-semibold" :class="{ 'text-primary': isWorldRecord }">{{ t(isWorldRecord ? 'levels.card.worldRecord' : 'levels.card.authorTime') }}</span>
+					<span v-if="bestTimeAuthor" :title="bestTimeAuthor" class="block truncate text-xs text-muted-foreground">{{ bestTimeAuthor }}</span>
+				</span>
+				<strong class="shrink-0 text-sm tabular-nums">{{ formatTime(bestTime) }}</strong>
+			</component>
+		</div>
+		<div class="relative z-10 mx-3 mb-3 flex items-center gap-2">
 			<slot name="actions">
 				<PlaylistAddButton :level="level" block class="min-w-0 flex-1" />
-				<FavouriteLevelButton :level="level" />
+				<FavouriteLevelButton :level="level" showcase />
 			</slot>
 		</div>
 	</article>
 </template>
 
 <script setup lang="ts">
+import { NuxtLink } from '#components'
 import type { LevelSummary } from '~/types/app'
 import { getNumberFormatter } from '~/utils/intlFormatters'
 import { createLevelRatingFormatter, isLevelRatingAvailable } from '~/utils/levelRating'
@@ -129,16 +68,6 @@ import { MEDALS } from '~/utils/medals'
 const props = defineProps<{
 	level: LevelSummary
 	transitionScope: string
-	adventureLabel: string
-	pointsLabel: string
-	recordsLabel: string
-	personalBestsLabel: string
-	ratingLabel: string
-	unavailableLabel: string
-	worldRecordLabel?: string
-	authorTimeLabel?: string
-	byLabel?: string
-	createdLabel?: string
 }>()
 
 const { locale, t } = useAppI18n()
@@ -146,12 +75,27 @@ const transition = useSharedViewTransition()
 const numberFormat = computed(() => getNumberFormatter(locale.value))
 const ratingFormat = computed(() => createLevelRatingFormatter(locale.value))
 const bestTime = computed(() => props.level.worldRecordTime ?? props.level.medals?.author)
-const bestTimeAuthor = computed(() => props.level.worldRecordAuthorName ?? props.level.authorName)
-const bestTimeLabel = computed(() =>
-	props.level.worldRecordTime == null ? props.authorTimeLabel : props.worldRecordLabel,
-)
 const isWorldRecord = computed(() => props.level.worldRecordTime != null)
+const bestTimeAuthor = computed(() => isWorldRecord.value ? props.level.worldRecordAuthorName : props.level.authorName)
 const worldRecordMedal = computed(() => MEDALS.find(medal => medal.tier === props.level.worldRecordMedal))
+const recordTo = computed(() =>
+	isWorldRecord.value && props.level.worldRecordId != null ? `/record/${props.level.worldRecordId}` : undefined,
+)
+const publishDate = computed(() => props.level.publishedAt ?? props.level.dateCreated)
+const publishLabel = computed(() => {
+	const date = Date.parse(publishDate.value)
+	return Number.isFinite(date) ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeZone: 'UTC' }).format(date) : ''
+})
+const cardMetrics = computed(() => [
+	{ label: t('common.points'), value: formatMetric(props.level.points) },
+	{ label: t('levels.card.personalBests'), value: formatMetric(props.level.personalBestCount) },
+	{ label: t('common.records'), value: formatMetric(props.level.recordCount) },
+	{ label: t('levels.card.rating'), value: isLevelRatingAvailable(props.level.rating, props.level.voteCount) ? ratingFormat.value.format(props.level.rating) : t('levels.card.unavailable') },
+])
+
+function formatMetric(value?: number | null) {
+	return value == null ? t('levels.card.unavailable') : numberFormat.value.format(value)
+}
 
 function beginTransition(event: MouseEvent) {
 	transition.begin({
@@ -165,16 +109,15 @@ function beginTransition(event: MouseEvent) {
 			subtitle: props.level.authorName,
 			mediaUrl: props.level.imageUrl,
 			mediaAlt: props.level.name,
-			metric:
-				props.level.worldRecordTime == null
-					? null
-					: formatTime(props.level.worldRecordTime),
+			worldRecord: props.level.worldRecordTime == null ? undefined : {
+				time: props.level.worldRecordTime,
+				medal: props.level.worldRecordMedal,
+				recordId: props.level.worldRecordId ?? undefined,
+				userName: props.level.worldRecordAuthorName,
+				userSteamId: props.level.worldRecordAuthorSteamId,
+			},
 		},
 	})
-}
-
-function formatNumber(value: number) {
-	return numberFormat.value.format(value)
 }
 
 function formatTime(seconds: number) {

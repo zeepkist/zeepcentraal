@@ -230,12 +230,7 @@ export function useLevelDetail(xxHash: Ref<string>, viewerId: Ref<number | undef
 	const viewerBest = useQuery({
 		query: Zc_LevelViewerBestDocument,
 		variables: computed(() => ({ userId: viewerId.value ?? 0, levelId: levelId.value ?? 0 })),
-		pause: computed(
-			() =>
-				viewerId.value === undefined ||
-				levelId.value === undefined ||
-				!personalBestsPrefetch.active.value,
-		),
+		pause: computed(() => viewerId.value === undefined || levelId.value === undefined),
 	})
 	const viewerBestRecord = computed(
 		() => viewerBest.data.value?.personalBestGlobalByUserIdAndLevelId?.record,

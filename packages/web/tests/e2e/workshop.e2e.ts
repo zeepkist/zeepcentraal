@@ -345,7 +345,7 @@ test('explores all workshop pages, applies filters and sorts, and restores brows
 	await expect(cards).toHaveCount(3)
 })
 
-test('shows details, all included levels, and unique level memberships below recent records', async ({
+test('shows details, all included levels, and unique level memberships in the sidebar', async ({
 	page,
 }) => {
 	const requests = await mockGraphql(page)
@@ -357,11 +357,13 @@ test('shows details, all included levels, and unique level memberships below rec
 		'href',
 		'https://steamcommunity.com/sharedfiles/filedetails/?id=149',
 	)
-	await expect(page.getByRole('link', { name: 'Pack Author', exact: true })).toHaveAttribute(
-		'href',
-		`/user/${author.steamId}`,
-	)
-	const levels = page.getByRole('region', { name: 'Included levels' })
+	await expect(
+		page
+			.getByRole('heading', { level: 1, name: 'Workshop Pack 27' })
+			.locator('..')
+			.getByRole('link', { name: 'Pack Author', exact: true }),
+	).toHaveAttribute('href', `/user/${author.steamId}`)
+	const levels = page.getByRole('region', { name: 'Included Levels' })
 	await expect(levels.getByRole('heading', { level: 3 })).toHaveCount(24)
 	await levels.getByRole('button', { name: 'Next', exact: true }).click()
 	await expect(page).toHaveURL(/levelsAfter=23/)
@@ -370,18 +372,16 @@ test('shows details, all included levels, and unique level memberships below rec
 	await expect(levels.getByRole('heading', { name: 'Pack Level 1', exact: true })).toBeVisible()
 	await levels.getByRole('heading', { name: 'Pack Level 1', exact: true }).click()
 	await expect(page).toHaveURL('/level/workshop-level-101')
-	const memberships = page.getByRole('region', { name: 'Workshop items', exact: true })
+	const memberships = page.getByRole('region', { name: 'Workshop Items', exact: true })
 	await memberships.scrollIntoViewIfNeeded()
 	await expect(memberships.locator('article')).toHaveCount(24)
 	await expect(memberships.locator('article').first()).toContainText('Workshop Pack 27')
-	const order = await page.evaluate(() => {
-		const recent = document.getElementById('recent-records-heading')
-		const workshop = document.getElementById('level-workshop-heading')
-		return recent && workshop
-			? Boolean(recent.compareDocumentPosition(workshop) & Node.DOCUMENT_POSITION_FOLLOWING)
-			: false
-	})
-	expect(order).toBe(true)
+	await expect(
+		page.locator('aside').getByRole('region', { name: 'Workshop Items', exact: true }),
+	).toBeVisible()
+	await page.getByRole('tab', { name: 'Telemetry' }).click()
+	await expect(memberships).toBeVisible()
+	await page.getByRole('tab', { name: 'Records' }).click()
 	await memberships.getByRole('button', { name: 'Next', exact: true }).click()
 	await expect(page).toHaveURL(/workshopAfter=23/)
 	await expect(memberships.locator('article')).toHaveCount(3)
@@ -389,6 +389,7 @@ test('shows details, all included levels, and unique level memberships below rec
 		(request) => request.query.includes('query ZC_Workshops(') && request.variables.filter,
 	)
 	expect(membershipRequest?.variables.filter).toMatchObject({
+		workshopId: { greaterThan: '1' },
 		and: [{ levelItems: { some: { levelId: { equalTo: 101 }, deleted: { equalTo: false } } } }],
 	})
 })
@@ -423,10 +424,10 @@ test('paginates similar levels independently and preserves server order', async 
 	await openExplorer(page)
 	await page.getByRole('heading', { name: 'Workshop Pack 27', exact: true }).click()
 	await page.getByRole('heading', { name: 'Pack Level 1', exact: true }).click()
-	const memberships = page.getByRole('region', { name: 'Workshop items', exact: true })
+	const memberships = page.getByRole('region', { name: 'Workshop Items', exact: true })
 	await memberships.scrollIntoViewIfNeeded()
 	await memberships.getByRole('button', { name: 'Next', exact: true }).click()
-	const similar = page.getByRole('region', { name: 'Similar levels', exact: true })
+	const similar = page.getByRole('region', { name: 'Similar Levels', exact: true })
 	await similar.scrollIntoViewIfNeeded()
 	await expect(similar.getByRole('status', { name: 'Loading data', exact: true })).toHaveCount(2)
 	await expect(similar.getByRole('button', { name: 'Next', exact: true })).toBeDisabled()
@@ -473,7 +474,7 @@ test('paginates similar levels independently and preserves server order', async 
 	await expect(cards.first()).toHaveText('Pack Level 2')
 	await cards.first().click()
 	await expect(page).toHaveURL('/level/workshop-level-102')
-	await page.getByRole('region', { name: 'Similar levels', exact: true }).scrollIntoViewIfNeeded()
+	await page.getByRole('region', { name: 'Similar Levels', exact: true }).scrollIntoViewIfNeeded()
 	await expect
 		.poll(
 			() =>
@@ -489,7 +490,7 @@ for (const state of ['empty', 'error'] as const) {
 		await openExplorer(page)
 		await page.getByRole('heading', { name: 'Workshop Pack 27', exact: true }).click()
 		await page.getByRole('heading', { name: 'Pack Level 1', exact: true }).click()
-		const similar = page.getByRole('region', { name: 'Similar levels', exact: true })
+		const similar = page.getByRole('region', { name: 'Similar Levels', exact: true })
 		await similar.scrollIntoViewIfNeeded()
 		await expect(
 			similar.getByText(

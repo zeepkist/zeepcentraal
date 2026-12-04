@@ -4,7 +4,6 @@
 			<SectionHeader
 				id="ghost-explorer-heading"
 				:title="t('levels.detail.ghostExplorer.title')"
-				:description="t('levels.detail.ghostExplorer.description')"
 			/>
 			<LevelGhostExplorerPicker
 				:world-record="ghostExplorer.worldRecord.value"

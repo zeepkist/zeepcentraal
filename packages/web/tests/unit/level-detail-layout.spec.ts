@@ -88,33 +88,46 @@ describe('compact level detail layout', () => {
 		expect(driverInputs).toContain('compact?: boolean')
 	})
 
-	it('uses consistent page rhythm and a visually distinct World Record panel', () => {
-		expect(page).toContain('space-y-8 lg:space-y-10')
-		expect(hero).toContain('border border-primary/25 bg-default/80')
-		expect(hero).toContain('shadow-sm')
-		expect(hero).not.toContain('shadow-primary/10')
-		expect(hero).toContain('<NuxtTime :datetime="worldRecord.dateCreated" relative />')
-		expect(hero).toContain('focus-visible:outline-primary')
+	it('uses shared layout and a separate World Record card', () => {
+		expect(page).toContain('<DetailColumns>')
+		expect(page).toContain('<LevelWorldRecordCard')
+		expect(hero).toContain('<ShowcaseHeader')
+		expect(hero).toContain('data-shared-transition-target="media"')
 	})
 
-	it('keeps overview sections visible above the detail tabs in the requested order', () => {
-		const heroIndex = page.indexOf('<LevelDetailHero')
-		const medalsIndex = page.indexOf('aria-labelledby="medals-heading"')
-		const pointsIndex = page.indexOf('aria-labelledby="level-points-heading"')
-		const splitsIndex = page.indexOf('aria-labelledby="split-analysis-heading"')
-		const authorCtaIndex = page.indexOf('<AuthorLevelsCta')
-		const tournamentsIndex = page.indexOf('aria-labelledby="level-tournaments-heading"')
-		const tabsIndex = page.indexOf('<DetailSectionTabs')
-
-		expect(heroIndex).toBeGreaterThan(-1)
-		expect(medalsIndex).toBeGreaterThan(heroIndex)
-		expect(pointsIndex).toBeGreaterThan(medalsIndex)
-		expect(splitsIndex).toBeGreaterThan(pointsIndex)
-		expect(authorCtaIndex).toBeGreaterThan(splitsIndex)
-		expect(tournamentsIndex).toBeGreaterThan(authorCtaIndex)
-		expect(tabsIndex).toBeGreaterThan(tournamentsIndex)
-		expect(page).toContain('v-if="levelData.tournamentFeatures.value.length"')
-		expect(page).toContain('class="grid gap-5 md:grid-cols-2"')
+	it('keeps benchmarks beside the tabs and nests analysis under its matching tab', () => {
+		const sidebar = page.slice(
+			page.indexOf('<template #sidebar>'),
+			page.indexOf('<DetailSectionTabs'),
+		)
+		const records = page.slice(
+			page.indexOf('<template #records>'),
+			page.indexOf('<template #telemetry>'),
+		)
+		const telemetry = page.slice(
+			page.indexOf('<template #telemetry>'),
+			page.indexOf('<template #ghosts>'),
+		)
+		for (const key of [
+			'<LevelWorldRecordCard',
+			'<MedalTimes',
+			'<LevelRatingsPanel',
+			'<TournamentFeatureCard',
+			'<LevelWorkshopSection',
+		])
+			expect(sidebar).toContain(key)
+		expect(records.indexOf('pointsHistoryTarget')).toBeLessThan(
+			records.indexOf('<AuthorLevelsCta'),
+		)
+		expect(records.indexOf('<AuthorLevelsCta')).toBeLessThan(
+			records.indexOf('personalBestsTarget'),
+		)
+		expect(records.indexOf('recentTarget')).toBeLessThan(
+			records.indexOf('<LevelSimilarSection'),
+		)
+		expect(telemetry.indexOf('splitAnalysisTarget')).toBeLessThan(
+			telemetry.indexOf('statisticsTarget'),
+		)
 	})
 
 	it('uses local Records, Telemetry, and Ghosts Explorer tabs with Records selected by default', () => {

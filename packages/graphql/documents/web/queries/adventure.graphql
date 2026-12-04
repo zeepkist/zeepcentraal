@@ -23,6 +23,7 @@ fragment ZC_AdventureLevelCard on Level {
 	}
 	worldRecordGlobal {
 		record {
+			id
 			time
 			medal
 		}
@@ -54,11 +55,25 @@ fragment ZC_AdventureLevelCard on Level {
 	}
 }
 
-query ZC_AdventureSeriesCounts {
+query ZC_AdventureSeriesCounts($coverNames: [String!]! = []) {
 	adventureLeaderboardScopes(first: 18) {
 		nodes {
 			series
 			totalLevels
+		}
+	}
+	covers: levelItems(
+		first: 100
+		filter: {
+			deleted: { equalTo: false }
+			name: { inInsensitive: $coverNames }
+			level: { adventure: { equalTo: true }, publiclyVisible: { equalTo: true } }
+		}
+		orderBy: [UPDATED_AT_DESC, ID_DESC]
+	) {
+		nodes {
+			name
+			imageUrl
 		}
 	}
 }

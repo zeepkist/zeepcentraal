@@ -49,7 +49,7 @@ await Promise.all([prefetch(), import.meta.server ? levels : undefined])
 		<TournamentShowcaseHeader :image-url="events[0]?.level.imageUrl">
 			<h1 class="text-4xl leading-[0.98] font-black tracking-tight text-highlighted sm:text-5xl xl:text-6xl">{{ seasonTitle }}</h1>
 			<p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-				<UBadge color="success" variant="soft" size="sm">{{ t('tournaments.live') }}</UBadge>
+				<TournamentLiveBadge />
 				<span>{{ range }}</span>
 			</p>
 			<template #facts>

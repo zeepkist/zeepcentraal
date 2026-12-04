@@ -66,12 +66,18 @@ import IconLayoutSidebarLeftCollapse from '@tabler/icons-vue/dist/esm/icons/Icon
 import IconLayoutSidebarLeftExpand from '@tabler/icons-vue/dist/esm/icons/IconLayoutSidebarLeftExpand.mjs'
 import IconLink from '@tabler/icons-vue/dist/esm/icons/IconLink.mjs'
 import IconLoader2 from '@tabler/icons-vue/dist/esm/icons/IconLoader2.mjs'
+import IconLoader3 from '@tabler/icons-vue/dist/esm/icons/IconLoader3.mjs'
 import IconLock from '@tabler/icons-vue/dist/esm/icons/IconLock.mjs'
 import IconLogin2 from '@tabler/icons-vue/dist/esm/icons/IconLogin2.mjs'
 import IconLogout2 from '@tabler/icons-vue/dist/esm/icons/IconLogout2.mjs'
 import IconMap from '@tabler/icons-vue/dist/esm/icons/IconMap.mjs'
 import IconMicroscope from '@tabler/icons-vue/dist/esm/icons/IconMicroscope.mjs'
 import IconMinus from '@tabler/icons-vue/dist/esm/icons/IconMinus.mjs'
+import IconMoodAngryFilled from '@tabler/icons-vue/dist/esm/icons/IconMoodAngryFilled.mjs'
+import IconMoodEmptyFilled from '@tabler/icons-vue/dist/esm/icons/IconMoodEmptyFilled.mjs'
+import IconMoodHappyFilled from '@tabler/icons-vue/dist/esm/icons/IconMoodHappyFilled.mjs'
+import IconMoodSadFilled from '@tabler/icons-vue/dist/esm/icons/IconMoodSadFilled.mjs'
+import IconMoodSmileFilled from '@tabler/icons-vue/dist/esm/icons/IconMoodSmileFilled.mjs'
 import IconNotes from '@tabler/icons-vue/dist/esm/icons/IconNotes.mjs'
 import IconPackage from '@tabler/icons-vue/dist/esm/icons/IconPackage.mjs'
 import IconPalette from '@tabler/icons-vue/dist/esm/icons/IconPalette.mjs'
@@ -120,6 +126,12 @@ import IconWind from '@tabler/icons-vue/dist/esm/icons/IconWind.mjs'
 import IconWorld from '@tabler/icons-vue/dist/esm/icons/IconWorld.mjs'
 
 export const tablerIcons = {
+	'mood-happy-filled': IconMoodHappyFilled,
+	'mood-smile-filled': IconMoodSmileFilled,
+	'mood-empty-filled': IconMoodEmptyFilled,
+	'mood-sad-filled': IconMoodSadFilled,
+	'mood-angry-filled': IconMoodAngryFilled,
+	'loader-3': IconLoader3,
 	notes: IconNotes,
 	'heart-handshake': IconHeartHandshake,
 	'tip-jar-euro': IconTipJarEuro,

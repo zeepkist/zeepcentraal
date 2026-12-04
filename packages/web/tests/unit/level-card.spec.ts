@@ -10,6 +10,10 @@ const grid = readFileSync(
 	new URL('../../app/components/level/LevelGrid.vue', import.meta.url),
 	'utf8',
 )
+const stats = readFileSync(
+	new URL('../../app/components/level/LevelCardStats.vue', import.meta.url),
+	'utf8',
+)
 const zslCard = readFileSync(
 	new URL('../../app/components/zsl/ZslCard.vue', import.meta.url),
 	'utf8',
@@ -50,16 +54,13 @@ describe('level card presentation', () => {
 	})
 
 	it('renders fixed Points, Records, PBs, and Rating metrics', () => {
-		expect(card).toContain('grid-cols-4')
-		expect(card.indexOf('{{ pointsLabel }}')).toBeLessThan(card.indexOf('{{ recordsLabel }}'))
-		expect(card.indexOf('{{ recordsLabel }}')).toBeLessThan(
-			card.indexOf('{{ personalBestsLabel }}'),
+		expect(stats).toContain('grid-cols-4')
+		expect(card.match(/<LevelCardStats/g)).toHaveLength(2)
+		expect(card).toContain(
+			'props.showcase ? [points, personalBests, records, rating] : [points, records, personalBests, rating]',
 		)
-		expect(card.indexOf('{{ personalBestsLabel }}')).toBeLessThan(
-			card.indexOf('{{ ratingLabel }}'),
-		)
-		expect(card).toContain('level.points == null ? unavailableLabel')
-		expect(card).toContain('isLevelRatingAvailable(level.rating, level.voteCount)')
+		expect(card).toContain('formatMetric(props.level.points)')
+		expect(card).toContain('isLevelRatingAvailable(props.level.rating, props.level.voteCount)')
 		expect(grid).toContain(':rating-label="ratingLabel"')
 		expect(grid).toContain(':unavailable-label="unavailableLabel"')
 	})
@@ -92,7 +93,7 @@ describe('level card presentation', () => {
 		const contexts = [
 			'../../app/pages/index.vue',
 			'../../app/pages/levels.vue',
-			'../../app/pages/adventure/[series].vue',
+			'../../app/pages/workshop/[workshopId].vue',
 			'../../app/pages/user/[steamid].vue',
 		].map((file) => readFileSync(new URL(file, import.meta.url), 'utf8'))
 		for (const context of contexts) {

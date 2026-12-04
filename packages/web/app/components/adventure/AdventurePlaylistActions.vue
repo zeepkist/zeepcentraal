@@ -2,7 +2,7 @@
 import { adventurePlaylistPath } from '~/utils/adventurePlayerLevels'
 import { findAdventureSeries } from '~/utils/adventureSeries'
 
-const props = defineProps<{ series?: string; missingCount?: number; authenticated?: boolean }>()
+const props = defineProps<{ series?: string; missingCount?: number; authenticated?: boolean; missingOnly?: boolean }>()
 const { t } = useAppI18n()
 const toast = useToast()
 const pending = shallowRef<string>()
@@ -28,8 +28,8 @@ async function download(series?: string, missing = false) {
 
 <template>
 	<div class="flex flex-wrap items-center gap-2">
-		<UButton v-if="selectedSeries" color="neutral" variant="soft" :loading="pending === adventurePlaylistPath(series)" :disabled="Boolean(pending)" @click="download(series)"><TablerIcon name="download" class="size-4" />{{ t('adventure.leaderboard.downloadSeries', { series: selectedSeries.key }) }}</UButton>
-		<UButton color="neutral" variant="soft" :loading="pending === adventurePlaylistPath()" :disabled="Boolean(pending)" @click="download()"><TablerIcon name="download" class="size-4" />{{ t('adventure.leaderboard.downloadAll') }}</UButton>
+		<UButton v-if="!missingOnly && selectedSeries" color="primary" variant="solid" size="sm" :loading="pending === adventurePlaylistPath(series)" :disabled="Boolean(pending)" @click="download(series)">{{ t('adventure.leaderboard.downloadSeries', { series: selectedSeries.key }) }}</UButton>
+		<UButton v-if="!missingOnly" :color="selectedSeries ? 'neutral' : 'primary'" :variant="selectedSeries ? 'soft' : 'solid'" :size="selectedSeries ? 'xs' : 'sm'" :loading="pending === adventurePlaylistPath()" :disabled="Boolean(pending)" @click="download()">{{ t('adventure.leaderboard.downloadAll') }}</UButton>
 		<UButton v-if="authenticated" color="primary" variant="soft" :loading="pending === adventurePlaylistPath(series, true)" :disabled="Boolean(pending) || !missingCount" @click="download(series, true)"><TablerIcon name="download" class="size-4" />{{ t('adventure.leaderboard.downloadMissing', { count: missingCount ?? 0 }) }}</UButton>
 	</div>
 </template>

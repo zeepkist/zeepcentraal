@@ -80,7 +80,7 @@ test('global and series standings preserve completion-first order, ties, paginat
 	await expect(leaderboard.locator('tbody tr')).toHaveCount(50)
 	await expect(leaderboard.locator('tbody tr').first()).toContainText('2/18')
 	await page.screenshot({ path: test.info().outputPath('adventure-global.png') })
-	await page.getByRole('tab', { name: /^Series A/ }).click()
+	await page.getByRole('tab', { name: 'A', exact: true }).click()
 	await expect(leaderboard.locator('tbody tr').first()).toContainText('2/2')
 	await expect(leaderboard.locator('tbody tr').nth(1)).toContainText('#1')
 	await expect(leaderboard.locator('tbody tr').nth(2)).toContainText('#3')
@@ -91,10 +91,10 @@ test('global and series standings preserve completion-first order, ties, paginat
 	await expect(leaderboard.locator('tbody tr')).toHaveCount(15)
 	await expect(leaderboard.locator('tbody tr').first()).toContainText('#51')
 	await expect(page).toHaveURL(/adventureAfter=/)
-	await page.getByRole('tab', { name: /^Series XG/ }).click()
+	await page.getByRole('tab', { name: 'XG', exact: true }).click()
 	await expect(leaderboard.getByText('No eligible Adventure PBs yet.')).toBeVisible()
 	await expect(page.getByText('XG-01', { exact: true })).toBeVisible()
-	await page.getByRole('tab', { name: 'All Adventure', exact: true }).click()
+	await page.getByRole('tab', { name: 'Global', exact: true }).click()
 	await expect(leaderboard.locator('tbody tr').first()).toContainText('2/18')
 })
 
@@ -204,7 +204,7 @@ test('downloads full series, global and authenticated missing-level playlists', 
 	await login(context)
 	await page.goto('/adventure/a')
 	await hydrated(page)
-	const series = await playlistDownload(page, 'Download Series A')
+	const series = await playlistDownload(page, 'Download Series A playlist')
 	expect(series.playlist.levels).toMatchObject([
 		{ UID: 'ea1', WorkshopID: 0 },
 		{ UID: 'ea2', WorkshopID: 0 },
@@ -218,7 +218,7 @@ test('downloads full series, global and authenticated missing-level playlists', 
 		roundLength: 480,
 		shufflePlaylist: false,
 	})
-	const all = await playlistDownload(page, 'Download all Adventure')
+	const all = await playlistDownload(page, 'Download all levels')
 	expect(all.playlist.amountOfLevels).toBe(18)
 	expect(
 		all.playlist.levels.every((level: { WorkshopID: number }) => level.WorkshopID === 0),

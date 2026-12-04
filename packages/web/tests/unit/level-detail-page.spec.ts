@@ -32,7 +32,7 @@ describe('level detail hero', () => {
 		expect(query).toContain('trackTournaments(')
 		expect(query).toContain('first: 2')
 		expect(query).toContain('startAt: { lessThanOrEqualTo: $now }')
-		expect(query).toContain('orderBy: [TYPE_ASC]')
+		expect(query).toMatch(/trackTournaments\([^)]*orderBy: \[ID_DESC\]/)
 		expect(query).not.toMatch(/^\s*hash\s*$/m)
 	})
 
@@ -52,10 +52,10 @@ describe('level detail hero', () => {
 		expect(hero).toContain('target="_blank"')
 		expect(hero).toContain('rel="noopener"')
 		expect(hero).not.toContain('competitiveness')
-		expect(hero).toContain('worldRecord.dateCreated')
+		expect(page).toContain('<LevelWorldRecordCard')
 		expect(hero).toContain('formatRating(props.level.rating, props.level.voteCount)')
 		expect(hero).not.toContain('min-h-80')
-		expect(hero).toContain('flex flex-wrap items-center gap-3')
+		expect(hero).toContain('<ShowcaseHeader')
 	})
 
 	it('builds canonical Steam Workshop item links', () => {

@@ -87,7 +87,10 @@ describe('user profile Super League panel', () => {
 		expect(component).not.toContain('useQuery')
 		expect(component).toContain('<USelect')
 		expect(component).toContain('labels.emptyValue')
-		expect(component).toContain('round.counted ? number.format(round.points)')
+		expect(component).toContain('v-for="round in season.schedule"')
+		expect(component).toContain(
+			'round.points == null ? labels.emptyValue : number.format(round.points)',
+		)
 		expect(composable).toContain('Zc_UserSuperLeagueSeasonsDocument')
 		expect(composable).toContain('Zc_UserSuperLeagueSeasonDocument')
 		expect(composable).toContain('currentSuperLeagueSeason')

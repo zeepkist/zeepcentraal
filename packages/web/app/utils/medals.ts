@@ -61,7 +61,13 @@ export function normalizeMedalFilter(value: unknown): MedalFilter {
 	return MEDALS.find(({ key }) => key === value)?.key ?? 'all'
 }
 
-export function formatMedalSettlementDuration(milliseconds: number): string {
+export function formatMedalSettlementDuration(milliseconds: number, singleUnit = false): string {
+	if (singleUnit) {
+		if (milliseconds >= 86_400_000) return `${Math.floor(milliseconds / 86_400_000)}d`
+		if (milliseconds >= 3_600_000) return `${Math.floor(milliseconds / 3_600_000)}h`
+		if (milliseconds >= 60_000) return `${Math.floor(milliseconds / 60_000)}m`
+		return `${Math.max(1, Math.ceil(milliseconds / 1000))}s`
+	}
 	const totalMinutes = Math.max(0, Math.ceil(milliseconds / 60_000))
 	const days = Math.floor(totalMinutes / 1440)
 	const hours = Math.floor(totalMinutes / 60) % 24

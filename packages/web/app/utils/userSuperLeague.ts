@@ -53,6 +53,8 @@ export function buildUserSuperLeagueSummary(
 			: []
 	})
 	const bestOf = season.pointsStructure?.bestOf ?? rounds.length
+	const results = applySuperLeagueBestOf(rounds, bestOf)
+	const byId = new Map(results.map((result) => [result.id, result]))
 
 	return {
 		id: season.id,
@@ -62,6 +64,18 @@ export function buildUserSuperLeagueSummary(
 		bestOf,
 		position: standing?.position ?? null,
 		points: standing?.points ?? null,
-		rounds: applySuperLeagueBestOf(rounds, bestOf),
+		rounds: results,
+		schedule: season.zslRounds.nodes.map(
+			(round) =>
+				byId.get(round.id) ?? {
+					id: round.id,
+					name: round.name,
+					round: round.round,
+					eventDate: round.eventDate == null ? '' : String(round.eventDate),
+					points: null,
+					position: null,
+					counted: false,
+				},
+		),
 	}
 }

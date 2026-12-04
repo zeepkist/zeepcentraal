@@ -1,6 +1,7 @@
 import { Kind, parse } from 'graphql'
 import { applyDiscordFixtures, previewContest } from './discord-fixtures'
 import { applyMedalFixtures } from './medal-fixtures'
+import { applyRedesignFixtures } from './redesign-fixtures'
 
 const headers = {
 	'access-control-allow-origin': 'http://127.0.0.1:4173',
@@ -143,6 +144,8 @@ Bun.serve({
 					last?: number
 					viewerId?: number
 					includeViewer?: boolean
+					workshopId?: string
+					series?: string
 				}
 			}
 			const document = parse(query)
@@ -383,6 +386,7 @@ Bun.serve({
 			}
 			applyDiscordFixtures(data, query, variables, fixtureLevel)
 			applyMedalFixtures(data, query, variables, fixtureLevel)
+			applyRedesignFixtures(data, query, variables ?? {}, fixtureLevel)
 			return Response.json({ data }, { headers })
 		}
 		if (url.pathname === '/auth/web/refresh') {

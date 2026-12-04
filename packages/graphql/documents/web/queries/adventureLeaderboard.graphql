@@ -17,6 +17,11 @@ fragment ZC_AdventureLeaderboard on AdventureLeaderboardScope {
 	series
 	totalLevels
 	totalPlayers
+	podium: entries(first: 3) {
+		nodes {
+			...ZC_AdventureStanding
+		}
+	}
 	entries(first: $first, after: $after, last: $last, before: $before) {
 		edges {
 			cursor

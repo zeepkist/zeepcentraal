@@ -31,7 +31,7 @@ const mediaStyle = computed(() => transition.targetStyle('tournament', `${props.
 			</div>
 		</template>
 		<div class="mb-2 flex flex-wrap items-center gap-2 text-sm font-bold text-muted-foreground">
-			<UBadge v-if="active" color="success" variant="soft" size="sm">{{ t('tournaments.live') }}</UBadge>
+			<TournamentLiveBadge v-if="active" />
 			<span>{{ periodLabel }}</span>
 		</div>
 		<TournamentLevelName as="h1" :name="tournament.level.name" class="text-4xl leading-[0.98] tracking-tight sm:text-5xl xl:text-6xl" />

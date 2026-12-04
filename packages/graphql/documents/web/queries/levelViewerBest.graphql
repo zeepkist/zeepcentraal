@@ -1,4 +1,7 @@
 query ZC_LevelViewerBest($userId: Int!, $levelId: Int!) {
+	viewerVote: vote(levelId: $levelId, userId: $userId) {
+		value
+	}
 	personalBestGlobalByUserIdAndLevelId(userId: $userId, levelId: $levelId) {
 		record {
 			id
@@ -19,6 +22,17 @@ query ZC_LevelViewerBest($userId: Int!, $levelId: Int!) {
 					levelDecayedPoints
 					playerDecayedPoints
 				}
+			}
+		}
+	}
+}
+
+query ZC_LevelVoteEligibility($hash: String!, $userId: Int!) {
+	levelByXxHash(xxHash: $hash) {
+		publiclyVisible
+		personalBestGlobals(first: 1, filter: { userId: { equalTo: $userId } }) {
+			nodes {
+				userId
 			}
 		}
 	}

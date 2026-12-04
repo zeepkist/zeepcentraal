@@ -77,7 +77,7 @@ query ZC_LevelDetail($xxHash: String!, $now: Datetime!, $viewerId: Int!, $includ
 		trackTournaments(
 			first: 2
 			filter: { startAt: { lessThanOrEqualTo: $now } }
-			orderBy: [TYPE_ASC]
+			orderBy: [ID_DESC]
 		) {
 			nodes {
 				...ZC_TrackTournamentFeature
