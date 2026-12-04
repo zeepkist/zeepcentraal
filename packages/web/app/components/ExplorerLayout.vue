@@ -2,7 +2,7 @@
 </script>
 
 <template>
-	<PageContainer class="max-w-[100rem] py-2">
+	<ShowcasePage class="max-w-[100rem]">
 		<div class="2xl:ml-[19.5rem] 2xl:max-w-[80rem]">
 			<slot name="header" />
 		</div>
@@ -14,5 +14,5 @@
 				<slot />
 			</main>
 		</div>
-	</PageContainer>
+	</ShowcasePage>
 </template>

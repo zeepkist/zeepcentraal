@@ -1,13 +1,13 @@
 <template>
-	<header class="mb-6 flex flex-col gap-4 border-b border-border pb-6">
-		<div class="flex flex-wrap items-start justify-between gap-4">
-			<div class="max-w-3xl">
+	<header :class="{ 'mb-6 flex flex-col gap-4 border-b border-border pb-6': !titleOnly }">
+		<div class="flex flex-wrap justify-between gap-4" :class="titleOnly ? 'items-center' : 'items-start'">
+			<div :class="titleOnly ? 'min-w-0' : 'max-w-3xl'">
 				<PageBreadcrumbs
-					v-if="breadcrumbs?.length && breadcrumbLabel"
+					v-if="!titleOnly && breadcrumbs?.length && breadcrumbLabel"
 					:items="breadcrumbs"
 					:label="breadcrumbLabel"
 				/>
-				<p v-else-if="eyebrow" class="text-sm font-semibold uppercase tracking-wide text-primary">
+				<p v-else-if="!titleOnly && eyebrow" class="text-sm font-semibold uppercase tracking-wide text-primary">
 					{{ eyebrow }}
 				</p>
 				<PageTitle
@@ -15,7 +15,7 @@
 					:style="titleTransitionStyle"
 					:data-shared-transition-target="titleTransitionStyle ? 'title' : undefined"
 				/>
-				<p v-if="description" class="mt-3 text-base text-muted-foreground md:text-lg">
+				<p v-if="!titleOnly && description" class="mt-3 text-base text-muted-foreground md:text-lg">
 					{{ description }}
 				</p>
 			</div>
@@ -34,6 +34,7 @@ defineProps<{
 	eyebrow?: string
 	title: string
 	description?: string
+	titleOnly?: boolean
 	titleTransitionStyle?: StyleValue
 }>()
 </script>

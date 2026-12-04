@@ -9,7 +9,7 @@ const { search, author, sort, result, workshops, page, pagination, authorSuggest
 <template>
 	<ExplorerLayout>
 		<template #header>
-			<PageHeader :eyebrow="t('pages.workshop.eyebrow')" :title="t('pages.workshop.title')" :description="t('pages.workshop.description')" />
+			<PageHeader title-only :title="t('pages.workshop.title')" />
 		</template>
 		<template #sidebar>
 			<div class="space-y-4">

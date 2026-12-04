@@ -6,12 +6,8 @@ defineOgImage('Settings.takumi', { slug: 'settings' })
 </script>
 
 <template>
-	<PageContainer class="space-y-8 py-2">
-		<PageHeader
-			:eyebrow="t('settings.discord.page.eyebrow')"
-			:title="t('settings.discord.page.title')"
-			:description="t('settings.discord.page.description')"
-		/>
+	<ShowcasePage>
+		<PageHeader title-only :title="t('settings.discord.page.title')" />
 		<DiscordSettingsPanel />
-	</PageContainer>
+	</ShowcasePage>
 </template>

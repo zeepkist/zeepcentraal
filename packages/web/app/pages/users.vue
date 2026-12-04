@@ -1,7 +1,7 @@
 <template>
 	<ExplorerLayout>
 		<template #header>
-			<PageHeader :eyebrow="t('pages.users.eyebrow')" :title="t('pages.users.title')" :description="t('pages.users.description')" />
+			<PageHeader title-only :title="t('pages.users.title')" />
 		</template>
 		<template #sidebar>
 			<UserFilterPanel

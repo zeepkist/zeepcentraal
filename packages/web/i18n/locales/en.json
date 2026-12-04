@@ -568,8 +568,6 @@
 			"title": "Levels"
 		},
 		"lobby": {
-			"description": "See active Zeepkist rooms, hosts and player counts.",
-			"eyebrow": "Zeepkist Online",
 			"seo": {
 				"description": "Live Zeepkist online player and lobby counts.",
 				"title": "Zeepkist Online Lobbies"
@@ -577,8 +575,6 @@
 			"title": "Online lobbies"
 		},
 		"playlist": {
-			"description": "Build a custom Zeepkist playlist with up-to 1,000 levels.",
-			"eyebrow": "Playlist Builder",
 			"seo": {
 				"description": "Create Zeepkist playlists, reorder workshop levels, import existing files, and download game-ready .zeeplist files.",
 				"title": "Zeepkist Playlist Builder"
@@ -596,7 +592,6 @@
 		},
 		"records": {
 			"description": "Track world records, personal bests, recent submissions and record history.",
-			"eyebrow": "Records",
 			"empty": "No records found.",
 			"myRecordsAction": "My records",
 			"liveUpdate": "Record history updated with new runs.",
@@ -701,9 +696,7 @@
 			"title": "Zeepkist Super League Results"
 		},
 		"myRecords": {
-			"eyebrow": "Your racing history",
 			"title": "Your records",
-			"description": "Review your latest Zeepkist records, personal bests and world records.",
 			"seo": {
 				"title": "Your Records",
 				"description": "Review your latest Zeepkist records, personal bests and world records."
@@ -998,18 +991,14 @@
 			}
 		},
 		"support": {
-			"eyebrow": "Support development",
 			"title": "Support ZeepCentraal and Zeepkist",
-			"description": "Support Zeepkist or ZeepCentraal directly. Each donation goes to the respective developers and helps fund their ongoing development.",
 			"seo": {
 				"title": "Support ZeepCentraal and Zeepkist",
 				"description": "Support Akane’s work on ZeepCentraal or Yannic’s work on Zeepkist."
 			}
 		},
 		"workshop": {
-			"eyebrow": "Steam Workshop",
 			"title": "Explore workshop items",
-			"description": "Browse tracked workshop items and discover the levels inside.",
 			"seo": {
 				"title": "Workshop explorer",
 				"description": "Explore tracked Zeepkist workshop items, their authors, and included levels."
@@ -1211,8 +1200,7 @@
 	},
 	"settings": {
 		"account": {
-			"title": "Account settings",
-			"description": "Manage connected services and account preferences."
+			"title": "Account settings"
 		},
 		"discord": {
 			"overview": {
@@ -1221,9 +1209,7 @@
 				"action": "Manage Discord"
 			},
 			"page": {
-				"eyebrow": "Connected service",
-				"title": "Discord",
-				"description": "Connect your Discord account to sign in to ZeepCentraal and unlock extended companion bot features."
+				"title": "Discord"
 			},
 			"signIn": {
 				"title": "Sign in required",

@@ -40,7 +40,7 @@ describe('Content breadcrumbs', () => {
 		expect(breadcrumbs).toContain('uppercase tracking-wide text-primary')
 		expect(breadcrumbs).toContain('<NuxtLink')
 		expect(breadcrumbs).not.toMatch(/useFetch|\$fetch|useQuery/)
-		expect(header).toContain('v-if="breadcrumbs?.length && breadcrumbLabel"')
+		expect(header).toContain('v-if="!titleOnly && breadcrumbs?.length && breadcrumbLabel"')
 		expect(developer).toContain("buildAncestorBreadcrumbs('/developer'")
 		expect(wiki).toContain("buildAncestorBreadcrumbs('/wiki'")
 	})

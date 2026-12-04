@@ -1,10 +1,6 @@
 <template>
-	<PageContainer class="space-y-8 py-2">
-		<PageHeader
-			:eyebrow="t('pages.myRecords.eyebrow')"
-			:title="t('pages.myRecords.title')"
-			:description="t('pages.myRecords.description')"
-		>
+	<ShowcasePage>
+		<PageHeader title-only :title="t('pages.myRecords.title')">
 			<template #actions>
 				<RecordLiveControls
 					:status="data.liveStatus.value"
@@ -70,7 +66,7 @@
 				@last="data.pagination.last()"
 			/>
 		</template>
-	</PageContainer>
+	</ShowcasePage>
 </template>
 
 <script setup lang="ts">

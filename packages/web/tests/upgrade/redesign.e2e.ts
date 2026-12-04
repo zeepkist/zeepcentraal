@@ -210,6 +210,8 @@ for (const width of [390, 1440]) {
 			await openHydrated(tournamentPage, '/totd')
 			const tournament = await layout(tournamentPage, 'Fixture Track')
 			expect(adventure).toEqual(tournament)
+			expect(adventure.pageTitleSize).toBe(width === 390 ? '30px' : '36px')
+			expect(adventure.pageTitleWeight).toBe('700')
 			expect(adventure.cardWidthDifference).toBe(0)
 		} finally {
 			await tournamentPage.close()

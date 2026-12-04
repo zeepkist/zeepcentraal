@@ -1,11 +1,7 @@
 <template>
 	<ExplorerLayout>
 		<template #header>
-			<PageHeader
-				:eyebrow="t('pages.mods.eyebrow')"
-				:title="t('pages.mods.title')"
-				:description="t('pages.mods.description')"
-			/>
+			<PageHeader title-only :title="t('pages.mods.title')" />
 		</template>
 		<template #sidebar>
 			<div class="space-y-4">

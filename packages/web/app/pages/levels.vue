@@ -1,7 +1,7 @@
 <template>
 	<ExplorerLayout>
 		<template #header>
-			<PageHeader :eyebrow="t('pages.levels.eyebrow')" :title="t('pages.levels.title')" :description="t('pages.levels.description')" />
+			<PageHeader title-only :title="t('pages.levels.title')" />
 		</template>
 		<template #sidebar>
 			<LevelFilterPanel

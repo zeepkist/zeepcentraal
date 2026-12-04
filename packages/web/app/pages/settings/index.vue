@@ -6,12 +6,8 @@ defineOgImage('Settings.takumi', { slug: 'settings' })
 </script>
 
 <template>
-	<PageContainer class="space-y-8 py-2">
-		<PageHeader
-			:eyebrow="t('pages.settings.eyebrow')"
-			:title="t('settings.account.title')"
-			:description="t('settings.account.description')"
-		/>
+	<ShowcasePage>
+		<PageHeader title-only :title="t('settings.account.title')" />
 		<UCard class="rounded-2xl border-border/80 bg-card/90">
 			<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<div class="flex items-start gap-3">
@@ -35,5 +31,5 @@ defineOgImage('Settings.takumi', { slug: 'settings' })
 				/>
 			</div>
 		</UCard>
-	</PageContainer>
+	</ShowcasePage>
 </template>

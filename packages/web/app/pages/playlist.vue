@@ -5,12 +5,8 @@ usePageSeo('playlist')
 </script>
 
 <template>
-	<PageContainer class="max-w-none py-4 sm:py-6">
-		<PageHeader
-			:eyebrow="t('pages.playlist.eyebrow')"
-			:title="t('pages.playlist.title')"
-			:description="t('pages.playlist.description')"
-		/>
+	<ShowcasePage class="max-w-none">
+		<PageHeader title-only :title="t('pages.playlist.title')" />
 		<PlaylistWorkspace />
-	</PageContainer>
+	</ShowcasePage>
 </template>

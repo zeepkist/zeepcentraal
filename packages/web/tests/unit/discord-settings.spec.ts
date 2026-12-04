@@ -27,7 +27,6 @@ const locale = JSON.parse(localeSource) as {
 		discord: {
 			account: { addToServer: string; description: string }
 			overview: { description: string }
-			page: { description: string }
 			toasts: { linked: { description: string } }
 		}
 	}
@@ -44,7 +43,7 @@ describe('Discord settings', () => {
 
 	test('keeps the full settings flow in English i18n', () => {
 		expect(settingsIndex).toContain("t('settings.discord.overview.description')")
-		expect(discordPage).toContain("t('settings.discord.page.description')")
+		expect(discordPage).toContain("t('settings.discord.page.title')")
 		expect(settingsPanel).toContain("t('settings.discord.account.description')")
 		expect(settingsPanel).toContain('keypath="settings.discord.manual.description"')
 		expect(linkCode).toContain("t('settings.discord.code.expiresIn'")
@@ -76,9 +75,6 @@ describe('Discord settings', () => {
 	test('leads with Discord sign-in and companion bot benefits', () => {
 		expect(locale.settings.discord.overview.description).toBe(
 			'Sign in to ZeepCentraal with Discord and unlock extended companion bot features.',
-		)
-		expect(locale.settings.discord.page.description).toBe(
-			'Connect your Discord account to sign in to ZeepCentraal and unlock extended companion bot features.',
 		)
 		expect(locale.settings.discord.account.description).toBe(
 			"Access your ZeepCentraal profile through Discord's user context menu, create playlists tailored to you, and more.",
