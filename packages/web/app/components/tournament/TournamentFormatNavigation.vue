@@ -13,11 +13,10 @@ const pages = computed(() => ([
 </script>
 
 <template>
-	<header>
-		<p class="mt-2 text-3xl font-bold text-foreground md:text-4xl">{{ title }}</p>
-		<div class="mt-3 flex items-center justify-between gap-1 sm:mt-4 sm:gap-4">
-			<SectionNavigation :label="t('tournaments.overall.navigation')" :links="pages" />
+	<SectionPageHeader :title="title">
+		<SectionNavigation :label="t('tournaments.overall.navigation')" :links="pages" />
+		<template #actions>
 			<TournamentFormatSwitcher :model-value="type" :link-for="linkFor" class="self-end" />
-		</div>
-	</header>
+		</template>
+	</SectionPageHeader>
 </template>

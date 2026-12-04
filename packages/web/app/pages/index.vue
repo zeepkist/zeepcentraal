@@ -50,7 +50,6 @@
 				<LevelGrid
 					:levels="dashboard.trendingLevels.value"
 					transition-scope="dashboard-trending"
-					v-bind="dashboardLevelLabels"
 				/>
 			</DataState>
 		</section>
@@ -102,7 +101,6 @@
 				<LevelGrid
 					:levels="dashboard.popularLevels.value"
 					transition-scope="dashboard-popular"
-					v-bind="dashboardLevelLabels"
 				/>
 			</DataState>
 		</section>
@@ -140,7 +138,6 @@
 				<LevelGrid
 					:levels="dashboard.hotLevels.value"
 					transition-scope="dashboard-hot"
-					v-bind="dashboardLevelLabels"
 				/>
 			</DataState>
 		</section>
@@ -161,7 +158,6 @@
 					<LevelGrid
 						:levels="dashboard.viewerLevels.value"
 						transition-scope="dashboard-viewer"
-						v-bind="dashboardLevelLabels"
 					/>
 				</section>
 			</DataState>
@@ -481,20 +477,6 @@ const liveMetrics = computed<StatisticMetric[]>(() => {
 
 const statisticsModel = useDashboardStatisticsModel(dashboard.statistics, currentMonth)
 
-const levelLabels = computed(() => ({
-	adventureLabel: t('common.adventure'),
-	pointsLabel: t('common.points'),
-	recordsLabel: t('common.records'),
-}))
-const dashboardLevelLabels = computed(() => ({
-	...levelLabels.value,
-	personalBestsLabel: t('levels.card.personalBests'),
-	ratingLabel: t('levels.card.rating'),
-	unavailableLabel: t('levels.card.unavailable'),
-	worldRecordLabel: t('levels.card.worldRecord'),
-	authorTimeLabel: t('levels.card.authorTime'),
-	byLabel: t('levels.card.by'),
-}))
 
 await dashboard.prefetchCritical()
 </script>

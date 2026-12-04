@@ -7,20 +7,11 @@
 			<template v-else>{{ level.authorName ?? labels.unknownAuthor }}</template>
 		</p>
 		<template #media>
-			<div class="absolute inset-0 overflow-hidden rounded-t-2xl lg:rounded-l-2xl lg:rounded-tr-none" :style="transition.targetStyle('level', transitionId, 'media')" data-shared-transition-target="media">
-				<NuxtImg v-if="level.imageUrl" :src="level.imageUrl" :alt="level.name" width="1600" height="900" format="avif" sizes="100vw lg:60vw" class="size-full object-cover" preload fetchpriority="high" />
-				<div v-else class="grid size-full place-items-center bg-muted"><TablerIcon name="photo-off" class="size-12 text-muted-foreground" /></div>
-			</div>
+			<ShowcaseMedia :image-url="level.imageUrl" :image-alt="level.name" priority class="rounded-t-2xl lg:rounded-l-2xl lg:rounded-tr-none" :style="transition.targetStyle('level', transitionId, 'media')" data-shared-transition-target="media" />
 		</template>
 		<template #facts>
-			<div v-for="metric in metrics" :key="metric.label" class="min-w-0">
-				<dt class="text-xs font-semibold text-muted-foreground">{{ metric.label }}</dt>
-				<dd class="mt-1 text-sm font-black tabular-nums">{{ metric.value }}</dd>
-			</div>
-			<div v-if="level.publiclyVisible && level.dateCreated" class="min-w-0">
-				<dt class="text-xs font-semibold text-muted-foreground">{{ labels.published }}</dt>
-				<dd class="mt-1 text-sm font-black"><NuxtTime :datetime="level.dateCreated" :locale="locale" day="numeric" month="short" year="numeric" /></dd>
-			</div>
+			<ShowcaseFact v-for="metric in metrics" :key="metric.label" :label="metric.label" compact>{{ metric.value }}</ShowcaseFact>
+			<ShowcaseFact v-if="level.publiclyVisible && level.dateCreated" :label="labels.published" compact><NuxtTime :datetime="level.dateCreated" :locale="locale" day="numeric" month="short" year="numeric" /></ShowcaseFact>
 		</template>
 		<template #actions>
 			<div class="flex flex-wrap items-center gap-2">

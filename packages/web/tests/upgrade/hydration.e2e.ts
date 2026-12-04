@@ -102,12 +102,7 @@ test('dashboard and level pages survive hydration with playlist attributes and p
 	await expect(
 		card.getByRole('button', { name: 'Remove from playlist', exact: true }),
 	).toBeEnabled()
-	await card
-		.locator('a')
-		.filter({
-			has: page.getByRole('heading', { name: 'Fixture hydration level', exact: true }),
-		})
-		.click()
+	await card.getByRole('link', { name: 'Fixture hydration level', exact: true }).click()
 	await expect(page).toHaveURL('/level/fixture-hydration-level')
 	const remove = page.getByRole('button', { name: 'Remove from playlist', exact: true })
 	await expect(remove).toBeEnabled()

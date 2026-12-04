@@ -1,5 +1,5 @@
 <template>
-	<PageContainer class="space-y-6 py-2">
+	<ShowcasePage>
 		<TournamentFormatNavigation :type="type" :title="title" :view="fromOverall ? 'overall' : 'archive'" />
 		<TournamentEvent :type="type" :slug="slug" :title="title" detail-page>
 			<template #actions>
@@ -8,7 +8,7 @@
 				</UButton>
 			</template>
 		</TournamentEvent>
-	</PageContainer>
+	</ShowcasePage>
 </template>
 
 <script setup lang="ts">

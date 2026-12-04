@@ -66,6 +66,7 @@
 
 				<DashboardDonutChart
 					v-if="chart.data[period].some((entry) => entry.value > 0)"
+					:distribution-key="chart.key"
 					:entries="chart.data[period]"
 					:total-label="chart.total[period]"
 					:ariaLabel="chart.title"

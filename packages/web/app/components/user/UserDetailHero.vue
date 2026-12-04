@@ -1,5 +1,5 @@
 <template>
-	<section class="space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-7">
+	<ShowcaseCard class="space-y-4 p-5 sm:p-7">
 		<div class="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(17rem,1fr)] lg:items-center">
 			<div class="min-w-0 space-y-4">
 				<div>
@@ -45,7 +45,7 @@
 				<dd class="mt-1 text-xl font-black tabular-nums"><NuxtLink v-if="metric.to" :to="metric.to" class="hover:text-primary">{{ metric.value }}</NuxtLink><template v-else>{{ metric.value }}</template></dd>
 			</div>
 		</dl>
-	</section>
+	</ShowcaseCard>
 </template>
 
 <script setup lang="ts">

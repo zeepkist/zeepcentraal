@@ -1,5 +1,5 @@
 <template>
-	<PageContainer class="py-2">
+	<ShowcasePage>
 		<DataState
 			:pending="levelData.detail.fetching.value && !summary"
 			:error="levelData.detail.error.value?.message"
@@ -329,7 +329,7 @@
 				</div>
 			</template>
 		</DataState>
-	</PageContainer>
+	</ShowcasePage>
 </template>
 
 <script setup lang="ts">

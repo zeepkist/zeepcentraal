@@ -25,7 +25,7 @@ function download() {
 		<UAlert v-if="error" color="error" :title="error" :actions="[{ label: 'Try again', onClick: () => emit('refresh') }]" />
 		<p v-if="overview && !overview.submissions.length" class="text-muted-foreground">No valid submissions yet.</p>
 		<div v-else-if="overview" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-			<LevelCard v-for="submission in cards" :key="submission.id" :level="submission.level" transition-scope="zsl-submissions" adventure-label="Adventure" points-label="Points" records-label="Records" personal-bests-label="Personal bests" rating-label="Rating" unavailable-label="—" />
+			<LevelCard v-for="submission in cards" :key="submission.id" :level="submission.level" transition-scope="zsl-submissions" />
 		</div>
 	</section>
 </template>

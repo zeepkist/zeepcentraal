@@ -16,16 +16,6 @@ defineProps<{
 		loading: string
 		error: string
 		empty: string
-		adventure: string
-		points: string
-		records: string
-		personalBests: string
-		rating: string
-		unavailable: string
-		worldRecord: string
-		authorTime: string
-		by: string
-		created: string
 		pagination: string
 		first: string
 		previous: string
@@ -52,18 +42,7 @@ defineEmits<{ first: []; previous: []; next: []; last: [] }>()
 				<LevelGridSkeleton :columns="3" />
 			</template>
 			<LevelGrid
-				showcase
 				:levels="levels"
-				:adventure-label="labels.adventure"
-				:points-label="labels.points"
-				:records-label="labels.records"
-				:personal-bests-label="labels.personalBests"
-				:rating-label="labels.rating"
-				:unavailable-label="labels.unavailable"
-				:world-record-label="labels.worldRecord"
-				:author-time-label="labels.authorTime"
-				:by-label="labels.by"
-				:created-label="labels.created"
 				:transition-scope="transitionScope"
 				:columns="3"
 			/>

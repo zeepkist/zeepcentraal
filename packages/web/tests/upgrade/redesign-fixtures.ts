@@ -52,6 +52,7 @@ export function applyRedesignFixtures(
 	query: string,
 	variables: {
 		workshopId?: unknown
+		slug?: string
 		series?: unknown
 		after?: string
 		userId?: number
@@ -65,6 +66,28 @@ export function applyRedesignFixtures(
 	const card = {
 		...level,
 		worldRecordGlobal: { record: { id: 9876, time: 42.321, medal: 3 }, user: author },
+	}
+	const isTournamentIndex = query.includes('query ZC_TrackTournamentIndex(')
+	const isFixtureTournament =
+		variables.slug === '2026-12-04' && query.includes('query ZC_TrackTournamentDetail(')
+	if (variables.type === 2 && (isTournamentIndex || isFixtureTournament)) {
+		const now = Date.now()
+		const tournament = {
+			id: 3,
+			type: 2,
+			slug: '2026-12-04',
+			startAt: new Date(now - 3_600_000).toISOString(),
+			endAt: new Date(now + 3_600_000).toISOString(),
+			finalizedAt: null,
+			level: { ...level, levelItems: { nodes: [{ name: 'Fixture Track' }] } },
+			trackTournamentResults: { totalCount: 0, nodes: [] },
+			leaderboard: { totalCount: 0, edges: [] },
+		}
+		if (isTournamentIndex) {
+			data.active = { nodes: [tournament] }
+		} else {
+			data.tournament = tournament
+		}
 	}
 	if (
 		query.includes('query ZC_WorkshopDetail(') &&
@@ -85,10 +108,12 @@ export function applyRedesignFixtures(
 		query.includes('query ZC_WorkshopLevels(') &&
 		String(variables.workshopId) === '3809417598'
 	) {
-		data.levels = {
+		const items = (level.levelItems as { nodes: object[] }).nodes
+		data.levelItems = {
 			nodes: Array.from({ length: 4 }, (_, index) => ({
-				...card,
-				id: Number(card.id) + index,
+				...items[0],
+				id: index + 1,
+				level: { ...card, id: Number(level.id) + index },
 			})),
 			totalCount: 4,
 			pageInfo: {

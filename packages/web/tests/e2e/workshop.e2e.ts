@@ -152,13 +152,14 @@ async function mockGraphql(
 							null),
 				}
 			} else if (query.includes('query ZC_WorkshopLevels(')) {
+				const items = Array.from({ length: 27 }, (_, index) => {
+					const { levelItems, ...level } = levelCard(String(variables.workshopId), index)
+					const item = levelItems.nodes[0]
+					if (!item) throw new Error('Missing workshop level item fixture')
+					return { ...item, id: index + 1, level }
+				}).sort((left, right) => left.name.localeCompare(right.name) || left.id - right.id)
 				data = {
-					levels: connection(
-						Array.from({ length: 27 }, (_, index) =>
-							levelCard(String(variables.workshopId), index),
-						),
-						variables,
-					),
+					levelItems: connection(items, variables),
 				}
 			} else if (query.includes('query ZC_UserSuggestions(')) {
 				data = { users: { nodes: [author] } }
@@ -364,10 +365,16 @@ test('shows details, all included levels, and unique level memberships in the si
 			.getByRole('link', { name: 'Pack Author', exact: true }),
 	).toHaveAttribute('href', `/user/${author.steamId}`)
 	const levels = page.getByRole('region', { name: 'Included Levels' })
-	await expect(levels.getByRole('heading', { level: 3 })).toHaveCount(24)
+	const levelHeadings = levels.getByRole('heading', { level: 3 })
+	await expect(levelHeadings).toHaveCount(24)
+	await expect(levelHeadings.nth(1)).toHaveText('Pack Level 10')
 	await levels.getByRole('button', { name: 'Next', exact: true }).click()
 	await expect(page).toHaveURL(/levelsAfter=23/)
-	await expect(levels.getByRole('heading', { level: 3 })).toHaveCount(3)
+	await expect(levelHeadings).toHaveText(['Pack Level 7', 'Pack Level 8', 'Pack Level 9'])
+	const levelsRequest = requests.findLast((request) =>
+		request.query.includes('query ZC_WorkshopLevels('),
+	)
+	expect(levelsRequest?.query).toMatch(/orderBy:\s*\[NAME_ASC,\s*ID_ASC\]/)
 	await levels.getByRole('button', { name: 'First', exact: true }).click()
 	await expect(levels.getByRole('heading', { name: 'Pack Level 1', exact: true })).toBeVisible()
 	await levels.getByRole('heading', { name: 'Pack Level 1', exact: true }).click()

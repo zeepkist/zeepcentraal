@@ -24,6 +24,7 @@ type DashboardLevelLike = {
 			imageUrl: string
 			fileUid: string
 			fileAuthor: string
+			createdAt?: unknown
 			workshopId: unknown
 			validationTimeAuthor: number
 			validationTimeGold: number
@@ -39,7 +40,7 @@ type DashboardLevelLike = {
 	votes?: { totalCount: number }
 	viewerFavourites?: { totalCount: number }
 	worldRecordGlobal?: {
-		record: { time: number; medal?: number | null } | null
+		record: { id?: number; time: number; medal?: number | null } | null
 		user: { steamId: unknown; steamName: string | null } | null
 	} | null
 }
@@ -60,11 +61,13 @@ function mapLevel(level?: DashboardLevelLike | null): LevelSummary | null {
 		workshopId: item?.workshopId == null ? null : String(item.workshopId),
 		adventure: level.adventure,
 		dateCreated: String(level.dateCreated),
+		publishedAt: item?.createdAt == null ? null : String(item.createdAt),
 		points: level.levelPoints?.points,
 		rating: level.levelPoints?.rating,
 		recordCount: level.periodRecords?.totalCount ?? level.records?.totalCount,
 		personalBestCount: level.personalBestGlobals?.totalCount,
 		voteCount: level.votes?.totalCount,
+		worldRecordId: level.worldRecordGlobal?.record?.id,
 		worldRecordTime: level.worldRecordGlobal?.record?.time,
 		worldRecordMedal: level.worldRecordGlobal?.record?.medal,
 		worldRecordAuthorName: level.worldRecordGlobal?.user?.steamName,

@@ -3,14 +3,11 @@ defineProps<{ imageUrl?: string | null; imageAlt?: string; factColumns?: 2 | 3 |
 </script>
 
 <template>
-	<section class="overflow-hidden rounded-2xl border border-border bg-card">
+	<ShowcaseCard>
 		<div class="grid" :class="{ 'lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]': !hideMedia }">
 			<div v-if="!hideMedia" class="relative aspect-[2.05] overflow-hidden bg-muted lg:aspect-auto lg:min-h-80">
 				<slot name="media">
-					<NuxtImg v-if="imageUrl" :src="imageUrl" :alt="imageAlt ?? ''" format="avif" width="1600" height="900" sizes="100vw lg:60vw" class="absolute inset-0 size-full object-cover" />
-					<div v-else class="absolute inset-0 grid place-items-center" aria-hidden="true">
-						<TablerIcon name="photo-off" class="size-12 text-muted-foreground" />
-					</div>
+					<ShowcaseMedia :image-url="imageUrl" :image-alt="imageAlt" />
 				</slot>
 			</div>
 			<div class="flex min-w-0 flex-col justify-center gap-5 p-5 sm:p-7 lg:p-8">
@@ -19,5 +16,5 @@ defineProps<{ imageUrl?: string | null; imageAlt?: string; factColumns?: 2 | 3 |
 				<div v-if="$slots.actions"><slot name="actions" /></div>
 			</div>
 		</div>
-	</section>
+	</ShowcaseCard>
 </template>

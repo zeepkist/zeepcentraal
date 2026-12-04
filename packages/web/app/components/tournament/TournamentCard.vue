@@ -26,7 +26,7 @@
 		</div>
 		<div class="min-w-0 flex-1 p-4">
 			<p class="text-xs font-bold text-muted-foreground">{{ periodLabel }}</p>
-			<TournamentLevelName as="h3" :name="tournament.level.name" class="mt-0.5 text-lg leading-tight group-hover:text-primary" />
+			<TournamentLevelName :name="tournament.level.name" class="mt-0.5 text-lg leading-tight group-hover:text-primary" />
 			<p v-if="tournament.level.authorName" class="mt-0.5 truncate text-sm text-muted-foreground">{{ t('tournaments.byAuthor', { author: tournament.level.authorName }) }}</p>
 		</div>
 		<dl class="flex justify-between gap-3 border-t border-border px-4 py-3 text-sm">

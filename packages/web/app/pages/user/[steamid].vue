@@ -1,5 +1,5 @@
 <template>
-	<PageContainer class="py-2">
+	<ShowcasePage>
 		<DataState
 			:pending="profilePending"
 			:error="data.profile.error.value?.message"
@@ -235,7 +235,6 @@
 										:title="t('users.profile.levels.popularTitle')"
 										:action-label="t('users.profile.levels.viewAll')"
 										:action-to="levelsUrl"
-										:records-label="t('common.records')"
 										:levels="data.popularLevels.value"
 										:pending="levelsPending"
 										:error="data.levelsQuery.error.value?.message"
@@ -249,7 +248,6 @@
 									:title="t('users.profile.levels.recentTitle')"
 									:action-label="t('users.profile.levels.viewAll')"
 									:action-to="recentLevelsUrl"
-									:records-label="t('common.records')"
 									:levels="data.recentLevels.value"
 									:pending="levelsPending"
 									:error="data.levelsQuery.error.value?.message"
@@ -283,7 +281,7 @@
 				</div>
 			</template>
 		</DataState>
-	</PageContainer>
+	</ShowcasePage>
 </template>
 
 <script setup lang="ts">
@@ -551,20 +549,10 @@ const levelCollectionLabels = computed(() => ({
 	loading: t('common.loading'),
 	error: t('common.error'),
 	empty: t('users.profile.levels.empty'),
-	adventure: t('common.adventure'),
-	points: t('common.levelPoints'),
-	personalBests: t('levels.card.personalBests'),
-	rating: t('levels.card.rating'),
-	unavailable: t('levels.card.unavailable'),
-	worldRecord: t('levels.card.worldRecord'),
-	authorTime: t('levels.card.authorTime'),
-	by: t('levels.card.by'),
-	created: t('levels.card.created'),
 }))
 const favouriteLevelLabels = computed(() => ({
 	...levelCollectionLabels.value,
 	empty: t('users.profile.favourites.empty'),
-	records: t('common.records'),
 	pagination: t('common.pagination'),
 	first: t('common.first'),
 	previous: t('common.previous'),

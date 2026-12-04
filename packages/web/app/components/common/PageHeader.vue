@@ -10,13 +10,11 @@
 				<p v-else-if="eyebrow" class="text-sm font-semibold uppercase tracking-wide text-primary">
 					{{ eyebrow }}
 				</p>
-				<h1
-					class="mt-2 text-3xl font-bold text-foreground md:text-4xl"
+				<PageTitle
+					:title="title"
 					:style="titleTransitionStyle"
 					:data-shared-transition-target="titleTransitionStyle ? 'title' : undefined"
-				>
-					{{ title }}
-				</h1>
+				/>
 				<p v-if="description" class="mt-3 text-base text-muted-foreground md:text-lg">
 					{{ description }}
 				</p>

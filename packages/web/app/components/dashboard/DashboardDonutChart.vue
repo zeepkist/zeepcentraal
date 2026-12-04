@@ -2,7 +2,7 @@
 	<div :class="layoutClass">
 		<div
 			class="telemetry-donut relative overflow-hidden rounded-xl"
-			:class="stackedLegend ? 'min-w-0' : [compact ? 'min-h-40' : 'min-h-56', 'from-primary/5 via-transparent to-secondary/5']"
+			:class="stackedLegend ? 'mx-auto w-4/5 max-w-60 min-w-0' : [compact ? 'min-h-40' : 'min-h-56', 'from-primary/5 via-transparent to-secondary/5']"
 			@pointermove.passive="moveTooltip"
 			@pointerdown.passive="moveTooltip"
 			@pointerleave="hover = null"
@@ -63,13 +63,17 @@ const props = withDefaults(
 		half?: boolean
 		compact?: boolean
 		stackedLegend?: boolean
+		distributionKey?: string
 		fullWidthLegendKey?: string
 	}>(),
 	{ half: false, compact: false },
 )
 
+const stackedLegend = computed(() =>
+	props.stackedLegend || props.distributionKey === 'surface-distance' || props.distributionKey === 'surface-time',
+)
 const layoutClass = computed(() =>
-	props.stackedLegend
+	stackedLegend.value
 		? 'grid min-w-0 gap-3'
 		: props.compact
 		? 'grid items-center gap-3 sm:grid-cols-[minmax(8rem,0.8fr)_minmax(8rem,1.2fr)]'
@@ -77,7 +81,7 @@ const layoutClass = computed(() =>
 )
 const chartHeight = computed(() => (props.compact ? 160 : 224))
 const chartRadius = computed(() => (props.compact ? (props.half ? 70 : 62) : props.half ? 96 : 88))
-const arcWidth = computed(() => (props.stackedLegend ? 40 : props.compact ? (props.half ? 26 : 22) : props.half ? 34 : 30))
+const arcWidth = computed(() => (stackedLegend.value ? 40 : props.compact ? (props.half ? 26 : 22) : props.half ? 34 : 30))
 const donutType = computed(() => (props.half ? 'half' : 'full') as DonutType)
 const chartDuration = useMotionDuration(650)
 // v3's renderer measures sector padding in degrees, rather than radians.

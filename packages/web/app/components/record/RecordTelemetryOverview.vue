@@ -38,6 +38,7 @@
 				<div class="p-3 sm:p-4">
 					<DashboardDonutChart
 						v-if="distribution.entries.some((entry) => entry.value > 0)"
+						:distribution-key="distribution.key"
 						:entries="distribution.entries"
 						:total-label="distribution.totalLabel"
 						:ariaLabel="distribution.title"

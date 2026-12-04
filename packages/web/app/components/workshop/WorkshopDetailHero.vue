@@ -12,9 +12,9 @@ const fileSize = computed(() => formatWorkshopFileSize(props.workshop.fileSize, 
 		<ShowcaseTitle :title="workshop.name" />
 		<NuxtLink :to="`/user/${workshop.authorSteamId}`" class="mt-2 inline-block text-sm text-muted-foreground hover:text-primary">{{ workshop.authorName || t('common.unknownAuthor') }}</NuxtLink>
 		<template #facts>
-			<div><dt class="text-xs font-semibold text-muted-foreground">{{ t('workshop.fileSize') }}</dt><dd class="mt-1 text-sm font-black tabular-nums">{{ fileSize }}</dd></div>
-			<div><dt class="text-xs font-semibold text-muted-foreground">{{ t('workshop.published') }}</dt><dd class="mt-1 text-sm font-black"><NuxtTime :datetime="workshop.createdAt" :locale="locale" day="numeric" month="short" year="numeric" /></dd></div>
-			<div><dt class="text-xs font-semibold text-muted-foreground">{{ t('workshop.updated') }}</dt><dd class="mt-1 text-sm font-black"><NuxtTime :datetime="workshop.updatedAt" :locale="locale" day="numeric" month="short" year="numeric" /></dd></div>
+			<ShowcaseFact :label="t('workshop.fileSize')" compact>{{ fileSize }}</ShowcaseFact>
+			<ShowcaseFact :label="t('workshop.published')" compact><NuxtTime :datetime="workshop.createdAt" :locale="locale" day="numeric" month="short" year="numeric" /></ShowcaseFact>
+			<ShowcaseFact :label="t('workshop.updated')" compact><NuxtTime :datetime="workshop.updatedAt" :locale="locale" day="numeric" month="short" year="numeric" /></ShowcaseFact>
 		</template>
 		<template #actions>
 			<UButton :to="`https://steamcommunity.com/sharedfiles/filedetails/?id=${workshop.workshopId}`" target="_blank" rel="noopener noreferrer">{{ t('workshop.viewOnSteam') }}</UButton>

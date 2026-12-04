@@ -55,9 +55,9 @@ await prefetch()
 			<ShowcaseTitle :title="title" />
 			<p class="mt-2 text-sm text-muted-foreground">{{ series ? t('adventure.leaderboard.seriesDescription', { series: title }) : t('adventure.leaderboard.globalDescription') }}</p>
 			<template v-if="headerScope" #facts>
-				<div><dt class="text-xs font-bold text-muted-foreground">{{ t('adventure.leaderboard.officialLevels') }}</dt><dd class="mt-1 font-black tabular-nums">{{ number.format(headerScope.totalLevels ?? 0) }}</dd></div>
-				<div><dt class="text-xs font-bold text-muted-foreground">{{ t('adventure.leaderboard.players') }}</dt><dd class="mt-1 font-black tabular-nums">{{ number.format(headerScope.totalPlayers ?? 0) }}</dd></div>
-				<div v-if="!series"><dt class="text-xs font-bold text-muted-foreground">{{ t('adventure.leaderboard.officialSeries') }}</dt><dd class="mt-1 font-black tabular-nums">{{ number.format(adventure.tabs.value.length) }}</dd></div>
+				<ShowcaseFact :label="t('adventure.leaderboard.officialLevels')">{{ number.format(headerScope.totalLevels ?? 0) }}</ShowcaseFact>
+				<ShowcaseFact :label="t('adventure.leaderboard.players')">{{ number.format(headerScope.totalPlayers ?? 0) }}</ShowcaseFact>
+				<ShowcaseFact v-if="!series" :label="t('adventure.leaderboard.officialSeries')">{{ number.format(adventure.tabs.value.length) }}</ShowcaseFact>
 			</template>
 			<template #actions><AdventurePlaylistActions :series="series" /></template>
 		</ShowcaseHeader>

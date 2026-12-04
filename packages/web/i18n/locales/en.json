@@ -1563,8 +1563,8 @@
 			"personalBests": "PBs",
 			"rating": "Rating",
 			"unavailable": "—",
-			"worldRecord": "WR",
-			"authorTime": "AT",
+			"worldRecord": "World Record",
+			"authorTime": "Author Time",
 			"by": "by",
 			"created": "Published"
 		},

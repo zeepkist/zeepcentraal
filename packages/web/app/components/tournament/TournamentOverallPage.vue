@@ -14,8 +14,8 @@ useSeoMeta({
 </script>
 
 <template>
-	<PageContainer class="space-y-6 py-2">
+	<ShowcasePage>
 		<TournamentFormatNavigation :type="type" :title="title" view="overall" />
 		<TournamentOverallLeaderboard :type="type" />
-	</PageContainer>
+	</ShowcasePage>
 </template>

@@ -1,6 +1,6 @@
 <template>
 	<article
-		class="relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card hover:border-primary/50"
+		class="relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors motion-hover motion-feedback hover:border-primary/50"
 	>
 		<div
 			class="relative aspect-[2.15] overflow-hidden bg-muted"
@@ -25,7 +25,13 @@
 		</div>
 		<div class="flex flex-1 flex-col gap-3 p-3">
 			<div class="min-w-0">
-				<h3 class="truncate font-bold" :title="level.name"><NuxtLink :to="`/level/${level.xxHash}`" class="after:absolute after:inset-0 hover:text-primary" @click.capture="beginTransition">{{ level.name }}</NuxtLink></h3>
+				<h3 class="truncate font-bold" :title="level.name">
+					<NuxtLink
+						:to="`/level/${level.xxHash}`"
+						class="after:absolute after:inset-0 after:rounded-xl hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary"
+						@click.capture="beginTransition"
+					>{{ level.name }}</NuxtLink>
+				</h3>
 				<p v-if="level.authorName" class="truncate text-sm text-muted-foreground" :title="level.authorName">
 					<NuxtLink v-if="level.authorSteamId" :to="`/user/${level.authorSteamId}`" class="relative z-10 hover:text-primary hover:underline">{{ level.authorName }}</NuxtLink>
 					<template v-else>{{ level.authorName }}</template>

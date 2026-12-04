@@ -66,6 +66,7 @@ export type RecordHistoryUpdate = {
 
 export type LevelSummary = {
 	id: number
+	levelItemId?: number
 	xxHash: string
 	favourited: boolean
 	fileUid?: string | null

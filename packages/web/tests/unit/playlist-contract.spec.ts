@@ -25,7 +25,7 @@ describe('playlist integration contracts', () => {
 		expect(source).toContain(
 			'<PlaylistAddButton :level="level" block class="min-w-0 flex-1" />',
 		)
-		expect(source).toContain('<FavouriteLevelButton :level="level" :showcase="showcase" />')
+		expect(source).toContain('<FavouriteLevelButton :level="level" showcase />')
 		expect(source).not.toContain('icon-only')
 		expect(source).not.toContain('level-playlist-action')
 		expect(source).not.toContain('<style scoped>')

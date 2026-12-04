@@ -66,7 +66,7 @@ describe('shared tournament web implementation', () => {
 			/<NuxtTime[^>]+:datetime="String\(period.lastUpdatedAt\)"[^>]+time-style="short"/,
 		)
 		expect(event).toContain('<TournamentShowcaseHeader>')
-		expect(event).toContain('<TournamentLevelName')
+		expect(event).toContain('<ShowcaseTitle :title="tournament.level.name" fit />')
 		expect(event).not.toContain('{{ tournament.slug }}')
 		expect(card).not.toContain('{{ tournament.slug }}')
 		expect(query).toContain('filter: { deleted: { equalTo: false } }')

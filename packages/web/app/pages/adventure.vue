@@ -1,14 +1,13 @@
 <template>
-	<PageContainer class="space-y-6 py-2">
-		<header class="space-y-3">
-			<p class="text-3xl font-bold md:text-4xl">{{ t('adventure.title') }}</p>
+	<ShowcasePage>
+		<SectionPageHeader :title="t('adventure.title')">
 			<AdventureSeriesTabs
 				:series="ADVENTURE_SERIES"
 				:active-slug="seriesSlug"
 				:label="t('adventure.tabsLabel')"
 				:global-label="t('adventure.leaderboard.global')"
 			/>
-		</header>
+		</SectionPageHeader>
 		<UAlert
 			v-if="adventure.countsQuery.error.value"
 			color="error"
@@ -17,7 +16,7 @@
 			:description="t('adventure.countsError')"
 		/>
 		<NuxtPage />
-	</PageContainer>
+	</ShowcasePage>
 </template>
 
 <script setup lang="ts">

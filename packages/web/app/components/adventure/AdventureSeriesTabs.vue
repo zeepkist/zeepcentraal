@@ -1,7 +1,7 @@
 <template>
-	<nav ref="navigation" :aria-label="label">
+	<nav ref="navigation" class="min-w-0 grow" :aria-label="label">
 		<SectionNavigation v-slot="{ listClass, itemClass }" :label="label">
-			<div :class="[tabsUi.list, listClass]" role="tablist" :aria-label="label">
+			<div class="h-full" :class="[tabsUi.list, listClass]" role="tablist" :aria-label="label">
 				<NuxtLink
 					v-for="item in items"
 					:key="item.slug ?? 'global'"

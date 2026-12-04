@@ -3,9 +3,8 @@ const route = useRoute()
 const { t, locale } = useAppI18n()
 const session = useSessionStore()
 const workshopId = computed(() => String(route.params.workshopId))
-const { detail, workshop, result, levels, page, pagination, validId, prefetch } = useWorkshopDetail(workshopId, computed(() => session.user?.id))
+const { detail, workshop, result, levels, levelCount, page, pagination, validId, prefetch } = useWorkshopDetail(workshopId, computed(() => session.user?.id))
 if (import.meta.server) await prefetch()
-const levelCount = computed(() => result.data.value?.levels?.totalCount)
 const levelCountLabel = computed(() => {
 	const count = levelCount.value
 	return count == null ? undefined : t(count === 1 ? 'common.oneLevel' : 'levels.results', { count: new Intl.NumberFormat(locale.value).format(count) })
@@ -30,22 +29,10 @@ useDiscordComponentEmbed(() => workshop.value ? {
 	rows: result.error.value ? undefined : levels.value.slice(0, 3).map((level) => ({ name: level.name, url: `/level/${level.xxHash}` })),
 	links: [{ label: 'Steam Workshop', url: `https://steamcommunity.com/sharedfiles/filedetails/?id=${workshop.value.workshopId}` }],
 } : undefined)
-const levelLabels = computed(() => ({
-	adventureLabel: t('common.adventure'),
-	pointsLabel: t('common.levelPoints'),
-	recordsLabel: t('common.records'),
-	personalBestsLabel: t('levels.card.personalBests'),
-	ratingLabel: t('levels.card.rating'),
-	unavailableLabel: t('levels.card.unavailable'),
-	worldRecordLabel: t('levels.card.worldRecord'),
-	authorTimeLabel: t('levels.card.authorTime'),
-	byLabel: t('levels.card.by'),
-	createdLabel: t('levels.card.created'),
-}))
 </script>
 
 <template>
-	<PageContainer class="py-2">
+	<ShowcasePage>
 		<DataState :pending="validId && detail.fetching.value" :error="validId ? detail.error.value?.message : null" :empty="!workshop" :loading-label="t('common.loading')" :error-title="t('common.error')" :empty-title="t('workshop.detail.notFound')">
 			<div v-if="workshop" class="space-y-6">
 				<WorkshopDetailHero :workshop="workshop" />
@@ -55,11 +42,11 @@ const levelLabels = computed(() => ({
 						<p v-if="levelCountLabel" class="ml-auto text-right text-sm text-muted-foreground">{{ levelCountLabel }}</p>
 					</div>
 					<DataState :pending="pagination.isInitialPending(result.fetching.value, levels.length)" :error="result.error.value?.message" :empty="levels.length === 0" :loading-label="t('common.loading')" :error-title="t('common.error')" :empty-title="t('common.empty')">
-						<LevelGrid showcase :columns="4" :levels="levels" :transition-scope="`workshop-levels-${workshopId}`" v-bind="levelLabels" />
+						<LevelGrid :columns="4" :levels="levels" :transition-scope="`workshop-levels-${workshopId}`" />
 					</DataState>
 					<WorkshopPagination :page="page" :pagination="pagination" :pending="result.fetching.value" />
 				</section>
 			</div>
 		</DataState>
-	</PageContainer>
+	</ShowcasePage>
 </template>

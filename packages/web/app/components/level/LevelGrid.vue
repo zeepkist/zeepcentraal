@@ -7,9 +7,9 @@
 	>
 		<LevelCard
 			v-for="level in levels"
-			:key="level.id"
+			:key="level.levelItemId ?? level.id"
 			:level="level"
-			:transition-scope="transitionScope"
+			:transition-scope="level.levelItemId == null ? transitionScope : `${transitionScope}-${level.levelItemId}`"
 		/>
 	</div>
 </template>

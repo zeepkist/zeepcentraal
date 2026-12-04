@@ -41,14 +41,27 @@ test('mounted charts follow live reduced motion while period data changes', asyn
 	})
 	const statistics = page.locator('[data-prefetch="dashboard-statistics"]')
 	await statistics.scrollIntoViewIfNeeded()
+	for (const name of ['Distance on surfaces', 'Time on surfaces']) {
+		const legend = statistics.getByRole('list', { name, exact: true })
+		await expect(legend.getByRole('listitem')).toHaveCount(10)
+		const layout = await legend.evaluate((element) => {
+			const donut = element.previousElementSibling
+			const styles = getComputedStyle(element)
+			return {
+				columns: styles.gridTemplateColumns.split(' ').length,
+				rows: styles.gridTemplateRows.split(' ').length,
+				belowDonut:
+					!!donut &&
+					donut.getBoundingClientRect().bottom < element.getBoundingClientRect().top,
+			}
+		})
+		expect(layout).toEqual({ columns: 2, rows: 5, belowDonut: true })
+	}
 	const chart = statistics.locator('.telemetry-donut').first()
 	await expect(chart.locator('svg path').first()).toBeVisible()
-	const monthLabel = new Intl.DateTimeFormat('en-GB', {
-		month: 'long',
-		timeZone: 'Europe/London',
-	}).format(new Date())
-	const month = statistics.getByRole('button', { name: monthLabel, exact: true })
-	const today = statistics.getByRole('button', { name: 'Today', exact: true })
+	const period = statistics.getByLabel('Telemetry window', { exact: true })
+	const today = period.getByRole('button', { name: 'Today', exact: true })
+	const month = period.getByRole('button').filter({ hasNotText: 'Today' })
 	const paths = () =>
 		chart
 			.locator('svg path')

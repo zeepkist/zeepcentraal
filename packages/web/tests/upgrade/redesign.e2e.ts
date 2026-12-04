@@ -85,7 +85,7 @@ test('Workshop renders its metadata and record links in initial HTML', async ({
 	const heading = levels.getByRole('heading', { name: 'Included Levels', exact: true })
 	await expect(heading.locator('..').getByText('4 levels', { exact: true })).toBeVisible()
 	await expect(levels.getByRole('heading', { level: 3 })).toHaveCount(4)
-	await expect(levels.getByRole('link', { name: /Author WR/ }).first()).toHaveAttribute(
+	await expect(levels.getByRole('link', { name: /World Record/ }).first()).toHaveAttribute(
 		'href',
 		'/record/9876',
 	)
@@ -172,6 +172,50 @@ test('Adventure series retain their URLs and standings in initial HTML', async (
 	await expect(page.getByText('Official series', { exact: true })).toHaveCount(0)
 	await expect(page.getByRole('region', { name: 'Leaderboard', exact: true })).toBeVisible()
 })
+
+for (const width of [390, 1440]) {
+	test(`Adventure and Track of the Day share title and showcase spacing at ${width}px`, async ({
+		page,
+	}) => {
+		async function layout(surface: Page, heading: string) {
+			const title = surface.getByRole('heading', { level: 1, name: heading, exact: true })
+			await expect(title).toBeVisible()
+			return title.evaluate(async (element) => {
+				await document.fonts.ready
+				const header = document.querySelector('[data-section-page-header]')
+				const pageTitle = header?.firstElementChild
+				const card = element.closest('section')
+				if (!header || !pageTitle || !card)
+					throw new Error('Expected page header and showcase card')
+				return {
+					pageTitleSize: getComputedStyle(pageTitle).fontSize,
+					pageTitleWeight: getComputedStyle(pageTitle).fontWeight,
+					pageTitleTop: Math.round(pageTitle.getBoundingClientRect().top),
+					cardTop: Math.round(card.getBoundingClientRect().top),
+					cardWidthDifference: Math.round(
+						card.getBoundingClientRect().width - header.getBoundingClientRect().width,
+					),
+					cardRadius: getComputedStyle(card).borderTopLeftRadius,
+					cardTitleSize: getComputedStyle(element).fontSize,
+				}
+			})
+		}
+
+		await page.setViewportSize({ width, height: 900 })
+		await openHydrated(page, '/adventure')
+		const adventure = await layout(page, 'Global Standings')
+		const tournamentPage = await page.context().newPage()
+		try {
+			await tournamentPage.setViewportSize({ width, height: 900 })
+			await openHydrated(tournamentPage, '/totd')
+			const tournament = await layout(tournamentPage, 'Fixture Track')
+			expect(adventure).toEqual(tournament)
+			expect(adventure.cardWidthDifference).toBe(0)
+		} finally {
+			await tournamentPage.close()
+		}
+	})
+}
 
 for (const [theme, width] of [
 	['light', 390],
@@ -354,6 +398,12 @@ test('Profile sidebar remains present on Records', async ({ page }) => {
 		.locator('.telemetry-donut')
 	await expect(donut.locator('svg').first()).toBeVisible()
 	await expect(donut.locator('.blur-3xl')).toHaveCount(0)
+	const widthDifference = await donut.evaluate((chart) => {
+		const parentWidth = chart.parentElement?.clientWidth ?? 0
+		const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+		return Math.abs(chart.clientWidth - Math.min(parentWidth * 0.8, 15 * rem))
+	})
+	expect(widthDifference).toBeLessThan(1)
 	await expect
 		.poll(() =>
 			donut.evaluate((chart) => {

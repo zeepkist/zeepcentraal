@@ -3,18 +3,6 @@ const props = defineProps<{ xxHash: string; viewerId?: number }>()
 const { t } = useAppI18n()
 const similar = useLevelSimilar(computed(() => props.xxHash), computed(() => props.viewerId))
 const { levels, page, pagination, pending, error } = similar
-const levelLabels = computed(() => ({
-	adventureLabel: t('common.adventure'),
-	pointsLabel: t('common.levelPoints'),
-	recordsLabel: t('common.records'),
-	personalBestsLabel: t('levels.card.personalBests'),
-	ratingLabel: t('levels.card.rating'),
-	unavailableLabel: t('levels.card.unavailable'),
-	worldRecordLabel: t('levels.card.worldRecord'),
-	authorTimeLabel: t('levels.card.authorTime'),
-	byLabel: t('levels.card.by'),
-	createdLabel: t('levels.card.created'),
-}))
 </script>
 
 <template>
@@ -26,7 +14,7 @@ const levelLabels = computed(() => ({
 					<USkeleton v-for="index in 6" :key="index" class="h-64 rounded-2xl" />
 				</div>
 			</template>
-			<LevelGrid showcase :levels="levels" :transition-scope="`similar-levels-${xxHash}`" v-bind="levelLabels" />
+			<LevelGrid :levels="levels" :transition-scope="`similar-levels-${xxHash}`" />
 		</DataState>
 		<CursorPagination :page="page" :can-go-previous="pagination.canGoPrevious(page)" :can-go-next="pagination.canGoNext(page)" :pending="pending" :label="t('common.pagination')" :loading-label="t('common.loading')" :first-label="t('common.first')" :previous-label="t('common.previous')" :next-label="t('common.next')" :last-label="t('common.last')" @first="pagination.first()" @previous="pagination.previous(page)" @next="pagination.next(page)" @last="pagination.last()" />
 	</section>

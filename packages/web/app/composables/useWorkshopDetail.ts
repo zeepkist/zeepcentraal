@@ -28,13 +28,25 @@ export function useWorkshopDetail(workshopId: Ref<string>, viewerId: Ref<number 
 		})),
 		pause: computed(() => import.meta.server || !workshop.value),
 	})
-	const levels = computed(() => (result.data.value?.levels?.nodes ?? []).map(mapLevelSummary))
-	const page = computed(() => mapWorkshopPage(result.data.value?.levels?.pageInfo))
+	const levelItems = computed(() => result.data.value?.levelItems)
+	const levels = computed(() =>
+		(levelItems.value?.nodes ?? []).flatMap((item) => {
+			if (!item.level) return []
+			return [
+				{
+					...mapLevelSummary({ ...item.level, levelItems: { nodes: [item] } }),
+					levelItemId: item.id,
+				},
+			]
+		}),
+	)
+	const levelCount = computed(() => levelItems.value?.totalCount)
+	const page = computed(() => mapWorkshopPage(levelItems.value?.pageInfo))
 	async function prefetch() {
 		if (!validId.value) return
 		const { data } = await detail
 		if (String(data.value?.workshopItem?.workshopId) !== workshopId.value) return
 		await result.executeQuery()
 	}
-	return { detail, workshop, result, levels, page, pagination, validId, prefetch }
+	return { detail, workshop, result, levels, levelCount, page, pagination, validId, prefetch }
 }

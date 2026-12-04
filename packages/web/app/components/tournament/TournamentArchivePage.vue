@@ -12,7 +12,7 @@ await prefetch()
 </script>
 
 <template>
-	<PageContainer class="space-y-6 py-2">
+	<ShowcasePage>
 		<TournamentFormatNavigation :type="type" :title="title" view="archive" />
 		<section class="space-y-6">
 			<h1 class="text-4xl font-black tracking-tight text-highlighted">{{ t('tournaments.history') }}</h1>
@@ -30,5 +30,5 @@ await prefetch()
 				@first="pagination.first()" @previous="pagination.previous(page)" @next="pagination.next(page)" @last="pagination.last()"
 			/>
 		</section>
-	</PageContainer>
+	</ShowcasePage>
 </template>

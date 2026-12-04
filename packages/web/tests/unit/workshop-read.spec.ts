@@ -126,7 +126,7 @@ describe('workshop detail and level membership reads', () => {
 		expect(mocks.query.mock.calls[0]?.[0].pause.value).toBe(true)
 		expect(mocks.query.mock.calls[1]?.[0].pause.value).toBe(true)
 	})
-	it('fetches canonical levels only after workshop exists and includes viewer flags', () => {
+	it('fetches name-sorted level items only after workshop exists and includes viewer flags', () => {
 		const detail = response()
 		detail.data.value = { workshopItem: workshop }
 		mocks.query.mockReturnValueOnce(detail).mockReturnValueOnce(response())

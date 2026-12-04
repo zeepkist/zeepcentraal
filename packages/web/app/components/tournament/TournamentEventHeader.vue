@@ -25,29 +25,20 @@ const mediaStyle = computed(() => transition.targetStyle('tournament', `${props.
 <template>
 	<TournamentShowcaseHeader>
 		<template #media>
-			<div class="absolute inset-0" :style="mediaStyle" data-shared-transition-target="media">
-				<NuxtImg v-if="tournament.level.imageUrl" :src="tournament.level.imageUrl" :alt="tournament.level.name" format="avif" width="1600" height="900" sizes="100vw lg:60vw" class="size-full object-cover" loading="eager" preload fetchpriority="high" />
-				<div v-else class="grid size-full place-items-center" aria-hidden="true"><TablerIcon name="photo-off" class="size-12 text-muted-foreground" /></div>
-			</div>
+			<ShowcaseMedia :image-url="tournament.level.imageUrl" :image-alt="tournament.level.name" priority :style="mediaStyle" data-shared-transition-target="media" />
 		</template>
 		<div class="mb-2 flex flex-wrap items-center gap-2 text-sm font-bold text-muted-foreground">
 			<TournamentLiveBadge v-if="active" />
 			<span>{{ periodLabel }}</span>
 		</div>
-		<TournamentLevelName as="h1" :name="tournament.level.name" class="text-4xl leading-[0.98] tracking-tight sm:text-5xl xl:text-6xl" />
+		<ShowcaseTitle :title="tournament.level.name" fit />
 		<p v-if="tournament.level.authorName" class="mt-2 text-sm text-muted-foreground">{{ t('tournaments.byAuthor', { author: tournament.level.authorName }) }}</p>
 		<template #facts>
-			<div>
-				<dt class="text-xs font-bold text-muted-foreground">{{ t(active ? 'tournaments.timeRemaining' : 'tournaments.endedAt') }}</dt>
-				<dd class="mt-1 font-black tabular-nums">
-					<div v-if="active">{{ remaining }}</div>
-					<NuxtTime :datetime="tournament.endAt" day="numeric" month="short" hour="2-digit" minute="2-digit" hour-cycle="h23" :class="active ? 'text-xs font-medium text-muted-foreground' : ''" />
-				</dd>
-			</div>
-			<div>
-				<dt class="text-xs font-bold text-muted-foreground">{{ t('tournaments.competitors') }}</dt>
-				<dd class="mt-1 font-black tabular-nums">{{ number.format(totalCount) }}</dd>
-			</div>
+			<ShowcaseFact :label="t(active ? 'tournaments.timeRemaining' : 'tournaments.endedAt')">
+				<div v-if="active">{{ remaining }}</div>
+				<NuxtTime :datetime="tournament.endAt" day="numeric" month="short" hour="2-digit" minute="2-digit" hour-cycle="h23" :class="active ? 'text-xs font-medium text-muted-foreground' : ''" />
+			</ShowcaseFact>
+			<ShowcaseFact :label="t('tournaments.competitors')">{{ number.format(totalCount) }}</ShowcaseFact>
 		</template>
 		<template #actions>
 			<div class="flex flex-wrap gap-2">

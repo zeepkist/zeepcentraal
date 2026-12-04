@@ -26,7 +26,7 @@ const levelCard = {
 	personalBestGlobals: { totalCount: 8 },
 	votes: { totalCount: 10 },
 	worldRecordGlobal: {
-		record: { time: 39.5 },
+		record: { id: 501, medal: 3, time: 39.5 },
 		user: { steamId: '76561198000000002', steamName: 'Fast Player' },
 	},
 }
@@ -118,7 +118,7 @@ async function openLevelsFromShell(page: Page) {
 	await expect(page.getByRole('heading', { name: 'Transition Preview Level' })).toBeVisible()
 }
 
-test('level media morphs forward, previews immediately, and returns to exact source', async ({
+test('level media and World Record morph forward, preview immediately, and return to exact source', async ({
 	page,
 	browserName,
 }) => {
@@ -147,6 +147,10 @@ test('level media morphs forward, previews immediately, and returns to exact sou
 	})
 	await mockLevelGraphql(page)
 	await openLevelsFromShell(page)
+	await expect(page.getByRole('link', { name: /World Record.*Fast Player/ })).toHaveAttribute(
+		'href',
+		'/record/501',
+	)
 
 	await page.getByRole('heading', { name: 'Transition Preview Level' }).click()
 	await expect(page).toHaveURL('/level/transition-level')
@@ -157,7 +161,11 @@ test('level media morphs forward, previews immediately, and returns to exact sou
 		'view-transition-name',
 		'shared-media',
 	)
+	const worldRecord = page.locator('[data-shared-transition-target="worldRecord"]')
+	await expect(worldRecord).toHaveCSS('view-transition-name', 'shared-world-record')
+	await expect(worldRecord.getByRole('link', { name: 'Fast Player' })).toBeVisible()
 	await expect(page.getByRole('heading', { name: 'Canonical Transition Level' })).toBeVisible()
+	await expect(worldRecord.locator('a[href="/record/501"]')).toBeVisible()
 
 	await page.goBack()
 	await expect(page).toHaveURL('/levels')
@@ -175,7 +183,9 @@ test('level media morphs forward, previews immediately, and returns to exact sou
 	})
 	expect(
 		state.snapshots.some(
-			(names) => names.filter((name) => name === 'shared-media').length === 1,
+			(names) =>
+				names.filter((name) => name === 'shared-media').length === 1 &&
+				names.filter((name) => name === 'shared-world-record').length === 1,
 		),
 	).toBe(true)
 	expect(state.types.some((types) => types.includes('detail-forward'))).toBe(true)
@@ -190,6 +200,10 @@ test('reduced motion navigates without shared activation', async ({ page }) => {
 	await expect(page).toHaveURL('/level/transition-level')
 	await expect(page.getByRole('heading', { name: 'Canonical Transition Level' })).toBeVisible()
 	await expect(page.locator('[data-shared-transition-target="media"]')).toHaveCSS(
+		'view-transition-name',
+		'none',
+	)
+	await expect(page.locator('[data-shared-transition-target="worldRecord"]')).toHaveCSS(
 		'view-transition-name',
 		'none',
 	)

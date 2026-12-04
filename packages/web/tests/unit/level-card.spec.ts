@@ -32,37 +32,33 @@ const adventure = readFileSync(
 )
 
 describe('level card presentation', () => {
-	it('uses shared Super League interaction treatment', () => {
-		for (const source of [card, zslCard]) {
-			expect(source).toMatch(/bg-(?:gradient|linear)-to-br from-card to-primary\/5/)
-			expect(source).toContain('hover:border-primary/50')
-			expect(source).toContain('motion-safe:hover:-translate-y-1')
-			expect(source).toContain('motion-safe:group-hover:scale-105')
-			expect(source).toContain('focus-visible:outline-primary')
-		}
+	it('renders one redesigned level card and keeps the Super League event card', () => {
+		expect(card).toContain('aspect-[2.15]')
+		expect(card).toContain('focus-visible:after:outline-primary')
+		expect(card).not.toContain('showcase?:')
+		expect(grid).not.toContain('showcase?:')
+		expect(zslCard).toContain('motion-safe:hover:-translate-y-1')
 		expect(zslGrid).toContain('<ZslCard')
 	})
 
 	it('renders optional dashboard PB and fastest-time data without requests', () => {
 		expect(card).toContain('level.personalBestCount')
 		expect(card).toContain('props.level.worldRecordTime ?? props.level.medals?.author')
-		expect(card).toContain('worldRecordLabel')
-		expect(card).toContain('authorTimeLabel')
+		expect(card).toContain('levels.card.worldRecord')
+		expect(card).toContain('levels.card.authorTime')
 		expect(card).not.toContain('useQuery(')
 		expect(card).not.toContain('useFetch(')
-		expect(grid).toContain(':personal-bests-label="personalBestsLabel"')
 	})
 
-	it('renders fixed Points, Records, PBs, and Rating metrics', () => {
+	it('renders one row of Points, PBs, Records, and Rating', () => {
 		expect(stats).toContain('grid-cols-4')
-		expect(card.match(/<LevelCardStats/g)).toHaveLength(2)
-		expect(card).toContain(
-			'props.showcase ? [points, personalBests, records, rating] : [points, records, personalBests, rating]',
+		expect(card.match(/<LevelCardStats/g)).toHaveLength(1)
+		expect(card).toMatch(
+			/common\.points[\s\S]*levels\.card\.personalBests[\s\S]*common\.records[\s\S]*levels\.card\.rating/,
 		)
 		expect(card).toContain('formatMetric(props.level.points)')
 		expect(card).toContain('isLevelRatingAvailable(props.level.rating, props.level.voteCount)')
-		expect(grid).toContain(':rating-label="ratingLabel"')
-		expect(grid).toContain(':unavailable-label="unavailableLabel"')
+		expect(card).toContain("t('levels.card.unavailable')")
 	})
 
 	it('formats ratings as localized whole percentages', () => {
@@ -87,18 +83,5 @@ describe('level card presentation', () => {
 		expect(adventureQuery).toContain('votes(first: 0)')
 		expect(adventure).toContain('personalBestCount: level.personalBestGlobals.totalCount')
 		expect(adventure).toContain('voteCount: level.votes.totalCount')
-	})
-
-	it('supplies rating and unavailable labels from every LevelGrid context', () => {
-		const contexts = [
-			'../../app/pages/index.vue',
-			'../../app/pages/levels.vue',
-			'../../app/pages/workshop/[workshopId].vue',
-			'../../app/pages/user/[steamid].vue',
-		].map((file) => readFileSync(new URL(file, import.meta.url), 'utf8'))
-		for (const context of contexts) {
-			expect(context).toContain("t('levels.card.rating')")
-			expect(context).toContain("t('levels.card.unavailable')")
-		}
 	})
 })

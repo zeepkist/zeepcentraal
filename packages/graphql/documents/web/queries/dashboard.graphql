@@ -18,6 +18,7 @@ fragment ZC_DashboardLevel on Level {
 				steamId
 				steamName
 			}
+			createdAt
 		}
 	}
 	levelPoints {
@@ -40,6 +41,7 @@ fragment ZC_DashboardLevel on Level {
 	}
 	worldRecordGlobal {
 		record {
+			id
 			time
 			medal
 		}

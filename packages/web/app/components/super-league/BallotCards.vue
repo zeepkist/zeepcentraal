@@ -12,9 +12,7 @@ const emit = defineEmits<{ toggle: [levelId: number] }>()
 
 <template>
 	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-		<LevelCard v-for="level in levels" :key="level.id" :level="level" transition-scope="zsl-vote"
-			adventure-label="Adventure" points-label="Points" records-label="Records"
-			personal-bests-label="Personal bests" rating-label="Rating" unavailable-label="—">
+		<LevelCard v-for="level in levels" :key="level.id" :level="level" transition-scope="zsl-vote">
 			<template #actions>
 				<UButton :variant="selected.includes(level.id) ? 'solid' : 'outline'" block
 					:disabled="ownLevels.has(level.id) || (!selected.includes(level.id) && selected.length >= maxPicks)"

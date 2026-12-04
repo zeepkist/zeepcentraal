@@ -22,6 +22,7 @@ const transitionStyle = computed(() => props.record && transition.preview('level
 				<NuxtLink v-if="record.userSteamId" :to="`/user/${record.userSteamId}`" class="block truncate text-sm font-bold hover:text-primary">{{ record.userName ?? record.userSteamId }}</NuxtLink>
 				<p v-else class="truncate text-sm font-bold">{{ record.userName ?? labels.unknownAuthor }}</p>
 				<p v-if="record.dateCreated" class="text-xs text-muted-foreground">{{ labels.worldRecordSet }} <NuxtTime :datetime="record.dateCreated" relative /></p>
+				<div v-else class="h-4" aria-hidden="true" />
 			</div>
 			<NuxtLink v-if="record.recordId != null" :to="`/record/${record.recordId}`" class="shrink-0 text-2xl font-black tabular-nums hover:text-primary">{{ formatTournamentTime(record.time) }}</NuxtLink>
 			<span v-else class="shrink-0 text-2xl font-black tabular-nums">{{ formatTournamentTime(record.time) }}</span>

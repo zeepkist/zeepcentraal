@@ -59,7 +59,6 @@
 					:levels="levels"
 					:columns="4"
 					transition-scope="levels-explorer"
-					v-bind="levelLabels"
 				/>
 			</DataState>
 			<CursorPagination
@@ -138,16 +137,4 @@ const viewerFilterOptions = computed<SortOption<ViewerLevelFilter>[]>(() => [
 	{ label: t('levels.filters.viewerYes'), value: 'yes' },
 	{ label: t('levels.filters.viewerNo'), value: 'no' },
 ])
-const levelLabels = computed(() => ({
-	adventureLabel: t('common.adventure'),
-	pointsLabel: t('common.points'),
-	recordsLabel: t('common.records'),
-	personalBestsLabel: t('levels.card.personalBests'),
-	ratingLabel: t('levels.card.rating'),
-	unavailableLabel: t('levels.card.unavailable'),
-	worldRecordLabel: t('levels.card.worldRecord'),
-	authorTimeLabel: t('levels.card.authorTime'),
-	byLabel: t('levels.card.by'),
-	createdLabel: t('levels.card.created'),
-}))
 </script>

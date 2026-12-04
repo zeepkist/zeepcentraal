@@ -47,23 +47,17 @@ await Promise.all([prefetch(), import.meta.server ? levels : undefined])
 <template>
 	<div class="space-y-6">
 		<TournamentShowcaseHeader :image-url="events[0]?.level.imageUrl">
-			<h1 class="text-4xl leading-[0.98] font-black tracking-tight text-highlighted sm:text-5xl xl:text-6xl">{{ seasonTitle }}</h1>
+			<ShowcaseTitle :title="seasonTitle" />
 			<p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
 				<TournamentLiveBadge />
 				<span>{{ range }}</span>
 			</p>
 			<template #facts>
-				<div>
-					<dt class="text-xs font-bold text-muted-foreground">{{ t('tournaments.overall.events') }}</dt>
-					<dd class="mt-1 font-black tabular-nums">{{ levels.error.value ? t('common.unavailable') : t('tournaments.overall.completedEvents', { count: events.length }) }}</dd>
-				</div>
-				<div>
-					<dt class="text-xs font-bold text-muted-foreground">{{ t('tournaments.overall.updated') }}</dt>
-					<dd class="mt-1 font-black tabular-nums">
-						<NuxtTime v-if="period?.lastUpdatedAt" :datetime="String(period.lastUpdatedAt)" date-style="medium" time-style="short" />
-						<template v-else>{{ t('common.unavailable') }}</template>
-					</dd>
-				</div>
+				<ShowcaseFact :label="t('tournaments.overall.events')">{{ levels.error.value ? t('common.unavailable') : t('tournaments.overall.completedEvents', { count: events.length }) }}</ShowcaseFact>
+				<ShowcaseFact :label="t('tournaments.overall.updated')">
+					<NuxtTime v-if="period?.lastUpdatedAt" :datetime="String(period.lastUpdatedAt)" date-style="medium" time-style="short" />
+					<template v-else>{{ t('common.unavailable') }}</template>
+				</ShowcaseFact>
 			</template>
 			<template #actions>
 				<UFormField :label="t('tournaments.overall.season')" orientation="horizontal" class="w-fit">

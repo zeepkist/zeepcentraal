@@ -80,7 +80,7 @@ describe('favourite level integration', () => {
 		}
 		expect(appSource('utils/levelSummary.ts')).toContain('favourited:')
 		expect(appSource('composables/useLevels.ts')).toContain('mapLevelSummary(node)')
-		expect(appSource('composables/useWorkshopDetail.ts')).toContain('.map(mapLevelSummary)')
+		expect(appSource('composables/useWorkshopDetail.ts')).toContain('mapLevelSummary(')
 	})
 
 	it('proxies guarded authenticated mutations with exact backend bodies', () => {

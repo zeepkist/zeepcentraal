@@ -26,7 +26,7 @@ await prefetch()
 </script>
 
 <template>
-	<PageContainer class="space-y-6 py-2">
+	<ShowcasePage>
 		<TournamentFormatNavigation :type="type" :title="title" />
 		<DataState :pending="result.fetching.value && !active" :error="result.error.value?.message" :loading-label="t('common.loading')" :error-title="t('common.error')" :empty-title="t('tournaments.notFound')">
 			<TournamentEvent v-if="active" :type="type" :slug="active.slug" :title="title" />
@@ -38,5 +38,5 @@ await prefetch()
 				</div>
 			</div>
 		</DataState>
-	</PageContainer>
+	</ShowcasePage>
 </template>

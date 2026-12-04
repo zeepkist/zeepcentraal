@@ -17,18 +17,7 @@
 				<LevelGridSkeleton :columns="columns" />
 			</template>
 			<LevelGrid
-				showcase
 				:levels="levels"
-				:adventure-label="labels.adventure"
-				:points-label="labels.points"
-				:records-label="recordsLabel"
-				:personal-bests-label="labels.personalBests"
-				:rating-label="labels.rating"
-				:unavailable-label="labels.unavailable"
-				:world-record-label="labels.worldRecord"
-				:author-time-label="labels.authorTime"
-				:by-label="labels.by"
-				:created-label="labels.created"
 				:columns="columns"
 				:transition-scope="transitionScope"
 			/>
@@ -44,7 +33,6 @@ withDefaults(defineProps<{
 	title: string
 	actionLabel: string
 	actionTo: string
-	recordsLabel: string
 	transitionScope: string
 	levels: LevelSummary[]
 	pending: boolean
@@ -53,15 +41,6 @@ withDefaults(defineProps<{
 		loading: string
 		error: string
 		empty: string
-		adventure: string
-		points: string
-		personalBests: string
-		rating: string
-		unavailable: string
-		worldRecord: string
-		authorTime: string
-		by: string
-		created: string
 	}
 	columns?: 2 | 3 | 4
 }>(), { columns: 3 })

@@ -52,29 +52,6 @@ fragment ZC_WorkshopLevelCard on Level {
 	xxHash
 	adventure
 	dateCreated
-	levelItems(
-		first: 1
-		filter: { workshopId: { equalTo: $workshopId }, deleted: { equalTo: false } }
-		orderBy: [UPDATED_AT_DESC, ID_DESC]
-	) {
-		nodes {
-			name
-			imageUrl
-			fileUid
-			fileAuthor
-			workshopId
-			createdAt
-			updatedAt
-			validationTimeAuthor
-			validationTimeGold
-			validationTimeSilver
-			validationTimeBronze
-			author {
-				steamId
-				steamName
-			}
-		}
-	}
 	levelPoints {
 		points
 		rating
@@ -115,21 +92,38 @@ query ZC_WorkshopLevels(
 	$viewerId: Int!
 	$includeViewer: Boolean!
 ) {
-	levels(
+	levelItems(
 		first: $first
 		after: $after
 		last: $last
 		before: $before
 		filter: {
-			publiclyVisible: { equalTo: true }
-			levelItems: {
-				some: { workshopId: { equalTo: $workshopId }, deleted: { equalTo: false } }
-			}
+			workshopId: { equalTo: $workshopId }
+			deleted: { equalTo: false }
+			level: { publiclyVisible: { equalTo: true } }
 		}
-		orderBy: [ID_ASC]
+		orderBy: [NAME_ASC, ID_ASC]
 	) {
 		nodes {
-			...ZC_WorkshopLevelCard
+			id
+			name
+			imageUrl
+			fileUid
+			fileAuthor
+			workshopId
+			createdAt
+			updatedAt
+			validationTimeAuthor
+			validationTimeGold
+			validationTimeSilver
+			validationTimeBronze
+			author {
+				steamId
+				steamName
+			}
+			level {
+				...ZC_WorkshopLevelCard
+			}
 		}
 		pageInfo {
 			startCursor
