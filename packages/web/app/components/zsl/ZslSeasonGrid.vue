@@ -1,46 +1,26 @@
 <template>
-	<div class="grid gap-4 md:grid-cols-2">
-		<ZslCard
+	<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+		<ZslEventCard
 			v-for="season in seasons"
 			:key="season.id"
 			:to="superLeagueSeasonPath(season.id)"
-			icon="trophy"
-			:shared-transition="{
-				entity: 'zsl-season',
-				entityId: season.id,
-				scope: transitionScope,
-				preview: { title: season.name },
-			}"
-		>
-			<template #title>
-				<h2 class="text-2xl font-black text-highlighted">{{ season.name }}</h2>
-			</template>
-			<template #meta>
-				<div class="flex items-center gap-2">
-					<TablerIcon name="calendar-event" class="size-4 text-primary" />
-					<span>
-						<NuxtTime :datetime="String(season.startDate)" date-style="medium" />
-						–
-						<NuxtTime :datetime="String(season.endDate)" date-style="medium" />
-					</span>
-				</div>
-			</template>
-			<template #footer>
-				<div class="flex flex-wrap gap-2">
-					<UBadge color="neutral" variant="soft">
-						{{ roundsLabel(season.zslRounds.nodes.length) }}
-					</UBadge>
-					<UBadge color="primary" variant="soft">
-						{{ competitorsLabel(season.zslSeasonResults.totalCount) }}
-					</UBadge>
-				</div>
-			</template>
-		</ZslCard>
+			:title="season.name"
+			:image-url="season.coverRound.nodes[0]?.zslLevels.nodes[0]?.level?.levelItems.nodes[0]?.imageUrl"
+			:start-date="String(season.startDate)"
+			:end-date="String(season.endDate)"
+			:count-label="roundsLabel(season.zslRounds.nodes.length)"
+			:competitors-label="competitorsLabel(season.zslSeasonResults.totalCount)"
+			:entity-id="season.id"
+			:transition-scope="transitionScope"
+			heading="h2"
+			entity="zsl-season"
+		/>
 	</div>
 </template>
 
 <script setup lang="ts">
 import { superLeagueSeasonPath } from '#imports'
+import type { RoundCoverMedia } from '~/graphql/zslRoundCovers'
 
 defineProps<{
 	seasons: Array<{
@@ -50,6 +30,7 @@ defineProps<{
 		endDate: unknown
 		zslSeasonResults: { totalCount: number }
 		zslRounds: { nodes: unknown[] }
+		coverRound: { nodes: RoundCoverMedia[] }
 	}>
 	roundsLabel: (count: number) => string
 	competitorsLabel: (count: number) => string

@@ -5,9 +5,9 @@
 			:class="tableWidthClass"
 		>
 			<colgroup>
-				<col class="w-[7rem]" />
+				<col class="w-20" />
 				<col />
-				<col v-if="showTime" class="w-[5rem]" />
+				<col v-if="showTime" class="w-10" />
 				<col v-if="showTime" class="w-[9rem]" />
 				<col v-if="showDeltaColumn" class="w-[7rem]" />
 				<col v-if="showLevelsPlayed" class="w-[9rem]" />
@@ -18,7 +18,7 @@
 				<tr>
 					<th class="px-4 py-3" scope="col">{{ labels.position }}</th>
 					<th class="px-4 py-3" scope="col">{{ labels.player }}</th>
-					<th v-if="showTime" class="px-4 py-3" scope="col">{{ t('medals.column') }}</th>
+					<th v-if="showTime" scope="col"><span class="sr-only">{{ t('medals.column') }}</span></th>
 					<th v-if="showTime" class="px-4 py-3" scope="col">{{ labels.time }}</th>
 					<th v-if="showDeltaColumn" class="px-4 py-3" scope="col">
 						{{ labels.delta }}
@@ -65,9 +65,9 @@
 							</UBadge>
 						</DataTableCellLink>
 					</td>
-					<td v-if="showTime" class="px-4 py-3"><MedalBadge :tier="row.medal" /></td>
+					<td v-if="showTime" class="px-2 py-3"><MedalBadge :tier="row.medal" compact /></td>
 					<td v-if="showTime" class="p-0 font-semibold tabular-nums">
-						<DataTableCellLink :to="userPath(row.steamId)" :aria-label="labels.openPlayer" class="px-4 py-3">
+						<DataTableCellLink :to="row.recordId ? '/record/' + row.recordId : userPath(row.steamId)" :aria-label="row.recordId ? undefined : labels.openPlayer" :focusable="!!row.recordId" class="px-2 py-3">
 							{{ row.time == null ? labels.emptyValue : formatTime(row.time) }}
 						</DataTableCellLink>
 					</td>

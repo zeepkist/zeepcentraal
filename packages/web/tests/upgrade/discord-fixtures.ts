@@ -71,7 +71,7 @@ export function applyDiscordFixtures(
 		startDate: '2026-01-01',
 		endDate: '2026-12-01',
 		pointsStructure: { bestOf: 6 },
-		zslRounds: connection([]),
+		zslSeasonResults: { totalCount: players.length },
 	}
 	const round = {
 		id: 777,
@@ -80,9 +80,55 @@ export function applyDiscordFixtures(
 		name: 'Preview round',
 		eventDate: '2026-10-01',
 		season: { name: season.name },
-		zslLevels: connection([]),
+		zslLevels: connection(
+			Array.from({ length: 14 }, (_, index) => ({
+				id: 777 + index,
+				level,
+			})),
+		),
 	}
-	if (query.includes('query ZC_ZslSeason(') && variables.id === 777) data.zslSeason = season
+	const seasonWithRounds = {
+		...season,
+		zslRounds: connection(
+			Array.from({ length: 6 }, (_, index) => ({
+				...round,
+				id: round.id + index,
+				round: index + 1,
+				zslRoundResults: { totalCount: 40 + index },
+				zslLevels: {
+					...connection([
+						{
+							level: {
+								levelItems: connection([
+									{ imageUrl: '/android-chrome-192x192.png' },
+								]),
+							},
+						},
+					]),
+					totalCount: 14,
+				},
+			})),
+		),
+	}
+	if (query.includes('query ZC_ZslSeason(') && variables.id === 777)
+		data.zslSeason = seasonWithRounds
+	if (query.includes('query ZC_ZslSeasons(')) data.zslSeasons = connection([seasonWithRounds])
+	if (query.includes('query ZC_ZslSeasonsShowcase(')) {
+		const showcase = {
+			...seasonWithRounds,
+			coverRound: { nodes: seasonWithRounds.zslRounds.nodes.slice(0, 1) },
+		}
+		data.zslSeasons = connection([
+			showcase,
+			...Array.from({ length: 7 }, (_, index) => ({
+				...showcase,
+				id: showcase.id - index - 1,
+				name: `Earlier season ${index + 1}`,
+			})),
+		])
+		data.latest = connection([showcase])
+	}
+	if (query.includes('query ZC_ZslRoundCovers(')) data.zslSeasons = connection([seasonWithRounds])
 	if (query.includes('query ZC_ZslRoundBySeasonAndNumber(') && variables.seasonId === 777)
 		data.zslRounds = connection([round])
 	if (query.includes('query ZC_ZslLevel(') && variables.id === 777)
@@ -107,6 +153,29 @@ export function applyDiscordFixtures(
 					? players.map((player) => ({ ...player, record: null }))
 					: players,
 			)
+			if (key === 'zslRoundResults' && variables.first !== 3) {
+				const lastPage = Boolean(variables.after)
+				const lastPlayer = {
+					...players[0],
+					userId: 26,
+					position: 26,
+					user: {
+						...players[0]?.user,
+						steamId: '76561198000000026',
+						steamName: 'Page two player',
+					},
+				}
+				data[key] = {
+					...connection(lastPage ? [lastPlayer] : players),
+					totalCount: 26,
+					pageInfo: {
+						...pageInfo,
+						hasNextPage: !lastPage,
+						hasPreviousPage: lastPage,
+						endCursor: 'page-two',
+					},
+				}
+			}
 			data.viewerStanding = connection([
 				{ ...players[0], user: { steamId: '999', steamName: 'PRIVATE PINNED PLAYER' } },
 			])

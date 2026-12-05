@@ -1,54 +1,30 @@
 <template>
 	<NuxtLink
 		:to="to"
-		class="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-linear-to-br from-card to-primary/5 transition motion-hover motion-feedback hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+		class="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition motion-hover motion-feedback hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
 		@click.capture="beginTransition"
 	>
 		<div
-			v-if="imageSrc"
-			class="aspect-video overflow-hidden bg-muted"
+			class="relative isolate overflow-hidden bg-muted"
+			:class="compactMedia ? 'h-20 sm:h-24' : 'aspect-video'"
 			:style="sourceStyle('media')"
 			data-shared-transition-source="media"
 		>
-			<NuxtImg
-				:src="imageSrc"
-				:alt="imageAlt"
-				format="avif"
-				width="1600"
-				height="900"
-				sizes="100vw sm:50vw md:33vw xl:20vw"
-				class="size-full object-cover transition motion-hover motion-feedback motion-safe:group-hover:scale-105"
-				loading="lazy"
-			/>
+			<ShowcaseMedia :image-url="imageSrc" :image-alt="imageAlt" sizes="100vw sm:50vw lg:33vw" lazy />
 		</div>
-		<div class="flex flex-1 flex-col p-5">
-			<div class="flex items-start justify-between gap-4">
-				<div class="min-w-0">
-					<slot name="eyebrow" />
-					<div :style="sourceStyle('title')" data-shared-transition-source="title">
-						<slot name="title" />
-					</div>
-				</div>
-				<div v-if="icon" class="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-					<TablerIcon :name="icon" class="size-5" />
-				</div>
+		<div class="flex flex-1 items-center justify-between gap-3 p-3">
+			<div class="min-w-0 flex-1">
+				<slot name="eyebrow" />
+				<div :style="sourceStyle('title')" data-shared-transition-source="title"><slot name="title" /></div>
+				<div v-if="$slots.meta" class="mt-1 text-sm text-muted-foreground"><slot name="meta" /></div>
+				<div v-if="$slots.footer" class="mt-1 text-sm"><slot name="footer" /></div>
 			</div>
-			<div v-if="$slots.meta" class="mt-4 text-sm text-muted-foreground">
-				<slot name="meta" />
-			</div>
-			<div class="mt-auto flex items-end justify-between gap-4 pt-4">
-				<div class="min-w-0 text-sm"><slot name="footer" /></div>
-				<TablerIcon
-					name="chevron-right"
-					class="size-5 shrink-0 text-muted-foreground transition-transform motion-hover motion-feedback motion-safe:group-hover:translate-x-1"
-				/>
-			</div>
+			<TablerIcon name="chevron-right" class="size-4 shrink-0 text-muted-foreground" />
 		</div>
 	</NuxtLink>
 </template>
 
 <script setup lang="ts">
-import type { TablerIconName } from '~/utils/icons'
 import type {
 	SharedViewTransitionEntity,
 	SharedViewTransitionPart,
@@ -57,7 +33,7 @@ import type {
 
 const props = defineProps<{
 	to: string
-	icon?: TablerIconName
+	compactMedia?: boolean
 	imageSrc?: string | null
 	imageAlt?: string
 	sharedTransition?: {

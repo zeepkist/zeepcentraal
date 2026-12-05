@@ -68,7 +68,7 @@ describe('native shared view transition contract', () => {
 		['tournament hero', '../../app/components/tournament/TournamentEventHeader.vue'],
 		['user hero', '../../app/components/user/UserDetailHero.vue'],
 		['record hero', '../../app/components/record/RecordDetailHero.vue'],
-		['Super League level hero', '../../app/components/zsl/ZslLevelHero.vue'],
+		['Super League level hero', '../../app/components/zsl/ZslShowcase.vue'],
 	])('%s exposes shared target', (_name, path) => {
 		const source = read(path)
 		expect(source).toContain('targetStyle(')
@@ -104,15 +104,18 @@ describe('native shared view transition contract', () => {
 		}
 	})
 
-	it('clips the tournament thumbnail snapshots to the card corners in both directions', () => {
-		expect(composable).toContain("entity === 'tournament' && part === 'media'")
+	it('clips all shared thumbnail snapshots and reverses corners on back navigation', () => {
+		expect(composable).toContain("if (entity === 'tournament') return 'tournament-media'")
+		expect(composable).toContain("if (entity === 'mod') return 'mod-media'")
 		expect(css).toMatch(
 			/::view-transition-image-pair\(tournament-media\)\s*{[^}]*overflow: hidden;/,
 		)
-		expect(css).toContain('animation: tournament-media-corners 360ms')
-		expect(css).toContain(
-			'html:active-view-transition-type(detail-back)::view-transition-image-pair(tournament-media)',
-		)
+		expect(css).toContain('animation: shared-thumbnail-corners 360ms')
+		for (const name of ['shared-media', 'mod-media', 'tournament-media']) {
+			expect(css).toContain(
+				`html:active-view-transition-type(detail-back)::view-transition-image-pair(${name})`,
+			)
+		}
 		expect(css).toContain('animation-direction: reverse;')
 	})
 })

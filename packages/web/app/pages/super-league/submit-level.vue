@@ -10,7 +10,7 @@ import { steamContestAnnouncementUrl, submissionRuleLimits } from '~/utils/super
 
 definePageMeta({ middleware: 'super-league-active-round' })
 
-const { locale } = useAppI18n()
+const { locale, t } = useAppI18n()
 const numberFormat = computed(() => new Intl.NumberFormat(locale.value))
 const route = useRoute()
 const session = useSessionStore()
@@ -40,25 +40,48 @@ useDiscordComponentEmbed(() => {
 })
 const limits = computed(() => submissionRuleLimits(contest.value?.rules ?? {}))
 
+const pageItems = computed(() => [
+	{ label: t('zsl.seasons'), to: '/super-league' },
+	...(contest.value ? [
+		{ label: t('zsl.seasonNumber', { season: contest.value.seasonId }), to: superLeagueSeasonPath(contest.value.seasonId) },
+		{ label: t('zsl.roundNumber', { round: contest.value.round }), to: superLeagueRoundPath(contest.value.seasonId, contest.value.round) },
+	] : []),
+	{ label: t('zsl.submitLevel') },
+])
+
 await initial
 </script>
 
 <template>
-	<PageContainer class="space-y-6 py-8">
-		<PageHeader eyebrow="Zeepkist Super League" title="Submit your level" :description="contest?.name" />
+	<ZslPage :items="pageItems">
+		<ZslShowcase
+			title="Submit your level"
+			fact-columns="responsive"
+			:context="contest ? t('zsl.voting.tournament', { season: contest.seasonId, round: contest.round, name: contest.name }) : undefined"
+			:description="contest && !contest.submissionsOpen ? 'Submissions are closed.' : undefined"
+			:image-url="overview?.submissions[0]?.level.imageUrl"
+		>
+			<template v-if="contest" #facts>
+				<ShowcaseFact label="Completion time">{{ limits.minTime }}–{{ limits.maxTime }} seconds</ShowcaseFact>
+				<ShowcaseFact label="Block limit">{{ numberFormat.format(limits.maxBlocks) }}</ShowcaseFact>
+				<ShowcaseFact label="Checkpoints">At least {{ limits.minCheckpoints }}</ShowcaseFact>
+				<ShowcaseFact label="Builders">Up to 3</ShowcaseFact>
+				<ShowcaseFact v-if="overview" label="Submissions">
+					<span :title="t('zsl.validSubmissions', { count: numberFormat.format(overview.validCount) }, overview.validCount)">
+						{{ numberFormat.format(overview.validCount) }} / {{ numberFormat.format(overview.totalCount) }}
+					</span>
+				</ShowcaseFact>
+				<ShowcaseFact v-if="contest.submissionsOpen && contest.submissionEnd" label="Submissions close">
+					<NuxtTime :datetime="contest.submissionEnd" date-style="medium" time-style="short" />
+				</ShowcaseFact>
+			</template>
+			<template #actions>
+				<UButton v-if="announcement" :to="announcement" target="_blank" rel="noopener noreferrer" icon="i-tabler-brand-steam" class="whitespace-normal">Full submission rules on Steam</UButton>
+				<UButton to="/super-league" variant="soft" color="neutral">Back to Super League</UButton>
+			</template>
+		</ZslShowcase>
 		<ContestLoading v-if="loading" label="Loading level contest" />
 		<template v-else-if="contest">
-			<div class="flex flex-wrap items-center justify-between gap-4">
-				<div class="space-y-2"><p v-if="contest.submissionsOpen && contest.submissionEnd" class="flex items-center gap-2 text-sm text-muted-foreground"><TablerIcon name="clock" class="size-4 text-primary" />Submissions close <NuxtTime :datetime="contest.submissionEnd" relative />.</p>
-				<p v-if="overview" class="font-semibold text-highlighted">{{ numberFormat.format(overview.validCount) }} valid / {{ numberFormat.format(overview.totalCount) }} total submissions</p></div>
-				<UButton v-if="announcement" :to="announcement" target="_blank" rel="noopener noreferrer" icon="i-tabler-brand-steam" class="w-full justify-center whitespace-normal sm:w-auto" variant="solid" color="primary" size="lg">View the full level submission rules on Steam</UButton>
-			</div>
-			<dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-				<div class="rounded-xl border border-border bg-card p-4"><dt class="text-sm text-muted-foreground">Completion time</dt><dd class="mt-1 text-lg font-semibold text-highlighted">{{ limits.minTime }}–{{ limits.maxTime }} seconds</dd></div>
-				<div class="rounded-xl border border-border bg-card p-4"><dt class="text-sm text-muted-foreground">Block limit</dt><dd class="mt-1 text-lg font-semibold text-highlighted">{{ numberFormat.format(limits.maxBlocks) }}</dd></div>
-				<div class="rounded-xl border border-border bg-card p-4"><dt class="text-sm text-muted-foreground">Checkpoints</dt><dd class="mt-1 text-lg font-semibold text-highlighted">At least {{ limits.minCheckpoints }}</dd></div>
-				<div class="rounded-xl border border-border bg-card p-4"><dt class="text-sm text-muted-foreground">Builders</dt><dd class="mt-1 text-lg font-semibold text-highlighted">Up to 3</dd></div>
-			</dl>
 			<div class="grid items-start gap-6 xl:grid-cols-2">
 				<div class="space-y-6">
 					<LoginPrompt v-if="contest.submissionsOpen && session.resolved && !session.pending && !session.user" title="Enter your level" description="Sign in to submit your level or manage a shared submission." @login="login" />
@@ -72,8 +95,7 @@ await initial
 		</template>
 		<p v-else-if="resolved && !error && !overviewError">No submission contest available.</p>
 		<UAlert v-if="error" color="error" :title="error" :actions="[{ label: 'Try again', onClick: () => refresh() }]" />
-		<UButton to="/super-league" variant="link" color="primary">Back to Super League</UButton>
 		<ValidSubmissions v-if="contest" :contest="contest" :overview="overview" :error="overviewError" @refresh="refreshOverview" />
 		<UAlert v-else-if="overviewError" color="error" :title="overviewError" :actions="[{ label: 'Try again', onClick: () => refreshOverview() }]" />
-	</PageContainer>
+	</ZslPage>
 </template>

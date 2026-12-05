@@ -1,11 +1,25 @@
 <template>
-	<PageContainer class="space-y-8 py-2">
-		<PageHeader
-			:eyebrow="t('pages.zsl.eyebrow')"
+	<ZslPage :items="[{ label: t('zsl.seasons') }]">
+		<ZslShowcase
+			v-if="latest"
 			:title="t('pages.zsl.title')"
-			:description="t('pages.zsl.description')"
-		/>
-		<ContestLinks />
+			:context="t('zsl.currentSeason', { season: latest.name })"
+			:image-url="latest.coverRound.nodes[0]?.zslLevels.nodes[0]?.level?.levelItems.nodes[0]?.imageUrl"
+		>
+			<template #facts>
+				<ShowcaseFact :label="t('zsl.seasonDates')">
+					<NuxtTime :datetime="String(latest.startDate)" date-style="medium" />
+					<span aria-hidden="true"> – </span>
+					<NuxtTime :datetime="String(latest.endDate)" date-style="medium" />
+				</ShowcaseFact>
+				<ShowcaseFact :label="t('zsl.competitors')">{{ latest.zslSeasonResults.totalCount }}</ShowcaseFact>
+			</template>
+			<template #actions>
+				<UButton :to="superLeagueSeasonPath(latest.id)" icon="i-tabler-trophy">{{ t('zsl.viewSeason', { season: latest.name }) }}</UButton>
+			</template>
+		</ZslShowcase>
+		<ContestLinks section />
+		<SectionHeader :title="t('zsl.seasons')" />
 		<DataState
 			:pending="pagination.isInitialPending(result.fetching.value, seasons.length)"
 			:error="result.error.value?.message"
@@ -30,13 +44,14 @@
 			@next="pagination.next(page)"
 			@last="pagination.last()"
 		/>
-	</PageContainer>
+	</ZslPage>
 </template>
 <script setup lang="ts">
 usePageSeo('zsl')
 defineOgImage('SuperLeague.takumi', { slug: 'super-league' })
 const { t } = useAppI18n()
-const { page, pagination, result, seasons } = useZslSeasons()
+const { latest, page, pagination, result, seasons } = useZslSeasons()
+
 useDiscordComponentEmbed(() => ({
 	title: t('pages.zsl.seo.title'),
 	rows: result.error.value ? undefined : seasons.value.slice(0, 3).map((season) => ({
@@ -46,7 +61,6 @@ useDiscordComponentEmbed(() => ({
 	})),
 	links: [{ label: 'Vote', url: '/super-league/vote' }, { label: 'Submit level', url: '/super-league/submit-level' }],
 }))
-onServerPrefetch(async () => { await result })
 const roundsLabel = (count: number) => t('zsl.roundCount', { count })
 const competitorsLabel = (count: number) => t('zsl.competitorCount', { count })
 const stateLabels = computed(() => ({
@@ -62,4 +76,6 @@ const paginationLabels = computed(() => ({
 	nextLabel: t('common.next'),
 	lastLabel: t('common.last'),
 }))
+
+if (import.meta.server) await result
 </script>

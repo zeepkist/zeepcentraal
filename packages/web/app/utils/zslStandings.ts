@@ -8,6 +8,7 @@ type RoundPointResult = {
 export type ZslStandingNode = {
 	medal?: number | null
 	position: number
+	record?: { id: unknown } | null
 	points: number
 	userId: number
 	user?: {
@@ -56,6 +57,7 @@ export function mapZslStanding(node: ZslStandingNode, bestOf?: number): ZslStand
 		time: node.time,
 		medal: node.medal,
 	}
+	if (node.record) row.recordId = String(node.record.id)
 	if (node.user?.zslLevelResults) {
 		row.levelsPlayed = node.user.zslLevelResults.totalCount
 	}

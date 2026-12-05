@@ -316,6 +316,7 @@ export type ZslSeasonSummary = {
 }
 
 export type ZslStanding = {
+	recordId?: string
 	medal?: number | null
 	userId: number
 	pinned?: boolean

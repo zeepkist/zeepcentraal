@@ -128,9 +128,11 @@ test('level media and World Record morph forward, preview immediately, and retur
 		const state = window as typeof window & {
 			__sharedTransitionSnapshots: string[][]
 			__sharedTransitionTypes: string[][]
+			__thumbnailMasks: Array<{ direction: string; corners: number[]; overflow: string }>
 		}
 		state.__sharedTransitionSnapshots = []
 		state.__sharedTransitionTypes = []
+		state.__thumbnailMasks = []
 		if (!original) return
 		document.startViewTransition = ((...args: Parameters<typeof original>) => {
 			state.__sharedTransitionSnapshots.push(
@@ -141,6 +143,21 @@ test('level media and World Record morph forward, preview immediately, and retur
 			const transition = original(...args)
 			void transition.ready.then(() => {
 				state.__sharedTransitionTypes.push([...transition.types])
+				const direction = [...transition.types].find((type) => type.startsWith('detail-'))
+				if (!direction) return
+				const mask = getComputedStyle(
+					document.documentElement,
+					'::view-transition-image-pair(shared-media)',
+				)
+				state.__thumbnailMasks.push({
+					direction,
+					corners: [
+						mask.borderTopLeftRadius,
+						mask.borderTopRightRadius,
+						mask.borderBottomLeftRadius,
+					].map(Number.parseFloat),
+					overflow: mask.overflow,
+				})
 			})
 			return transition
 		}) as typeof document.startViewTransition
@@ -171,6 +188,9 @@ test('level media and World Record morph forward, preview immediately, and retur
 	await expect(page).toHaveURL('/levels')
 	await expect(page.getByRole('heading', { name: 'Transition Preview Level' })).toBeVisible()
 
+	await expect
+		.poll(() => page.evaluate(() => Reflect.get(window, '__thumbnailMasks').length))
+		.toBe(2)
 	const state = await page.evaluate(() => {
 		const value = window as typeof window & {
 			__sharedTransitionSnapshots: string[][]
@@ -179,6 +199,11 @@ test('level media and World Record morph forward, preview immediately, and retur
 		return {
 			snapshots: value.__sharedTransitionSnapshots,
 			types: value.__sharedTransitionTypes,
+			masks: Reflect.get(window, '__thumbnailMasks') as Array<{
+				direction: string
+				corners: number[]
+				overflow: string
+			}>,
 		}
 	})
 	expect(
@@ -190,6 +215,11 @@ test('level media and World Record morph forward, preview immediately, and retur
 	).toBe(true)
 	expect(state.types.some((types) => types.includes('detail-forward'))).toBe(true)
 	expect(state.types.some((types) => types.includes('detail-back'))).toBe(true)
+	for (const mask of state.masks) {
+		expect(mask.overflow).toBe('hidden')
+		expect(mask.corners[0] ?? 0).toBeGreaterThan(0)
+		expect((mask.corners[1] ?? 0) + (mask.corners[2] ?? 0)).toBeGreaterThan(0)
+	}
 })
 
 test('reduced motion navigates without shared activation', async ({ page }) => {

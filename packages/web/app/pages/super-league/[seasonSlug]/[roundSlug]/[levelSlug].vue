@@ -1,11 +1,11 @@
 <template>
-	<PageContainer>
+	<ZslPage :items="breadcrumbItems">
 		<DataState
 			:pending="result.fetching.value"
 			:error="result.error.value?.message"
 			:empty="!result.fetching.value && !level"
 			v-bind="stateLabels"
-			class="space-y-8 py-2"
+			class="space-y-6"
 		>
 			<template #pending>
 				<SharedDetailPreview
@@ -19,7 +19,6 @@
 				</div>
 			</template>
 			<template v-if="level">
-				<ZslBreadcrumbs :label="t('zsl.breadcrumbs')" :items="breadcrumbItems" />
 				<ZslLevelHero
 					:title="levelTitle"
 					:context="levelContext"
@@ -27,12 +26,13 @@
 					:level-url="levelUrl"
 					:workshop-url="workshopUrl"
 					:competitor-count="competitorCount"
-					:event-date="level.round?.eventDate"
+					:event-date="level.round?.eventDate ? String(level.round.eventDate) : null"
 					:transition-id="parsedLevelId"
 					:labels="heroLabels"
 				/>
+				<ZslPodium :standings="podium" :supporters="supporters" />
 				<section>
-					<SectionHeader :title="t('zsl.standings')" :description="t('zsl.levelStandings')" />
+					<SectionHeader :title="t('zsl.standings')" />
 					<DataState
 						:pending="
 							pagination.isInitialPending(
@@ -68,7 +68,7 @@
 				</section>
 			</template>
 		</DataState>
-	</PageContainer>
+	</ZslPage>
 </template>
 
 <script setup lang="ts">
@@ -94,6 +94,7 @@ const {
 	level,
 	page,
 	pagination,
+	podium,
 	prefetch,
 	result,
 	standings,
@@ -122,8 +123,9 @@ const workshopUrl = computed(() =>
 )
 const levelContext = computed(() =>
 	t('zsl.levelContext', {
-		season: level.value?.round?.season?.name ?? t('zsl.season'),
+		season: level.value?.round?.season?.name ?? t('zsl.seasonNumber', { season: parsedSeasonId }),
 		round: level.value?.round?.round ?? parsedRoundNumber,
+		name: level.value?.round?.name ?? '',
 	}),
 )
 const breadcrumbItems = computed(() => [
@@ -133,10 +135,10 @@ const breadcrumbItems = computed(() => [
 		to: superLeagueSeasonPath(parsedSeasonId),
 	},
 	{
-		label: level.value?.round?.name ?? t('zsl.roundNumber', { round: parsedRoundNumber }),
+		label: t('zsl.roundNumber', { round: parsedRoundNumber }),
 		to: superLeagueRoundPath(parsedSeasonId, parsedRoundNumber),
 	},
-	{ label: levelTitle.value },
+	{ label: t('zsl.levelResults') },
 ])
 useSeoMeta({
 	title: () => level.value?.level?.levelItems.nodes[0]?.name,
@@ -160,7 +162,6 @@ const tableLabels = computed(() => ({
 	emptyValue: t('common.unavailable'),
 }))
 const heroLabels = computed(() => ({
-	eyebrow: t('zsl.levelResults'),
 	openLevel: t('zsl.openLevel'),
 	workshop: t('zsl.openWorkshop'),
 	competitors: t('zsl.competitors'),

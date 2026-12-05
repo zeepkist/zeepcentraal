@@ -405,7 +405,27 @@ Bun.serve({
 			url.searchParams.get('roundId') === '777'
 		)
 			return Response.json(
-				{ contest: previewContest, submissions: [], validCount: 0, totalCount: 0 },
+				{
+					contest: previewContest,
+					submissions: [10, 200].map((points, index) => ({
+						id: 800 + index,
+						workshopId: String(801 + index),
+						fileUid: String(802 + index),
+						name: `Preview entry ${index}`,
+						authors: [],
+						authorNames: ['Preview author'],
+						level: {
+							id: 800 + index,
+							xxHash: `preview-ballot-${index}`,
+							name: `Preview entry ${index}`,
+							points,
+							imageUrl:
+								index === 0 ? '/favicon-32x32.png' : '/android-chrome-512x512.png',
+						},
+					})),
+					validCount: 2,
+					totalCount: 2,
+				},
 				{ headers },
 			)
 		if (

@@ -1,7 +1,8 @@
 <template>
-	<div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+	<div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-20">
 		<ZslCard
-			v-for="entry in levels"
+			v-for="(entry, index) in levels"
+			:class="levels.length === 14 && index < 4 ? 'lg:col-span-5' : 'lg:col-span-4'"
 			:key="entry.id"
 			:to="link(entry.id)"
 			:image-src="entry.level?.levelItems.nodes[0]?.imageUrl"
@@ -18,7 +19,7 @@
 			}"
 		>
 			<template #title>
-				<h3 class="truncate text-lg font-bold text-highlighted">
+				<h3 class="line-clamp-2 font-black text-highlighted">
 					{{ entry.level?.levelItems.nodes[0]?.name ?? levelLabel }}
 				</h3>
 			</template>

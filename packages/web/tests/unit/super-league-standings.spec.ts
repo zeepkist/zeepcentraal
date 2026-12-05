@@ -46,8 +46,8 @@ const levelPage = readFileSync(
 const routeFiles = [seasonPage, roundPage, levelPage]
 
 describe('Super League standings loading', () => {
-	it('loads exactly 50 cursor-paginated results ordered by position', () => {
-		expect(composable.match(/useCursorPagination\(50/g)).toHaveLength(3)
+	it('loads exactly 25 cursor-paginated results ordered by position', () => {
+		expect(composable.match(/useCursorPagination\(25/g)).toHaveLength(3)
 		for (const query of [seasonResults, roundResults, levelResults]) {
 			expect(query).toContain('$first: Int')
 			expect(query).toContain('$after: Cursor')
@@ -80,9 +80,10 @@ describe('Super League standings loading', () => {
 
 	it('SSR-prefetches details and standings without viewport gates', () => {
 		expect(composable).not.toContain('useViewportPrefetch')
-		expect(composable).toContain('await Promise.all([result, standingsResult])')
+		expect(composable).toContain('await Promise.all([')
+		expect(composable).toContain('pause: pagination.isFirstPage')
 		for (const page of routeFiles) {
-			expect(page).toContain('await prefetch()')
+			expect(page).toContain('prefetch()')
 			expect(page).not.toContain('standingsTarget')
 			expect(page).not.toContain('standingsActive')
 		}

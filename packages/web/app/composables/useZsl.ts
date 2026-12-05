@@ -6,11 +6,11 @@ import {
 	Zc_ZslRoundResultsDocument,
 	Zc_ZslSeasonDocument,
 	Zc_ZslSeasonResultsDocument,
-	Zc_ZslSeasonsDocument,
 } from '@zeepkist/graphql/generated'
 import type { ComputedRef, Ref } from 'vue'
+import { ZslSeasonsShowcaseDocument } from '~/graphql/zslRoundCovers'
 import type { CursorPage, ZslStanding } from '~/types/app'
-import { mapZslStanding, mergeViewerStanding } from '~/utils/zslStandings'
+import { mapZslStanding, mergeViewerStanding, type ZslStandingNode } from '~/utils/zslStandings'
 
 function pageInfo(
 	info?: {
@@ -32,7 +32,7 @@ function pageInfo(
 
 function stageStandings(
 	rows: ComputedRef<ZslStanding[]>,
-	fetching: Ref<boolean>,
+	fetching: Readonly<Ref<boolean>>,
 	hasData: ComputedRef<boolean>,
 ) {
 	const snapshot = shallowRef<ZslStanding[]>([])
@@ -45,6 +45,23 @@ function stageStandings(
 	return computed(() => (resolved.value ? snapshot.value : rows.value))
 }
 
+function stagePodium(
+	edges: ComputedRef<readonly { node: ZslStandingNode }[] | undefined>,
+	fetching: ComputedRef<boolean>,
+) {
+	return stageStandings(
+		computed(
+			() =>
+				edges.value
+					?.slice(0, 3)
+					.filter(({ node }) => node.position > 0 && node.position <= 3)
+					.map(({ node }) => mapZslStanding(node)) ?? [],
+		),
+		fetching,
+		computed(() => edges.value !== undefined),
+	)
+}
+
 function viewerVariables(viewerId: Ref<number | undefined>) {
 	return {
 		viewerId: viewerId.value ?? 0,
@@ -54,16 +71,25 @@ function viewerVariables(viewerId: Ref<number | undefined>) {
 
 export function useZslSeasons() {
 	const pagination = useCursorPagination(12)
-	const result = useQuery({ query: Zc_ZslSeasonsDocument, variables: pagination.variables })
+	const result = useQuery({
+		query: ZslSeasonsShowcaseDocument,
+		variables: computed(() => ({
+			...pagination.variables.value,
+			includeLatest: !pagination.isFirstPage.value,
+		})),
+	})
 	const seasons = computed(
 		() => result.data.value?.zslSeasons?.edges.map(({ node }) => node) ?? [],
 	)
 	const page = computed(() => pageInfo(result.data.value?.zslSeasons?.pageInfo))
-	return { page, pagination, result, seasons }
+	const latest = computed(() =>
+		pagination.isFirstPage.value ? seasons.value[0] : result.data.value?.latest?.nodes[0],
+	)
+	return { latest, page, pagination, result, seasons }
 }
 
 export function useZslSeason(id: Ref<number>, viewerId: Ref<number | undefined>) {
-	const pagination = useCursorPagination(50, 'season')
+	const pagination = useCursorPagination(25, 'season')
 	const result = useQuery({
 		query: Zc_ZslSeasonDocument,
 		variables: computed(() => ({ id: id.value })),
@@ -105,17 +131,37 @@ export function useZslSeason(id: Ref<number>, viewerId: Ref<number | undefined>)
 		standingsResult.fetching,
 		computed(() => standingsResult.data.value?.zslSeasonResults !== undefined),
 	)
+
+	const podiumResult = useQuery({
+		query: Zc_ZslSeasonResultsDocument,
+		variables: computed(() => ({ id: id.value, first: 3, viewerId: 0, includeViewer: false })),
+		pause: pagination.isFirstPage,
+	})
+	const podiumSource = computed(() =>
+		pagination.isFirstPage.value ? standingsResult : podiumResult,
+	)
+	const podiumEdges = computed(() => podiumSource.value.data.value?.zslSeasonResults?.edges)
+	const podium = stagePodium(
+		podiumEdges,
+		computed(() => podiumSource.value.fetching.value),
+	)
 	const page = computed(() => pageInfo(standingsResult.data.value?.zslSeasonResults?.pageInfo))
 	const competitorCount = computed(
 		() => standingsResult.data.value?.zslSeasonResults?.totalCount ?? 0,
 	)
 	async function prefetch() {
-		if (import.meta.server) await Promise.all([result, standingsResult])
+		if (import.meta.server)
+			await Promise.all([
+				result,
+				standingsResult,
+				...(!pagination.isFirstPage.value ? [podiumResult] : []),
+			])
 	}
 	return {
 		competitorCount,
 		page,
 		pagination,
+		podium,
 		prefetch,
 		result,
 		season,
@@ -129,7 +175,7 @@ export function useZslRound(
 	roundNumber: Ref<number>,
 	viewerId: Ref<number | undefined>,
 ) {
-	const pagination = useCursorPagination(50, 'round')
+	const pagination = useCursorPagination(25, 'round')
 	const result = useQuery({
 		query: Zc_ZslRoundBySeasonAndNumberDocument,
 		variables: computed(() => ({
@@ -179,17 +225,43 @@ export function useZslRound(
 		standingsResult.fetching,
 		computed(() => standingsResult.data.value?.zslRoundResults !== undefined),
 	)
+
+	const podiumResult = useQuery({
+		query: Zc_ZslRoundResultsDocument,
+		variables: computed(() => ({
+			seasonId: seasonId.value,
+			round: roundNumber.value,
+			first: 3,
+			viewerId: 0,
+			includeViewer: false,
+		})),
+		pause: pagination.isFirstPage,
+	})
+	const podiumSource = computed(() =>
+		pagination.isFirstPage.value ? standingsResult : podiumResult,
+	)
+	const podiumEdges = computed(() => podiumSource.value.data.value?.zslRoundResults?.edges)
+	const podium = stagePodium(
+		podiumEdges,
+		computed(() => podiumSource.value.fetching.value),
+	)
 	const page = computed(() => pageInfo(standingsResult.data.value?.zslRoundResults?.pageInfo))
 	const competitorCount = computed(
 		() => standingsResult.data.value?.zslRoundResults?.totalCount ?? 0,
 	)
 	async function prefetch() {
-		if (import.meta.server) await Promise.all([result, standingsResult])
+		if (import.meta.server)
+			await Promise.all([
+				result,
+				standingsResult,
+				...(!pagination.isFirstPage.value ? [podiumResult] : []),
+			])
 	}
 	return {
 		competitorCount,
 		page,
 		pagination,
+		podium,
 		prefetch,
 		result,
 		round,
@@ -199,7 +271,7 @@ export function useZslRound(
 }
 
 export function useZslLevel(id: Ref<number>, viewerId: Ref<number | undefined>) {
-	const pagination = useCursorPagination(50, 'level')
+	const pagination = useCursorPagination(25, 'level')
 	const result = useQuery({
 		query: Zc_ZslLevelDocument,
 		variables: computed(() => ({ id: id.value })),
@@ -260,12 +332,31 @@ export function useZslLevel(id: Ref<number>, viewerId: Ref<number | undefined>) 
 		standingsResult.fetching,
 		computed(() => standingsResult.data.value?.zslLevelResults !== undefined),
 	)
+
+	const podiumResult = useQuery({
+		query: Zc_ZslLevelResultsDocument,
+		variables: computed(() => ({ id: id.value, first: 3, viewerId: 0, includeViewer: false })),
+		pause: pagination.isFirstPage,
+	})
+	const podiumSource = computed(() =>
+		pagination.isFirstPage.value ? standingsResult : podiumResult,
+	)
+	const podiumEdges = computed(() => podiumSource.value.data.value?.zslLevelResults?.edges)
+	const podium = stagePodium(
+		podiumEdges,
+		computed(() => podiumSource.value.fetching.value),
+	)
 	const page = computed(() => pageInfo(standingsResult.data.value?.zslLevelResults?.pageInfo))
 	const competitorCount = computed(
 		() => standingsResult.data.value?.zslLevelResults?.totalCount ?? 0,
 	)
 	async function prefetch() {
-		if (import.meta.server) await Promise.all([result, standingsResult])
+		if (import.meta.server)
+			await Promise.all([
+				result,
+				standingsResult,
+				...(!pagination.isFirstPage.value ? [podiumResult] : []),
+			])
 	}
 	return {
 		competitorCount,
@@ -273,6 +364,7 @@ export function useZslLevel(id: Ref<number>, viewerId: Ref<number | undefined>) 
 		level,
 		page,
 		pagination,
+		podium,
 		prefetch,
 		result,
 		standings,

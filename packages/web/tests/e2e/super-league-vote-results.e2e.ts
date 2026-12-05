@@ -292,18 +292,16 @@ for (const theme of ['dark', 'light']) {
 		)
 		await expect(page.getByRole('button', { name: 'Other tournament results' })).toHaveCount(0)
 		await expect(page.locator('[data-result-level]')).toHaveCount(57)
-		await expect(
-			page.locator('[data-result-level="1"]').first().locator('p').first(),
-		).toHaveText(`${levels[0]?.name} by justMaki + Jakie + maou`)
-		await expect(
-			page.locator('[data-result-level="2"]').first().locator('p').first(),
-		).toHaveText('Level 2 by justMaki + maou')
-		await expect(
-			page.locator('[data-result-level="3"]').first().locator('p').first(),
-		).toHaveText('Level 3 by justMaki')
-		await expect(
-			page.locator('[data-result-level="4"]').first().locator('p').first(),
-		).toHaveText('Level 4')
+		for (const [index, authors] of [
+			'justMaki, Jakie, maou',
+			'justMaki, maou',
+			'justMaki',
+			'',
+		].entries()) {
+			const card = page.locator(`[data-result-level="${index + 1}"]`).first()
+			await expect(card.getByRole('heading')).toHaveText(levels[index]?.name ?? '')
+			await expect(card.locator('p')).toHaveText(authors ? [authors] : [])
+		}
 		const firstRow = page.locator('[data-result-level="1"]').first()
 		for (const [name, steamId] of [
 			['justMaki', '76561198000000001'],
@@ -318,7 +316,7 @@ for (const theme of ['dark', 'light']) {
 		await expect(firstRow.locator('a a')).toHaveCount(0)
 		await expect(
 			firstRow.getByRole('link', { name: levels[0]?.name, exact: true }),
-		).toHaveCount(2)
+		).toHaveCount(1)
 		await expect(page.getByRole('img', { name: /Votes per level/ })).toHaveCount(3)
 		await expect
 			.poll(() =>
@@ -395,9 +393,14 @@ for (const theme of ['dark', 'light']) {
 		await expect(page.locator('li').getByText('You voted', { exact: true })).toHaveCount(0)
 		await page.getByRole('link', { name: 'Back to round' }).click()
 		await expect(
-			page.getByRole('link', { name: 'Voting results', exact: true }),
+			page
+				.locator('[data-zsl-showcase]')
+				.getByRole('link', { name: 'Voting results', exact: true }),
 		).toHaveAttribute('href', resultPath)
-		await page.getByRole('link', { name: 'Voting results', exact: true }).click()
+		await page
+			.locator('[data-zsl-showcase]')
+			.getByRole('link', { name: 'Voting results', exact: true })
+			.click()
 		await expect(page).toHaveURL(resultPath)
 		expect(pageErrors).toEqual([])
 	})
@@ -498,36 +501,38 @@ test('navigates across seasons and defaults landing button to latest published t
 	await hydrate(page)
 	await navigate(page, resultPath)
 	await expect(page.locator('[data-category-total="1"]')).toHaveText('0 votes by 0 players')
-	await expect(page.getByRole('link', { name: 'Voting results', exact: true })).toHaveAttribute(
-		'href',
-		resultPath,
-	)
+	await expect(
+		page
+			.locator('[data-zsl-showcase]')
+			.getByRole('link', { name: 'Voting results', exact: true }),
+	).toHaveAttribute('href', resultPath)
 	const toggle = page.getByRole('button', { name: 'Other tournament results', exact: true })
 	await toggle.click()
 	const menu = page.getByRole('menu')
 	await expect(menu.getByRole('menuitem')).toHaveCount(3)
-	await expect(menu.getByRole('menuitem').first()).toContainText('Season 9 · Round 1')
+	await expect(menu.getByRole('menuitem').first()).toContainText('Season 9, Round 1')
 	await expect(
-		menu.getByRole('menuitem', { name: 'Round 1 · Fixture round', exact: true }),
+		menu.getByRole('menuitem', { name: 'Round 1: Fixture round', exact: true }),
 	).toHaveAttribute('aria-current', 'page')
-	await menu.getByRole('menuitem', { name: /Season 9 · Round 1/ }).click()
+	await menu.getByRole('menuitem', { name: /Season 9, Round 1/ }).click()
 	await expect(page).toHaveURL('/super-league/season-9/round-1/votes')
-	await expect(page.getByRole('link', { name: 'Voting results', exact: true })).toHaveAttribute(
-		'href',
-		'/super-league/season-9/round-1/votes',
-	)
+	await expect(
+		page
+			.locator('[data-zsl-showcase]')
+			.getByRole('link', { name: 'Voting results', exact: true }),
+	).toHaveAttribute('href', '/super-league/season-9/round-1/votes')
 	await navigate(page, '/super-league')
-	await expect(page.getByRole('link', { name: /^Voting results ·/ })).toHaveAttribute(
+	await expect(page.getByRole('link', { name: /^Voting results:/ })).toHaveAttribute(
 		'href',
 		'/super-league/season-9/round-1/votes',
 	)
 	await navigate(page, '/super-league/season-8')
-	await expect(page.getByRole('link', { name: /^Voting results ·/ })).toHaveAttribute(
+	await expect(page.getByRole('link', { name: /^Voting results:/ })).toHaveAttribute(
 		'href',
 		'/super-league/season-8/round-2/votes',
 	)
-	await expect(page.getByRole('link', { name: /^Voting results ·/ })).toHaveText(
-		'Voting results · Round 2 · Second round',
+	await expect(page.getByRole('link', { name: /^Voting results:/ })).toHaveText(
+		'Voting results: Round 2: Second round',
 	)
 	await toggle.click()
 	await expect(menu.getByRole('menuitem')).toHaveCount(2)
@@ -546,7 +551,9 @@ test('hides results navigation when no tournaments have published categories', a
 	await hydrate(page)
 	await navigate(page, resultPath)
 	await expect(page.getByRole('heading', { level: 1, name: 'Voting results' })).toBeVisible()
-	await expect(page.getByRole('link', { name: /^Voting results/ })).toHaveCount(0)
+	await expect(
+		page.locator('[data-zsl-showcase]').getByRole('link', { name: /^Voting results/ }),
+	).toHaveCount(0)
 	await expect(page.getByRole('button', { name: 'Other tournament results' })).toHaveCount(0)
 })
 
@@ -569,16 +576,15 @@ test('shows vote and result buttons on first client navigation and after remount
 	await hydrate(page)
 	for (const [path, label] of [
 		[roundPath, 'Voting results'],
-		['/super-league/season-8', 'Voting results · Round 1 · Fixture round'],
-		['/super-league', 'Voting results · Season 8 · Round 1 · Fixture round'],
+		['/super-league/season-8', 'Voting results: Round 1: Fixture round'],
+		['/super-league', 'Voting results: Season 8, Round 1: Fixture round'],
 		[roundPath, 'Voting results'],
 	]) {
 		if (!path || !label) throw new Error('Missing navigation fixture')
 		await navigate(page, path)
-		await expect(page.getByRole('link', { name: label, exact: true })).toHaveAttribute(
-			'href',
-			resultPath,
-		)
+		await expect(
+			page.locator('main').getByRole('link', { name: label, exact: true }).last(),
+		).toHaveAttribute('href', resultPath)
 		await expect(
 			page.getByRole('link', { name: 'Vote for levels', exact: true }),
 		).toHaveAttribute('href', '/super-league/vote?roundId=50')

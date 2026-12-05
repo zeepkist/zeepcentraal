@@ -9,7 +9,7 @@ const current = computed(() => props.contests.find(contest => contest.roundId ==
 const label = (contest: SubmissionContest) => t(contest.seasonId === props.seasonId ? 'zsl.voting.seasonTournament' : 'zsl.voting.tournament', { season: contest.seasonId, round: contest.round, name: contest.name })
 const primaryLabel = computed(() => {
 	if (!current.value || current.value.roundId === props.currentRoundId) return t('zsl.voting.resultsTitle')
-	return `${t('zsl.voting.resultsTitle')} · ${label(current.value)}`
+	return `${t('zsl.voting.resultsTitle')}: ${label(current.value)}`
 })
 const items = computed(() => results.value.map(contest => ({
 	label: label(contest),

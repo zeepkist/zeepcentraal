@@ -1,11 +1,11 @@
 <template>
-	<PageContainer>
+	<ZslPage :items="breadcrumbItems">
 		<DataState
 			:pending="result.fetching.value"
 			:error="result.error.value?.message"
 			:empty="!result.fetching.value && !round"
 			v-bind="stateLabels"
-			class="space-y-8 py-2"
+			class="space-y-6"
 		>
 			<template #pending>
 				<SharedDetailPreview
@@ -20,26 +20,18 @@
 				</div>
 			</template>
 			<template v-if="round">
-				<ZslBreadcrumbs :label="t('zsl.breadcrumbs')" :items="breadcrumbItems" />
-				<PageHeader
-					:eyebrow="t('zsl.roundNumber', { round: round.round })"
-					:title="round.name"
-					:description="t('zsl.roundDescription')"
-					:title-transition-style="transition.targetStyle('zsl-round', transitionId, 'title')"
-				>
-					<template #actions>
-						<ZslPageFacts
-							class="w-full sm:w-auto sm:min-w-[18rem]"
-							:competitor-count="competitorCount"
-							:event-date="round.eventDate"
-							:labels="factLabels"
-							stacked
-						/>
+				<ZslShowcase :title="round.name" :context="roundContext" :image-url="round.zslLevels.nodes[0]?.level?.levelItems.nodes[0]?.imageUrl" :shared-transition="{ entity: 'zsl-round', id: transitionId }">
+					<template #facts>
+						<ShowcaseFact :label="t('zsl.competitors')">{{ competitorCount }}</ShowcaseFact>
+						<ShowcaseFact v-if="round.eventDate" :label="t('zsl.playedOn')"><NuxtTime :datetime="String(round.eventDate)" date-style="medium" /></ShowcaseFact>
 					</template>
-				</PageHeader>
-				<ContestLinks :round-ids="[Number(round.id)]" :season-id="parsedSeasonId" :current-round-id="Number(round.id)" />
+					<template #actions>
+						<ContestLinks :round-ids="[round.id]" :season-id="parsedSeasonId" :current-round-id="round.id" show-round-results />
+					</template>
+				</ZslShowcase>
+				<ZslPodium :standings="podium" :supporters="supporters" />
 				<section>
-					<SectionHeader :title="t('zsl.levels')" :description="t('zsl.levelsDescription')" />
+					<SectionHeader :title="t('zsl.levels')" />
 					<ZslLevelGrid
 						:levels="round.zslLevels.nodes"
 						:link="levelLink"
@@ -49,7 +41,7 @@
 					/>
 				</section>
 				<section>
-					<SectionHeader :title="t('zsl.standings')" :description="t('zsl.roundStandings')" />
+					<SectionHeader :title="t('zsl.standings')" />
 					<DataState
 						:pending="
 							pagination.isInitialPending(
@@ -83,7 +75,7 @@
 				</section>
 			</template>
 		</DataState>
-	</PageContainer>
+	</ZslPage>
 </template>
 
 <script setup lang="ts">
@@ -108,6 +100,7 @@ const {
 	competitorCount,
 	page,
 	pagination,
+	podium,
 	prefetch,
 	result,
 	round,
@@ -123,13 +116,17 @@ watchEffect(() => {
 })
 const levelLink = (levelId: number) =>
 	superLeagueLevelPath(seasonId.value, roundNumber.value, levelId)
+const roundContext = computed(() => [
+	round.value?.season?.name,
+	t('zsl.roundNumber', { round: parsedRoundNumber }),
+].filter(Boolean).join(', '))
 const breadcrumbItems = computed(() => [
 	{ label: t('zsl.seasons'), to: '/super-league' },
 	{
 		label: round.value?.season?.name ?? t('zsl.season'),
 		to: superLeagueSeasonPath(seasonId.value),
 	},
-	{ label: round.value?.name ?? t('zsl.roundNumber', { round: roundNumber.value }) },
+	{ label: t('zsl.roundNumber', { round: roundNumber.value }) },
 ])
 useSeoMeta({
 	title: () => round.value?.name,
@@ -151,10 +148,6 @@ const tableLabels = computed(() => ({
 	unknown: t('zsl.unknown'),
 	yourStanding: t('zsl.yourStanding'),
 	emptyValue: t('common.unavailable'),
-}))
-const factLabels = computed(() => ({
-	competitors: t('zsl.competitors'),
-	playedOn: t('zsl.playedOn'),
 }))
 const paginationLabels = computed(() => ({
 	label: t('common.pagination'),

@@ -11,9 +11,11 @@ import {
 } from '~/utils/sharedViewTransition'
 
 function transitionName(entity: SharedViewTransitionEntity, part: SharedViewTransitionPart) {
-	return entity === 'tournament' && part === 'media'
-		? 'tournament-media'
-		: SHARED_VIEW_TRANSITION_PARTS[part]
+	if (part === 'media') {
+		if (entity === 'tournament') return 'tournament-media'
+		if (entity === 'mod') return 'mod-media'
+	}
+	return SHARED_VIEW_TRANSITION_PARTS[part]
 }
 
 type BeginSharedViewTransitionOptions = {

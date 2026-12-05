@@ -17,6 +17,6 @@ function download() {
 <template>
 	<div v-if="available" class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card/60 p-4">
 		<p class="font-medium text-highlighted">{{ t('zsl.voting.tryMaps') }}</p>
-		<UButton icon="i-tabler-download" variant="outline" @click="download">{{ t('zsl.voting.downloadPlaylist') }}</UButton>
+		<UButton icon="i-tabler-download" color="primary" @click="download">{{ t('zsl.voting.downloadPlaylist') }}</UButton>
 	</div>
 </template>

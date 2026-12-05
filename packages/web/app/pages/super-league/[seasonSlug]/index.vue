@@ -1,11 +1,11 @@
 <template>
-	<PageContainer>
+	<ZslPage :items="breadcrumbItems">
 		<DataState
 			:pending="result.fetching.value"
 			:error="result.error.value?.message"
 			:empty="!result.fetching.value && !season"
 			v-bind="stateLabels"
-			class="space-y-8 py-2"
+			class="space-y-6"
 		>
 			<template #pending>
 				<SharedDetailPreview
@@ -20,34 +20,28 @@
 				</div>
 			</template>
 			<template v-if="season">
-				<ZslBreadcrumbs :label="t('zsl.breadcrumbs')" :items="breadcrumbItems" />
-				<PageHeader
-					:eyebrow="t('zsl.season')"
-					:title="season.name"
-					:description="t('zsl.seasonDescription')"
-					:title-transition-style="transition.targetStyle('zsl-season', parsedSeasonId, 'title')"
-				>
-					<template #actions>
-						<ZslPageFacts
-							class="w-full sm:w-auto sm:min-w-[18rem]"
-							:competitor-count="competitorCount"
-							:labels="factLabels"
-							stacked
-						/>
+				<ZslShowcase :title="season.name" :image-url="covers.seasons.value.get(parsedSeasonId)" :shared-transition="{ entity: 'zsl-season', id: parsedSeasonId }">
+					<template #facts>
+						<ShowcaseFact :label="t('zsl.competitors')">{{ competitorCount }}</ShowcaseFact>
+						<ShowcaseFact :label="t('zsl.rounds')">{{ season.zslRounds.nodes.length }}</ShowcaseFact>
 					</template>
-				</PageHeader>
-				<ContestLinks :round-ids="season.zslRounds.nodes.map(round => Number(round.id))" :season-id="parsedSeasonId" />
+					<template #actions>
+						<ContestLinks :round-ids="season.zslRounds.nodes.map(round => round.id)" :season-id="parsedSeasonId" />
+					</template>
+				</ZslShowcase>
+				<ZslPodium :standings="podium" :supporters="supporters" />
 				<section>
-					<SectionHeader :title="t('zsl.rounds')" :description="t('zsl.roundsDescription')" />
+					<SectionHeader :title="t('zsl.rounds')" />
 					<ZslRoundGrid
 						:rounds="season.zslRounds.nodes"
+						:covers="covers.rounds.value"
 						:link="roundLink"
 						:season-id="parsedSeasonId"
 						:transition-scope="`zsl-rounds-${parsedSeasonId}`"
 					/>
 				</section>
 				<section>
-					<SectionHeader :title="t('zsl.standings')" :description="t('zsl.seasonStandings')" />
+					<SectionHeader :title="t('zsl.standings')" />
 					<DataState
 						:pending="
 							pagination.isInitialPending(
@@ -81,7 +75,7 @@
 				</section>
 			</template>
 		</DataState>
-	</PageContainer>
+	</ZslPage>
 </template>
 
 <script setup lang="ts">
@@ -95,12 +89,14 @@ if (parsedSeasonId === null) {
 }
 defineOgImage('SuperLeagueSeason.takumi', { slug: `season-${parsedSeasonId}` })
 const id = computed(() => parsedSeasonId)
+const covers = useZslRoundCovers(computed(() => [parsedSeasonId]))
 const transition = useSharedViewTransition()
 const transitionPreview = computed(() => transition.preview('zsl-season', parsedSeasonId))
 const {
 	competitorCount,
 	page,
 	pagination,
+	podium,
 	prefetch,
 	result,
 	season,
@@ -143,10 +139,6 @@ const tableLabels = computed(() => ({
 	yourStanding: t('zsl.yourStanding'),
 	emptyValue: t('common.unavailable'),
 }))
-const factLabels = computed(() => ({
-	competitors: t('zsl.competitors'),
-	playedOn: t('zsl.playedOn'),
-}))
 const paginationLabels = computed(() => ({
 	label: t('common.pagination'),
 	loadingLabel: t('common.loading'),
@@ -158,5 +150,5 @@ const paginationLabels = computed(() => ({
 
 const { supporters } = useSupporterBadges()
 
-await prefetch()
+await Promise.all([prefetch(), import.meta.server ? covers.result : undefined])
 </script>

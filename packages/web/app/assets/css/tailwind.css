@@ -222,6 +222,7 @@
 
 ::view-transition-group(shared-media),
 ::view-transition-group(shared-world-record),
+::view-transition-group(mod-media),
 ::view-transition-group(tournament-media) {
 	animation-duration: 360ms;
 	animation-timing-function: var(--ease-out);
@@ -229,6 +230,7 @@
 
 ::view-transition-image-pair(shared-media),
 ::view-transition-image-pair(shared-world-record),
+::view-transition-image-pair(mod-media),
 ::view-transition-image-pair(tournament-media) {
 	isolation: isolate;
 }
@@ -247,6 +249,8 @@
 
 ::view-transition-old(shared-media),
 ::view-transition-new(shared-media),
+::view-transition-old(mod-media),
+::view-transition-new(mod-media),
 ::view-transition-old(tournament-media),
 ::view-transition-new(tournament-media) {
 	animation-duration: 360ms;
@@ -256,29 +260,47 @@
 	object-fit: cover;
 }
 
+/* Media snapshots are detached from their card's overflow clip. */
+::view-transition-image-pair(shared-media),
+::view-transition-image-pair(mod-media),
 ::view-transition-image-pair(tournament-media) {
-	/* The media snapshot sits outside the card's rounded, 1px border. */
-	--thumbnail-radius: calc(var(--radius-2xl) - 1px);
+	--thumbnail-card-radius: calc(var(--radius-xl) - 1px);
+	--thumbnail-showcase-radius: calc(var(--radius-2xl) - 1px);
+	--thumbnail-start: var(--thumbnail-card-radius) var(--thumbnail-card-radius) 0 0;
+	--thumbnail-end: var(--thumbnail-showcase-radius) var(--thumbnail-showcase-radius) 0 0;
 	overflow: hidden;
-	border-radius: var(--thumbnail-radius) var(--thumbnail-radius) 0 0;
+	border-radius: var(--thumbnail-start);
+	animation: shared-thumbnail-corners 360ms var(--ease-out) both;
+}
+
+::view-transition-image-pair(tournament-media) {
+	--thumbnail-card-radius: var(--thumbnail-showcase-radius);
+}
+
+::view-transition-image-pair(mod-media) {
+	--thumbnail-start: var(--radius-lg);
+	--thumbnail-end: var(--radius-xl);
 }
 
 @media (width >= 64rem) {
+	::view-transition-image-pair(shared-media),
 	::view-transition-image-pair(tournament-media) {
-		animation: tournament-media-corners 360ms var(--ease-out) both;
-	}
-
-	html:active-view-transition-type(detail-back)::view-transition-image-pair(tournament-media) {
-		animation-direction: reverse;
+		--thumbnail-end: var(--thumbnail-showcase-radius) 0 0 var(--thumbnail-showcase-radius);
 	}
 }
 
-@keyframes tournament-media-corners {
+html:active-view-transition-type(detail-back)::view-transition-image-pair(shared-media),
+html:active-view-transition-type(detail-back)::view-transition-image-pair(mod-media),
+html:active-view-transition-type(detail-back)::view-transition-image-pair(tournament-media) {
+	animation-direction: reverse;
+}
+
+@keyframes shared-thumbnail-corners {
 	from {
-		border-radius: var(--thumbnail-radius) var(--thumbnail-radius) 0 0;
+		border-radius: var(--thumbnail-start);
 	}
 	to {
-		border-radius: var(--thumbnail-radius) 0 0 var(--thumbnail-radius);
+		border-radius: var(--thumbnail-end);
 	}
 }
 
@@ -338,6 +360,8 @@
 
 @media (prefers-reduced-motion: reduce) {
 	::view-transition-group(*),
+	::view-transition-image-pair(shared-media),
+	::view-transition-image-pair(mod-media),
 	::view-transition-image-pair(tournament-media),
 	::view-transition-old(*),
 	::view-transition-new(*) {

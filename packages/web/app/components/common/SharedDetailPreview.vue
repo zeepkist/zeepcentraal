@@ -15,13 +15,24 @@ const props = withDefaults(
 )
 
 const transition = useSharedViewTransition()
+const isShowcase = computed(() => props.entity === 'level' || props.entity.startsWith('zsl-'))
 const titleStyle = computed(() => transition.targetStyle(props.entity, props.entityId, 'title'))
 const mediaStyle = computed(() => transition.targetStyle(props.entity, props.entityId, 'media'))
 const metricStyle = computed(() => transition.targetStyle(props.entity, props.entityId, 'metric'))
 </script>
 
 <template>
-	<section
+	<ShowcaseHeader v-if="isShowcase" aria-busy="true">
+		<template #media>
+			<ShowcaseMedia :image-url="preview.mediaUrl" :image-alt="preview.mediaAlt" priority :style="mediaStyle" data-shared-transition-target="media" />
+		</template>
+		<p v-if="preview.subtitle" class="mb-2 text-sm font-bold text-muted-foreground">{{ preview.subtitle }}</p>
+		<ShowcaseTitle :title="preview.title" :fit="entity === 'level'" :style="titleStyle" data-shared-transition-target="title" />
+		<div class="mt-5 flex gap-4 border-t border-border pt-4">
+			<USkeleton v-for="index in 2" :key="index" class="h-8 w-24 rounded-md" />
+		</div>
+	</ShowcaseHeader>
+	<section v-else
 		class="overflow-hidden border border-primary/20 bg-linear-to-br from-card via-card to-primary/10"
 		:class="compact ? 'rounded-xl p-5' : 'rounded-3xl p-5 sm:p-7 lg:p-9'"
 		aria-busy="true"
@@ -56,7 +67,8 @@ const metricStyle = computed(() => transition.targetStyle(props.entity, props.en
 			</div>
 			<div
 				v-if="preview.mediaUrl !== undefined"
-				class="aspect-video overflow-hidden rounded-2xl border border-border/70 bg-muted shadow-lg"
+				class="aspect-video overflow-hidden border border-border/70 bg-muted shadow-lg"
+				:class="entity === 'mod' ? 'rounded-xl' : 'rounded-2xl'"
 				:style="mediaStyle"
 				data-shared-transition-target="media"
 			>

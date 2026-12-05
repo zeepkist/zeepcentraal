@@ -128,12 +128,12 @@ test('signed-out guidance, prominent rules, valid cards, and exact-ID download',
 	await expect(page.getByRole('heading', { name: 'Enter your level' })).toBeVisible()
 	await expect(page.getByRole('heading', { name: 'Contest rules' })).toBeVisible()
 	await expect(page.getByText('Completion time', { exact: true })).toBeVisible()
-	await expect(page.getByText('1 valid / 3 total submissions')).toBeVisible()
+	await expect(page.getByText('1 / 3', { exact: true })).toBeVisible()
 	await expect(page.getByRole('button', { name: 'Building for Super League' })).toBeVisible()
 	await expect(
 		page.getByPlaceholder('https://steamcommunity.com/sharedfiles/filedetails/?id=…'),
 	).toHaveCount(0)
-	const rules = page.getByRole('link', { name: 'View the full level submission rules on Steam' })
+	const rules = page.getByRole('link', { name: 'Full submission rules on Steam' })
 	await expect(rules).toHaveClass(/bg-primary/)
 	await expect(rules).toHaveAttribute('target', '_blank')
 	await expect(page.getByRole('heading', { name: 'Valid fixture' })).toBeVisible()
@@ -222,7 +222,7 @@ test('unresolved session leaves public guidance visible', async ({ page }) => {
 		}
 	})
 	await expect(page.getByRole('heading', { name: 'Contest rules' })).toBeVisible()
-	await expect(page.getByText('1 valid / 3 total submissions')).toBeVisible()
+	await expect(page.getByText('1 / 3', { exact: true })).toBeVisible()
 	await expect(page.getByRole('heading', { name: 'Enter your level' })).toHaveCount(0)
 	await expect(page.getByRole('textbox', { name: 'Steam Workshop item URL' })).toHaveCount(0)
 })

@@ -31,9 +31,11 @@ const { snapshot, markers, pending, error, refresh, initial } = await nuxtApp.ru
 const breadcrumbItems = computed(() => [
 	{ label: t('zsl.seasons'), to: '/super-league' },
 	{ label: round.value?.season?.name ?? t('zsl.season'), to: superLeagueSeasonPath(props.seasonId) },
-	{ label: round.value?.name ?? t('zsl.roundNumber', { round: props.roundNumber }), to: superLeagueRoundPath(props.seasonId, props.roundNumber) },
+	{ label: t('zsl.roundNumber', { round: props.roundNumber }), to: superLeagueRoundPath(props.seasonId, props.roundNumber) },
 	{ label: t('zsl.voting.resultsTitle') },
 ])
+const published = computed(() => snapshot.value?.categories.filter(category => category.state === 'published') ?? [])
+const cover = computed(() => published.value.flatMap(category => category.levels).find(level => level.imageUrl)?.imageUrl)
 const unavailable = computed(() => !!snapshot.value && snapshot.value.categories.every((category) => category.state === 'unavailable'))
 const loadError = computed(() => result.error.value?.message ?? error.value)
 const categoryNames = computed(() => [t('zsl.voting.zsl'), t('zsl.voting.decoration'), t('zsl.voting.layout')])
@@ -65,7 +67,7 @@ function jumpToCategory(voteType: number) {
 	else void router.push({ hash })
 }
 nuxtApp.runWithContext(() => useSeoMeta({
-	title: () => `${t('zsl.voting.resultsTitle')} · ${round.value?.name ?? t('zsl.roundNumber', { round: props.roundNumber })}`,
+	title: () => `${t('zsl.voting.resultsTitle')} | ${round.value?.name ?? t('zsl.roundNumber', { round: props.roundNumber })}`,
 	description: () => t('zsl.voting.description'),
 }))
 await initial
@@ -78,9 +80,11 @@ useDiscordComponentEmbed(() => ({
 </script>
 
 <template>
-	<PageContainer class="space-y-8 py-2">
-		<ZslBreadcrumbs :label="t('zsl.breadcrumbs')" :items="breadcrumbItems" />
-		<PageHeader :eyebrow="round?.name" :title="t('zsl.voting.resultsTitle')" :description="t('zsl.voting.description')">
+	<ZslPage :items="breadcrumbItems">
+		<ZslShowcase :title="t('zsl.voting.resultsTitle')" :context="round ? t('zsl.voting.tournament', { season: seasonId, round: roundNumber, name: round.name }) : undefined" :description="t('zsl.voting.description')" :image-url="cover">
+			<template v-if="snapshot" #facts>
+				<ShowcaseFact :label="t('zsl.voting.publishedCategories')">{{ published.length }} / {{ snapshot.categories.length }}</ShowcaseFact>
+			</template>
 			<template #actions>
 				<div class="flex max-w-full flex-wrap items-center gap-3">
 					<VoteResultsNavigation :contests="contests ?? []" :current-round-id="roundId" :season-id="seasonId" />
@@ -89,12 +93,12 @@ useDiscordComponentEmbed(() => ({
 					</UButton>
 				</div>
 			</template>
-		</PageHeader>
+		</ZslShowcase>
 		<ContestLoading v-if="result.fetching.value || pending" :label="t('common.loading')" />
 		<UAlert v-else-if="loadError && !snapshot" color="error" :title="t('common.error')" :description="loadError"
 			:actions="[{ label: t('zsl.voting.retry'), onClick: () => { result.executeQuery({ requestPolicy: 'network-only' }); refresh() } }]" />
 		<UAlert v-else-if="unavailable" color="neutral" variant="soft" icon="i-tabler-chart-bar" :title="t('zsl.voting.unavailable')" />
-		<div v-else-if="snapshot" class="space-y-8">
+		<div v-else-if="snapshot" class="space-y-6">
 			<nav class="flex flex-wrap gap-2" :aria-label="t('zsl.voting.categories')">
 				<UButton v-for="category in snapshot.categories" :key="category.voteType" :to="`#vote-category-${category.voteType}`"
 					variant="soft" color="neutral" @click.prevent="jumpToCategory(category.voteType)">{{ categoryNames[category.voteType - 1] }}</UButton>
@@ -106,5 +110,5 @@ useDiscordComponentEmbed(() => ({
 		</div>
 		<UAlert v-if="loadError && snapshot" color="error" :title="t('common.error')" :description="loadError"
 			:actions="[{ label: t('zsl.voting.retry'), onClick: () => refresh() }]" />
-	</PageContainer>
+	</ZslPage>
 </template>

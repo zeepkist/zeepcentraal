@@ -2,6 +2,10 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const card = readFileSync(new URL('../../app/components/zsl/ZslCard.vue', import.meta.url), 'utf8')
+const eventCard = readFileSync(
+	new URL('../../app/components/zsl/ZslEventCard.vue', import.meta.url),
+	'utf8',
+)
 const seasonGrid = readFileSync(
 	new URL('../../app/components/zsl/ZslSeasonGrid.vue', import.meta.url),
 	'utf8',
@@ -34,12 +38,12 @@ const roundQuery = readFileSync(
 	new URL('../../../graphql/documents/web/queries/zslRound.graphql', import.meta.url),
 	'utf8',
 )
-const breadcrumbs = readFileSync(
-	new URL('../../app/components/zsl/ZslBreadcrumbs.vue', import.meta.url),
+const pageShell = readFileSync(
+	new URL('../../app/components/zsl/ZslPage.vue', import.meta.url),
 	'utf8',
 )
-const facts = readFileSync(
-	new URL('../../app/components/zsl/ZslPageFacts.vue', import.meta.url),
+const showcase = readFileSync(
+	new URL('../../app/components/zsl/ZslShowcase.vue', import.meta.url),
 	'utf8',
 )
 const levelHero = readFileSync(
@@ -64,16 +68,19 @@ const levelPage = readFileSync(
 
 describe('Super League card presentation', () => {
 	it('uses one request-free interaction shell for every card type', () => {
+		for (const grid of [seasonGrid, roundGrid]) expect(grid).toContain('<ZslEventCard')
+		expect(eventCard).toContain('<ZslCard')
+		expect(eventCard).toContain('compact-media')
+		expect(levelGrid).toContain('<ZslCard')
 		for (const grid of [seasonGrid, roundGrid, levelGrid]) {
-			expect(grid).toContain('<ZslCard')
 			expect(grid).not.toContain('useQuery(')
 			expect(grid).not.toContain('useFetch(')
 		}
-		expect(card).toMatch(/bg-(?:gradient|linear)-to-br from-card to-primary\/5/)
+		expect(card).toContain('bg-card')
+		expect(card).toContain('<ShowcaseMedia')
 		expect(card).toContain('hover:border-primary/50')
 		expect(card).toContain('hover:shadow-primary/5')
 		expect(card).toContain('motion-safe:hover:-translate-y-1')
-		expect(card).toContain('motion-safe:group-hover:translate-x-1')
 		expect(card).toContain('focus-visible:outline-primary')
 	})
 
@@ -93,31 +100,31 @@ describe('Super League card presentation', () => {
 
 	it('provides ancestor navigation on every nested route', () => {
 		for (const page of [seasonPage, roundPage, levelPage]) {
-			expect(page).toContain('<ZslBreadcrumbs')
+			expect(page).toContain('<ZslPage')
 			expect(page).toContain("to: '/super-league'")
 		}
 		expect(roundPage).toContain('superLeagueSeasonPath(seasonId.value)')
 		expect(levelPage).toContain('superLeagueSeasonPath(parsedSeasonId)')
 		expect(levelPage).toContain('superLeagueRoundPath(parsedSeasonId, parsedRoundNumber)')
-		expect(breadcrumbs).not.toContain('useQuery(')
+		expect(pageShell).toContain('<SectionNavigation')
+		expect(pageShell).toContain('<ShowcasePage')
 	})
 
 	it('shows competitor and played-date facts without clickable card treatment', () => {
 		expect(seasonGrid).toContain('season.zslSeasonResults.totalCount')
-		expect(seasonPage).toContain(':competitor-count="competitorCount"')
-		expect(roundPage).toContain(':event-date="round.eventDate"')
+		expect(seasonPage).toContain('<ShowcaseFact')
+		expect(roundPage).toContain('String(round.eventDate)')
 		expect(seasonPage).toContain('<template #actions>')
 		expect(roundPage).toContain('<template #actions>')
-		expect(roundPage).toContain('stacked')
 		expect(levelPage).toContain(':competitor-count="competitorCount"')
-		expect(facts).toContain('<NuxtTime')
-		expect(facts).not.toContain('hover:-translate')
+		expect(showcase).toContain('<ShowcaseHeader')
+		expect(showcase).not.toContain('hover:-translate')
 	})
 
 	it('uses dedicated level-style thumbnail and destination actions', () => {
 		expect(levelPage).toContain('<ZslLevelHero')
 		expect(levelPage).toContain('steamWorkshopItemUrl(')
-		expect(levelHero).toContain('<NuxtImg')
+		expect(levelHero).toContain('<ZslShowcase')
 		expect(levelHero).toContain('i-tabler-brand-steam')
 		expect(levelHero).toContain(':to="levelUrl"')
 		expect(levelHero).toContain(':to="workshopUrl"')
