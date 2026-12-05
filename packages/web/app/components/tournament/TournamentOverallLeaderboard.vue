@@ -65,14 +65,14 @@ await Promise.all([prefetch(), import.meta.server ? levels : undefined])
 				</UFormField>
 			</template>
 		</TournamentShowcaseHeader>
-		<DataState :pending="pagination.isInitialPending(result.fetching.value, standings.length)" :error="result.error.value?.message" :empty="standings.length === 0" :loading-label="t('common.loading')" :error-title="t('common.error')" :empty-title="t('tournaments.overall.empty')">
-			<TournamentOverallTable :standings="standings" :viewer-user-id="viewerId" :supporters="supporters" />
+		<DataState v-slot="{ pending }" render-pending :pending="pagination.isInitialPending(result.fetching.value, standings.length)" :error="result.error.value?.message" :empty="standings.length === 0" :loading-label="t('common.loading')" :error-title="t('common.error')" :empty-title="t('tournaments.overall.empty')">
+			<TournamentOverallTable :pending="pending" :standings="standings" :viewer-user-id="viewerId" :supporters="supporters" />
 		</DataState>
 		<CursorPagination :page="page" :can-go-previous="pagination.canGoPrevious(page)" :can-go-next="pagination.canGoNext(page)" :pending="result.fetching.value" v-bind="paginationLabels" @first="pagination.first()" @previous="pagination.previous(page)" @next="pagination.next(page)" @last="pagination.last()" />
 		<section class="space-y-3">
 			<h2 class="text-xl font-black text-highlighted">{{ t('tournaments.overall.levels') }}</h2>
-			<DataState :pending="levels.fetching.value && !events.length" :error="levels.error.value?.message" :empty="events.length === 0" :loading-label="t('common.loading')" :error-title="t('common.error')" :empty-title="t('tournaments.noHistory')">
-				<TournamentCardGrid :events="events" :transition-scope="`tournament-overall-${type}`" from-overall />
+			<DataState v-slot="{ pending }" render-pending :pending="levels.fetching.value && !events.length" :error="levels.error.value?.message" :empty="events.length === 0" :loading-label="t('common.loading')" :error-title="t('common.error')" :empty-title="t('tournaments.noHistory')">
+				<TournamentCardGrid :pending="pending" :events="events" :transition-scope="`tournament-overall-${type}`" from-overall />
 			</DataState>
 		</section>
 	</div>

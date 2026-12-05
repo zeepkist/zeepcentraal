@@ -9,7 +9,6 @@
 			:loading-label="t('common.loading')"
 			:error-title="t('common.error')"
 			:empty-title="t('mods.detail.notFound')"
-			:skeletons="4"
 		>
 			<template #pending>
 				<SharedDetailPreview
@@ -18,9 +17,7 @@
 					:entity-id="slug"
 					:preview="transitionPreview"
 				/>
-				<div v-else class="space-y-3">
-					<USkeleton v-for="index in 4" :key="index" class="h-24 rounded-xl" />
-				</div>
+				<DetailHeroSkeleton v-else variant="mod" />
 			</template>
 		</DataState>
 		<template v-if="data?.mod">

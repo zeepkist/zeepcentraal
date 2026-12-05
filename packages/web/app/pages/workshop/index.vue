@@ -19,8 +19,8 @@ if (import.meta.server) await result
 			</div>
 		</template>
 		<div class="min-w-0 space-y-6">
-			<DataState :pending="pagination.isInitialPending(result.fetching.value, workshops.length)" :error="result.error.value?.message" :empty="workshops.length === 0" :loading-label="t('common.loading')" :error-title="t('common.error')" :empty-title="t('common.empty')">
-				<WorkshopGrid :workshops="workshops" :columns="4" />
+			<DataState v-slot="{ pending }" render-pending :pending="pagination.isInitialPending(result.fetching.value, workshops.length)" :error="result.error.value?.message" :empty="workshops.length === 0" :loading-label="t('common.loading')" :error-title="t('common.error')" :empty-title="t('common.empty')">
+				<WorkshopGrid :pending="pending" :workshops="workshops" :columns="4" />
 			</DataState>
 			<WorkshopPagination :page="page" :pagination="pagination" :pending="result.fetching.value" />
 		</div>

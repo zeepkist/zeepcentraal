@@ -22,15 +22,18 @@ const metricStyle = computed(() => transition.targetStyle(props.entity, props.en
 </script>
 
 <template>
-	<ShowcaseHeader v-if="isShowcase" aria-busy="true">
+	<ShowcaseHeader v-if="isShowcase" :fact-columns="entity === 'level' ? 3 : 2" aria-busy="true">
 		<template #media>
 			<ShowcaseMedia :image-url="preview.mediaUrl" :image-alt="preview.mediaAlt" priority :style="mediaStyle" data-shared-transition-target="media" />
 		</template>
 		<p v-if="preview.subtitle" class="mb-2 text-sm font-bold text-muted-foreground">{{ preview.subtitle }}</p>
 		<ShowcaseTitle :title="preview.title" :fit="entity === 'level'" :style="titleStyle" data-shared-transition-target="title" />
-		<div class="mt-5 flex gap-4 border-t border-border pt-4">
-			<USkeleton v-for="index in 2" :key="index" class="h-8 w-24 rounded-md" />
-		</div>
+		<template #facts>
+			<div v-for="index in entity === 'level' ? 6 : 2" :key="index" aria-hidden="true">
+				<USkeleton class="h-4 w-16 max-w-full" />
+				<USkeleton class="mt-1 h-6 w-20 max-w-full" />
+			</div>
+		</template>
 	</ShowcaseHeader>
 	<section v-else
 		class="overflow-hidden border border-primary/20 bg-linear-to-br from-card via-card to-primary/10"
@@ -61,9 +64,6 @@ const metricStyle = computed(() => transition.targetStyle(props.entity, props.en
 				>
 					{{ preview.metric }}
 				</p>
-				<div class="mt-7 grid gap-3 sm:grid-cols-3">
-					<USkeleton v-for="index in 3" :key="index" class="h-16 rounded-xl" />
-				</div>
 			</div>
 			<div
 				v-if="preview.mediaUrl !== undefined"

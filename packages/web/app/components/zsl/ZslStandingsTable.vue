@@ -32,7 +32,8 @@
 					<th class="px-4 py-3" scope="col">{{ labels.points }}</th>
 				</tr>
 			</thead>
-			<tbody>
+			<DataTableSkeletonRows v-if="pending" :cells="skeletonCells" />
+			<tbody v-else>
 				<DataTableRow
 					v-for="row in standings"
 					:key="row.userId"
@@ -117,6 +118,7 @@ import { formatTournamentDelta } from '~/utils/tournament'
 const props = withDefaults(
 	defineProps<{
 		standings: ZslStanding[]
+		pending?: boolean
 		supporters?: SupporterMap
 		showTime?: boolean
 		showDelta?: boolean
@@ -145,6 +147,15 @@ const number = computed(() => new Intl.NumberFormat(locale.value))
 const showDeltaColumn = computed(
 	() => props.showDelta && props.fastestTime !== undefined,
 )
+const skeletonCells = computed(() => [
+	{ width: 'w-8' },
+	{ width: 'w-28' },
+	...(props.showTime ? [{ width: 'size-5', class: 'px-2' }, { width: 'w-16', class: 'px-2' }] : []),
+	...(showDeltaColumn.value ? [{ width: 'w-12' }] : []),
+	...(props.showLevelsPlayed ? [{ width: 'w-8' }] : []),
+	...props.roundLabels.map(() => ({ width: 'w-8' })),
+	{ width: 'w-12' },
+])
 const tableWidthClass = computed(() => {
 	if (props.roundLabels.length > 0) return 'min-w-[68rem]'
 	if (props.showLevelsPlayed) return 'min-w-[42rem]'

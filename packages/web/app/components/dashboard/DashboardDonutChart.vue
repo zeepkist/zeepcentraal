@@ -8,7 +8,16 @@
 			@pointerleave="hover = null"
 		>
 			<div v-if="!stackedLegend" class="pointer-events-none absolute inset-1/4 rounded-full bg-primary/10 blur-3xl" />
+			<div v-if="pending" class="grid place-items-center" :class="[stackedLegend ? 'aspect-square' : compact ? 'h-40' : 'h-56']" aria-hidden="true">
+				<div v-if="half" class="aspect-[2] rounded-t-full border-[14px] border-b-0 border-muted" :class="compact ? 'w-[140px]' : 'w-48'">
+					<USkeleton class="mx-auto mt-7 h-4 w-12" />
+				</div>
+				<div v-else class="grid aspect-square place-items-center rounded-full border-[14px] border-muted" :class="stackedLegend ? 'w-full' : compact ? 'w-[124px]' : 'w-44'">
+					<USkeleton class="h-4 w-12" />
+				</div>
+			</div>
 			<DonutChart
+				v-else
 				:class="{ 'aspect-square h-auto!': stackedLegend }"
 				:data="chartValues"
 				:categories="categories"
@@ -47,7 +56,7 @@
 				</div>
 			</Teleport>
 		</div>
-		<DashboardChartLegend :entries="entries" :total="total" :ariaLabel="ariaLabel" :compact="compact" :columns="stackedLegend ? 2 : 1" :full-width-key="fullWidthLegendKey" />
+		<DashboardChartLegend :entries="entries" :pending="pending" :total="total" :ariaLabel="ariaLabel" :compact="compact" :columns="stackedLegend ? 2 : 1" :full-width-key="fullWidthLegendKey" />
 	</div>
 </template>
 
@@ -58,6 +67,7 @@ import type { DashboardChartEntry } from '~/types/app'
 const props = withDefaults(
 	defineProps<{
 		entries: DashboardChartEntry[]
+		pending?: boolean
 		totalLabel: string
 		ariaLabel: string
 		half?: boolean

@@ -18,15 +18,19 @@
 				<UButton :to="superLeagueSeasonPath(latest.id)" icon="i-tabler-trophy">{{ t('zsl.viewSeason', { season: latest.name }) }}</UButton>
 			</template>
 		</ZslShowcase>
+		<ShowcaseHeaderSkeleton v-else-if="result.fetching.value" context :actions="1" />
 		<ContestLinks section />
 		<SectionHeader :title="t('zsl.seasons')" />
 		<DataState
+			v-slot="{ pending }"
+			render-pending
 			:pending="pagination.isInitialPending(result.fetching.value, seasons.length)"
 			:error="result.error.value?.message"
 			:empty="seasons.length === 0"
 			v-bind="stateLabels"
 		>
 			<ZslSeasonGrid
+				:pending="pending"
 				:seasons="seasons"
 				:rounds-label="roundsLabel"
 				:competitors-label="competitorsLabel"

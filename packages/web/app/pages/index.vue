@@ -69,20 +69,7 @@
 				:error-title="t('common.error')"
 				:empty-title="t('common.empty')"
 			>
-				<template #pending>
-					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-						<div
-							v-for="index in 6"
-							:key="index"
-							class="min-h-48 space-y-4 rounded-xl border border-border bg-card/60 p-5"
-						>
-							<USkeleton class="h-4 w-1/4" />
-							<USkeleton class="h-7 w-3/4" />
-							<USkeleton class="h-16 w-full" />
-							<USkeleton class="h-4 w-1/3" />
-						</div>
-					</div>
-				</template>
+				<template #pending><SteamNewsFeed :items="[]" pending /></template>
 				<SteamNewsFeed :items="dashboard.news.data.value" />
 			</DataState>
 		</section>
@@ -119,7 +106,7 @@
 				:error-title="t('common.error')"
 				:empty-title="t('common.empty')"
 			>
-				<template #pending><DashboardStatisticsSkeleton /></template>
+				<template #pending><DashboardStatisticsPanel :model="statisticsModel" pending /></template>
 				<DashboardStatisticsPanel :model="statisticsModel" />
 			</DataState>
 		</section>

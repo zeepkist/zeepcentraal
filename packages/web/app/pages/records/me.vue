@@ -42,16 +42,19 @@
 				:loading-label="t('common.loading')"
 				:error-title="t('common.error')"
 				:empty-title="t('pages.records.empty')"
-				:skeletons="6"
+				render-pending
 			>
-				<RecordHistoryTable :supporters="supporters"
-					:records="data.rows.value"
-					:labels="tableLabels"
-					:highlighted-record-ids="data.highlightedRecordIds.value"
-					:live-update-label="t('pages.records.liveUpdate')"
-					transition-scope="records-me"
-					:status-mode="view === 'world-records' ? 'none' : 'world-record-only'"
-				/>
+				<template #default="{ pending }">
+					<RecordHistoryTable :supporters="supporters"
+						:records="data.rows.value"
+						:pending-rows="pending ? 6 : undefined"
+						:labels="tableLabels"
+						:highlighted-record-ids="data.highlightedRecordIds.value"
+						:live-update-label="t('pages.records.liveUpdate')"
+						transition-scope="records-me"
+						:status-mode="view === 'world-records' ? 'none' : 'world-record-only'"
+					/>
+				</template>
 			</DataState>
 			<CursorPagination
 				class="mt-4"

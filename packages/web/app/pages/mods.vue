@@ -42,15 +42,17 @@
 		</template>
 		<div class="min-w-0 space-y-6">
 			<DataState
+				v-slot="{ pending: listPending }"
+				render-pending
 				:pending="pending && !data"
 				:error="error"
 				:empty="(data?.items.length ?? 0) === 0"
 				:loading-label="t('common.loading')"
 				:error-title="t('common.error')"
 				:empty-title="t('mods.empty')"
-				:skeletons="8"
 			>
 				<ModGrid
+					:pending="listPending"
 					:mods="data?.items ?? []"
 					:labels="cardLabels"
 					transition-scope="mods-explorer"

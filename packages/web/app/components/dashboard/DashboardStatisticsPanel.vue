@@ -1,5 +1,5 @@
 <template>
-	<div class="space-y-6">
+	<div class="space-y-6" :inert="pending || undefined">
 		<div class="grid gap-4 md:grid-cols-3">
 			<div
 				v-for="metric in model.distanceMetrics"
@@ -9,7 +9,8 @@
 				<div class="flex items-start justify-between gap-3">
 					<div>
 						<p class="text-sm font-medium text-muted-foreground">{{ metric.label }}</p>
-						<p class="mt-2 text-3xl font-black tabular-nums tracking-tight text-highlighted">
+						<USkeleton v-if="pending" class="mt-2 h-9 w-28" />
+						<p v-else class="mt-2 text-3xl font-black tabular-nums tracking-tight text-highlighted">
 							{{ metric.value }}
 						</p>
 					</div>
@@ -65,7 +66,8 @@
 				</template>
 
 				<DashboardDonutChart
-					v-if="chart.data[period].some((entry) => entry.value > 0)"
+					v-if="pending || chart.data[period].some((entry) => entry.value > 0)"
+					:pending="pending"
 					:distribution-key="chart.key"
 					:entries="chart.data[period]"
 					:total-label="chart.total[period]"
@@ -77,6 +79,7 @@
 			</UCard>
 
 			<DashboardDriverInputsCard
+				:pending="pending"
 				:title="model.driverInputs.title"
 				:description="model.driverInputs.description"
 				:icon="model.driverInputs.icon"
@@ -102,7 +105,8 @@
 						</div>
 						<TablerIcon name="gauge" class="size-7 text-primary" />
 					</div>
-					<p class="text-5xl font-black tabular-nums tracking-tight text-highlighted">
+					<USkeleton v-if="pending" class="h-12 w-36" />
+					<p v-else class="text-5xl font-black tabular-nums tracking-tight text-highlighted">
 						{{ model.averageSpeed.data[period] }}
 					</p>
 				</div>
@@ -121,7 +125,8 @@
 						</div>
 						<TablerIcon name="arrow-narrow-down-dashed" class="size-7 text-primary" />
 					</div>
-					<p class="text-5xl font-black tabular-nums tracking-tight text-highlighted">
+					<USkeleton v-if="pending" class="h-12 w-36" />
+					<p v-else class="text-5xl font-black tabular-nums tracking-tight text-highlighted">
 						{{ model.averageGforce.data[period] }}
 					</p>
 				</div>
@@ -133,7 +138,7 @@
 <script setup lang="ts">
 import type { DashboardStatisticsModel } from '~/types/app'
 
-defineProps<{ model: DashboardStatisticsModel }>()
+defineProps<{ model: DashboardStatisticsModel; pending?: boolean }>()
 
 const period = ref<'today' | 'month'>('today')
 </script>

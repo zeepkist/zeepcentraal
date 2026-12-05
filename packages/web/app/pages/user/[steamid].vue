@@ -9,15 +9,12 @@
 			:empty-title="t('users.profile.notFound')"
 		>
 			<template #pending>
-				<SharedDetailPreview
-					v-if="transitionPreview"
-					entity="user"
-					:entity-id="steamId"
+				<UserDetailHero
+					:steam-id="steamId"
 					:preview="transitionPreview"
+					:labels="heroLabels"
+					:metrics="metrics"
 				/>
-				<div v-else class="space-y-3">
-					<USkeleton v-for="index in 4" :key="index" class="h-24 rounded-xl" />
-				</div>
 			</template>
 			<template v-if="user && summary">
 				<div class="space-y-6">
@@ -81,13 +78,7 @@
 									v-bind="stateLabels"
 								>
 									<template #pending>
-										<div class="grid gap-4">
-											<USkeleton
-												v-for="index in 2"
-												:key="index"
-												class="h-[254px] w-full rounded-2xl"
-											/>
-										</div>
+										<LazyUserCareerHistory :history="[]" :secondary-history="[]" :secondary-pending="false" :secondary-ready="false" :labels="historyLabels" pending />
 									</template>
 									<LazyUserCareerHistory
 										:history="data.pointsHistory.value"
@@ -122,9 +113,6 @@
 									:error="data.statistics.error.value?.message"
 									v-bind="stateLabels"
 								>
-									<template #pending>
-										<USkeleton class="min-h-80 w-full rounded-2xl" />
-									</template>
 									<LazyRecordTelemetryPanel
 										:model="telemetryModel"
 										:description="t('users.profile.telemetry.telemetryDescription')"

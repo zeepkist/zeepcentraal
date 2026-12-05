@@ -13,7 +13,8 @@
 					</th>
 				</tr>
 			</thead>
-			<tbody>
+			<DataTableSkeletonRows v-if="pending" :cells="skeletonCells" />
+			<tbody v-else>
 				<DataTableRow
 					v-for="user in users"
 					:key="user.id"
@@ -79,7 +80,17 @@ import type { UserSummary } from '~/types/app'
 import { MEDALS } from '~/utils/medals'
 import type { SupporterMap } from '~/utils/supporters'
 
+const skeletonCells = [
+	{ width: 'ml-auto w-8' },
+	{ width: 'w-28' },
+	{ width: 'ml-auto w-12' },
+	{ width: 'ml-auto w-12' },
+	{ width: 'ml-auto w-8' },
+	...MEDALS.map(() => ({ width: 'ml-auto w-6' })),
+]
+
 const props = defineProps<{
+	pending?: boolean
 	users: UserSummary[]
 		supporters?: SupporterMap
 	viewerUserId?: number

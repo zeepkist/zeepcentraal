@@ -15,9 +15,7 @@
 					:preview="transitionPreview"
 					compact
 				/>
-				<div v-else class="space-y-3">
-					<USkeleton v-for="index in 3" :key="index" class="h-24 rounded-xl" />
-				</div>
+				<ShowcaseHeaderSkeleton v-else />
 			</template>
 			<template v-if="season">
 				<ZslShowcase :title="season.name" :image-url="covers.seasons.value.get(parsedSeasonId)" :shared-transition="{ entity: 'zsl-season', id: parsedSeasonId }">
@@ -43,6 +41,8 @@
 				<section>
 					<SectionHeader :title="t('zsl.standings')" />
 					<DataState
+						v-slot="{ pending }"
+						render-pending
 						:pending="
 							pagination.isInitialPending(
 								standingsResult.fetching.value,
@@ -54,6 +54,7 @@
 						v-bind="stateLabels"
 					>
 						<ZslStandingsTable :supporters="supporters"
+							:pending="pending"
 							:standings="standings"
 							:viewer-user-id="viewerId"
 							:round-labels="roundLabels"

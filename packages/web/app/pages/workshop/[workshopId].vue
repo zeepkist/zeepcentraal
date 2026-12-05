@@ -34,6 +34,7 @@ useDiscordComponentEmbed(() => workshop.value ? {
 <template>
 	<ShowcasePage>
 		<DataState :pending="validId && detail.fetching.value" :error="validId ? detail.error.value?.message : null" :empty="!workshop" :loading-label="t('common.loading')" :error-title="t('common.error')" :empty-title="t('workshop.detail.notFound')">
+			<template #pending><ShowcaseHeaderSkeleton :facts="3" :fact-columns="3" :actions="1" description /></template>
 			<div v-if="workshop" class="space-y-6">
 				<WorkshopDetailHero :workshop="workshop" />
 				<section aria-labelledby="workshop-levels-heading" class="space-y-4">
@@ -42,6 +43,7 @@ useDiscordComponentEmbed(() => workshop.value ? {
 						<p v-if="levelCountLabel" class="ml-auto text-right text-sm text-muted-foreground">{{ levelCountLabel }}</p>
 					</div>
 					<DataState :pending="pagination.isInitialPending(result.fetching.value, levels.length)" :error="result.error.value?.message" :empty="levels.length === 0" :loading-label="t('common.loading')" :error-title="t('common.error')" :empty-title="t('common.empty')">
+						<template #pending><LevelGridSkeleton :columns="4" /></template>
 						<LevelGrid :columns="4" :levels="levels" :transition-scope="`workshop-levels-${workshopId}`" />
 					</DataState>
 					<WorkshopPagination :page="page" :pagination="pagination" :pending="result.fetching.value" />

@@ -4,6 +4,7 @@ import type { Points, Round, Season, ZslDashboard } from './zslTypes'
 import { londonTimestamp, zslError } from './zslTypes'
 
 const { data, refresh, error: loadError, pending } = useFetch<ZslDashboard>('/api/admin/zsl', { lazy: true })
+const { t } = useAppI18n()
 type Kind = 'round' | 'season' | 'points'
 type Field = { key: string; label: string; type?: 'number' | 'date' }
 const collections = { round: 'rounds', season: 'seasons', points: 'points' } as const
@@ -150,7 +151,13 @@ onMounted(() => {
 							</UButton>
 						</div>
 					</template>
-					<USkeleton v-if="pending && !rows.length" class="h-9 rounded-lg" />
+					<div v-if="pending && !rows.length" role="status" :aria-label="t('common.loading')">
+						<ul class="space-y-1" aria-hidden="true">
+							<li v-for="index in 4" :key="index" class="flex h-8 items-center justify-between gap-2 px-2.5">
+								<USkeleton class="h-5 w-32 max-w-full" /><USkeleton class="h-4 w-8 shrink-0" />
+							</li>
+						</ul>
+					</div>
 					<p v-else-if="!rows.length && !loadError" class="text-sm text-muted">No {{ labels[kind].toLowerCase() }} yet.</p>
 					<ul v-else class="max-h-56 space-y-1 overflow-y-auto lg:max-h-96">
 						<li v-for="row in rows" :key="row.id">

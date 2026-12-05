@@ -56,7 +56,10 @@ function renderTooltip(value: { active?: boolean; payload?: readonly { payload?:
 				</TimeLineChart></ResponsiveContainer>
 			</div>
 			<p v-else class="py-12 text-center text-muted-foreground">{{ t('lobby.analytics.noObservations') }}</p>
-			<template #fallback><USkeleton class="h-64 w-full" /></template>
+			<template #fallback>
+				<LoadingStatus v-if="points.length" class="h-64" />
+				<p v-else class="py-12 text-center text-muted-foreground">{{ t('lobby.analytics.noObservations') }}</p>
+			</template>
 		</ClientOnly>
 	</UCard>
 </template>

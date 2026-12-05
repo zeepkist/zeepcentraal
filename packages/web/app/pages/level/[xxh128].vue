@@ -17,9 +17,7 @@
 						</template>
 					</DetailColumns>
 				</div>
-				<div v-else class="space-y-3">
-					<USkeleton v-for="index in 4" :key="index" class="h-24 rounded-xl" />
-				</div>
+				<ShowcaseHeaderSkeleton :facts="6" :fact-columns="3" :actions="3" description v-else />
 			</template>
 			<template v-if="summary">
 				<div class="space-y-6">
@@ -84,10 +82,7 @@
 									:empty-title="t('common.empty')"
 								>
 									<template #pending>
-										<div class="grid min-h-80 gap-4 rounded-2xl border border-border bg-card/40 p-4">
-											<USkeleton class="h-8 w-48" />
-											<USkeleton class="min-h-64 w-full" />
-										</div>
+										<LazyLevelPointsInsights :history="[]" :series-label="t('levels.detail.pointsHistory.series')" pending />
 									</template>
 									<LazyLevelPointsInsights
 										:history="levelData.pointsHistory.value"
@@ -125,23 +120,24 @@
 									:loading-label="t('common.loading')"
 									:error-title="t('common.error')"
 									:empty-title="t('common.empty')"
+									render-pending
 								>
-									<template #pending>
-										<USkeleton class="min-h-96 w-full rounded-2xl" />
+									<template #default="{ pending }">
+										<LazyRecordHistoryTable compact :supporters="supporters"
+											:records="levelData.personalBestRows.value"
+											:pending-rows="pending ? 7 : undefined"
+											:labels="recordLabels"
+											:viewer-user-id="viewerId"
+											:show-level="false"
+											:transition-scope="`level-personal-bests-${xxHash}`"
+											live-update-label=""
+											rank-first
+											show-player
+											show-delta
+											:fastest-time="levelData.worldRecord.value?.time"
+											status-mode="none"
+										/>
 									</template>
-									<LazyRecordHistoryTable compact :supporters="supporters"
-										:records="levelData.personalBestRows.value"
-										:labels="recordLabels"
-										:viewer-user-id="viewerId"
-										:show-level="false"
-										:transition-scope="`level-personal-bests-${xxHash}`"
-										live-update-label=""
-										rank-first
-										show-player
-										show-delta
-										:fastest-time="levelData.worldRecord.value?.time"
-										status-mode="none"
-									/>
 								</DataState>
 								<CursorPagination
 									class="mt-4"
@@ -183,21 +179,22 @@
 									:loading-label="t('common.loading')"
 									:error-title="t('common.error')"
 									:empty-title="t('common.empty')"
+									render-pending
 								>
-									<template #pending>
-										<USkeleton class="min-h-96 w-full rounded-2xl" />
+									<template #default="{ pending }">
+										<LazyRecordHistoryTable compact :supporters="supporters"
+											:records="levelData.recentRows.value"
+											:pending-rows="pending ? 7 : undefined"
+											:labels="recordLabels"
+											:viewer-user-id="viewerId"
+											:show-level="false"
+											:transition-scope="`level-recent-records-${xxHash}`"
+											live-update-label=""
+											rank-first
+											show-player
+											status-mode="all"
+										/>
 									</template>
-									<LazyRecordHistoryTable compact :supporters="supporters"
-										:records="levelData.recentRows.value"
-										:labels="recordLabels"
-										:viewer-user-id="viewerId"
-										:show-level="false"
-										:transition-scope="`level-recent-records-${xxHash}`"
-										live-update-label=""
-										rank-first
-										show-player
-										status-mode="all"
-									/>
 								</DataState>
 								<CursorPagination
 									class="mt-4"
@@ -252,12 +249,7 @@
 									:error-title="t('common.error')"
 									:empty-title="t('levels.detail.splitAnalysis.empty')"
 								>
-									<template #pending>
-										<div class="grid min-h-96 gap-4 rounded-2xl border border-border bg-card/40 p-4">
-											<USkeleton class="h-10 w-64" />
-											<USkeleton class="min-h-72 w-full" />
-										</div>
-									</template>
+									<template #pending><LoadingStatus /></template>
 									<LazyLevelSplitAnalysis
 										:analysis="levelData.splitAnalysis.value"
 										:labels="splitAnalysisLabels"
@@ -281,9 +273,6 @@
 									:error-title="t('common.error')"
 									:empty-title="t('common.empty')"
 								>
-									<template #pending>
-										<USkeleton class="min-h-80 w-full rounded-2xl" />
-									</template>
 									<LazyLevelTelemetryPanel
 										:model="telemetryModel"
 										:description="t('levels.detail.stats.telemetryDescription')"
@@ -314,7 +303,7 @@
 									:viewer-id="viewerId"
 								/>
 								<template #fallback>
-									<USkeleton class="aspect-video min-h-80 w-full rounded-2xl" />
+									<LoadingStatus />
 								</template>
 							</ClientOnly>
 						</template>

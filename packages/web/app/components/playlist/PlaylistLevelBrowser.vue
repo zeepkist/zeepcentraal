@@ -107,6 +107,7 @@ const viewerFilterOptions = computed<SortOption<ViewerLevelFilter>[]>(() => [
 					:error-title="t('common.error')"
 					:empty-title="t('common.empty')"
 				>
+					<template #pending><LevelGridSkeleton container-responsive /></template>
 					<LevelGrid :levels="levels" container-responsive transition-scope="playlist-browser" />
 				</DataState>
 				<CursorPagination

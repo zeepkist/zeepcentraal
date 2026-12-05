@@ -14,9 +14,7 @@
 					:entity-id="parsedLevelId"
 					:preview="transitionPreview"
 				/>
-				<div v-else class="space-y-3">
-					<USkeleton v-for="index in 3" :key="index" class="h-24 rounded-xl" />
-				</div>
+				<ShowcaseHeaderSkeleton context :actions="2" v-else />
 			</template>
 			<template v-if="level">
 				<ZslLevelHero
@@ -34,6 +32,8 @@
 				<section>
 					<SectionHeader :title="t('zsl.standings')" />
 					<DataState
+						v-slot="{ pending }"
+						render-pending
 						:pending="
 							pagination.isInitialPending(
 								standingsResult.fetching.value,
@@ -45,6 +45,7 @@
 						v-bind="stateLabels"
 					>
 						<ZslStandingsTable :supporters="supporters"
+							:pending="pending"
 							:standings="standings"
 							:viewer-user-id="viewerId"
 							:fastest-time="fastestTime"

@@ -55,6 +55,7 @@
 				:error-title="t('common.error')"
 				:empty-title="t('common.empty')"
 			>
+				<template #pending><LevelGridSkeleton :columns="4" /></template>
 				<LevelGrid
 					:levels="levels"
 					:columns="4"

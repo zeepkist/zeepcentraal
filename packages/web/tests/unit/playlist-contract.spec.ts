@@ -15,7 +15,10 @@ describe('playlist integration contracts', () => {
 		const linkEnd = source.indexOf('</NuxtLink>')
 		const lastLinkEnd = source.lastIndexOf('</NuxtLink>')
 		const addButton = source.indexOf('<PlaylistAddButton')
-		expect(source).toContain('<article')
+		expect(source).toContain('<LevelCardFrame')
+		const frame = await appSource('components/level/LevelCardFrame.vue')
+		expect(frame).toContain('<article')
+		expect(frame).toContain('<slot name="actions" />')
 		expect(linkEnd).toBeGreaterThan(0)
 		expect(addButton).toBeGreaterThan(lastLinkEnd)
 		expect(source.slice(source.indexOf('<NuxtLink'), linkEnd)).not.toContain(

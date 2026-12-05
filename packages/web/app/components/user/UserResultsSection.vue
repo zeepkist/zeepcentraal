@@ -42,18 +42,22 @@
 			:loading-label="paginationLabels.loadingLabel"
 			:error-title="labels.error"
 			:empty-title="labels.empty"
+			render-pending
 		>
-			<RecordHistoryTable
-				compact
-				:records="records"
-				:supporters="supporters"
-				:labels="labels"
-				:status-mode="statusMode"
-				:transition-scope="transitionScope"
-				live-update-label=""
-				rank-first
-				show-level
-			/>
+			<template #default="{ pending }">
+				<RecordHistoryTable
+					compact
+					:records="records"
+					:pending-rows="pending ? 6 : undefined"
+					:supporters="supporters"
+					:labels="labels"
+					:status-mode="statusMode"
+					:transition-scope="transitionScope"
+					live-update-label=""
+					rank-first
+					show-level
+				/>
+			</template>
 		</DataState>
 		<CursorPagination
 			v-if="records.length > 0"

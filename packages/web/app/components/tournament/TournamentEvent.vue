@@ -9,9 +9,7 @@
 		class="space-y-6"
 	>
 		<template #pending>
-			<div class="space-y-3">
-				<USkeleton v-for="index in 4" :key="index" class="h-24 rounded-xl" />
-			</div>
+			<ShowcaseHeaderSkeleton context description :actions="2" />
 		</template>
 		<TournamentEventHeader
 			v-if="headerTournament"
@@ -57,6 +55,8 @@
 						</div>
 					</SectionHeader>
 					<DataState
+						render-pending
+						v-slot="{ pending: standingsPending }"
 						:pending="pagination.isInitialPending(result.fetching.value, standings.length)"
 						:error="result.error.value?.message"
 						:empty="standings.length === 0"
@@ -64,7 +64,7 @@
 						:error-title="t('common.error')"
 						:empty-title="t('tournaments.noResults')"
 					>
-						<TournamentLeaderboardTable :supporters="supporters"
+						<TournamentLeaderboardTable :pending="standingsPending" :supporters="supporters"
 							:standings="standings"
 							:viewer-user-id="viewerId"
 							:fastest-time="podium[0]?.time"

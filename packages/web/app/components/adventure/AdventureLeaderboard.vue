@@ -75,8 +75,8 @@ await prefetch()
 			<template #sidebar><AdventureCourseIndex :series="series" /></template>
 			<section class="min-w-0 space-y-4" :aria-label="t('adventure.leaderboard.title')">
 				<div class="flex items-center justify-between gap-3"><h2 class="text-2xl font-bold">{{ t('adventure.leaderboard.title') }}</h2><p class="text-right text-xs text-muted-foreground sm:text-sm">{{ t('adventure.leaderboard.rules') }}</p></div>
-				<DataState :pending="pagination.isInitialPending(result.fetching.value, standings.length)" :error="result.error.value?.message" :empty="standings.length === 0" :loading-label="t('common.loading')" :error-title="t('common.error')" :empty-title="t('adventure.leaderboard.empty')">
-					<AdventureLeaderboardTable :entries="standings" :viewer-id="viewerId" :supporters="supporters" :series="series" :expanded-user-ids="expandedUserIds" @toggle="toggle" />
+				<DataState v-slot="{ pending }" render-pending :pending="pagination.isInitialPending(result.fetching.value, standings.length)" :error="result.error.value?.message" :empty="standings.length === 0" :loading-label="t('common.loading')" :error-title="t('common.error')" :empty-title="t('adventure.leaderboard.empty')">
+					<AdventureLeaderboardTable :pending="pending" :entries="standings" :viewer-id="viewerId" :supporters="supporters" :series="series" :expanded-user-ids="expandedUserIds" @toggle="toggle" />
 				</DataState>
 				<UAlert v-if="live.error.value" color="warning" variant="soft" :title="t('adventure.leaderboard.liveError')" />
 				<CursorPagination :page="page" :can-go-previous="pagination.canGoPrevious(page)" :can-go-next="pagination.canGoNext(page)" :pending="result.fetching.value" v-bind="paginationLabels" @first="pagination.first()" @previous="pagination.previous(page)" @next="pagination.next(page)" @last="pagination.last()" />

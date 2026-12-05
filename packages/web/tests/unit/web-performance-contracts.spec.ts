@@ -80,8 +80,13 @@ describe('web performance contracts', () => {
 	})
 
 	it('provides content-shaped pending slots and visited tab retention', () => {
-		expect(source('components/common/DataState.vue')).toContain('<slot name="pending">')
-		expect(source('pages/index.vue')).toContain('<DashboardStatisticsSkeleton')
+		const dataState = source('components/common/DataState.vue')
+		expect(dataState).toContain('name="pending"')
+		expect(dataState).toContain('<slot v-if="renderPending" :pending="true"')
+		expect(dataState).not.toContain('<USkeleton')
+		expect(source('pages/index.vue')).toContain(
+			'<DashboardStatisticsPanel :model="statisticsModel" pending',
+		)
 		expect(source('components/user/UserLevelCollection.vue')).toContain('<LevelGridSkeleton')
 		const tabs = source('components/common/DetailSectionTabs.vue')
 		expect(tabs).toContain('visitedTabs.has(item.value)')

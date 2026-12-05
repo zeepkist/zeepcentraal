@@ -29,6 +29,7 @@ await prefetch()
 	<ShowcasePage>
 		<TournamentFormatNavigation :type="type" :title="title" />
 		<DataState :pending="result.fetching.value && !active" :error="result.error.value?.message" :loading-label="t('common.loading')" :error-title="t('common.error')" :empty-title="t('tournaments.notFound')">
+			<template #pending><ShowcaseHeaderSkeleton context description :actions="2" /></template>
 			<TournamentEvent v-if="active" :type="type" :slug="active.slug" :title="title" />
 			<div v-else class="space-y-4">
 				<TournamentCountdown :title="title" :start-at="countdownStart" />

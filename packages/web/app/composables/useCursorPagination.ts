@@ -20,6 +20,27 @@ export function getCursorVariables(
 	return after ? { first: pageSize, after } : { first: pageSize }
 }
 
+function cursorKeys(namespace: string): CursorKeys {
+	return namespace
+		? { after: `${namespace}After`, before: `${namespace}Before`, last: `${namespace}Last` }
+		: { after: 'after', before: 'before', last: 'last' }
+}
+
+function readCursorQuery(query: CursorQuery, keys: CursorKeys) {
+	const after = query[keys.after]
+	const before = query[keys.before]
+	return {
+		after: typeof after === 'string' ? after : undefined,
+		before: typeof before === 'string' ? before : undefined,
+		last: query[keys.last] === '1',
+	}
+}
+
+export function getRouteCursorVariables(query: CursorQuery, pageSize: number, namespace = '') {
+	const { after, before, last } = readCursorQuery(query, cursorKeys(namespace))
+	return getCursorVariables(pageSize, after, before, last)
+}
+
 export function replaceCursorQuery(
 	query: CursorQuery,
 	keys: CursorKeys,
@@ -67,17 +88,11 @@ export function isInitialPagePending(fetching: boolean, itemCount: number, activ
 export function useCursorPagination(pageSize: number, namespace = '') {
 	const route = useRoute()
 	const router = useRouter()
-	const afterKey = namespace ? `${namespace}After` : 'after'
-	const beforeKey = namespace ? `${namespace}Before` : 'before'
-	const lastKey = namespace ? `${namespace}Last` : 'last'
-	const keys = { after: afterKey, before: beforeKey, last: lastKey }
-	const after = computed(() =>
-		typeof route.query[afterKey] === 'string' ? route.query[afterKey] : undefined,
-	)
-	const before = computed(() =>
-		typeof route.query[beforeKey] === 'string' ? route.query[beforeKey] : undefined,
-	)
-	const isLastPage = computed(() => route.query[lastKey] === '1')
+	const keys = cursorKeys(namespace)
+	const cursor = computed(() => readCursorQuery(route.query, keys))
+	const after = computed(() => cursor.value.after)
+	const before = computed(() => cursor.value.before)
+	const isLastPage = computed(() => cursor.value.last)
 	const direction = computed<CursorDirection>(() =>
 		isLastPage.value ? 'last' : before.value ? 'backward' : 'forward',
 	)
@@ -105,17 +120,17 @@ export function useCursorPagination(pageSize: number, namespace = '') {
 	}
 
 	async function last() {
-		await router.push({ query: paginationQuery({ [lastKey]: '1' }) })
+		await router.push({ query: paginationQuery({ [keys.last]: '1' }) })
 	}
 
 	async function next(page: CursorPage) {
 		if (!canGoNext(page) || !page.endCursor) return
-		await router.push({ query: paginationQuery({ [afterKey]: page.endCursor }) })
+		await router.push({ query: paginationQuery({ [keys.after]: page.endCursor }) })
 	}
 
 	async function previous(page: CursorPage) {
 		if (!canGoPrevious(page) || !page.startCursor) return
-		await router.push({ query: paginationQuery({ [beforeKey]: page.startCursor }) })
+		await router.push({ query: paginationQuery({ [keys.before]: page.startCursor }) })
 	}
 
 	async function reset(extraQuery: Record<string, string | undefined> = {}) {

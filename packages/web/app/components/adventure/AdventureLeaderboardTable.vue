@@ -4,7 +4,7 @@ import { formatAdventureTime } from '~/utils/adventureLeaderboard'
 import { DETAIL_TABLE_WIDTHS } from '~/utils/recordHistoryColumns'
 import type { SupporterMap } from '~/utils/supporters'
 
-defineProps<{ entries: AdventureStanding[]; viewerId?: number; supporters?: SupporterMap; expandedUserIds: ReadonlySet<number>; series?: string }>()
+defineProps<{ entries: AdventureStanding[]; viewerId?: number; supporters?: SupporterMap; expandedUserIds: ReadonlySet<number>; series?: string; pending?: boolean }>()
 defineEmits<{ toggle: [userId: number] }>()
 const { t, locale } = useAppI18n()
 const number = computed(() => getNumberFormatter(locale.value))
@@ -23,7 +23,8 @@ const number = computed(() => getNumberFormatter(locale.value))
 					<th scope="col" class="px-4 py-3 text-right">{{ t('adventure.leaderboard.totalTime') }}</th>
 				</tr>
 			</thead>
-			<tbody>
+			<DataTableSkeletonRows v-if="pending" :cells="[{ width: 'size-4', class: 'pl-2 pr-0' }, { width: 'w-8' }, { width: 'w-24' }, { width: 'ml-auto w-14' }, { width: 'ml-auto w-16' }]" />
+			<tbody v-else>
 				<template v-for="entry in entries" :key="entry.userId">
 					<DataTableRow :viewer="entry.userId === viewerId" :pinned="entry.pinned" :data-adventure-player="entry.userId">
 						<td class="pl-2"><UButton color="neutral" variant="ghost" size="sm" :aria-expanded="expandedUserIds.has(entry.userId)" :aria-controls="`adventure-player-${entry.userId}-levels`" :aria-label="t(expandedUserIds.has(entry.userId) ? 'adventure.leaderboard.hideLevels' : 'adventure.leaderboard.showLevels', { player: entry.user?.steamName ?? entry.user?.steamId })" @click="$emit('toggle', entry.userId)"><TablerIcon name="chevron-right" class="size-4" :class="expandedUserIds.has(entry.userId) ? 'rotate-90' : undefined" /></UButton></td>

@@ -24,6 +24,7 @@ test('initial HTML includes Time Attack results, archives, and season levels acr
 })
 
 test('initial level and Workshop HTML includes the visible collections and record rows', async ({
+	page,
 	request,
 }) => {
 	const response = await request.get('/level/fixture-hydration-level')
@@ -37,8 +38,15 @@ test('initial level and Workshop HTML includes the visible collections and recor
 	}
 	expect(section('level-workshop-heading')).toContain('Fixture Workshop Pack')
 	expect(section('level-similar-heading')).toContain('SSR Similar Track')
-	expect(section('level-points-heading')).toContain('<polyline')
+	const pointsHistory = section('level-points-heading')
+	expect(pointsHistory).toContain('class="relative h-[220px]"')
+	expect(pointsHistory).toContain('role="status"')
+	expect(pointsHistory).toContain('motion-safe:animate-spin')
 	expect(html).toContain('12346')
+	await page.goto('/level/fixture-hydration-level')
+	const pointsChart = page.locator('section[aria-labelledby="level-points-heading"]')
+	await expect(pointsChart.getByRole('status')).toHaveCount(0)
+	await expect(pointsChart.locator('svg').first()).toBeVisible()
 
 	const workshop = await request.get('/workshop')
 	expect(workshop.status()).toBe(200)

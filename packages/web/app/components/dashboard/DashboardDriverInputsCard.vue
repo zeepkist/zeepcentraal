@@ -31,7 +31,8 @@
 		</div>
 		<div v-else :class="compact ? 'space-y-3' : 'space-y-5'">
 			<DashboardDonutChart
-				v-if="steeringTotal > 0"
+				v-if="pending || steeringTotal > 0"
+				:pending="pending"
 				:entries="steeringEntries"
 				:total-label="steeringTotalLabel"
 				:ariaLabel="title"
@@ -56,7 +57,9 @@
 					:class="compact ? 'p-3' : 'p-4'"
 				>
 					<TablerIcon :name="metric.icon" class="size-4 text-primary" />
+					<USkeleton v-if="pending" :class="compact ? 'mt-2 h-7 w-16' : 'mt-4 h-8 w-16'" />
 					<p
+						v-else
 						class="font-black tabular-nums text-highlighted"
 						:class="compact ? 'mt-2 text-xl' : 'mt-4 text-2xl'"
 					>
@@ -76,6 +79,7 @@ import type { TablerIconName } from '~/utils/icons'
 const props = withDefaults(
 	defineProps<{
 		title: string
+		pending?: boolean
 		description: string
 		icon: TablerIconName
 		steeringEntries: DashboardChartEntry[]

@@ -15,9 +15,7 @@
 					:entity-id="recordId"
 					:preview="transitionPreview"
 				/>
-				<div v-else class="space-y-3">
-					<USkeleton v-for="index in 4" :key="index" class="h-24 rounded-xl" />
-				</div>
+				<DetailHeroSkeleton v-else variant="record" />
 			</template>
 			<div v-if="record && source && record.level" class="space-y-8 lg:space-y-10">
 				<RecordDetailHero
@@ -57,7 +55,7 @@
 							role="status"
 							:aria-label="t('common.loading')"
 						>
-							<USkeleton class="size-full rounded-2xl" />
+							<p class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
 						</div>
 					</section>
 				</div>

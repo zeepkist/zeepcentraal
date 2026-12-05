@@ -8,12 +8,12 @@ const props = withDefaults(
 		error?: string | null
 		empty?: boolean
 		initialReveal?: boolean
+		renderPending?: boolean
 		loadingLabel: string
 		errorTitle: string
 		emptyTitle: string
-		skeletons?: number
 	}>(),
-	{ pending: false, error: null, empty: false, initialReveal: false, skeletons: 3 },
+	{ pending: false, error: null, empty: false, initialReveal: false },
 )
 
 const content = useTemplateRef<HTMLElement>('content')
@@ -94,9 +94,8 @@ onScopeDispose(() => {
 <template>
 	<div>
 		<div v-if="pending" class="grid gap-3" role="status" :aria-label="loadingLabel">
-			<slot name="pending">
-				<USkeleton v-for="index in skeletons" :key="index" class="h-20 w-full" />
-			</slot>
+			<slot v-if="renderPending" :pending="true" />
+			<slot v-else name="pending" />
 		</div>
 		<UAlert v-else-if="error" color="error" :title="errorTitle" :description="error">
 			<template #icon><TablerIcon name="exclamation-circle" /></template>
@@ -105,7 +104,7 @@ onScopeDispose(() => {
 			<TablerIcon name="ghost-2" class="size-8 text-muted-foreground" />
 			<p class="font-medium">{{ emptyTitle }}</p>
 		</div>
-		<div v-else-if="initialReveal" ref="content"><slot /></div>
-		<slot v-else />
+		<div v-else-if="initialReveal" ref="content"><slot :pending="false" /></div>
+		<slot v-else :pending="false" />
 	</div>
 </template>

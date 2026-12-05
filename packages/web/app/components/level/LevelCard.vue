@@ -1,12 +1,10 @@
 <template>
-	<article
-		class="relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors motion-hover motion-feedback hover:border-primary/50"
+	<LevelCardFrame
+		class="transition-colors motion-hover motion-feedback hover:border-primary/50"
+		:media-style="transition.sourceStyle(transitionScope, 'level', level.xxHash, 'media')"
+		shared-media
 	>
-		<div
-			class="relative aspect-[2.15] overflow-hidden bg-muted"
-			:style="transition.sourceStyle(transitionScope, 'level', level.xxHash, 'media')"
-			data-shared-transition-source="media"
-		>
+		<template #media>
 			<NuxtImg
 				v-if="level.imageUrl"
 				:src="level.imageUrl"
@@ -22,46 +20,44 @@
 			<span v-if="publishLabel" class="pointer-events-none absolute right-2 bottom-2 z-10 rounded-md bg-black/75 px-2 py-1 text-xs font-bold text-white">
 				<span class="sr-only">{{ t('levels.card.created') }} </span><time :datetime="publishDate">{{ publishLabel }}</time>
 			</span>
+		</template>
+		<div class="min-w-0">
+			<h3 class="truncate font-bold" :title="level.name">
+				<NuxtLink
+					:to="`/level/${level.xxHash}`"
+					class="after:absolute after:inset-0 after:rounded-xl hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary"
+					@click.capture="beginTransition"
+				>{{ level.name }}</NuxtLink>
+			</h3>
+			<p v-if="level.authorName" class="truncate text-sm text-muted-foreground" :title="level.authorName">
+				<NuxtLink v-if="level.authorSteamId" :to="`/user/${level.authorSteamId}`" class="relative z-10 hover:text-primary hover:underline">{{ level.authorName }}</NuxtLink>
+				<template v-else>{{ level.authorName }}</template>
+			</p>
 		</div>
-		<div class="flex flex-1 flex-col gap-3 p-3">
-			<div class="min-w-0">
-				<h3 class="truncate font-bold" :title="level.name">
-					<NuxtLink
-						:to="`/level/${level.xxHash}`"
-						class="after:absolute after:inset-0 after:rounded-xl hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary"
-						@click.capture="beginTransition"
-					>{{ level.name }}</NuxtLink>
-				</h3>
-				<p v-if="level.authorName" class="truncate text-sm text-muted-foreground" :title="level.authorName">
-					<NuxtLink v-if="level.authorSteamId" :to="`/user/${level.authorSteamId}`" class="relative z-10 hover:text-primary hover:underline">{{ level.authorName }}</NuxtLink>
-					<template v-else>{{ level.authorName }}</template>
-				</p>
-			</div>
-			<LevelCardStats :metrics="cardMetrics" />
-			<component
-				v-if="bestTime != null"
-				:is="recordTo ? NuxtLink : 'div'"
-				:to="recordTo"
-				class="mt-auto flex items-center gap-2 rounded-xl border p-2"
-				:class="recordTo ? 'relative z-10 border-primary/25 bg-primary/10 hover:border-primary' : 'border-border bg-muted'"
-				:style="isWorldRecord ? transition.sourceStyle(transitionScope, 'level', level.xxHash, 'worldRecord') : undefined"
-				:data-shared-transition-source="isWorldRecord ? 'worldRecord' : undefined"
-			>
-				<MedalBadge v-if="isWorldRecord && worldRecordMedal" :tier="worldRecordMedal.tier" compact />
-				<span class="min-w-0 flex-1">
-					<span class="block text-xs font-semibold" :class="{ 'text-primary': isWorldRecord }">{{ t(isWorldRecord ? 'levels.card.worldRecord' : 'levels.card.authorTime') }}</span>
-					<span v-if="bestTimeAuthor" :title="bestTimeAuthor" class="block truncate text-xs text-muted-foreground">{{ bestTimeAuthor }}</span>
-				</span>
-				<strong class="shrink-0 text-sm tabular-nums">{{ formatTime(bestTime) }}</strong>
-			</component>
-		</div>
-		<div class="relative z-10 mx-3 mb-3 flex items-center gap-2">
+		<LevelCardStats :metrics="cardMetrics" />
+		<component
+			v-if="bestTime != null"
+			:is="recordTo ? NuxtLink : 'div'"
+			:to="recordTo"
+			class="mt-auto flex items-center gap-2 rounded-xl border p-2"
+			:class="recordTo ? 'relative z-10 border-primary/25 bg-primary/10 hover:border-primary' : 'border-border bg-muted'"
+			:style="isWorldRecord ? transition.sourceStyle(transitionScope, 'level', level.xxHash, 'worldRecord') : undefined"
+			:data-shared-transition-source="isWorldRecord ? 'worldRecord' : undefined"
+		>
+			<MedalBadge v-if="isWorldRecord && worldRecordMedal" :tier="worldRecordMedal.tier" compact />
+			<span class="min-w-0 flex-1">
+				<span class="block text-xs font-semibold" :class="{ 'text-primary': isWorldRecord }">{{ t(isWorldRecord ? 'levels.card.worldRecord' : 'levels.card.authorTime') }}</span>
+				<span v-if="bestTimeAuthor" :title="bestTimeAuthor" class="block truncate text-xs text-muted-foreground">{{ bestTimeAuthor }}</span>
+			</span>
+			<strong class="shrink-0 text-sm tabular-nums">{{ formatTime(bestTime) }}</strong>
+		</component>
+		<template #actions>
 			<slot name="actions">
 				<PlaylistAddButton :level="level" block class="min-w-0 flex-1" />
 				<FavouriteLevelButton :level="level" showcase />
 			</slot>
-		</div>
-	</article>
+		</template>
+	</LevelCardFrame>
 </template>
 
 <script setup lang="ts">

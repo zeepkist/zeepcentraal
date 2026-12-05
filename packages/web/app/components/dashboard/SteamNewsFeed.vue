@@ -1,6 +1,21 @@
 <template>
 	<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+		<template v-if="pending">
+			<div v-for="index in 6" :key="index" class="flex min-h-48 flex-col rounded-xl border border-border bg-linear-to-br from-card to-primary/5 p-5" aria-hidden="true">
+				<div class="flex h-5 items-center justify-between gap-3">
+					<USkeleton class="h-3 w-1/4" />
+					<USkeleton class="size-5" />
+				</div>
+				<USkeleton class="mt-4 h-7 w-3/4" />
+				<div class="mt-2 flex-1 space-y-2 py-1">
+					<USkeleton class="h-3 w-full" />
+					<USkeleton class="h-3 w-2/3" />
+				</div>
+				<USkeleton class="mt-5 h-4 w-1/3" />
+			</div>
+		</template>
 		<NuxtLink
+			v-else
 			v-for="item in items"
 			:key="item.id"
 			:to="item.url"
@@ -41,5 +56,5 @@
 <script setup lang="ts">
 import type { SteamNewsItem } from '~/types/app'
 
-defineProps<{ items: SteamNewsItem[] }>()
+defineProps<{ items: SteamNewsItem[]; pending?: boolean }>()
 </script>

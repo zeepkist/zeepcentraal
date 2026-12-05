@@ -1,5 +1,5 @@
 <template>
-	<div class="space-y-4">
+	<div class="space-y-4" :inert="pending || undefined">
 		<div v-for="series in seriesModels" :key="series.group" class="rounded-2xl border border-border bg-linear-to-br from-card to-primary/5 p-3 sm:p-4">
 			<div class="mb-2 flex flex-wrap items-start justify-between gap-3">
 				<div>
@@ -22,15 +22,10 @@
 				/>
 			</div>
 			<div class="relative h-[220px]">
-				<div
-					v-if="!hydrated || (series.secondary && secondaryPending)"
-					class="absolute inset-0 grid place-items-center text-primary"
-					role="status"
-					:aria-label="labels.loading"
-				>
-					<TablerIcon name="loader-2" class="size-7 motion-safe:animate-spin" />
-					<span class="sr-only">{{ labels.loading }}</span>
-				</div>
+				<ChartLoadingSpinner
+					v-if="pending || !hydrated || (series.secondary && secondaryPending)"
+					:label="labels.loading"
+				/>
 				<LineChart v-else :data="series.data" :categories="{ value: { name: series.title, color: series.color } }" :y-axis="['value']" :y-domain="series.axis?.domain" :y-explicit-ticks="series.axis?.ticks" :padding="chartPadding" :height="220" :x-formatter="(index: number) => formatDate(series.data[index]?.date)" :y-formatter="series.inverted ? formatRankTick : formatCompactTick" :line-width="3" :hide-legend="true" :duration="duration">
 					<template #tooltip="{ values }">
 						<DashboardChartTooltip :entries="tooltipEntries(values, series)" :title="tooltipTitle(values)" :show-percentage="false" />
@@ -60,6 +55,7 @@ type PointsSeries = 'rankedPoints' | 'totalPoints'
 type StandingSeries = 'rank' | 'worldRecords'
 
 const props = defineProps<{
+	pending?: boolean
 	history: UserCareerHistoryPoint[]
 	secondaryHistory: UserCareerSecondaryHistoryPoint[]
 	secondaryPending: boolean

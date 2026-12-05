@@ -2,7 +2,7 @@
 import type { SupporterMap } from '~/utils/supporters'
 import type { TournamentOverallStanding } from '~/utils/tournamentOverall'
 
-defineProps<{ standings: TournamentOverallStanding[]; viewerUserId?: number; supporters?: SupporterMap }>()
+defineProps<{ standings: TournamentOverallStanding[]; pending?: boolean; viewerUserId?: number; supporters?: SupporterMap }>()
 const { locale, t } = useAppI18n()
 const number = computed(() => getNumberFormatter(locale.value))
 const playerName = (row: TournamentOverallStanding) => String(row.user?.steamName ?? row.user?.steamId ?? t('tournaments.unknownPlayer'))
@@ -20,7 +20,8 @@ const playerName = (row: TournamentOverallStanding) => String(row.user?.steamNam
 					<th class="px-4 py-3 text-right">{{ t('tournaments.points') }}</th>
 				</tr>
 			</thead>
-			<tbody>
+			<DataTableSkeletonRows v-if="pending" :cells="[{ width: 'w-8' }, { width: 'w-28' }, { width: 'ml-auto w-8' }, { width: 'ml-auto w-12' }]" />
+			<tbody v-else>
 				<DataTableRow v-for="row in standings" :key="row.userId" :viewer="row.userId === viewerUserId" :pinned="row.pinned">
 					<td class="px-4 py-3 font-bold tabular-nums">#{{ number.format(row.rank) }}</td>
 					<td class="p-0">

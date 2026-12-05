@@ -3,7 +3,7 @@
 import LoginPrompt from '~/components/auth/LoginPrompt.vue'
 import type { LevelSummary } from '~/types/app'
 import { voteCandidateLevel } from '~/utils/superLeagueVote'
-import ContestLoading from './ContestLoading.vue'
+import ContestSkeleton from './ContestSkeleton.vue'
 
 const { t } = useAppI18n()
 
@@ -176,7 +176,7 @@ await Promise.all([initial, import.meta.server ? previewOverview.initial : undef
 		/>
 		<BallotSubmissions v-if="!session.user" :overview="publicOverview" :pending="previewOverview.pending.value"
 			:error="previewOverview.error.value?.message ?? null" @refresh="previewOverview.refresh()" />
-		<ContestLoading v-else-if="pending" label="Loading vote categories" />
+		<ContestSkeleton v-else-if="pending" variant="ballot" :label="t('common.loading')" />
 		<UAlert v-else-if="error && !snapshot" color="error" :title="error" :actions="[{ label: 'Try again', onClick: () => refresh() }]" />
 		<p v-else-if="resolved && !snapshot">No current contest voting period.</p>
 		<template v-else-if="snapshot">

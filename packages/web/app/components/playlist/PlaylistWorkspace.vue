@@ -48,12 +48,37 @@ onScopeDispose(cancelReveal)
 
 <template>
 	<div class="playlist-workspace min-w-0 space-y-6">
-		<UCard v-if="!hydrated" class="border-border bg-card/85">
-			<div class="flex min-h-24 items-center justify-center gap-3 text-muted-foreground">
-				<UIcon name="i-tabler-loader-2" class="size-5 animate-spin" />
-				<span>{{ t('playlist.persistence.loading') }}</span>
+		<div v-if="!hydrated" class="space-y-6" role="status" :aria-label="t('playlist.persistence.loading')">
+			<div class="playlist-pane-controls grid grid-cols-2 gap-2" aria-hidden="true">
+				<USkeleton class="h-11" /><USkeleton class="h-11" />
 			</div>
-		</UCard>
+			<div class="playlist-panes grid min-w-0 gap-6" aria-hidden="true">
+				<div class="min-w-0 space-y-6">
+					<UCard class="border-border bg-card/85" :ui="{ body: 'p-3 sm:p-6' }">
+						<div class="@container/playlist-library space-y-4">
+							<div class="space-y-2"><USkeleton class="h-5 w-28" /><USkeleton class="h-11 w-full" /></div>
+							<div class="grid gap-2 @min-[22rem]/playlist-library:grid-cols-2">
+								<USkeleton v-for="index in 4" :key="index" class="h-11 w-full" />
+							</div>
+						</div>
+					</UCard>
+					<UCard class="border-border bg-card/65">
+						<div class="space-y-2"><USkeleton class="h-5 w-28" /><USkeleton class="h-11 w-full" /></div>
+					</UCard>
+				</div>
+				<div class="playlist-pane-inactive @container/playlist-browser min-w-0">
+					<div class="grid gap-5 @min-[40rem]/playlist-browser:grid-cols-[17rem_minmax(0,1fr)]">
+						<UCard class="self-start border-border bg-card/85">
+							<div class="space-y-3">
+								<USkeleton class="h-6 w-24" />
+								<USkeleton v-for="index in 5" :key="index" class="h-9 w-full" />
+							</div>
+						</UCard>
+						<div class="@container/playlist-results min-w-0"><LevelGridSkeleton container-responsive :count="3" /></div>
+					</div>
+				</div>
+			</div>
+		</div>
 		<div v-if="hydrated" class="playlist-pane-controls grid grid-cols-2 gap-2">
 			<UButton
 				:variant="mobilePane === 'playlist' ? 'solid' : 'soft'"

@@ -4,7 +4,8 @@
 			<thead class="bg-muted/70 text-muted-foreground">
 				<tr><th class="px-1 py-3 sm:px-4">{{ t('tournaments.rank') }}</th><th class="px-1 py-3 sm:px-4">{{ t('tournaments.player') }}</th><th class="hidden px-4 py-3 sm:table-cell">{{ t('medals.column') }}</th><th class="px-1 py-3 sm:px-4">{{ t('tournaments.time') }}</th><th class="hidden px-4 py-3 sm:table-cell">{{ t('tournaments.delta') }}</th><th class="px-1 py-3 sm:px-4">{{ t('tournaments.points') }}</th><th class="px-1 py-3 sm:px-4 text-right">{{ t('common.set') }}</th></tr>
 			</thead>
-			<tbody>
+			<DataTableSkeletonRows v-if="pending" :cells="skeletonCells" cell-class="px-1 py-3 sm:px-4" />
+			<tbody v-else>
 				<DataTableRow v-for="row in standings" :key="row.userId" :viewer="viewerUserId === row.userId" :pinned="row.pinned" interactive>
 					<td class="p-0 font-black tabular-nums"><DataTableCellLink :to="recordPath(row)" class="px-1 py-3 sm:px-4">#{{ row.rank }}</DataTableCellLink></td>
 					<td class="p-0"><DataTableCellLink :to="playerPath(row)" focusable class="wrap-anywhere px-1 py-3 sm:px-4 font-semibold group-hover:text-primary"><span :style="transition.sourceStyle(transitionScope, 'record', row.recordId, 'title')" data-shared-transition-source="title">{{ row.steamName ?? row.steamId ?? t('tournaments.unknownPlayer') }}</span> <SupporterBadge :supporter="supporters?.[row.userId]" /> <UBadge v-if="row.pinned" class="ml-2" size="sm" variant="soft">{{ t('tournaments.yourStanding') }}</UBadge></DataTableCellLink></td>
@@ -26,12 +27,22 @@ import { formatTournamentDelta, formatTournamentTime } from '~/utils/tournament'
 
 const props = defineProps<{
 	standings: TournamentStanding[]
+	pending?: boolean
 		supporters?: SupporterMap
 	viewerUserId?: number
 	fastestTime?: number
 	active: boolean
 	transitionScope: string
 }>()
+const skeletonCells = [
+	{ width: 'w-8' },
+	{ width: 'w-24' },
+	{ width: 'w-5', class: 'hidden sm:table-cell' },
+	{ width: 'w-16' },
+	{ width: 'w-12', class: 'hidden sm:table-cell' },
+	{ width: 'w-10' },
+	{ width: 'ml-auto w-16' },
+]
 const { locale, t } = useAppI18n()
 const transition = useSharedViewTransition()
 const number = computed(() => new Intl.NumberFormat(locale.value))

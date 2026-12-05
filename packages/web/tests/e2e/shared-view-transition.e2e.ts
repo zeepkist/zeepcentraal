@@ -66,7 +66,7 @@ const levelDetail = {
 	},
 }
 
-async function mockLevelGraphql(page: Page, detailDelay = 1_200) {
+async function mockLevelGraphql(page: Page, detailDelay = 1_200, levelsReady?: Promise<void>) {
 	await page.route(
 		(url) =>
 			url.hostname === 'graphql.zeepki.st' ||
@@ -78,6 +78,7 @@ async function mockLevelGraphql(page: Page, detailDelay = 1_200) {
 				await new Promise((resolve) => setTimeout(resolve, detailDelay))
 				data = { levelByXxHash: levelDetail }
 			} else if (query.includes('query ZC_Levels')) {
+				await levelsReady
 				data = {
 					levels: {
 						edges: [{ cursor: 'level-101', node: levelCard }],
@@ -237,4 +238,40 @@ test('reduced motion navigates without shared activation', async ({ page }) => {
 		'view-transition-name',
 		'none',
 	)
+})
+
+test('level grid skeleton uses the loaded card grid and thumbnail proportions', async ({
+	page,
+}) => {
+	const { promise, resolve } = Promise.withResolvers<void>()
+	await mockLevelGraphql(page, 0, promise)
+	const loaded = openLevelsFromShell(page)
+	const placeholder = page.locator('main article[aria-hidden="true"]').first()
+	let gridColumns: string | undefined
+	let loadingRatio: number | undefined
+	try {
+		await expect(placeholder).toBeVisible()
+		gridColumns =
+			(await placeholder.evaluate(
+				(card) =>
+					card.parentElement && getComputedStyle(card.parentElement).gridTemplateColumns,
+			)) ?? undefined
+		const media = await placeholder.locator('div').first().boundingBox()
+		loadingRatio = media ? media.width / media.height : undefined
+	} finally {
+		resolve()
+		await loaded
+	}
+	const card = page.locator('main article', {
+		has: page.getByRole('heading', { name: 'Transition Preview Level' }),
+	})
+	expect(
+		await card.evaluate(
+			(node) =>
+				node.parentElement && getComputedStyle(node.parentElement).gridTemplateColumns,
+		),
+	).toBe(gridColumns)
+	const media = await card.locator('[data-shared-transition-source="media"]').boundingBox()
+	expect(loadingRatio).toBeCloseTo(2.15)
+	expect(media ? media.width / media.height : undefined).toBeCloseTo(loadingRatio ?? 0)
 })

@@ -33,7 +33,17 @@ const adventure = readFileSync(
 
 describe('level card presentation', () => {
 	it('renders one redesigned level card and keeps the Super League event card', () => {
-		expect(card).toContain('aspect-[2.15]')
+		const frame = readFileSync(
+			new URL('../../app/components/level/LevelCardFrame.vue', import.meta.url),
+			'utf8',
+		)
+		const skeleton = readFileSync(
+			new URL('../../app/components/level/LevelCardSkeleton.vue', import.meta.url),
+			'utf8',
+		)
+		expect(frame).toContain('aspect-[2.15]')
+		expect(card).toContain('<LevelCardFrame')
+		expect(skeleton).toContain('<LevelCardFrame')
 		expect(card).toContain('focus-visible:after:outline-primary')
 		expect(card).not.toContain('showcase?:')
 		expect(grid).not.toContain('showcase?:')

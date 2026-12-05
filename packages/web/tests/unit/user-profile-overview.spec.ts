@@ -199,11 +199,16 @@ describe('user profile overview', () => {
 	it('reserves chart height while the SSR response hydrates', () => {
 		expect(careerHistory).toContain('class="relative h-[220px]"')
 		expect(careerHistory).toContain(
-			'v-if="!hydrated || (series.secondary && secondaryPending)"',
+			'v-if="pending || !hydrated || (series.secondary && secondaryPending)"',
 		)
-		expect(careerHistory).toContain('name="loader-2"')
-		expect(careerHistory).toContain('motion-safe:animate-spin')
-		expect(careerHistory).toContain('role="status"')
+		expect(careerHistory).toContain('<ChartLoadingSpinner')
+		const spinner = readFileSync(
+			new URL('../../app/components/common/ChartLoadingSpinner.vue', import.meta.url),
+			'utf8',
+		)
+		expect(spinner).toContain('name="loader-2"')
+		expect(spinner).toContain('motion-safe:animate-spin')
+		expect(spinner).toContain('role="status"')
 		expect(careerHistory).toContain('v-else')
 		expect(page).toContain("loading: t('common.loading')")
 	})

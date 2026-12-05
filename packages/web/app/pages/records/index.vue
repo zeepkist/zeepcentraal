@@ -39,18 +39,21 @@
 			:loading-label="t('common.loading')"
 			:error-title="t('common.error')"
 			:empty-title="t('pages.records.empty')"
-			:skeletons="6"
+			render-pending
 		>
-			<RecordHistoryTable :supporters="supporters"
-				:records="data.rows.value"
-				:labels="tableLabels"
-				:highlighted-record-ids="data.highlightedRecordIds.value"
-				:live-update-label="t('pages.records.liveUpdate')"
-				:viewer-user-id="session.user?.id"
-				transition-scope="records-index"
-				status-mode="all"
-				show-player
-			/>
+			<template #default="{ pending }">
+				<RecordHistoryTable :supporters="supporters"
+					:records="data.rows.value"
+					:pending-rows="pending ? 6 : undefined"
+					:labels="tableLabels"
+					:highlighted-record-ids="data.highlightedRecordIds.value"
+					:live-update-label="t('pages.records.liveUpdate')"
+					:viewer-user-id="session.user?.id"
+					transition-scope="records-index"
+					status-mode="all"
+					show-player
+				/>
+			</template>
 		</DataState>
 		<CursorPagination
 			class="mt-4"

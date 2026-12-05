@@ -77,4 +77,25 @@ export default defineNuxtPlugin((nuxtApp) => {
 		],
 	})
 	nuxtApp.vueApp.use(urql, client)
+	const prefetching = new Set<string>()
+	nuxtApp.hook('link:prefetch', async (path) => {
+		if (
+			!path.startsWith('/') ||
+			path.startsWith('//') ||
+			prefetching.has(path) ||
+			prefetching.size >= 2
+		)
+			return
+		const route = nuxtApp.$router.resolve(path)
+		if (route.path === nuxtApp.$router.currentRoute.value.path) return
+		prefetching.add(path)
+		try {
+			const { prefetchRouteData } = await import('~/utils/prefetchRouteData')
+			await nuxtApp.runWithContext(() =>
+				prefetchRouteData(client, route, useSessionStore().user?.id),
+			)
+		} finally {
+			prefetching.delete(path)
+		}
+	})
 })

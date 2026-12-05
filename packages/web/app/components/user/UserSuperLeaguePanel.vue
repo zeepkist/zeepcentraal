@@ -32,7 +32,6 @@
 			:loading-label="labels.loading"
 			:error-title="labels.error"
 			:empty-title="labels.noSeasons"
-			:skeletons="2"
 		>
 			<div v-if="season" class="space-y-3">
 				<div class="grid grid-cols-3 gap-2">

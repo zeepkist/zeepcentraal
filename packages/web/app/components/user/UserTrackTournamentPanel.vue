@@ -40,7 +40,6 @@ function next() {
 			:loading-label="t('common.loading')"
 			:error-title="t('common.error')"
 			:empty-title="t('users.profile.trackTournaments.noResults')"
-			:skeletons="2"
 		>
 			<ul class="space-y-3">
 				<li v-for="row in rows" :key="row.id">

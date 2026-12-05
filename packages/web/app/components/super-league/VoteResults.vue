@@ -94,7 +94,7 @@ useDiscordComponentEmbed(() => ({
 				</div>
 			</template>
 		</ZslShowcase>
-		<ContestLoading v-if="result.fetching.value || pending" :label="t('common.loading')" />
+		<ContestSkeleton v-if="result.fetching.value || pending" variant="results" :label="t('common.loading')" />
 		<UAlert v-else-if="loadError && !snapshot" color="error" :title="t('common.error')" :description="loadError"
 			:actions="[{ label: t('zsl.voting.retry'), onClick: () => { result.executeQuery({ requestPolicy: 'network-only' }); refresh() } }]" />
 		<UAlert v-else-if="unavailable" color="neutral" variant="soft" icon="i-tabler-chart-bar" :title="t('zsl.voting.unavailable')" />

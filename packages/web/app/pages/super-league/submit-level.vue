@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import LoginPrompt from '~/components/auth/LoginPrompt.vue'
 import BuildingGuidance from '~/components/super-league/BuildingGuidance.vue'
-import ContestLoading from '~/components/super-league/ContestLoading.vue'
 import ContestRules from '~/components/super-league/ContestRules.vue'
+import ContestSkeleton from '~/components/super-league/ContestSkeleton.vue'
 import SubmissionForm from '~/components/super-league/SubmissionForm.vue'
 import SubmissionResult from '~/components/super-league/SubmissionResult.vue'
 import ValidSubmissions from '~/components/super-league/ValidSubmissions.vue'
@@ -80,7 +80,7 @@ await initial
 				<UButton to="/super-league" variant="soft" color="neutral">Back to Super League</UButton>
 			</template>
 		</ZslShowcase>
-		<ContestLoading v-if="loading" label="Loading level contest" />
+		<ContestSkeleton v-if="loading" variant="submission" :label="t('common.loading')" />
 		<template v-else-if="contest">
 			<div class="grid items-start gap-6 xl:grid-cols-2">
 				<div class="space-y-6">

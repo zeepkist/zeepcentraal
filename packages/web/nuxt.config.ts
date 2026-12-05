@@ -42,6 +42,9 @@ export default defineNuxtConfig({
 		watcher: 'builder',
 		emitRouteChunkError: 'automatic-immediate',
 		crossOriginPrefetch: true,
+		defaults: {
+			nuxtLink: { prefetchOn: { interaction: true, visibility: false } },
+		},
 		writeEarlyHints: true,
 		typedPages: true,
 		buildCache: false,

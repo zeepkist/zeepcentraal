@@ -11,7 +11,11 @@
 				<img v-if="entry.image" :src="entry.image" alt="" width="32" height="32" class="object-contain" :class="columns === 2 ? 'size-5' : 'size-8'" />
 			</span>
 			<span class="min-w-0 truncate text-muted-foreground" :title="columns === 2 ? entry.label : undefined">{{ entry.label }}</span>
-			<span class="text-right">
+			<span v-if="pending" class="text-right" aria-hidden="true">
+				<USkeleton class="my-0.5 ml-auto h-4 w-10" />
+				<USkeleton class="my-0.5 ml-auto h-3 w-7" />
+			</span>
+			<span v-else class="text-right">
 				<span class="block font-semibold tabular-nums text-highlighted">{{ entry.formattedValue }}</span>
 				<span class="block text-xs tabular-nums text-muted-foreground">{{ formatPercentage(entry.value) }}</span>
 			</span>
@@ -24,6 +28,7 @@ import type { DashboardChartEntry } from '~/types/app'
 
 const props = defineProps<{
 	entries: DashboardChartEntry[]
+	pending?: boolean
 	total: number
 	ariaLabel: string
 	compact?: boolean

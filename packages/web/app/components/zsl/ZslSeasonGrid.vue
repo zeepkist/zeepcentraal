@@ -1,5 +1,13 @@
 <template>
 	<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+		<div v-for="index in pending ? 4 : 0" :key="index" class="overflow-hidden rounded-xl border border-border bg-card" aria-hidden="true">
+			<USkeleton class="h-20 rounded-none sm:h-24" />
+			<div class="space-y-1 p-3">
+				<USkeleton class="h-6 w-28" />
+				<USkeleton class="h-4 w-40 max-w-full" />
+				<div class="mt-2 flex gap-3 border-t border-border pt-2"><USkeleton class="h-4 w-14" /><USkeleton class="h-4 w-20" /></div>
+			</div>
+		</div>
 		<ZslEventCard
 			v-for="season in seasons"
 			:key="season.id"
@@ -23,6 +31,7 @@ import { superLeagueSeasonPath } from '#imports'
 import type { RoundCoverMedia } from '~/graphql/zslRoundCovers'
 
 defineProps<{
+	pending?: boolean
 	seasons: Array<{
 		id: number
 		name: string

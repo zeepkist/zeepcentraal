@@ -3,7 +3,7 @@
 		<span class="sr-only" aria-live="polite">
 			{{ highlightedRecordIds?.size ? liveUpdateLabel : '' }}
 		</span>
-		<table class="w-full table-fixed text-left text-sm" :class="tableMinWidth">
+		<table class="w-full table-fixed text-left text-sm" :class="tableMinWidth" :aria-busy="pendingRows ? true : undefined">
 			<colgroup>
 				<col
 					v-for="column in columns"
@@ -34,7 +34,23 @@
 					</th>
 				</tr>
 			</thead>
-			<tbody>
+			<tbody v-if="pendingRows" aria-hidden="true">
+				<DataTableRow v-for="index in pendingRows" :key="index" :compact="compact" :class="compact ? 'h-[52px]' : 'h-11'">
+					<td v-for="column in columns" :key="column" :class="compact ? (compactHeaderPadding[column] ?? 'px-2') : 'px-4'">
+						<USkeleton v-if="column === 'medal'" class="mx-auto size-6 rounded-full" />
+						<template v-else-if="compact && (column === 'points' || column === 'rankedPoints')">
+							<USkeleton class="h-4 w-9" />
+							<USkeleton class="mt-1 h-3 w-7" />
+						</template>
+						<USkeleton v-else class="h-4 max-w-full" :class="{
+							'w-3/4 max-w-40': column === 'level' || column === 'player',
+							'ml-auto w-20': column === 'date',
+							'w-9': column !== 'level' && column !== 'player' && column !== 'date',
+						}" />
+					</td>
+				</DataTableRow>
+			</tbody>
+			<tbody v-else>
 				<DataTableRow
 					v-for="record in records"
 					:key="record.id"
@@ -179,6 +195,7 @@ import { formatTournamentDelta } from '~/utils/tournament'
 const props = withDefaults(
 	defineProps<{
 		records: RecordHistoryRow[]
+		pendingRows?: number
 		supporters?: SupporterMap
 		transitionScope: string
 		highlightedRecordIds?: ReadonlySet<number>
