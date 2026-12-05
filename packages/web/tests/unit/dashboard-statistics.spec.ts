@@ -24,10 +24,6 @@ const panel = readFileSync(
 	new URL('../../app/components/dashboard/DashboardStatisticsPanel.vue', import.meta.url),
 	'utf8',
 )
-const chartCard = readFileSync(
-	new URL('../../app/components/dashboard/DashboardStatisticChartCard.vue', import.meta.url),
-	'utf8',
-)
 const chartLegend = readFileSync(
 	new URL('../../app/components/dashboard/DashboardChartLegend.vue', import.meta.url),
 	'utf8',
@@ -137,21 +133,12 @@ describe('dashboard statistic presentation', () => {
 		expect(page).not.toContain('totalMetrics')
 		expect(panel).toContain('<DashboardDonutChart')
 		expect(panel).not.toContain('<DashboardStatisticChartCard')
-		expect(chartCard).toContain('<DashboardDonutChart')
-		expect(chartCard).toContain('<BarChart')
 		expect(donutChart).toContain('<DonutChart')
 		expect(donutChart).toContain("import type { DonutType } from '#imports'")
 		expect(donutChart).toContain("computed(() => (props.half ? 'half' : 'full') as DonutType)")
 		expect(donutChart).not.toContain('DonutType.Half')
 		expect(donutChart).not.toContain('DonutType.Full')
-		for (const source of [
-			panel,
-			chartCard,
-			chartLegend,
-			chartTooltip,
-			donutChart,
-			driverInputs,
-		]) {
+		for (const source of [panel, chartLegend, chartTooltip, donutChart, driverInputs]) {
 			expect(source).not.toContain('useQuery(')
 			expect(source).not.toContain('useFetch(')
 		}
@@ -160,7 +147,6 @@ describe('dashboard statistic presentation', () => {
 	it('supports period switching, reduced motion, and derived zero-wheel distance', () => {
 		expect(panel).toContain("period = 'today'")
 		expect(panel).toContain("period = 'month'")
-		expect(chartCard).toContain('useMotionDuration(650)')
 		expect(donutChart).toContain('useMotionDuration(650)')
 		expect(model).toContain('Math.max(')
 		expect(model).toContain('distanceOn4Wheels')
@@ -172,21 +158,13 @@ describe('dashboard statistic presentation', () => {
 		expect(panel).not.toContain('rounded-3xl border border-primary/15')
 		expect(panel).not.toContain('hover:border-primary')
 		expect(panel).not.toContain('hover:-translate')
-		expect(chartCard).not.toContain('hover:border-primary')
-		expect(chartCard).not.toContain('hover:-translate')
 		expect(panel).not.toContain('<BarChart')
 		expect(panel).not.toContain('<DashboardStatisticChartCard')
 		expect(model).not.toContain("kind: 'bar'")
 		expect(model).not.toContain("kind: 'donut'")
 		expect(donutChart).toContain('md:grid-cols-[minmax(0,0.95fr)_minmax(13rem,1.05fr)]')
-		expect(chartCard).toContain('<DashboardChartTooltip')
-		expect(chartCard).toContain('<DashboardChartLegend')
 		expect(donutChart).toContain('stroke="none"')
 		expect(donutChart).not.toContain('--vis-')
-		expect(chartCard).toContain(':categories="barCategories"')
-		expect(chartCard).toContain(':y-axis="barKeys"')
-		expect(chartCard).toContain('hide-x-axis')
-		expect(chartCard).toContain('hide-y-axis')
 		expect(panel).toContain('<DashboardDriverInputsCard')
 		expect(driverInputs).toContain('<DashboardDonutChart')
 		expect(model).toContain('driverInputs: {')

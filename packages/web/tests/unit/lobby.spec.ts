@@ -3,10 +3,6 @@ import { describe, expect, test } from 'vitest'
 import { isLobbySnapshot } from '../../app/composables/useLobbyFeed'
 
 const page = readFileSync(new URL('../../app/pages/lobby/index.vue', import.meta.url), 'utf8')
-const table = readFileSync(
-	new URL('../../app/components/lobby/LobbyTable.vue', import.meta.url),
-	'utf8',
-)
 const feed = readFileSync(new URL('../../app/composables/useLobbyFeed.ts', import.meta.url), 'utf8')
 
 describe('lobby feed', () => {
@@ -47,12 +43,7 @@ describe('lobby feed', () => {
 		).toBe(false)
 	})
 
-	test('renders privacy, host profile links, counts, and resilient SSE', () => {
-		expect(table).toContain('v-if="!lobby.isPublic"')
-		expect(table).toContain('name="lock"')
-		expect(table).toContain('`/user/' + '$' + '{lobby.host.steamId}`')
-		expect(table).toContain('number.format(lobby.players)')
-		expect(table).toContain('number.format(lobby.playerLimit)')
+	test('uses resilient SSE and lobby SEO', () => {
 		expect(feed).toContain('new EventSource(`' + '$' + '{baseUrl}/lobby/events`)')
 		expect(feed).toContain("events.addEventListener('snapshot'")
 		expect(feed).toContain('onScopeDispose(() => events?.close())')

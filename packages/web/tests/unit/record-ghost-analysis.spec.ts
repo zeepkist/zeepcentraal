@@ -297,7 +297,6 @@ describe('record ghost analysis', () => {
 
 	it('keeps analysis components request-free and uses shared chart tooltip', () => {
 		const files = [
-			'RecordTelemetryOverview.vue',
 			'RecordTelemetryCharts.vue',
 			'RecordEventTimeline.vue',
 			'RecordDriftAnalysis.vue',
