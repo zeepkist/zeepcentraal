@@ -1,76 +1,25 @@
 <template>
-	<article
-		class="group relative h-full overflow-hidden rounded-xl border border-border bg-linear-to-br from-card to-primary/5 transition motion-hover motion-feedback hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 motion-safe:hover:-translate-y-1 focus-within:border-primary/50 focus-within:shadow-lg focus-within:shadow-primary/5"
-	>
-		<NuxtLink
-			:to="`/mod/${mod.slug}`"
-			:aria-label="mod.name"
-			class="absolute inset-0 z-10 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
-			@click.capture="beginTransition"
-		/>
-		<div class="h-full p-4">
-			<div
-				class="relative aspect-video overflow-hidden rounded-lg bg-muted"
-				:style="transition.sourceStyle(transitionScope, 'mod', mod.slug, 'media')"
-				data-shared-transition-source="media"
-			>
-				<NuxtImg
-					v-if="mod.imageUrl"
-					:src="mod.imageUrl"
-					:alt="mod.name"
-					format="avif"
-					width="1600"
-					height="900"
-					sizes="100vw sm:50vw xl:33vw 2xl:25vw"
-					class="size-full object-cover transition motion-hover motion-feedback motion-safe:group-hover:scale-105"
-					loading="lazy"
-				/>
-				<div v-else class="grid size-full place-items-center">
-					<TablerIcon name="photo-off" class="size-10 text-muted-foreground" />
-				</div>
-				<UBadge
-					v-if="essentialsTag"
-					color="primary"
-					variant="solid"
-					class="absolute left-2 top-2 shadow-sm"
-				>
-					{{ essentialsTag }}
-				</UBadge>
+	<LevelCardFrame class="transition-colors motion-hover motion-feedback hover:border-primary/50"
+		:media-style="transition.sourceStyle(transitionScope, 'mod', mod.slug, 'media')" shared-media>
+		<template #media>
+			<ShowcaseMedia :image-url="mod.imageUrl" sizes="100vw sm:50vw xl:25vw" lazy />
+			<UBadge v-if="essentialsTag" color="primary" variant="solid" class="absolute left-2 top-2">{{ essentialsTag }}</UBadge>
+			<MediaCardDate :date="mod.dateUpdated" :label="updatedLabel" />
+		</template>
+		<div class="flex items-start gap-2">
+			<div class="min-w-0 flex-1">
+				<h3 class="truncate font-bold" :title="mod.name">
+					<NuxtLink :to="`/mod/${mod.slug}`" class="after:absolute after:inset-0 after:rounded-xl hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary" @click.capture="beginTransition">{{ mod.name }}</NuxtLink>
+				</h3>
+				<p class="truncate text-sm text-muted-foreground">{{ mod.authorName }}</p>
 			</div>
-			<div class="mt-4 flex items-start justify-between gap-3">
-				<div class="min-w-0">
-					<h3 class="truncate text-lg font-semibold text-highlighted">{{ mod.name }}</h3>
-					<p class="truncate text-sm text-muted-foreground">{{ mod.authorName }}</p>
-				</div>
-				<NuxtLink
-					:to="mod.profileUrl"
-					external
-					target="_blank"
-					rel="noopener noreferrer"
-					class="relative z-20 grid size-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-md transition motion-hover motion-feedback motion-safe:hover:scale-105 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-safe:hover:-translate-y-0.5"
-					:aria-label="`${openModioLabel}: ${mod.name}`"
-				>
-					<TablerIcon name="download" class="size-5" />
-				</NuxtLink>
-			</div>
-			<div class="mt-3 flex min-h-6 flex-wrap gap-1.5">
-				<UBadge v-for="tag in visibleTags" :key="tag" color="neutral" variant="soft">
-					{{ tag }}
-				</UBadge>
-			</div>
-			<div class="mt-4 grid grid-cols-4 gap-2 text-sm">
-				<div v-for="metric in metrics" :key="metric.label" class="min-w-0">
-					<p class="truncate text-xs text-muted-foreground">{{ metric.label }}</p>
-					<p class="truncate font-semibold tabular-nums text-highlighted">{{ metric.value }}</p>
-				</div>
-			</div>
-			<div class="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-				<TablerIcon name="clock" class="size-4" />
-				<span>{{ updatedLabel }}</span>
-				<NuxtTime :datetime="mod.dateUpdated" relative />
-			</div>
+			<UButton :to="mod.profileUrl" color="primary" variant="soft" icon="i-tabler-download" external target="_blank" rel="noopener noreferrer" class="relative z-10 shrink-0" :aria-label="`${openModioLabel}: ${mod.name}`" />
 		</div>
-	</article>
+		<div class="flex min-h-6 flex-wrap gap-1.5">
+			<UBadge v-for="tag in visibleTags" :key="tag" color="neutral" variant="subtle">{{ tag }}</UBadge>
+		</div>
+		<LevelCardStats :metrics="metrics" />
+	</LevelCardFrame>
 </template>
 
 <script setup lang="ts">

@@ -17,9 +17,7 @@
 				loading="lazy"
 			/>
 			<TablerIcon v-else name="photo-off" class="absolute inset-0 m-auto size-8 text-muted-foreground" aria-hidden="true" />
-			<span v-if="publishLabel" class="pointer-events-none absolute right-2 bottom-2 z-10 rounded-md bg-black/75 px-2 py-1 text-xs font-bold text-white">
-				<span class="sr-only">{{ t('levels.card.created') }} </span><time :datetime="publishDate">{{ publishLabel }}</time>
-			</span>
+			<MediaCardDate :date="publishDate" :label="t('levels.card.created')" />
 		</template>
 		<div class="min-w-0">
 			<h3 class="truncate font-bold" :title="level.name">
@@ -84,10 +82,6 @@ const recordTo = computed(() =>
 	isWorldRecord.value && props.level.worldRecordId != null ? `/record/${props.level.worldRecordId}` : undefined,
 )
 const publishDate = computed(() => props.level.publishedAt ?? props.level.dateCreated)
-const publishLabel = computed(() => {
-	const date = Date.parse(publishDate.value)
-	return Number.isFinite(date) ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeZone: 'UTC' }).format(date) : ''
-})
 const cardMetrics = computed(() => [
 	{ label: t('common.points'), value: formatMetric(props.level.points) },
 	{ label: t('levels.card.personalBests'), value: formatMetric(props.level.personalBestCount) },

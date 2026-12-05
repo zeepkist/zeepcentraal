@@ -260,6 +260,7 @@ const columns = computed(() =>
 	}),
 )
 const tableMinWidth = computed(() => {
+	if (props.compact && props.showLevel && props.showPlayer) return showDeltaColumn.value ? 'min-w-[66rem]' : 'min-w-[61rem]'
 	if (props.compact) return showDeltaColumn.value ? 'min-w-[47rem]' : 'min-w-[42rem]'
 	if (props.showLevel && props.showPlayer) {
 		if (showStatus.value) return showDeltaColumn.value ? 'min-w-[75rem]' : 'min-w-[68rem]'

@@ -1,21 +1,22 @@
 <template>
-	<PageContainer class="space-y-8 py-2">
-		<PageHeader
-			:breadcrumbs="breadcrumbs"
-			:breadcrumb-label="breadcrumbLabel"
-			:title="document.title"
-			:description="document.description"
-		>
-			<template v-if="document.editPath" #actions>
-				<ContentEditLink :path="document.editPath" />
-			</template>
-		</PageHeader>
+	<ShowcasePage>
 		<ContentDocument
 			:document="document"
+			:breadcrumbs="breadcrumbs"
+			:breadcrumb-label="breadcrumbLabel"
 			:show-table-of-contents="showTableOfContents"
 			:table-of-contents-title="tableOfContentsTitle"
-		/>
-	</PageContainer>
+			framed
+		>
+			<template #header>
+				<PageHeader title-only :title="document.title" class="mb-6">
+					<template v-if="document.editPath" #actions>
+						<ContentEditLink :path="document.editPath" />
+					</template>
+				</PageHeader>
+			</template>
+		</ContentDocument>
+	</ShowcasePage>
 </template>
 
 <script setup lang="ts">

@@ -24,13 +24,12 @@
 
 <script setup lang="ts">
 import type { SortOption } from '~/types/app'
-import type { TablerIconName } from '~/utils/icons'
 import type { RecordHistorySort, RecordHistoryView } from '~/utils/recordHistory'
 
 defineProps<{
 	view: RecordHistoryView
 	viewLabel: string
-	viewOptions: Array<{ value: RecordHistoryView; label: string; icon: TablerIconName }>
+	viewOptions: Array<{ value: RecordHistoryView; label: string }>
 	sort: RecordHistorySort
 	sortLabel: string
 	sortOptions: SortOption<RecordHistorySort>[]

@@ -2,15 +2,19 @@
 import { lobbyLabel } from '~/utils/lobbyLabels'
 
 const { t } = useAppI18n()
+const route = useRoute()
+const links = computed(() => [
+	{ to: '/lobby', key: 'live' },
+	{ to: '/lobby/stats', key: 'statistics' },
+	{ to: '/lobby/history', key: 'history' },
+].map(({ to, key }) => ({ to, label: t(lobbyLabel(key)), active: route.path === to })))
 </script>
 
 <template>
 	<ShowcasePage class="max-w-7xl">
 		<PageHeader title-only :title="t('pages.lobby.title')" />
 		<div class="flex flex-wrap items-center gap-3">
-			<nav class="flex flex-wrap gap-2" :aria-label="t('lobby.analytics.navigation')">
-				<UButton v-for="item in [{ to: '/lobby', key: 'live' }, { to: '/lobby/stats', key: 'statistics' }, { to: '/lobby/history', key: 'history' }]" :key="item.to" :to="item.to" color="neutral" variant="soft" active-class="ring-2 ring-primary" exact>{{ t(lobbyLabel(item.key)) }}</UButton>
-			</nav>
+			<SectionNavigation :label="t('lobby.analytics.navigation')" :links="links" />
 			<div v-if="$slots.navigationActions" class="ml-auto">
 				<slot name="navigationActions" />
 			</div>

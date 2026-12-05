@@ -114,6 +114,7 @@ describe('workshop presentation', () => {
 			createdAt: '2026-01-01T00:00:00Z',
 			updatedAt: '2026-10-01T00:00:00Z',
 			fileSize: 0,
+			levelItems: { totalCount: 4 },
 		}
 		expect(mapWorkshopSummary(node)).toEqual({
 			workshopId: '9007199254740993',
@@ -124,6 +125,7 @@ describe('workshop presentation', () => {
 			createdAt: node.createdAt,
 			updatedAt: node.updatedAt,
 			fileSize: 0,
+			levelCount: 4,
 		})
 	})
 	it('formats zero and large sizes with binary units', () => {

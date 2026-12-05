@@ -54,54 +54,44 @@ onScopeDispose(cancelReveal)
 			</div>
 			<div class="playlist-panes grid min-w-0 gap-6" aria-hidden="true">
 				<div class="min-w-0 space-y-6">
-					<UCard class="border-border bg-card/85" :ui="{ body: 'p-3 sm:p-6' }">
+					<SidebarPanel>
 						<div class="@container/playlist-library space-y-4">
 							<div class="space-y-2"><USkeleton class="h-5 w-28" /><USkeleton class="h-11 w-full" /></div>
 							<div class="grid gap-2 @min-[22rem]/playlist-library:grid-cols-2">
 								<USkeleton v-for="index in 4" :key="index" class="h-11 w-full" />
 							</div>
 						</div>
-					</UCard>
-					<UCard class="border-border bg-card/65">
+					</SidebarPanel>
+					<SidebarPanel>
 						<div class="space-y-2"><USkeleton class="h-5 w-28" /><USkeleton class="h-11 w-full" /></div>
-					</UCard>
+					</SidebarPanel>
 				</div>
 				<div class="playlist-pane-inactive @container/playlist-browser min-w-0">
 					<div class="grid gap-5 @min-[40rem]/playlist-browser:grid-cols-[17rem_minmax(0,1fr)]">
-						<UCard class="self-start border-border bg-card/85">
+						<SidebarPanel class="self-start">
 							<div class="space-y-3">
 								<USkeleton class="h-6 w-24" />
 								<USkeleton v-for="index in 5" :key="index" class="h-9 w-full" />
 							</div>
-						</UCard>
+						</SidebarPanel>
 						<div class="@container/playlist-results min-w-0"><LevelGridSkeleton container-responsive :count="3" /></div>
 					</div>
 				</div>
 			</div>
 		</div>
-		<div v-if="hydrated" class="playlist-pane-controls grid grid-cols-2 gap-2">
-			<UButton
-				:variant="mobilePane === 'playlist' ? 'solid' : 'soft'"
-				icon="i-tabler-layout-list"
-				class="min-h-11 min-w-0 text-center wrap-anywhere"
-				:aria-pressed="mobilePane === 'playlist'"
-				aria-controls="playlist-editor-pane"
-				block
-				@click="selectPane('playlist', $event)"
-			>
-				{{ t('playlist.tabs.playlist') }}
-			</UButton>
-			<UButton
-				:variant="mobilePane === 'browser' ? 'solid' : 'soft'"
-				icon="i-tabler-search"
-				class="min-h-11 min-w-0 text-center wrap-anywhere"
-				:aria-pressed="mobilePane === 'browser'"
-				aria-controls="playlist-browser-pane"
-				block
-				@click="selectPane('browser', $event)"
-			>
-				{{ t('playlist.tabs.browser') }}
-			</UButton>
+		<div v-if="hydrated" class="playlist-pane-controls">
+			<SectionNavigation v-slot="{ listClass, itemClass }" :label="t('pages.playlist.title')">
+				<div :class="listClass">
+					<button type="button" :class="itemClass" class="min-h-11 flex-1 wrap-anywhere aria-pressed:border-primary aria-pressed:text-highlighted"
+						:aria-pressed="mobilePane === 'playlist'" aria-controls="playlist-editor-pane" @click="selectPane('playlist', $event)">
+						{{ t('playlist.tabs.playlist') }}
+					</button>
+					<button type="button" :class="itemClass" class="min-h-11 flex-1 wrap-anywhere aria-pressed:border-primary aria-pressed:text-highlighted"
+						:aria-pressed="mobilePane === 'browser'" aria-controls="playlist-browser-pane" @click="selectPane('browser', $event)">
+						{{ t('playlist.tabs.browser') }}
+					</button>
+				</div>
+			</SectionNavigation>
 		</div>
 		<div v-if="hydrated" class="playlist-panes grid min-w-0 gap-6">
 			<div

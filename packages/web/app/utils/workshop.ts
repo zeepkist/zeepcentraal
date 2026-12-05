@@ -61,6 +61,7 @@ export function mapWorkshopSummary(node: Zc_WorkshopCardFragment): WorkshopSumma
 		createdAt: String(node.createdAt),
 		updatedAt: String(node.updatedAt),
 		fileSize: node.fileSize,
+		levelCount: node.levelItems?.totalCount ?? null,
 	}
 }
 

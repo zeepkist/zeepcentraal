@@ -5,10 +5,36 @@ fragment ZC_WorkshopCard on WorkshopItem {
 	createdAt
 	updatedAt
 	fileSize
+	levelItems(
+		first: 0
+		filter: { deleted: { equalTo: false }, level: { publiclyVisible: { equalTo: true } } }
+	) {
+		totalCount
+	}
 	authorId
 	author {
 		steamId
 		steamName
+	}
+}
+
+query ZC_LobbyRoomCover($workshopId: BigInt!, $levelName: String!) {
+	workshopItem(workshopId: $workshopId) {
+		workshopId
+		imageUrl
+		currentLevel: levelItems(
+			first: 1
+			filter: {
+				name: { equalTo: $levelName }
+				deleted: { equalTo: false }
+				level: { publiclyVisible: { equalTo: true } }
+			}
+			orderBy: ID_DESC
+		) {
+			nodes {
+				imageUrl
+			}
+		}
 	}
 }
 

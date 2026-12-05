@@ -1,14 +1,15 @@
 <template>
 	<section>
 		<SectionHeader :title="title" />
-		<div
+		<ShowcaseCard
 			v-if="descriptionHtml"
-			class="mod-description rounded-xl border border-border bg-card/60 p-5 text-foreground sm:p-7"
-			v-html="descriptionHtml"
-		/>
-		<div v-else class="rounded-xl border border-border bg-card/60 p-8 text-center text-muted-foreground">
+			class="p-5 sm:p-7"
+		>
+			<div class="mod-description text-foreground" v-html="descriptionHtml" />
+		</ShowcaseCard>
+		<ShowcaseCard v-else class="p-8 text-center text-muted-foreground">
 			{{ emptyLabel }}
-		</div>
+		</ShowcaseCard>
 	</section>
 </template>
 

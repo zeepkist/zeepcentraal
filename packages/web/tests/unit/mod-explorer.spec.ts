@@ -162,10 +162,11 @@ describe('mod presentation', () => {
 		expect(explorerPage.indexOf('<ModkistPromoCard')).toBeGreaterThan(
 			explorerPage.indexOf('<ModFilterPanel'),
 		)
-		expect(explorerPage).toContain('download-href="/api/downloads/modkist/stable/msi"')
-		expect(explorerPage).toContain('guide-href="/wiki/setup-modkist"')
 		expect(modkistPromoCard).toContain('target="_blank"')
-		expect(modkistPromoCard).toContain('\n\t\t\t\t\texternal\n')
+		expect(modkistPromoCard).toMatch(
+			/to="\/api\/downloads\/modkist\/stable\/msi"\s+external\s+target="_blank"/,
+		)
+		expect(modkistPromoCard).toContain('to="/wiki/setup-modkist"')
 		expect(modkistPromoCard).not.toContain('useQuery')
 		expect(modkistPromoCard).not.toContain('useFetch')
 		expect(modkistPromoCard).not.toContain('$fetch')
@@ -187,19 +188,20 @@ describe('mod presentation', () => {
 		).toEqual(['Utility', 'Timing'])
 		expect(isEssentialsModTag(' essentials ')).toBe(true)
 		expect(modCard).toContain('v-if="essentialsTag"')
-		expect(modCard).toContain('class="absolute left-2 top-2 shadow-sm"')
+		expect(modCard).toContain('class="absolute left-2 top-2"')
 		expect(modCard).toContain('variant="solid"')
-		expect(modCard).toContain('class="mt-4 flex items-start justify-between gap-3"')
+		expect(modCard).toContain('v-for="tag in visibleTags"')
+		expect(modCard).toContain('<LevelCardStats')
 	})
 
 	it('uses slug detail links and a separate native mod.io action', () => {
 		expect(modCard).toContain(':to="`/mod/' + '$' + '{mod.slug}`"')
 		expect(modCard).toContain(':to="mod.profileUrl"')
-		expect(modCard).toContain('\n\t\t\t\t\texternal\n')
+		expect(modCard).toMatch(/<UButton :to="mod.profileUrl"[^>]+\bexternal\b/)
 		expect(modCard).toContain('target="_blank"')
-		expect(modCard).toContain('name="download"')
+		expect(modCard).toContain('icon="i-tabler-download"')
 		expect(modCard).not.toContain('name="plus"')
-		expect(modCard).toContain('class="absolute inset-0 z-10')
+		expect(modCard).toContain('after:absolute after:inset-0')
 	})
 
 	it('keeps components request-free', () => {

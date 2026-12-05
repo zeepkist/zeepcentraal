@@ -45,6 +45,8 @@
 				<RecordHistoryTable :supporters="supporters"
 					:records="data.rows.value"
 					:pending-rows="pending ? 6 : undefined"
+					compact
+					rank-first
 					:labels="tableLabels"
 					:highlighted-record-ids="data.highlightedRecordIds.value"
 					:live-update-label="t('pages.records.liveUpdate')"
@@ -71,7 +73,6 @@
 </template>
 
 <script setup lang="ts">
-import type { TablerIconName } from '~/utils/icons'
 import type { RecordHistoryView } from '~/utils/recordHistory'
 
 const session = useSessionStore()
@@ -100,18 +101,16 @@ useDiscordComponentEmbed(() => ({
 }))
 
 const tabOptions = computed<
-	Array<{ value: RecordHistoryView; label: string; icon: TablerIconName }>
+	Array<{ value: RecordHistoryView; label: string }>
 >(() => [
-	{ value: 'recent' as const, label: t('pages.records.tabs.recent'), icon: 'clock-bolt' },
+	{ value: 'recent' as const, label: t('pages.records.tabs.recent') },
 	{
 		value: 'personal-bests' as const,
 		label: t('pages.records.tabs.personalBests'),
-		icon: 'star',
 	},
 	{
 		value: 'world-records' as const,
 		label: t('pages.records.tabs.worldRecords'),
-		icon: 'trophy',
 	},
 ])
 const sortOptions = computed(() => [
@@ -160,4 +159,5 @@ const paginationLabels = computed(() => ({
 }))
 
 const { supporters } = useSupporterBadges()
+if (import.meta.server) await data.result
 </script>

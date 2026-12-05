@@ -1771,7 +1771,6 @@
 		"results": "{count} mods",
 		"empty": "No mods match these filters.",
 		"modkistPromo": {
-			"eyebrow": "Zeepkist mod manager",
 			"title": "Discover mods with Modkist",
 			"description": "Install and update Zeepkist mods from one trusted community tool. Modkist keeps setup simple and gives you control over every installed mod.",
 			"download": "Download Modkist",

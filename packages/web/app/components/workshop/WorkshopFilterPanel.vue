@@ -25,11 +25,7 @@ const sortOptions = computed(() => [
 </script>
 
 <template>
-	<UCard class="rounded-xl border-border bg-card/85">
-		<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-			<h2 class="font-semibold">{{ t('workshop.filters.title') }}</h2>
-			<UBadge color="neutral" variant="soft">{{ t('workshop.results', { count: resultCount }) }}</UBadge>
-		</div>
+	<SidebarPanel icon="adjustments" :title="t('workshop.filters.title')" :count="t('workshop.results', { count: resultCount })">
 		<form class="grid gap-4" @submit.prevent="$emit('apply')">
 			<UFormField :label="t('workshop.filters.search')">
 				<UInput :model-value="search" class="w-full" @update:model-value="$emit('update:search', String($event))" />
@@ -42,5 +38,5 @@ const sortOptions = computed(() => [
 			</UFormField>
 			<UButton type="submit" color="primary" block>{{ t('workshop.filters.apply') }}</UButton>
 		</form>
-	</UCard>
+	</SidebarPanel>
 </template>

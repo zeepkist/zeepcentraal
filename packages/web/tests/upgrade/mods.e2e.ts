@@ -31,17 +31,21 @@ test('mod SSR isolates navigation headers while API origin checks remain enforce
 		for (const path of ['/mods', '/mod/zeepkist-gtr']) {
 			const response = await request.get(path, { headers })
 			expect(response.status()).toBe(200)
-			const html = await response.text()
-			expect(html).toMatch(/<h[13][^>]*>Fixture GTR<\/h[13]>/)
+			const html = (await response.text()).replace(/<!--[\s\S]*?-->/g, '')
+			expect(html).toMatch(/<h[13][^>]*>(?:<a[^>]*>)?Fixture GTR(?:<\/a>)?<\/h[13]>/)
 			expect(html).not.toContain('Cross-origin API requests are not allowed')
 			if (path.startsWith('/mod/')) {
 				expect(html).toContain('<p>Fixture GTR description</p>')
-				expect(html).toMatch(/<h3[^>]*>Fixture SDK<\/h3>/)
+				expect(html).toMatch(/<h3[^>]*><a[^>]*>Fixture SDK<\/a><\/h3>/)
+				expect(html.indexOf('Discover mods with Modkist')).toBeGreaterThan(
+					html.indexOf('>Required mods<'),
+				)
 			} else {
-				expect(html).toMatch(/<h3[^>]*>Fixture Timer<\/h3>/)
+				expect(html).toMatch(/<h3[^>]*><a[^>]*>Fixture Timer<\/a><\/h3>/)
 				// Utility appears only in tag options, not in either mod's tags.
 				expect(html).toContain('Utility')
 			}
+			expect(html).not.toContain('Zeepkist mod manager')
 		}
 		for (const path of [
 			'/api/modio/mods',
@@ -72,7 +76,8 @@ test('mods support direct loads, reloads, client navigation, filters, and depend
 	).toBeVisible()
 	await waitForHydration(page)
 
-	await page.goto('/mods')
+	await page.locator('footer a[href="/mods"]').click()
+	await expect(page).toHaveURL('/mods')
 	await expect(page.getByRole('link', { name: 'Fixture GTR', exact: true })).toBeVisible()
 	await reloadPage(page)
 	await expect(page.getByRole('link', { name: 'Fixture Timer', exact: true })).toBeVisible()
@@ -92,8 +97,8 @@ test('mods support direct loads, reloads, client navigation, filters, and depend
 	await expect(page.getByRole('link', { name: 'Fixture Timer', exact: true })).toHaveCount(0)
 	await waitForHydration(page)
 
-	await page.goto('/support')
-	await waitForHydration(page)
+	await page.locator('footer a[href="/support"]').click()
+	await expect(page).toHaveURL('/support')
 	await page.locator('footer a[href="/mods"]').click()
 	await expect(page).toHaveURL(/\/mods$/)
 	await expect(page.getByRole('link', { name: 'Fixture Timer', exact: true })).toBeVisible()

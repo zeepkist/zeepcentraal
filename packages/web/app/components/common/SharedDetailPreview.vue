@@ -15,7 +15,7 @@ const props = withDefaults(
 )
 
 const transition = useSharedViewTransition()
-const isShowcase = computed(() => props.entity === 'level' || props.entity.startsWith('zsl-'))
+const isShowcase = computed(() => props.entity === 'level' || props.entity === 'mod' || props.entity.startsWith('zsl-'))
 const titleStyle = computed(() => transition.targetStyle(props.entity, props.entityId, 'title'))
 const mediaStyle = computed(() => transition.targetStyle(props.entity, props.entityId, 'media'))
 const metricStyle = computed(() => transition.targetStyle(props.entity, props.entityId, 'metric'))
@@ -29,7 +29,7 @@ const metricStyle = computed(() => transition.targetStyle(props.entity, props.en
 		<p v-if="preview.subtitle" class="mb-2 text-sm font-bold text-muted-foreground">{{ preview.subtitle }}</p>
 		<ShowcaseTitle :title="preview.title" :fit="entity === 'level'" :style="titleStyle" data-shared-transition-target="title" />
 		<template #facts>
-			<div v-for="index in entity === 'level' ? 6 : 2" :key="index" aria-hidden="true">
+			<div v-for="index in entity === 'level' || entity === 'mod' ? 6 : 2" :key="index" aria-hidden="true">
 				<USkeleton class="h-4 w-16 max-w-full" />
 				<USkeleton class="mt-1 h-6 w-20 max-w-full" />
 			</div>

@@ -28,16 +28,7 @@
 					@update:tags="tags = $event"
 					@apply="applyFilters"
 				/>
-				<ModkistPromoCard
-					v-if="showModkistPromo"
-					:eyebrow="t('mods.modkistPromo.eyebrow')"
-					:title="t('mods.modkistPromo.title')"
-					:description="t('mods.modkistPromo.description')"
-					:download-label="t('mods.modkistPromo.download')"
-					download-href="/api/downloads/modkist/stable/msi"
-					:guide-label="t('mods.modkistPromo.guide')"
-					guide-href="/wiki/setup-modkist"
-				/>
+				<ModkistPromoCard v-if="showModkistPromo" />
 			</div>
 		</template>
 		<div class="min-w-0 space-y-6">

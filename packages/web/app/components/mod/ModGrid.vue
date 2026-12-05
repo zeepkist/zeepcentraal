@@ -1,6 +1,6 @@
 <template>
-	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-		<MediaListingCardSkeleton v-for="index in pending ? 6 : 0" :key="index" variant="mod" />
+	<div class="grid gap-4" :class="!singleColumn && 'sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4'">
+		<ModCardSkeleton v-for="index in pending ? 6 : 0" :key="index" />
 		<ModCard
 			v-for="mod in mods"
 			:key="mod.id"
@@ -17,6 +17,7 @@ import type { ModSummary } from '~/types/mod'
 defineProps<{
 	mods: readonly ModSummary[]
 	pending?: boolean
+	singleColumn?: boolean
 	transitionScope: string
 	labels: {
 		versionLabel: string

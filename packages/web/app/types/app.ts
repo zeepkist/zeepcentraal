@@ -113,6 +113,7 @@ export type WorkshopSummary = {
 	createdAt: string
 	updatedAt: string
 	fileSize: number
+	levelCount: number | null
 }
 
 export type LocalPlaylist = {

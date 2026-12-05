@@ -9,6 +9,8 @@
 </template>
 
 <script setup lang="ts">
+definePageMeta({ alias: '/cosmetics/:id' })
+
 const route = useRoute()
 const { t } = useAppI18n()
 const rawCosmeticId = route.params.id

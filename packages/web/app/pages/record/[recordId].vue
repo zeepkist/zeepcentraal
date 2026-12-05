@@ -15,7 +15,7 @@
 					:entity-id="recordId"
 					:preview="transitionPreview"
 				/>
-				<DetailHeroSkeleton v-else variant="record" />
+				<RecordDetailHeroSkeleton v-else />
 			</template>
 			<div v-if="record && source && record.level" class="space-y-8 lg:space-y-10">
 				<RecordDetailHero

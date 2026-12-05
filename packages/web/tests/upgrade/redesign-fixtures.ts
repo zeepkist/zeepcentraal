@@ -51,6 +51,7 @@ export function applyRedesignFixtures(
 	data: Record<string, unknown>,
 	query: string,
 	variables: {
+		id?: unknown
 		workshopId?: unknown
 		slug?: string
 		series?: unknown
@@ -66,6 +67,78 @@ export function applyRedesignFixtures(
 	level: Record<string, unknown>,
 ) {
 	const author = { id: 1, steamId: '76561198000000000', steamName: 'Fixture author' }
+	if (query.includes('query ZC_LobbyDetail(') && String(variables.id) === '4242') {
+		data.lobbyListing = {
+			id: '4242',
+			roomName: 'Showcase fixture lobby',
+			hostId: author.steamId,
+			host: author,
+			isPublic: true,
+			firstSeen: '2026-10-01T10:00:00Z',
+			lastSeen: '2026-10-01T10:10:00Z',
+			closedAt: '2026-10-01T10:10:00Z',
+			players: 3,
+			playerLimit: 16,
+			peakPlayers: 5,
+			levelName: 'Current fixture course',
+			levelAuthor: author.steamName,
+			levelWorkshopId: '3809417598',
+			roundTime: 300,
+			levelsPlayed: '1',
+		}
+	}
+	if (
+		query.includes('query ZC_LobbyRoomCover(') &&
+		String(variables.workshopId) === '3809417598'
+	) {
+		data.workshopItem = {
+			workshopId: variables.workshopId,
+			imageUrl: '/workshop-cover.png',
+			currentLevel: { nodes: [{ imageUrl: '/lobby-level-cover.png' }] },
+		}
+	}
+	if (query.includes('query ZC_LobbyPlayedLevels(') && String(variables.id) === '4242') {
+		data.lobbyPlayedLevels = {
+			nodes: Array.from({ length: 4 }, (_, index) => ({
+				levelUid: `lobby-fixture-${index}`,
+				workshopId: '3809417598',
+				xxHash: null,
+				name: `Fixture course ${index + 1}`,
+				imageUrl: null,
+				authorName: author.steamName,
+			})),
+		}
+	}
+	if (query.includes('query ZC_RecordHistory(')) {
+		data.recordHistoryEntries = {
+			edges: [
+				{
+					cursor: '1',
+					node: {
+						id: 9876,
+						medal: 3,
+						time: 42.321,
+						dateCreated: '2026-10-01T10:00:00Z',
+						levelId: 9001,
+						levelXxHash: 'fixture-hydration-level',
+						levelName: 'Score fixture track',
+						levelPosition: 1000,
+						userId: author.id,
+						userSteamId: author.steamId,
+						userName: author.steamName,
+						contributionRank: 4,
+						levelPoints: 100,
+						levelDecayedPoints: 75,
+						playerDecayedPoints: 30,
+						hasContribution: true,
+						isPersonalBest: true,
+						isWorldRecord: true,
+					},
+				},
+			],
+		}
+	}
+	if (query.includes('query ZC_MyRecordCount(')) data.records = { totalCount: 1 }
 	const card = {
 		...level,
 		worldRecordGlobal: { record: { id: 9876, time: 42.321, medal: 3 }, user: author },
@@ -173,6 +246,8 @@ export function applyRedesignFixtures(
 					createdAt: '2026-10-01',
 					updatedAt: '2026-10-02',
 					fileSize: 2048,
+					authorId: author.steamId,
+					levelItems: { totalCount: 4 },
 					author,
 				},
 			],
@@ -204,6 +279,7 @@ export function applyRedesignFixtures(
 			createdAt: '2026-10-01T00:00:00Z',
 			updatedAt: '2026-10-02T00:00:00Z',
 			fileSize: 2048,
+			levelItems: { totalCount: 4 },
 			authorId: author.steamId,
 			author,
 		}

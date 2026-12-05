@@ -1,5 +1,5 @@
 <template>
-	<PageContainer class="space-y-8 py-2 lg:space-y-10">
+	<ShowcasePage>
 		<ModDetailHero v-if="data?.mod" :mod="data.mod" :by-label="byLabel" :labels="heroLabels" />
 		<DataState
 			v-else
@@ -17,37 +17,43 @@
 					:entity-id="slug"
 					:preview="transitionPreview"
 				/>
-				<DetailHeroSkeleton v-else variant="mod" />
+				<ShowcaseHeaderSkeleton v-else context description :facts="6" :actions="1" />
 			</template>
 		</DataState>
-		<template v-if="data?.mod">
+		<DetailColumns v-if="data?.mod" content-first explorer>
 			<ModDescription
 				:title="t('mods.detail.description')"
 				:empty-label="t('mods.detail.descriptionEmpty')"
 				:description-html="data.mod.descriptionHtml"
 			/>
-			<section>
-				<SectionHeader
-					:title="t('mods.detail.dependencies')"
-					:description="t('mods.detail.dependenciesDescription')"
-				/>
-				<ModGrid
-					v-if="data.dependencies.length"
-					:mods="data.dependencies"
-					:labels="cardLabels"
-					:transition-scope="`mod-dependencies-${slug}`"
-				/>
-				<div v-else class="rounded-xl border border-border bg-card/60 p-8 text-center text-muted-foreground">
-					{{ t('mods.detail.noDependencies') }}
-				</div>
-			</section>
-		</template>
-	</PageContainer>
+			<template #sidebar>
+				<section>
+					<SectionHeader
+						:title="t('mods.detail.dependencies')"
+						:description="t('mods.detail.dependenciesDescription')"
+					/>
+					<ModGrid
+						v-if="data.dependencies.length"
+						:mods="data.dependencies"
+						:labels="cardLabels"
+						:transition-scope="`mod-dependencies-${slug}`"
+						single-column
+					/>
+					<SidebarPanel v-else class="text-sm text-muted-foreground">
+						{{ t('mods.detail.noDependencies') }}
+					</SidebarPanel>
+				</section>
+				<ModkistPromoCard />
+			</template>
+		</DetailColumns>
+	</ShowcasePage>
 </template>
 
 <script setup lang="ts">
 import type { ModDetailResponse } from '~/types/mod'
 import { normalizeModSlug } from '~/utils/modExplorer'
+
+definePageMeta({ alias: '/mods/:slug' })
 
 const route = useRoute()
 const { t } = useAppI18n()

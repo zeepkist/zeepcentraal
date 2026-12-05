@@ -28,10 +28,7 @@ function setRoundLength(value: number | undefined) {
 </script>
 
 <template>
-	<UCard class="min-w-0 border-border bg-card/85" :ui="{ body: 'p-3 sm:p-6' }">
-		<template #header>
-			<h2 class="font-semibold text-highlighted">{{ t('playlist.settings.title') }}</h2>
-		</template>
+	<SidebarPanel :title="t('playlist.settings.title')">
 		<div class="grid min-w-0 gap-5">
 			<UFormField :label="t('playlist.settings.name')">
 				<UInput :model-value="playlist.name" class="w-full" :ui="{ base: 'min-h-11' }" @change="rename" />
@@ -66,5 +63,5 @@ function setRoundLength(value: number | undefined) {
 				{{ t('playlist.settings.estimatedDuration', { duration: estimatedDuration }) }}
 			</p>
 		</div>
-	</UCard>
+	</SidebarPanel>
 </template>

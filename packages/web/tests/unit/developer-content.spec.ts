@@ -100,7 +100,7 @@ describe('Developer Portal content', () => {
 		expect(codeGroup).toContain('<UTabs')
 		expect(codeGroup).toContain('<slot name="python"')
 		expect(document).toContain('<UContentToc')
-		expect(document).toContain('lg:sticky lg:top-24')
+		expect(document).toContain('sticky-sidebar')
 		expect(document).toContain('!bg-transparent')
 		expect(document).toContain('!overflow-hidden')
 		expect(resourceCard).toContain("target: '_blank'")

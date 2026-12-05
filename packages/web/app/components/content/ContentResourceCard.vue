@@ -2,10 +2,10 @@
 	<component
 		:is="component"
 		v-bind="linkProps"
-		class="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+		class="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
 	>
-		<UCard
-			class="h-full rounded-xl border-border bg-linear-to-br from-card via-card/95 to-primary/5 transition motion-hover motion-feedback group-hover:border-primary/50 motion-safe:group-hover:-translate-y-1"
+		<ShowcaseCard
+			class="h-full p-4 transition motion-hover motion-feedback group-hover:border-primary/50 motion-safe:group-hover:-translate-y-1 sm:p-5"
 		>
 			<div class="flex h-full items-start gap-4">
 				<span class="grid size-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/20">
@@ -22,7 +22,7 @@
 					class="mt-1 size-5 shrink-0 text-muted-foreground transition motion-hover motion-feedback group-hover:text-primary motion-safe:group-hover:translate-x-1"
 				/>
 			</div>
-		</UCard>
+		</ShowcaseCard>
 	</component>
 </template>
 

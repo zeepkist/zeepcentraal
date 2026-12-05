@@ -128,9 +128,8 @@ function dropFile(event: DragEvent) {
 </script>
 
 <template>
-	<UCard
-		class="min-w-0 border-border bg-card/85 transition-colors"
-		:ui="{ body: 'p-3 sm:p-6' }"
+	<SidebarPanel
+		class="transition-colors"
 		:class="{ 'border-primary bg-primary/5': dragging }"
 		@dragenter.prevent="dragging = true"
 		@dragover.prevent="dragging = true"
@@ -231,7 +230,7 @@ function dropFile(event: DragEvent) {
 				</div>
 			</div>
 		</div>
-	</UCard>
+	</SidebarPanel>
 
 	<UModal
 		v-model:open="deleteOpen"

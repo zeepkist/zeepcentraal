@@ -1,12 +1,5 @@
 <template>
-	<UCard class="rounded-xl border-border bg-card/85">
-		<div class="mb-4 flex items-start justify-between gap-3">
-			<div class="flex items-center gap-2">
-				<TablerIcon name="adjustments" class="text-primary" />
-				<h2 class="font-semibold">{{ title }}</h2>
-			</div>
-			<UBadge color="neutral" variant="soft" class="shrink-0">{{ resultCountLabel }}</UBadge>
-		</div>
+	<SidebarPanel icon="adjustments" :title="title" :count="resultCountLabel">
 		<div class="grid gap-4">
 			<UFormField :label="searchLabel">
 				<UInput :model-value="search" class="w-full" @update:model-value="$emit('update:search', String($event))">
@@ -90,7 +83,7 @@
 			</UFormField>
 			<UButton color="primary" block @click="$emit('apply')">{{ applyLabel }}</UButton>
 		</div>
-	</UCard>
+	</SidebarPanel>
 </template>
 
 <script setup lang="ts">
