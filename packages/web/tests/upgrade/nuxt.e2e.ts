@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { version } from 'vue'
+import { webAuthChannel } from '../../app/utils/authCoordination'
 import { ghostPlaybackLzma } from '../fixtures/ghostPlayback'
 import { test } from '../support/browser'
 
@@ -11,6 +12,33 @@ async function waitForHydration(page: Page) {
 		return root?.__vue_app__?.config.globalProperties.$nuxt?.isHydrating === false
 	})
 }
+
+test('anonymous replay geometry access is limited to localhost development', async ({
+	request,
+	baseURL,
+}) => {
+	const local = new URL('/api/ghost-playback-assets/0', baseURL)
+	local.hostname = 'localhost'
+	const development = process.env.PLAYWRIGHT_HYDRATION_RUNTIME === 'development'
+	// Invalid ID returns 404 only after the request passes the geometry access check.
+	await expect
+		.poll(async () => (await request.get(local.href)).status(), {
+			timeout: 30_000,
+		})
+		.toBe(development ? 404 : 401)
+	expect(
+		(
+			await request.get('/api/ghost-playback-assets/0', {
+				headers: { 'x-forwarded-host': 'localhost', 'x-forwarded-for': '127.0.0.1' },
+			})
+		).status(),
+	).toBe(401)
+	expect(
+		(
+			await request.get(local.href, { headers: { origin: 'https://other.example.test' } })
+		).status(),
+	).toBe(403)
+})
 
 test('portable handlers preserve statuses, cookies, and origin checks over HTTP', async ({
 	request,
@@ -257,6 +285,12 @@ test('Replay renders worker-transferred protobuf defaults without NaN geometry',
 	await page.getByRole('button', { name: 'Orbit', exact: true }).click()
 	await page.getByRole('button', { name: 'Ghost playback settings', exact: true }).click()
 	const trails = page.getByRole('switch', { name: 'Ghost trails', exact: true })
+	const geometry = page.getByRole('switch', { name: 'Level geometry (Alpha)', exact: true })
+	const materials = page.getByRole('switch', { name: 'Real material colours', exact: true })
+	await expect(geometry).toBeDisabled()
+	await expect(geometry).not.toBeChecked()
+	await expect(materials).toBeDisabled()
+	await expect(materials).not.toBeChecked()
 	await expect(trails).toBeChecked()
 	await trails.click()
 	await expect(trails).not.toBeChecked()
@@ -266,10 +300,62 @@ test('Replay renders worker-transferred protobuf defaults without NaN geometry',
 	await page.getByRole('button', { name: 'Frame full route', exact: true }).click()
 	await expect(viewer.locator('canvas')).toBeVisible()
 	await page.getByRole('tab', { name: 'Advanced Telemetry', exact: true }).click()
+	await expect(page.getByRole('tab', { name: 'Advanced Telemetry', exact: true })).toHaveCSS(
+		'border-bottom-width',
+		'2px',
+	)
 	const line = page.getByRole('tabpanel').locator('.v-charts-line path').first()
 	await expect(page.getByRole('tabpanel').locator('svg').first()).toBeVisible({ timeout: 15_000 })
 	await expect(line).toBeAttached()
 	await expect(line).toHaveAttribute('d', /[MLC]/)
 	expect(await line.getAttribute('d')).not.toContain('NaN')
 	expect(geometryErrors).toEqual([])
+
+	await page.route('**/api/session', (route) =>
+		route.fulfill({
+			json: {
+				user: { id: 1, steamId: '76561198000000000', steamName: 'Fixture player' },
+				isAdmin: false,
+				refreshAt: null,
+			},
+		}),
+	)
+	await page.evaluate((name) => {
+		const channel = new BroadcastChannel(name)
+		channel.postMessage('updated')
+		channel.close()
+	}, webAuthChannel)
+	await page.getByRole('button', { name: 'Ghost playback settings', exact: true }).click()
+	await expect(geometry).toBeEnabled()
+	await expect(geometry).toBeChecked()
+	await expect(materials).toBeEnabled()
+	await expect(materials).toBeChecked()
+	await expect(trails).toBeChecked()
+})
+
+test('localhost opens record replay without Turnstile requests', async ({ page, baseURL }) => {
+	const url = new URL('/record/9001', baseURL)
+	url.hostname = 'localhost'
+	const turnstileRequests: string[] = []
+	page.on('request', (request) => {
+		if (request.url().includes('/turnstile/')) turnstileRequests.push(request.url())
+	})
+	await page.route('http://127.0.0.1:4198/graphql', async (route) => {
+		const response = await route.fetch()
+		await route.fulfill({
+			response,
+			headers: { ...response.headers(), 'access-control-allow-origin': url.origin },
+		})
+	})
+	await page.goto(url.href, { waitUntil: 'commit' })
+	await waitForHydration(page)
+	await expect(
+		page
+			.locator('main section')
+			.filter({ has: page.getByRole('heading', { level: 1 }) })
+			.locator('dl')
+			.first(),
+	).toBeVisible()
+	await expect(page.locator('.ghost-replay-workspace')).toBeVisible({ timeout: 15_000 })
+	expect(turnstileRequests).toEqual([])
 })

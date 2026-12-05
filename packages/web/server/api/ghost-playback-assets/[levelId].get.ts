@@ -1,5 +1,12 @@
 import { Zc_RecordLevelGeometryDocument } from '@zeepkist/graphql/generated'
-import { createError, defineEventHandler, getRouterParam, useRuntimeConfig } from 'nuxt/server'
+import {
+	createError,
+	defineEventHandler,
+	getRequestIP,
+	getRequestURL,
+	getRouterParam,
+	useRuntimeConfig,
+} from 'nuxt/server'
 import { parseLevelGeometryBlocks } from '../../../app/utils/ghostLevelGeometry'
 import { fetchGraphql } from '../../utils/graphql'
 import { requireProtectedMeshAccess } from '../../utils/protectedMeshAccess'
@@ -12,7 +19,11 @@ import { assertSameOrigin } from '../../utils/request'
 
 export default defineEventHandler(async (event) => {
 	assertSameOrigin(event)
-	await requireProtectedMeshAccess(event)
+	const localDevelopment =
+		import.meta.dev &&
+		getRequestURL(event).hostname === 'localhost' &&
+		['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(getRequestIP(event) ?? '')
+	if (!localDevelopment) await requireProtectedMeshAccess(event)
 	const levelId = Number(getRouterParam(event, 'levelId', { decode: true }))
 	if (!Number.isSafeInteger(levelId) || levelId < 1) {
 		throw createError({ status: 404, statusText: 'Level not found' })

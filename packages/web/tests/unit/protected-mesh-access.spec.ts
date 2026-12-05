@@ -43,7 +43,10 @@ describe('protected mesh access', () => {
 
 	it('keeps corpus server-only with same-origin route protection', () => {
 		expect(route).toContain('assertSameOrigin(event)')
-		expect(route).toContain('requireProtectedMeshAccess(event)')
+		expect(route).toContain('if (!localDevelopment) await requireProtectedMeshAccess(event)')
+		expect(route).toContain('import.meta.dev')
+		expect(route).toContain("getRequestURL(event).hostname === 'localhost'")
+		expect(route).toContain('getRequestIP(event)')
 		expect(route).toContain("'cache-control': 'private, no-store'")
 		expect(config).toContain('NUXT_BLOCK_MESH_CORPUS_PATH')
 		expect(config).toContain('NUXT_BLOCK_MESH_CORPUS_TOKEN')

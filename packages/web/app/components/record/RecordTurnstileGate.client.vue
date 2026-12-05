@@ -1,13 +1,20 @@
 <script setup lang="ts">
+import { isLocalTurnstileHost, loadTurnstile } from '~/utils/turnstile.client'
+
 const emit = defineEmits<{ verified: [] }>()
 const { t } = useAppI18n()
 const config = useRuntimeConfig()
+const local = isLocalTurnstileHost()
 const widget = useTemplateRef<HTMLDivElement>('widget')
 const status = shallowRef<'loading' | 'ready' | 'verifying' | 'error'>('loading')
 let widgetId: string | undefined
 let disposed = false
 
 onMounted(async () => {
+	if (local) {
+		emit('verified')
+		return
+	}
 	try {
 		const turnstile = await loadTurnstile()
 		if (disposed || !widget.value) return
@@ -56,46 +63,11 @@ async function verify(token: string) {
 	}
 }
 
-let turnstilePromise: Promise<TurnstileApi> | undefined
-
-function loadTurnstile(): Promise<TurnstileApi> {
-	if (window.turnstile) return Promise.resolve(window.turnstile)
-	if (turnstilePromise) return turnstilePromise
-
-	turnstilePromise = new Promise<TurnstileApi>((resolve, reject) => {
-		const script = document.querySelector<HTMLScriptElement>(
-			'script[src^="https://challenges.cloudflare.com/turnstile/v0/api.js"]',
-		)
-		if (!script) {
-			reject(new Error('Turnstile script is missing'))
-			return
-		}
-		const scriptElement = script
-
-		let timeout = 0
-		function finish() {
-			window.clearTimeout(timeout)
-			scriptElement.removeEventListener('load', finish)
-			scriptElement.removeEventListener('error', fail)
-			if (window.turnstile) resolve(window.turnstile)
-			else reject(new Error('Turnstile failed to load'))
-		}
-		const fail = () => finish()
-		timeout = window.setTimeout(finish, 10_000)
-		scriptElement.addEventListener('load', finish, { once: true })
-		scriptElement.addEventListener('error', fail, { once: true })
-		if (window.turnstile) finish()
-	}).catch((error) => {
-		turnstilePromise = undefined
-		throw error
-	})
-
-	return turnstilePromise
-}
 </script>
 
 <template>
 	<section
+		v-if="!local"
 		class="rounded-2xl border border-border bg-card/60 px-6 py-8 text-center"
 		aria-labelledby="turnstile-heading"
 	>

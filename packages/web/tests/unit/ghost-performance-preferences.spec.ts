@@ -14,21 +14,20 @@ describe('ghost performance preferences', () => {
 			}),
 		).toMatchObject({ paintMode: 'material', showLevelGeometry: false })
 		expect(sanitizeGhostPerformancePreferences({ paintMode: 'invalid' }).paintMode).toBe(
+			'material',
+		)
+	})
+	it('preserves an explicit physics colour preference', () => {
+		expect(sanitizeGhostPerformancePreferences({ paintMode: 'physics' }).paintMode).toBe(
 			'physics',
 		)
 	})
-	it('preserves material mode while geometry is disabled and rejects unknown modes', () => {
-		expect(
-			sanitizeGhostPerformancePreferences({
-				paintMode: 'material',
-				showLevelGeometry: false,
-			}),
-		).toMatchObject({ paintMode: 'material', showLevelGeometry: false })
-		expect(sanitizeGhostPerformancePreferences({ paintMode: 'invalid' }).paintMode).toBe(
-			'physics',
-		)
-	})
-	it('enables level geometry and trails for existing saved preferences', () => {
+	it('defaults to geometry, trails, and material colours', () => {
+		expect(sanitizeGhostPerformancePreferences(undefined)).toMatchObject({
+			paintMode: 'material',
+			showLevelGeometry: true,
+			showGhostTrails: true,
+		})
 		expect(
 			sanitizeGhostPerformancePreferences({
 				version: 1,
@@ -39,7 +38,7 @@ describe('ghost performance preferences', () => {
 			version: 1,
 			frameRate: 60,
 			renderQuality: 'quality',
-			paintMode: 'physics',
+			paintMode: 'material',
 			showLevelGeometry: true,
 			showGhostTrails: true,
 		})

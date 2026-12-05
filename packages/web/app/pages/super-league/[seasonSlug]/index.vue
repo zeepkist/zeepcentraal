@@ -13,7 +13,6 @@
 					entity="zsl-season"
 					:entity-id="parsedSeasonId"
 					:preview="transitionPreview"
-					compact
 				/>
 				<ShowcaseHeaderSkeleton v-else />
 			</template>

@@ -325,7 +325,6 @@ export default defineNuxtConfig({
 			title: 'ZeepCentraal',
 			htmlAttrs: { lang: 'en' },
 			link: [
-				{ rel: 'preconnect', href: 'https://challenges.cloudflare.com' },
 				{
 					rel: 'preload',
 					href: '/fonts/DINish.woff2',
@@ -340,13 +339,6 @@ export default defineNuxtConfig({
 				{ rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
 				{ rel: 'manifest', href: '/site.webmanifest' },
 				{ rel: 'shortcut icon', href: '/favicon.ico' },
-			],
-			script: [
-				{
-					src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
-					async: true,
-					defer: true,
-				},
 			],
 		},
 	},

@@ -1,5 +1,5 @@
 <template>
-	<PageContainer class="py-2">
+	<ShowcasePage>
 		<DataState
 			:pending="recordData.detail.fetching.value"
 			:error="recordData.detail.error.value?.message"
@@ -15,9 +15,9 @@
 					:entity-id="recordId"
 					:preview="transitionPreview"
 				/>
-				<RecordDetailHeroSkeleton v-else />
+				<ShowcaseHeaderSkeleton v-else context description :facts="5" fact-columns="responsive" :actions="1" />
 			</template>
-			<div v-if="record && source && record.level" class="space-y-8 lg:space-y-10">
+			<div v-if="record && source && record.level" class="space-y-6">
 				<RecordDetailHero
 					:record="source"
 					:level-hash="record.level.xxHash"
@@ -50,18 +50,12 @@
 							:title="t('pages.recordDetail.replay.title')"
 							:description="t('pages.recordDetail.replay.description')"
 						/>
-						<div
-							class="grid aspect-video min-h-80 place-items-center rounded-2xl border border-border bg-card/60"
-							role="status"
-							:aria-label="t('common.loading')"
-						>
-							<p class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
-						</div>
+						<USkeleton class="aspect-video min-h-80 rounded-2xl" role="status" :aria-label="t('common.loading')" />
 					</section>
 				</div>
 			</div>
 		</DataState>
-	</PageContainer>
+	</ShowcasePage>
 </template>
 
 <script setup lang="ts">

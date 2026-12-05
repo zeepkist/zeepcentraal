@@ -31,14 +31,15 @@
 				<div class="space-y-3 rounded-xl border border-border bg-muted/40 p-3">
 					<div class="grid grid-cols-2 gap-3">
 						<USwitch
-							:model-value="preferences.showLevelGeometry"
+							:model-value="geometryEnabled"
 							:label="labels.levelGeometry"
+							:disabled="!canLoadProtectedMeshes"
 							@update:model-value="$emit('update:showLevelGeometry', Boolean($event))"
 						/>
 						<USwitch
-							:model-value="preferences.paintMode === 'material'"
+							:model-value="geometryEnabled && preferences.paintMode === 'material'"
 							:label="labels.realMaterialColours"
-							:disabled="!preferences.showLevelGeometry"
+							:disabled="!geometryEnabled"
 							@update:model-value="$emit('update:paintMode', $event ? 'material' : 'physics')"
 						/>
 					</div>
@@ -119,6 +120,8 @@ defineEmits<{
 }>()
 
 const { locale } = useAppI18n()
+const canLoadProtectedMeshes = useGhostGeometryAccess()
+const geometryEnabled = computed(() => canLoadProtectedMeshes.value && props.preferences.showLevelGeometry)
 const number = computed(() => new Intl.NumberFormat(locale.value))
 const bytes = computed(
 	() =>

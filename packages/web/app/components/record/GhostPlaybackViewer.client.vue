@@ -134,7 +134,7 @@ const props = withDefaults(defineProps<{
 }>(), {
 	bulkMode: false,
 	sceneRevision: 0,
-	paintMode: 'physics',
+	paintMode: 'material',
 	showLevelGeometry: true,
 	showGhostTrails: true,
 	validationOverlays: () => [],
@@ -146,8 +146,7 @@ const emit = defineEmits<{
 	'update:following': [value: boolean]
 }>()
 
-const session = useSessionStore()
-const canLoadProtectedMeshes = computed(() => session.user !== null)
+const canLoadProtectedMeshes = useGhostGeometryAccess()
 const container = useTemplateRef('container')
 const canvasHost = useTemplateRef('canvasHost')
 const labelHost = useTemplateRef('labelHost')
@@ -448,7 +447,7 @@ function configureReflections() {
 	lighting?.dispose()
 	lighting = null
 	if (scene) scene.fog = props.cameraMode === 'isometric' ? null : orbitFog
-	if (renderer && scene && canLoadProtectedMeshes.value && props.paintMode === 'material') {
+	if (renderer && scene && canLoadProtectedMeshes.value && props.showLevelGeometry && props.paintMode === 'material') {
 		lighting = new GhostLightingRig(renderer, scene, props.quality, legacyLights)
 		lighting.setLevel(levelMeshRenderer?.getLighting(), grid?.origin ?? { x: 0, y: 0, z: 0 })
 		reflections = new GhostPostprocessing(renderer, scene, props.quality)

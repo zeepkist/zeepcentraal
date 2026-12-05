@@ -13,7 +13,6 @@
 					entity="zsl-round"
 					:entity-id="transitionId"
 					:preview="transitionPreview"
-					compact
 				/>
 				<ShowcaseHeaderSkeleton context :actions="1" v-else />
 			</template>

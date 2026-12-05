@@ -1,38 +1,41 @@
 <template>
 	<section ref="tabsRoot" class="min-w-0 max-w-full" :aria-label="labels.label">
-		<UTabs
-			v-model="activeTab"
-			:items="items"
-			:aria-label="labels.label"
-			color="primary"
-			variant="pill"
-			class="min-w-0 w-full max-w-full"
-			:ui="{
-				...tabsUi,
-				list: `${tabsUi.list} rounded-xl border border-border bg-card/60 p-1.5`,
-				indicator: 'inset-y-1.5',
-				content: 'pt-6 outline-none',
-			}"
-		>
-			<template #telemetry>
-				<div v-if="activeTab === 'telemetry'" class="space-y-8">
-					<slot name="telemetry" />
-				</div>
-			</template>
-			<template #charts>
-				<div v-if="activeTab === 'charts'" class="space-y-8"><slot name="charts" /></div>
-			</template>
-			<template #analysis>
-				<div v-if="activeTab === 'analysis'" class="space-y-8">
-					<slot name="analysis" />
-				</div>
-			</template>
-			<template #improvement>
-				<div v-if="activeTab === 'improvement'" class="space-y-8">
-					<slot name="improvement" />
-				</div>
-			</template>
-		</UTabs>
+		<SectionNavigation v-slot="{ listClass, itemClass }" :label="labels.label">
+			<UTabs
+				v-model="activeTab"
+				:items="items"
+				:aria-label="labels.label"
+				color="primary"
+				variant="link"
+				class="min-w-0 w-full max-w-full gap-0"
+				:ui="{
+					...tabsUi,
+					list: `${tabsUi.list} ${listClass} m-0 border-0 p-0`,
+					trigger: `${tabsUi.trigger} ${itemClass} min-h-0 rounded-none data-[state=inactive]:text-muted-foreground hover:data-[state=inactive]:not-disabled:text-highlighted data-[state=active]:border-primary data-[state=active]:text-highlighted`,
+					indicator: 'hidden',
+					content: 'pt-6 outline-none',
+				}"
+			>
+				<template #telemetry>
+					<div v-if="activeTab === 'telemetry'" class="space-y-8">
+						<slot name="telemetry" />
+					</div>
+				</template>
+				<template #charts>
+					<div v-if="activeTab === 'charts'" class="space-y-8"><slot name="charts" /></div>
+				</template>
+				<template #analysis>
+					<div v-if="activeTab === 'analysis'" class="space-y-8">
+						<slot name="analysis" />
+					</div>
+				</template>
+				<template #improvement>
+					<div v-if="activeTab === 'improvement'" class="space-y-8">
+						<slot name="improvement" />
+					</div>
+				</template>
+			</UTabs>
+		</SectionNavigation>
 	</section>
 </template>
 

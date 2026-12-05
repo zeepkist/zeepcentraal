@@ -149,7 +149,7 @@ const props = withDefaults(defineProps<{
 	loadingWhenEmpty: true,
 	primaryRecordId: null,
 	sceneRevision: 0,
-	paintMode: 'physics',
+	paintMode: 'material',
 	showLevelGeometry: true,
 	showGhostTrails: true,
 })

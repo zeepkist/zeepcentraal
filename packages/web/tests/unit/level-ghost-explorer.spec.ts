@@ -108,10 +108,14 @@ describe('level ghost explorer GraphQL', () => {
 		expect(composable).toContain('LEVEL_GHOST_USER_LIMIT = 8')
 	})
 
-	it('loads and renders protected terrain only for authenticated sessions', () => {
-		expect(viewer).toContain(
-			'const canLoadProtectedMeshes = computed(() => session.user !== null)',
+	it('loads protected terrain for authenticated sessions and localhost development', () => {
+		const access = readFileSync(
+			new URL('../../app/composables/useGhostGeometryAccess.ts', import.meta.url),
+			'utf8',
 		)
+		expect(access).toContain("import.meta.dev && useRequestURL().hostname === 'localhost'")
+		expect(access).toContain('localDevelopment || session.user !== null')
+		expect(viewer).toContain('const canLoadProtectedMeshes = useGhostGeometryAccess()')
 		expect(viewer).toContain('if (!canLoadProtectedMeshes.value || !props.showLevelGeometry)')
 		expect(viewer).toContain('levelMeshRenderer?.clear()')
 		expect(viewer).toContain('?.loadGhostModels()')
@@ -243,7 +247,10 @@ describe('level bulk ghost rendering', () => {
 			expect(context).toContain('@update:show-level-geometry=')
 			expect(context).toContain('@update:show-ghost-trails=')
 		}
-		expect(settings).toContain(':model-value="preferences.showLevelGeometry"')
+		expect(settings).toContain('const canLoadProtectedMeshes = useGhostGeometryAccess()')
+		expect(settings).toContain(':model-value="geometryEnabled"')
+		expect(settings).toContain(':disabled="!canLoadProtectedMeshes"')
+		expect(settings).toContain(':disabled="!geometryEnabled"')
 		expect(settings).toContain(':model-value="preferences.showGhostTrails"')
 		expect(workspace).toContain(':show-level-geometry="showLevelGeometry"')
 		expect(workspace).toContain(':show-ghost-trails="showGhostTrails"')

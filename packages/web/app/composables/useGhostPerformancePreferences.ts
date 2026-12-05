@@ -12,7 +12,7 @@ import {
 
 const DEFAULT_PREFERENCES: GhostPerformancePreferences = {
 	version: 1,
-	paintMode: 'physics',
+	paintMode: 'material',
 	frameRate: 'auto',
 	renderQuality: 'auto',
 	showLevelGeometry: true,
@@ -134,7 +134,7 @@ export function sanitizeGhostPerformancePreferences(value: unknown): GhostPerfor
 		: 'auto'
 	return {
 		version: 1,
-		paintMode: candidate.paintMode === 'material' ? 'material' : 'physics',
+		paintMode: candidate.paintMode === 'physics' ? 'physics' : DEFAULT_PREFERENCES.paintMode,
 		frameRate,
 		renderQuality,
 		showLevelGeometry: candidate.showLevelGeometry !== false,

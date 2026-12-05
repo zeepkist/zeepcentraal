@@ -4,7 +4,7 @@ import {
 	Zc_AdventureSeriesCountsDocument,
 	Zc_AdventureSeriesDocument,
 	Zc_LevelDetailDocument,
-	Zc_RecordDetailDocument,
+	Zc_RecordDetailSummaryDocument,
 	Zc_TrackTournamentDetailDocument,
 	Zc_TrackTournamentIndexDocument,
 	Zc_TrackTournamentOverallDocument,
@@ -62,7 +62,9 @@ export async function prefetchRouteData(
 			return
 		case 'record':
 			if (slug && /^\d+$/.test(slug) && Number(slug) <= 2147483647) {
-				await client.query(Zc_RecordDetailDocument, { recordId: Number(slug) }).toPromise()
+				await client
+					.query(Zc_RecordDetailSummaryDocument, { recordId: Number(slug) })
+					.toPromise()
 			}
 			return
 		case 'workshop':
