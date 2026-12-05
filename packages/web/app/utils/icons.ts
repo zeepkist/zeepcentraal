@@ -1,6 +1,7 @@
 import IconActivity from '@tabler/icons-vue/dist/esm/icons/IconActivity.mjs'
 import IconAdjustments from '@tabler/icons-vue/dist/esm/icons/IconAdjustments.mjs'
 import IconAlertTriangle from '@tabler/icons-vue/dist/esm/icons/IconAlertTriangle.mjs'
+import IconAngle from '@tabler/icons-vue/dist/esm/icons/IconAngle.mjs'
 import IconArrowDownFromArc from '@tabler/icons-vue/dist/esm/icons/IconArrowDownFromArc.mjs'
 import IconArrowLeft from '@tabler/icons-vue/dist/esm/icons/IconArrowLeft.mjs'
 import IconArrowNarrowDownDashed from '@tabler/icons-vue/dist/esm/icons/IconArrowNarrowDownDashed.mjs'
@@ -43,6 +44,8 @@ import IconDashboard from '@tabler/icons-vue/dist/esm/icons/IconDashboard.mjs'
 import IconDatabaseOff from '@tabler/icons-vue/dist/esm/icons/IconDatabaseOff.mjs'
 import IconDatabaseSearch from '@tabler/icons-vue/dist/esm/icons/IconDatabaseSearch.mjs'
 import IconDiamond from '@tabler/icons-vue/dist/esm/icons/IconDiamond.mjs'
+import IconDimensions from '@tabler/icons-vue/dist/esm/icons/IconDimensions.mjs'
+import IconDivide from '@tabler/icons-vue/dist/esm/icons/IconDivide.mjs'
 import IconDownload from '@tabler/icons-vue/dist/esm/icons/IconDownload.mjs'
 import IconEdit from '@tabler/icons-vue/dist/esm/icons/IconEdit.mjs'
 import IconExclamationCircle from '@tabler/icons-vue/dist/esm/icons/IconExclamationCircle.mjs'
@@ -68,9 +71,11 @@ import IconLink from '@tabler/icons-vue/dist/esm/icons/IconLink.mjs'
 import IconLoader2 from '@tabler/icons-vue/dist/esm/icons/IconLoader2.mjs'
 import IconLoader3 from '@tabler/icons-vue/dist/esm/icons/IconLoader3.mjs'
 import IconLock from '@tabler/icons-vue/dist/esm/icons/IconLock.mjs'
+import IconLogicAnd from '@tabler/icons-vue/dist/esm/icons/IconLogicAnd.mjs'
 import IconLogin2 from '@tabler/icons-vue/dist/esm/icons/IconLogin2.mjs'
 import IconLogout2 from '@tabler/icons-vue/dist/esm/icons/IconLogout2.mjs'
 import IconMap from '@tabler/icons-vue/dist/esm/icons/IconMap.mjs'
+import IconMathSin from '@tabler/icons-vue/dist/esm/icons/IconMathSin.mjs'
 import IconMicroscope from '@tabler/icons-vue/dist/esm/icons/IconMicroscope.mjs'
 import IconMinus from '@tabler/icons-vue/dist/esm/icons/IconMinus.mjs'
 import IconMoodAngryFilled from '@tabler/icons-vue/dist/esm/icons/IconMoodAngryFilled.mjs'
@@ -122,8 +127,18 @@ import IconUsersGroup from '@tabler/icons-vue/dist/esm/icons/IconUsersGroup.mjs'
 import IconVolume from '@tabler/icons-vue/dist/esm/icons/IconVolume.mjs'
 import IconVolumeOff from '@tabler/icons-vue/dist/esm/icons/IconVolumeOff.mjs'
 import IconWheel from '@tabler/icons-vue/dist/esm/icons/IconWheel.mjs'
+import IconWifi from '@tabler/icons-vue/dist/esm/icons/IconWifi.mjs'
 import IconWind from '@tabler/icons-vue/dist/esm/icons/IconWind.mjs'
 import IconWorld from '@tabler/icons-vue/dist/esm/icons/IconWorld.mjs'
+import IconX from '@tabler/icons-vue/dist/esm/icons/IconX.mjs'
+import {
+	IconLogicDateTime,
+	IconLogicGenerator,
+	IconLogicPlayerInput,
+	IconLogicPort,
+	IconLogicTicker,
+	IconLogicTrigger,
+} from '../icons/v18LogicIcons'
 
 export const tablerIcons = {
 	'mood-happy-filled': IconMoodHappyFilled,
@@ -253,6 +268,19 @@ export const tablerIcons = {
 	wheel: IconWheel,
 	wind: IconWind,
 	world: IconWorld,
+	'logic-and': IconLogicAnd,
+	wifi: IconWifi,
+	'logic-port': IconLogicPort,
+	'logic-trigger': IconLogicTrigger,
+	'logic-generator': IconLogicGenerator,
+	'logic-ticker': IconLogicTicker,
+	'logic-date-time': IconLogicDateTime,
+	'logic-player-input': IconLogicPlayerInput,
+	x: IconX,
+	divide: IconDivide,
+	angle: IconAngle,
+	'math-sin': IconMathSin,
+	dimensions: IconDimensions,
 }
 
 export type TablerIconName = keyof typeof tablerIcons
