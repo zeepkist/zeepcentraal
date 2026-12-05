@@ -55,9 +55,6 @@ export function useWorkshops() {
 				})),
 		image: workshops.value[0]?.imageUrl,
 	}))
-	onServerPrefetch(async () => {
-		await result
-	})
 	async function applyFilters() {
 		await pagination.reset({
 			q: search.value.trim() || undefined,

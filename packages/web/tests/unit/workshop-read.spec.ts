@@ -16,7 +16,6 @@ vi.mock('@urql/vue', () => ({ useQuery: mocks.query }))
 
 const scopes: ReturnType<typeof effectScope>[] = []
 const route = reactive({ query: {} as Record<string, string> })
-const active = ref(false)
 const push = vi.fn(async ({ query }: { query: Record<string, string> }) => {
 	route.query = query
 })
@@ -45,7 +44,6 @@ function withinScope<T>(callback: () => T): T {
 
 beforeEach(() => {
 	route.query = {}
-	active.value = false
 	mocks.query.mockImplementation(response)
 	for (const [name, value] of Object.entries({
 		computed,
@@ -58,9 +56,7 @@ beforeEach(() => {
 		vi.stubGlobal(name, value)
 	vi.stubGlobal('useRoute', () => route)
 	vi.stubGlobal('useRouter', () => ({ push }))
-	vi.stubGlobal('onServerPrefetch', vi.fn())
 	vi.stubGlobal('useDiscordComponentEmbed', vi.fn())
-	vi.stubGlobal('useViewportPrefetch', () => ({ active, target: ref(null) }))
 })
 afterEach(() => {
 	for (const scope of scopes.splice(0)) scope.stop()
@@ -142,12 +138,10 @@ describe('workshop detail and level membership reads', () => {
 			includeViewer: true,
 		})
 	})
-	it('defers memberships until viewport and keeps record cursors during workshop navigation', async () => {
+	it('loads memberships immediately and keeps record cursors during workshop navigation', async () => {
 		route.query = { recordsAfter: 'record-page', pbsAfter: 'pb-page' }
 		const flow = withinScope(() => useLevelWorkshops(ref(101)))
 		const options = mocks.query.mock.calls[0]?.[0]
-		expect(options.pause.value).toBe(true)
-		active.value = true
 		expect(options.pause.value).toBe(false)
 		expect(options.variables.value).toMatchObject({
 			first: 24,

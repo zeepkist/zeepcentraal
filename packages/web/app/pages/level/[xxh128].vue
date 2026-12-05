@@ -65,19 +65,17 @@
 						:label="t('levels.detail.tabs.label')"
 					>
 						<template #records>
-							<section :ref="levelData.pointsHistoryTarget" aria-labelledby="level-points-heading">
+							<section aria-labelledby="level-points-heading">
 								<SectionHeader
 									id="level-points-heading"
 									:title="t('levels.detail.pointsHistory.title')"
 								/>
 								<DataState
 									:pending="
-										!levelData.pointsHistoryActive.value ||
 										levelData.pointsHistoryQuery.fetching.value
 									"
 									:error="levelData.pointsHistoryQuery.error.value?.message"
 									:empty="
-										levelData.pointsHistoryActive.value &&
 										!levelData.pointsHistoryQuery.fetching.value &&
 										levelData.pointsHistory.value.length === 0
 									"
@@ -107,7 +105,6 @@
 							/>
 
 							<section
-								:ref="levelData.personalBestsTarget"
 								aria-labelledby="personal-bests-heading"
 							>
 								<SectionHeader
@@ -121,7 +118,6 @@
 												levelData.personalBestRanks.fetching.value ||
 												levelData.viewerBest.fetching.value,
 											levelData.personalBestRows.value.length,
-											levelData.personalBestsActive.value,
 										)
 									"
 									:error="levelData.personalBests.error.value?.message || levelData.personalBestRanks.error.value?.message || levelData.viewerBest.error.value?.message"
@@ -157,7 +153,6 @@
 										levelData.pbPagination.canGoNext(levelData.personalBestPage.value)
 									"
 									:pending="
-										!levelData.personalBestsActive.value ||
 										levelData.personalBests.fetching.value ||
 										levelData.personalBestRanks.fetching.value
 									"
@@ -171,7 +166,7 @@
 								/>
 							</section>
 
-							<section :ref="levelData.recentTarget" aria-labelledby="recent-records-heading">
+							<section aria-labelledby="recent-records-heading">
 								<SectionHeader
 									id="recent-records-heading"
 									:title="t('levels.detail.recent.title')"
@@ -181,7 +176,6 @@
 										levelData.recentPagination.isInitialPending(
 											levelData.recent.fetching.value,
 											levelData.recentRows.value.length,
-											levelData.recentActive.value,
 										)
 									"
 									:error="levelData.recent.error.value?.message"
@@ -215,7 +209,7 @@
 										levelData.recentPagination.canGoNext(levelData.recentPage.value)
 									"
 									:pending="
-										!levelData.recentActive.value || levelData.recent.fetching.value
+										levelData.recent.fetching.value
 									"
 									v-bind="paginationLabels"
 									@first="levelData.recentPagination.first()"

@@ -54,6 +54,9 @@ export function applyRedesignFixtures(
 		workshopId?: unknown
 		slug?: string
 		series?: unknown
+		prefix?: string
+		levelId?: number
+		filter?: { and?: { levelItems?: { some?: { levelId?: { equalTo?: number } } } }[] }
 		after?: string
 		userId?: number
 		type?: number
@@ -68,25 +71,126 @@ export function applyRedesignFixtures(
 		worldRecordGlobal: { record: { id: 9876, time: 42.321, medal: 3 }, user: author },
 	}
 	const isTournamentIndex = query.includes('query ZC_TrackTournamentIndex(')
-	const isFixtureTournament =
-		variables.slug === '2026-12-04' && query.includes('query ZC_TrackTournamentDetail(')
-	if (variables.type === 2 && (isTournamentIndex || isFixtureTournament)) {
+	const type = variables.type
+	const format = type === 2 ? 'Day' : type === 0 ? 'Week' : 'Month'
+	const currentSlug = type === 2 ? '2026-12-04' : type === 0 ? '2026-w49' : '2026-12'
+	const pastSlug = type === 2 ? '2026-11-11' : type === 0 ? '2026-w01' : '2026-01'
+	if (
+		type !== undefined &&
+		(isTournamentIndex ||
+			query.includes('query ZC_TrackTournamentDetail(') ||
+			query.includes('query ZC_TournamentSeasonLevels('))
+	) {
 		const now = Date.now()
+		const user = { ...author, steamName: `SSR ${format} Racer` }
+		const standing = {
+			userId: author.id,
+			user,
+			rank: 1,
+			points: 100,
+			recordId: 9876,
+			tournamentId: 3,
+			time: 42.321,
+			record: { id: 9876, medal: 3, dateCreated: new Date(now - 30_000).toISOString() },
+		}
 		const tournament = {
 			id: 3,
-			type: 2,
-			slug: '2026-12-04',
+			type,
+			slug: currentSlug,
 			startAt: new Date(now - 3_600_000).toISOString(),
 			endAt: new Date(now + 3_600_000).toISOString(),
 			finalizedAt: null,
-			level: { ...level, levelItems: { nodes: [{ name: 'Fixture Track' }] } },
-			trackTournamentResults: { totalCount: 0, nodes: [] },
-			leaderboard: { totalCount: 0, edges: [] },
+			level: {
+				...level,
+				levelItems: {
+					nodes: [{ name: type === 2 ? 'Fixture Track' : `SSR ${format} Track` }],
+				},
+			},
+			trackTournamentResults: { totalCount: 1, nodes: [standing] },
+			leaderboard: { totalCount: 1, edges: [{ cursor: '1', node: standing }] },
+		}
+		const past = {
+			...tournament,
+			slug: pastSlug,
+			startAt: new Date(now - 7_200_000).toISOString(),
+			endAt: new Date(now - 3_600_000).toISOString(),
+			finalizedAt: new Date(now - 3_600_000).toISOString(),
+			level: { ...level, levelItems: { nodes: [{ name: `SSR ${format} Archive` }] } },
 		}
 		if (isTournamentIndex) {
 			data.active = { nodes: [tournament] }
-		} else {
+			data.history = { edges: [{ cursor: '1', node: past }] }
+		} else if (query.includes('query ZC_TournamentSeasonLevels(')) {
+			data.events = { nodes: [past] }
+		} else if (variables.slug === currentSlug) {
 			data.tournament = tournament
+		}
+	}
+	if (query.includes('query ZC_TrackTournamentOverall(')) {
+		data.period = { eligibleEventCount: 1 }
+		data.standings = {
+			nodes: [
+				{
+					userId: author.id,
+					rank: 1,
+					totalPoints: 123,
+					eventsPlayed: 1,
+					user: { ...author, steamName: `SSR ${format} Overall Racer` },
+				},
+			],
+			totalCount: 1,
+		}
+	}
+	if (query.includes('query ZC_LevelPointsHistory(')) {
+		data.baseline = { nodes: [{ dateCreated: '2025-01-01', points: 12345 }] }
+		data.history = {
+			groupedAggregates: [
+				{ keys: [new Date(Date.now() - 86400000).toISOString()], max: { points: 12346 } },
+			],
+		}
+	}
+	if (query.includes('query ZC_LevelPersonalBestRanks(') && variables.levelId === 9001) {
+		data.fasterPersonalBests = { totalCount: 0 }
+		data.visiblePersonalBestTimes = {
+			groupedAggregates: [42, 43, 44].map((time) => ({
+				keys: [String(time)],
+				distinctCount: { id: 1 },
+			})),
+		}
+	}
+	const membership = variables.filter?.and?.find((item) => item.levelItems)?.levelItems?.some
+		?.levelId?.equalTo
+	if (
+		query.includes('query ZC_Workshops(') &&
+		(membership === undefined || membership === 9001)
+	) {
+		data.workshopItems = {
+			nodes: [
+				{
+					workshopId: '3809417598',
+					name: 'Fixture Workshop Pack',
+					imageUrl: '',
+					createdAt: '2026-10-01',
+					updatedAt: '2026-10-02',
+					fileSize: 2048,
+					author,
+				},
+			],
+			totalCount: 1,
+		}
+	}
+	if (query.includes('query ZC_SimilarLevels(')) {
+		data.levels = {
+			edges: [
+				{
+					node: {
+						...card,
+						xxHash: 'ssr-similar-track',
+						levelItems: { nodes: [{ name: 'SSR Similar Track' }] },
+					},
+				},
+			],
+			totalCount: 1,
 		}
 	}
 	if (
@@ -144,7 +248,12 @@ export function applyRedesignFixtures(
 					level: {
 						...card,
 						adventure: true,
-						levelItems: { nodes: items.map((item) => ({ ...item, name: 'A-01' })) },
+						levelItems: {
+							nodes: items.map((item) => ({
+								...item,
+								name: `${variables.prefix ?? 'A-'}01`,
+							})),
+						},
 					},
 				},
 			],

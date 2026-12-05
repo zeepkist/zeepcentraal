@@ -116,13 +116,13 @@ describe('compact level detail layout', () => {
 			'<LevelWorkshopSection',
 		])
 			expect(sidebar).toContain(key)
-		expect(records.indexOf('pointsHistoryTarget')).toBeLessThan(
+		expect(records.indexOf('aria-labelledby="level-points-heading"')).toBeLessThan(
 			records.indexOf('<AuthorLevelsCta'),
 		)
 		expect(records.indexOf('<AuthorLevelsCta')).toBeLessThan(
-			records.indexOf('personalBestsTarget'),
+			records.indexOf('aria-labelledby="personal-bests-heading"'),
 		)
-		expect(records.indexOf('recentTarget')).toBeLessThan(
+		expect(records.indexOf('aria-labelledby="recent-records-heading"')).toBeLessThan(
 			records.indexOf('<LevelSimilarSection'),
 		)
 		expect(telemetry.indexOf('splitAnalysisTarget')).toBeLessThan(
@@ -174,8 +174,8 @@ describe('compact level detail layout', () => {
 		expect(page.match(/<CursorPagination/g)).toHaveLength(2)
 		expect(page).toContain('levelData.recentPagination')
 		expect(page).toContain('levelData.pbPagination')
-		expect(page).toContain('!levelData.recentActive.value || levelData.recent.fetching.value')
-		expect(page).toContain('!levelData.personalBestsActive.value ||')
+		expect(page).not.toContain('recentActive')
+		expect(page).not.toContain('personalBestsActive')
 		expect(page).toContain('levelData.personalBestRanks.fetching.value')
 	})
 

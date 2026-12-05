@@ -1,4 +1,4 @@
-import { useClientHandle, useQuery } from '@urql/vue'
+import { useQuery } from '@urql/vue'
 import {
 	calculateDecayMultiplier,
 	GLOBAL_DECAY_FACTOR,
@@ -97,21 +97,13 @@ function mapRecord(
 }
 
 export function useLevelDetail(xxHash: Ref<string>, viewerId: Ref<number | undefined>) {
-	const { client } = useClientHandle()
-	const route = useRoute()
-	const previewRows = useState<
-		Record<string, import('~/utils/discordPreview').DiscordPreviewRow[] | undefined>
-	>('discord-level-rows', () => ({}))
 	const recentPagination = useCursorPagination(25, 'records')
 	const pbPagination = useCursorPagination(25, 'pbs')
-	const pointsHistoryPrefetch = useViewportPrefetch()
 	const statisticsPrefetch = useViewportPrefetch()
 	const splitAnalysisPrefetch = useViewportPrefetch()
 	const pointsHistoryWindow = useState(`level-points-history-window:${xxHash.value}`, () =>
 		getLevelPointsHistoryWindow(),
 	)
-	const recentPrefetch = useViewportPrefetch()
-	const personalBestsPrefetch = useViewportPrefetch()
 	const tournamentNow = useState(`level-tournament-now:${xxHash.value}`, () =>
 		new Date().toISOString(),
 	)
@@ -144,7 +136,7 @@ export function useLevelDetail(xxHash: Ref<string>, viewerId: Ref<number | undef
 			levelId: levelId.value ?? 0,
 			since: pointsHistoryWindow.value.since,
 		})),
-		pause: computed(() => levelId.value === undefined || !pointsHistoryPrefetch.active.value),
+		pause: computed(() => levelId.value === undefined || import.meta.server),
 	})
 	const pointsHistory = computed(() =>
 		buildLevelPointsHistory({
@@ -184,7 +176,7 @@ export function useLevelDetail(xxHash: Ref<string>, viewerId: Ref<number | undef
 			orderBy: ['DATE_CREATED_DESC' as RecordsOrderBy],
 			includeStatus: true,
 		})),
-		pause: computed(() => levelId.value === undefined || !recentPrefetch.active.value),
+		pause: computed(() => levelId.value === undefined || import.meta.server),
 	})
 	const personalBests = useQuery({
 		query: Zc_LevelRecordsDocument,
@@ -197,7 +189,7 @@ export function useLevelDetail(xxHash: Ref<string>, viewerId: Ref<number | undef
 			orderBy: ['TIME_ASC' as RecordsOrderBy, 'ID_ASC' as RecordsOrderBy],
 			includeStatus: false,
 		})),
-		pause: computed(() => levelId.value === undefined || !personalBestsPrefetch.active.value),
+		pause: computed(() => levelId.value === undefined || import.meta.server),
 	})
 	const personalBestRecords = computed(() =>
 		(personalBests.data.value?.records?.edges ?? []).map(({ node }) => node),
@@ -217,7 +209,7 @@ export function useLevelDetail(xxHash: Ref<string>, viewerId: Ref<number | undef
 		pause: computed(
 			() =>
 				levelId.value === undefined ||
-				!personalBestsPrefetch.active.value ||
+				import.meta.server ||
 				personalBestRankWindow.value === null,
 		),
 	})
@@ -298,7 +290,15 @@ export function useLevelDetail(xxHash: Ref<string>, viewerId: Ref<number | undef
 					title: summary.value.name,
 					description: `${summary.value.authorName ? `By ${summary.value.authorName} | ` : ''}${summary.value.personalBestCount} personal bests | ${summary.value.recordCount} records`,
 					image: summary.value.imageUrl,
-					rows: previewRows.value[route.fullPath],
+					rows: personalBests.error.value
+						? undefined
+						: personalBestRecords.value.slice(0, 3).map((node) => ({
+								...discordStandingRow(node),
+								rank:
+									personalBestRanksByTime.value.get(node.time) ??
+									node.userPointContributions.nodes[0]?.levelPosition,
+								url: `/record/${node.id}`,
+							})),
 					resultLabel: 'Personal bests',
 					links: [
 						...(summary.value.adventure
@@ -331,30 +331,6 @@ export function useLevelDetail(xxHash: Ref<string>, viewerId: Ref<number | undef
 				}
 			: undefined,
 	)
-	onServerPrefetch(async () => {
-		await detail
-		if (!levelId.value) return
-		const response = await client
-			.query(
-				Zc_LevelRecordsDocument,
-				{
-					...pbPagination.variables.value,
-					filter: { levelId: { equalTo: levelId.value }, personalBestGlobalsExist: true },
-					orderBy: ['TIME_ASC', 'ID_ASC'],
-					includeStatus: false,
-				},
-				{ fetchOptions: { credentials: 'omit', signal: AbortSignal.timeout(2000) } },
-			)
-			.toPromise()
-		if (response.error) return
-		previewRows.value[route.fullPath] = response.data?.records?.edges
-			.slice(0, 3)
-			.map(({ node }) => ({
-				...discordStandingRow(node),
-				rank: node.userPointContributions.nodes[0]?.levelPosition,
-				url: `/record/${node.id}`,
-			}))
-	})
 	const worldRecord = computed<LevelWorldRecordSummary | null>(() => {
 		const value = level.value?.worldRecordGlobal
 		if (!value?.record) return null
@@ -387,11 +363,7 @@ export function useLevelDetail(xxHash: Ref<string>, viewerId: Ref<number | undef
 		) {
 			return null
 		}
-		if (
-			viewerId.value !== undefined &&
-			personalBestsPrefetch.active.value &&
-			viewerBest.data.value === undefined
-		) {
+		if (viewerId.value !== undefined && viewerBest.data.value === undefined) {
 			return null
 		}
 
@@ -428,7 +400,11 @@ export function useLevelDetail(xxHash: Ref<string>, viewerId: Ref<number | undef
 		},
 		{ immediate: true },
 	)
-	const personalBestRows = useRecordRankFallback(personalBestRowsSource)
+	const personalBestRows = useRecordRankFallback(
+		computed(() =>
+			import.meta.server ? (nextPersonalBestRows.value ?? []) : personalBestRowsSource.value,
+		),
+	)
 	const recentPage = computed<CursorPage>(() =>
 		recent.data.value?.records?.pageInfo
 			? {
@@ -454,7 +430,16 @@ export function useLevelDetail(xxHash: Ref<string>, viewerId: Ref<number | undef
 	)
 
 	async function prefetchCritical() {
-		if (import.meta.server) await detail
+		if (!import.meta.server) return
+		await detail
+		if (levelId.value === undefined) return
+		await Promise.all([
+			pointsHistoryQuery.executeQuery(),
+			recent.executeQuery(),
+			personalBests.executeQuery(),
+			...(viewerId.value === undefined ? [] : [viewerBest]),
+		])
+		if (personalBestRankWindow.value) await personalBestRanks.executeQuery()
 	}
 
 	return {
@@ -462,22 +447,16 @@ export function useLevelDetail(xxHash: Ref<string>, viewerId: Ref<number | undef
 		level,
 		prefetchCritical,
 		pointsHistory,
-		pointsHistoryActive: pointsHistoryPrefetch.active,
 		pointsHistoryQuery,
-		pointsHistoryTarget: pointsHistoryPrefetch.target,
-		personalBestsActive: personalBestsPrefetch.active,
 		personalBestPage,
 		personalBestRows,
 		personalBests,
 		personalBestRanks,
-		personalBestsTarget: personalBestsPrefetch.target,
 		pbPagination,
 		recent,
-		recentActive: recentPrefetch.active,
 		recentPage,
 		recentPagination,
 		recentRows,
-		recentTarget: recentPrefetch.target,
 		scoreInsights,
 		splitAnalysis,
 		splitAnalysisActive: splitAnalysisPrefetch.active,

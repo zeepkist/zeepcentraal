@@ -57,7 +57,6 @@ useDiscordComponentEmbed(() => {
 		links: [{ label: 'Round standings', url: superLeagueRoundPath(contest.seasonId, contest.round) }, { label: 'Submit level', url: `/super-league/submit-level?roundId=${contest.roundId}` }],
 	} : undefined
 })
-onServerPrefetch(async () => { await previewOverview.initial })
 const voteType = shallowRef(1)
 const selected = ref<number[]>([])
 const token = shallowRef<string | null>(null)
@@ -141,7 +140,7 @@ async function submit() {
 	}
 }
 
-await initial
+await Promise.all([initial, import.meta.server ? previewOverview.initial : undefined])
 </script>
 
 <template>

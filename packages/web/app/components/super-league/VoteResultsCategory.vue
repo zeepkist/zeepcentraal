@@ -34,6 +34,7 @@ const levels = computed(() => props.category.levels.map((level) => ({
 	own: props.ownLevels.has(level.levelId),
 })))
 const chartData = computed(() => voteResultChartData(props.category.levels, props.votedLevels))
+const maxVotes = computed(() => Math.max(1, ...levels.value.map(level => level.votes)))
 const height = computed(() => Math.max(200, levels.value.length * 36 + 40))
 const axisLabels = computed(() => chartData.value.map((level) => level.name.length > 26 ? `${level.name.slice(0, 25)}…` : level.name))
 const yFormatter = (levelId: number) => axisLabels.value[chartData.value.findIndex((level) => level.levelId === Number(levelId))] ?? ''
@@ -96,7 +97,15 @@ const tooltipName = (levelId: number) => levels.value.find((level) => level.leve
 								</Chart.BarChart>
 							</Chart.ResponsiveContainer>
 						</div>
-						<template #fallback><USkeleton class="h-52 rounded-xl" /></template>
+						<template #fallback>
+							<ol class="max-h-128 space-y-2 overflow-y-auto" :aria-label="t('zsl.voting.chartDescription')">
+								<li v-for="level in levels" :key="level.levelId" class="grid grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+									<span class="truncate" :title="level.levelName">{{ level.levelName }}</span>
+									<span class="h-2 rounded-full bg-chart-1" :class="{ 'bg-chart-3': level.voted }" :style="{ width: (100 * level.votes / maxVotes) + '%' }" aria-hidden="true" />
+									<strong class="text-right tabular-nums">{{ formatNumber(level.votes) }}</strong>
+								</li>
+							</ol>
+						</template>
 					</ClientOnly>
 				</div>
 				<p v-else class="p-4 text-sm text-muted-foreground sm:p-6">{{ levels.length ? t('zsl.voting.noVotes') : t('zsl.voting.noLevels') }}</p>

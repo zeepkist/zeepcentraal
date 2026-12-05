@@ -14,7 +14,6 @@ afterEach(() => {
 
 function setup() {
 	const route = reactive({ query: { workshopAfter: '23' } as Record<string, string> })
-	const active = ref(false)
 	const result = {
 		data: shallowRef(),
 		operation: shallowRef(),
@@ -30,7 +29,6 @@ function setup() {
 		},
 	}))
 	vi.stubGlobal('useCursorPagination', useCursorPagination)
-	vi.stubGlobal('useViewportPrefetch', () => ({ active, target: ref(null) }))
 	const hash = ref('source')
 	const viewer = ref<number>()
 	const flow = useLevelSimilar(hash, viewer)
@@ -63,14 +61,12 @@ function setup() {
 			},
 		}
 	}
-	return { route, active, result, hash, viewer, flow, options, respond }
+	return { route, result, hash, viewer, flow, options, respond }
 }
 
 it('fetches six matches at distance 16, preserves server order, and reacts to viewer and source changes', () => {
-	const { active, result, hash, viewer, flow, options, respond } = setup()
+	const { result, hash, viewer, flow, options, respond } = setup()
 	expect(options.query).toBe(Zc_SimilarLevelsDocument)
-	expect(options.pause.value).toBe(true)
-	active.value = true
 	expect(options.pause.value).toBe(false)
 	expect(options.variables.value).toEqual({
 		first: 6,

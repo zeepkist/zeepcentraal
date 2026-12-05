@@ -4,6 +4,7 @@ const session = useSessionStore()
 
 usePageSeo('workshop')
 const { search, author, sort, result, workshops, page, pagination, authorSuggestions, applyFilters } = useWorkshops()
+if (import.meta.server) await result
 </script>
 
 <template>

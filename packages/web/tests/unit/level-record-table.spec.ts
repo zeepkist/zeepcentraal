@@ -109,7 +109,9 @@ describe('level record tables', () => {
 		expect(composable).toContain(
 			'const personalBestRowsSource = shallowRef<RecordHistoryRow[]>([])',
 		)
-		expect(composable).toContain('useRecordRankFallback(personalBestRowsSource)')
+		expect(composable).toContain(
+			'import.meta.server ? (nextPersonalBestRows.value ?? []) : personalBestRowsSource.value',
+		)
 		expect(composable).toContain('useRecordRankFallback(recentRowsSource)')
 		expect(composable).toContain('pinned: true')
 		expect(composable).not.toContain('Zc_LevelViewerRankDocument')

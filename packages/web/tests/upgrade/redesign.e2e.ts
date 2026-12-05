@@ -139,12 +139,13 @@ test('Adventure series retain their URLs and standings in initial HTML', async (
 	request,
 }) => {
 	await Promise.all(
-		ADVENTURE_SERIES.map(async ({ key, slug }) => {
+		ADVENTURE_SERIES.map(async ({ key, slug, prefix }) => {
 			const response = await request.get(`/adventure/${slug}`)
 			expect(response.ok(), `Series ${key}`).toBe(true)
 			const main = (await response.text()).match(/<main[\s\S]*?<\/main>/)?.[0] ?? ''
 			expect(main.match(/<h1[^>]*>.*?<\/h1>/)?.[0]).toContain(`Series ${key}`)
 			expect(main.includes('Fixture Racer One'), `Series ${key} SSR standings`).toBe(true)
+			expect(main).toContain(`${prefix}01`)
 		}),
 	)
 	await openHydrated(page, '/adventure/a')
@@ -344,17 +345,16 @@ test('Level sidebar remains present on Telemetry', async ({ page }) => {
 	await expect(page.getByRole('heading', { name: 'Player Ratings' })).toBeVisible()
 })
 
-test('Level hides Workshop Items after an empty response', async ({ page }) => {
-	const response = page.waitForResponse((response) => {
-		return (
-			response.url().endsWith('/graphql') &&
-			(response.request().postData()?.includes('query ZC_Workshops(') ?? false)
-		)
-	})
-	await openHydrated(page, '/level/medal-fixture-level')
-	await page.getByRole('heading', { name: 'Medal Times' }).scrollIntoViewIfNeeded()
-	const memberships = await (await response).json()
-	expect(memberships.data.workshopItems.nodes).toEqual([])
+test('Level omits Workshop Items in initial HTML and after hydration when empty', async ({
+	page,
+	request,
+}) => {
+	const path = '/level/medal-fixture-level'
+	const response = await request.get(path)
+	expect(response.ok()).toBe(true)
+	const main = (await response.text()).match(/<main[\s\S]*?<\/main>/)?.[0] ?? ''
+	expect(main).not.toContain('id="level-workshop-heading"')
+	await openHydrated(page, path)
 	await expect(page.getByRole('region', { name: 'Workshop Items' })).toHaveCount(0)
 })
 

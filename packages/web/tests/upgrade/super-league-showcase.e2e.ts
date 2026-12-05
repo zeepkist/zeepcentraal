@@ -22,6 +22,10 @@ test('server renders Super League showpieces with scoped results and covers', as
 		const html = (await response.text()).match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0] ?? ''
 		expect(html, path).toContain('data-section-page-header')
 		expect(html.includes(content), `${path} renders ${content}`).toBe(true)
+		if (path.endsWith('/votes')) {
+			expect(html).toContain('Votes per level. Exact counts appear in the list below.')
+			expect(html).toContain('>42</strong>')
+		}
 		if (cover) {
 			const showcase = html.match(
 				/<section[^>]*data-zsl-showcase[^>]*>[\s\S]*?<\/section>/,

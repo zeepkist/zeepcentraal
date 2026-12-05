@@ -10,7 +10,6 @@ import {
 } from '~/utils/workshop'
 
 export function useLevelWorkshops(levelId: Ref<number | undefined>) {
-	const prefetch = useViewportPrefetch()
 	const pagination = useCursorPagination(24, 'workshop')
 	const result = useQuery({
 		query: Zc_WorkshopsDocument,
@@ -22,11 +21,11 @@ export function useLevelWorkshops(levelId: Ref<number | undefined>) {
 			},
 			orderBy: workshopOrderBy(WORKSHOP_SORTS.latest),
 		})),
-		pause: computed(() => levelId.value === undefined || !prefetch.active.value),
+		pause: computed(() => levelId.value === undefined),
 	})
 	const workshops = computed(() =>
 		(result.data.value?.workshopItems?.nodes ?? []).map(mapWorkshopSummary),
 	)
 	const page = computed(() => mapWorkshopPage(result.data.value?.workshopItems?.pageInfo))
-	return { result, workshops, page, pagination, active: prefetch.active, target: prefetch.target }
+	return { result, workshops, page, pagination }
 }

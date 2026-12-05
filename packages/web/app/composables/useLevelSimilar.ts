@@ -5,7 +5,6 @@ import { mapLevelSummary } from '~/utils/levelSummary'
 import { mapWorkshopPage } from '~/utils/workshop'
 
 export function useLevelSimilar(xxHash: Ref<string>, viewerId: Ref<number | undefined>) {
-	const prefetch = useViewportPrefetch()
 	const pagination = useCursorPagination(6, 'similar')
 	const variables = computed(() => ({
 		...pagination.variables.value,
@@ -17,7 +16,7 @@ export function useLevelSimilar(xxHash: Ref<string>, viewerId: Ref<number | unde
 	const result = useQuery({
 		query: Zc_SimilarLevelsDocument,
 		variables,
-		pause: computed(() => !xxHash.value || !prefetch.active.value),
+		pause: computed(() => !xxHash.value),
 	})
 	const current = computed(
 		() => JSON.stringify(result.operation.value?.variables) === JSON.stringify(variables.value),
@@ -28,8 +27,6 @@ export function useLevelSimilar(xxHash: Ref<string>, viewerId: Ref<number | unde
 	)
 	const page = computed(() => mapWorkshopPage(connection.value?.pageInfo))
 	const error = computed(() => (current.value ? result.error.value?.message : undefined))
-	const pending = computed(
-		() => !prefetch.active.value || !current.value || result.fetching.value,
-	)
-	return { levels, page, pagination, error, pending, target: prefetch.target }
+	const pending = computed(() => !current.value || result.fetching.value)
+	return { levels, page, pagination, error, pending, result }
 }
