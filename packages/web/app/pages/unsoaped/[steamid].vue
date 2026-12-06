@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { unsoapedFixture } from '#shared/unsoaped/data'
+import { unsoapedFixture } from '~/components/unsoaped/story-content'
 
 definePageMeta({ layout: 'unsoaped', key: (route) => route.path })
 const route = useRoute()

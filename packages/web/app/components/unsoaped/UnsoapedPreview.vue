@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import type { UnsoapedBlock } from '#shared/unsoaped/schema'
 import { createLocalPlaylist, downloadPlaylist } from '~/utils/playlist'
 import { steamWorkshopItemUrl } from '~/utils/steamWorkshop'
+import type { UnsoapedBlock } from './story-schema'
 
 const props = defineProps<{ preview: Extract<UnsoapedBlock, { type: 'preview' }> }>()
-const open = shallowRef(false)
 
 function exportPlaylist() {
 	if (!props.preview.playlist) return
@@ -17,32 +16,43 @@ function exportPlaylist() {
 
 <template>
 	<div class="preview-content">
-		<details v-for="item in preview.items" :key="item.title" class="preview-detail" @toggle="open = ($event.currentTarget as HTMLDetailsElement).open">
-			<summary>{{ item.title }}</summary>
-			<div v-for="panel in item.panels" :key="panel.label" class="preview-panel">
-				<h4>{{ panel.label }}</h4>
-				<UnsoapedMetrics :metrics="panel.metrics" />
+		<section v-for="item in preview.items" :key="item.title" class="preview-item">
+			<h4>{{ item.title }}</h4>
+			<div class="preview-panels">
+				<section v-for="panel in item.panels" :key="panel.label" class="preview-panel">
+					<h5>{{ panel.label }}</h5>
+					<UnsoapedMetrics :metrics="panel.metrics" />
+				</section>
 			</div>
-			<UnsoapedReplay v-if="open && preview.replay" v-bind="preview.replay" />
 			<NuxtLink v-if="item.live" class="preview-link" :to="item.live">Open live results on ZeepCentraal</NuxtLink>
-		</details>
-		<div v-if="preview.playlist" class="playlist">
-			<p>Play real Track of the Day picks in Zeepkist.</p>
-			<ul>
+		</section>
+		<UnsoapedReplay v-if="preview.replay" v-bind="preview.replay" />
+		<section v-if="preview.playlist" class="playlist">
+			<h4>Play these Track of the Day picks</h4>
+			<div class="playlist-photos">
+				<UnsoapedArt art="track" photo />
+				<UnsoapedArt art="track" photo alternate />
+			</div>
+			<ul class="playlist-links">
 				<li v-for="level in preview.playlist" :key="level.WorkshopID">
 					<a class="preview-link" :href="steamWorkshopItemUrl(String(level.WorkshopID))">{{ level.Name }} on Steam Workshop</a>
 				</li>
 			</ul>
-			<button type="button" class="preview-link" @click="exportPlaylist">Download featured playlist (.zeeplist)</button>
-		</div>
+			<button type="button" class="download-playlist" @click="exportPlaylist">
+				<UIcon name="i-tabler-download" aria-hidden="true" />
+				Download featured playlist (.zeeplist)
+			</button>
+		</section>
 	</div>
 </template>
 
 <style scoped>
-.preview-detail { border-bottom: 1px solid currentColor; padding-block: .65rem; }
-.preview-detail summary { cursor: pointer; font-weight: 850; }
-.preview-panel { margin-block: 1rem; }
-.preview-panel h4 { margin-bottom: .4rem; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
-.playlist { margin-top: 1rem; }
-.preview-link { cursor: pointer; display: inline-block; font-weight: 750; margin-top: .6rem; text-decoration: underline; text-underline-offset: .2em; }
+.preview-item h4, .playlist h4 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 850; }
+.preview-panels { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: 1.5rem; margin-block: 1rem; }
+.preview-panel h5 { margin-bottom: .55rem; font-size: .85rem; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
+.playlist { margin-top: 2rem; }
+.playlist-photos { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: .8rem; margin-block: .85rem; }
+.playlist-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.preview-link { display: inline-block; font-weight: 750; text-decoration: underline; text-underline-offset: .2em; }
+.download-playlist { display: flex; align-items: center; gap: .5rem; cursor: pointer; margin-top: 1rem; padding: .65rem .85rem; background: var(--scene-fg); color: var(--scene-bg); font-weight: 800; }
 </style>

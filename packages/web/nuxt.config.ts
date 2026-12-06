@@ -84,7 +84,7 @@ export default defineNuxtConfig({
 	],
 	nuxtCharts: {
 		global: false,
-		include: ['LineChart', 'BarChart', 'DonutChart'],
+		include: ['LineChart', 'BarChart', 'DonutChart', 'HeatmapChart'],
 	},
 	hooks: {
 		ready: (nuxt) => {

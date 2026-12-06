@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { formatMetric } from '#shared/unsoaped/format'
-import type { UnsoapedMetric } from '#shared/unsoaped/schema'
+import { formatMetric } from './format'
+import type { UnsoapedMetric } from './story-schema'
 
 defineProps<{ metrics: UnsoapedMetric[] }>()
 </script>
@@ -17,6 +17,7 @@ defineProps<{ metrics: UnsoapedMetric[] }>()
 <style scoped>
 .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .75rem 1rem; }
 .metric-grid > div { display: flex; flex-direction: column-reverse; gap: .18rem; align-self: start; }
-.metric-grid dt { font-size: .79rem; line-height: 1.25; font-weight: 650; }
-.metric-grid dd { font-size: clamp(1.05rem, 3vw, 2rem); line-height: 1.03; font-weight: 900; letter-spacing: -.038em; overflow-wrap: anywhere; }
+.metric-grid dt { font-size: .9rem; line-height: 1.25; font-weight: 650; }
+.metric-grid dd { font-size: clamp(1.2rem, 3.5vw, 2.55rem); line-height: 1.03; font-weight: 900; letter-spacing: 0; overflow-wrap: anywhere; }
+.featured-block .metric-grid dd { font-size: clamp(1.8rem, 5.4vw, 4rem); }
 </style>

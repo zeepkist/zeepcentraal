@@ -9,7 +9,7 @@
 	min-height: 100dvh;
 	background: #161419;
 	color: #fffaf0;
-	font-family: system-ui, sans-serif;
+	font-family: var(--font-sans);
 }
 .unsoaped-layout :focus-visible {
 	outline: 3px solid currentColor;

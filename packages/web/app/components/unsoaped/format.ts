@@ -1,4 +1,4 @@
-import type { UnsoapedMetric } from './schema'
+import type { UnsoapedMetric } from './story-schema'
 
 const number = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 })
 const preciseTime = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 3 })

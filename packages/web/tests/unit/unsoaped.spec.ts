@@ -1,16 +1,24 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
+import { formatMetric } from '../../app/components/unsoaped/format'
+import { presentUnsoaped } from '../../app/components/unsoaped/story-content'
+import { publicStoryPath, storyChapters } from '../../app/components/unsoaped/story-schema'
 import fixture from '../../shared/unsoaped/fixture.json'
 import jsonSchema from '../../shared/unsoaped/fixture.schema.json'
-import { formatMetric } from '../../shared/unsoaped/format'
-import { fixtureSchema, publicStoryPath, storyChapters } from '../../shared/unsoaped/schema'
+import { fixtureSchema } from '../../shared/unsoaped/schema'
 
-const { community, player } = fixtureSchema.parse(fixture)
+const { community, player } = presentUnsoaped(fixtureSchema.parse(fixture))
 
 describe('Unsoaped fixture', () => {
 	it('matches the generated JSON Schema', () => {
 		expect(z.toJSONSchema(fixtureSchema)).toEqual(jsonSchema)
 		expect(fixtureSchema.safeParse({ ...fixture, extra: true }).success).toBe(false)
+		expect(
+			fixtureSchema.safeParse({
+				...fixture,
+				community: { ...fixture.community, values: { concept: ['Translated title'] } },
+			}).success,
+		).toBe(false)
 	})
 
 	it.each([

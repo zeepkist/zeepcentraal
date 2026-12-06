@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
-import { unsoapedFixture } from '../../shared/unsoaped/data'
+import { unsoapedSnapshot } from '../../shared/unsoaped/data'
 
-const playerPath = `/unsoaped/${unsoapedFixture.player.player.steamId}`
+const playerPath = `/unsoaped/${unsoapedSnapshot.player.steamId}`
 
 test('recap routes, anchors and fixture-only content', async ({ page }) => {
 	const statsRequests: string[] = []
@@ -12,18 +12,34 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 			statsRequests.push(request.url())
 	})
 	expect((await page.goto('/unsoaped'))?.status()).toBe(200)
+	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true', {
+		timeout: 45_000,
+	})
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Zeepkist\s*Unsoaped\./)
 	await expect(page.locator('[data-concept]')).toHaveCount(84)
 	await expect(page.locator('.block-award')).toHaveCount(38)
+	await expect(page.locator('#a-mountain-of-medals img[src$="MED_Apex.png"]')).toBeVisible()
+	await expect(page.locator('#a-mountain-of-medals .chart-plot svg').first()).toBeVisible()
+	await expect(page.locator('#a-year-in-colour .chart-plot svg').first()).toBeVisible()
+	await expect(
+		page.locator('#a-year-that-never-stood-still .chart-plot svg').first(),
+	).toBeVisible()
+	await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-family', /DINish/)
+	await expect(page.locator('.hero-graphic img')).toHaveAttribute(
+		'src',
+		/cdn\.zeepki\.st\/thumbnails/,
+	)
 	await page.getByText('Chapters', { exact: true }).click()
 	await page.getByRole('link', { name: 'The racing awards.' }).click()
 	await expect(page).toHaveURL(/#racing-awards$/)
-	await page.locator('#the-record-machine').getByText('Award criteria and rankings').click()
 	await expect(page.locator('#the-record-machine')).toContainText(/most records submitted/i)
 	await page.getByRole('link', { name: 'My recap' }).click()
 	await expect(page).toHaveURL(/\/unsoaped\/me$/)
 	await expect(page.locator('[data-concept]')).toHaveCount(94)
 	await expect(page.getByText('SoapRacer, your year in downhill racing.')).toBeVisible()
+	await expect(page.locator('#your-racing-calendar .vc-heatmap__cell').first()).toBeVisible({
+		timeout: 15_000,
+	})
 	expect((await page.goto(playerPath))?.status()).toBe(200)
 	await expect(page.locator('[data-concept]')).toHaveCount(94)
 	for (const id of ['bad-id', '76561199999999998']) {
@@ -52,6 +68,9 @@ test('links, cards, playlist and ghost replay', async ({ page }) => {
 	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true', {
 		timeout: 45_000,
 	})
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+		await page.evaluate(() => document.documentElement.clientWidth),
+	)
 	const recap = page.locator('#your-year-unsoaped')
 	await recap.getByRole('button', { name: /Copy link/ }).click()
 	await expect(recap.getByRole('status')).toHaveText('Link copied.')
@@ -77,7 +96,6 @@ test('links, cards, playlist and ghost replay', async ({ page }) => {
 	expect(contents.levels.length).toBeGreaterThan(0)
 
 	const replay = page.locator('#relive-your-best-runs')
-	await replay.getByText('Velocity Valley', { exact: true }).click()
 	await replay.getByRole('button', { name: 'Play ghost replay' }).click()
 	await expect(replay.getByRole('button', { name: 'Pause ghost replay' })).toBeVisible()
 	await replay.getByRole('button', { name: 'Pause ghost replay' }).click()
@@ -101,6 +119,6 @@ test('native scroll, reduced motion and keyboard access', async ({ page, browser
 	await expect(page.locator('.lead-value')).toHaveText('4,286,142')
 	await expect(page.locator('.lead-counter')).toBeHidden()
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-		await page.evaluate(() => innerWidth),
+		await page.evaluate(() => document.documentElement.clientWidth),
 	)
 })

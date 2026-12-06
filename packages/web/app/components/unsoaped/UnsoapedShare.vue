@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { formatMetric } from '#shared/unsoaped/format'
-import type { UnsoapedMetric } from '#shared/unsoaped/schema'
+import { formatMetric } from './format'
+import type { UnsoapedMetric } from './story-schema'
 
 const props = defineProps<{ title: string; year: number; path: string; metrics: UnsoapedMetric[] }>()
 const status = shallowRef('')
@@ -19,12 +19,13 @@ async function copy() {
 }
 
 function fit(context: CanvasRenderingContext2D, text: string, width: number, size: number) {
-	context.font = `900 ${size}px system-ui`
+	context.font = `900 ${size}px DINish, sans-serif`
 	if (context.measureText(text).width > width) {
-		context.font = `900 ${Math.floor((size * width) / context.measureText(text).width)}px system-ui`
+		context.font = `900 ${Math.floor((size * width) / context.measureText(text).width)}px DINish, sans-serif`
 	}
 }
-function saveCard() {
+async function saveCard() {
+	await document.fonts.ready
 	const canvas = document.createElement('canvas')
 	canvas.width = 1080
 	canvas.height = 1080
@@ -39,7 +40,7 @@ function saveCard() {
 	fit(context, 'ZEEPKIST UNSOAPED', 900, 68)
 	context.fillText('ZEEPKIST UNSOAPED', 64, 105)
 	context.fillStyle = '#e6ff55'
-	context.font = '700 31px system-ui'
+	context.font = '700 31px DINish, sans-serif'
 	context.fillText(`${props.year}  /  FICTIONAL SAMPLE DATA`, 64, 239)
 	context.fillStyle = '#fffaf0'
 	fit(context, props.title, 950, 82)

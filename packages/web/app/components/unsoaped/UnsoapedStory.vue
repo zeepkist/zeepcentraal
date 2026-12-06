@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { formatMetric } from '#shared/unsoaped/format'
-import { publicStoryPath, storyChapters, type UnsoapedStory } from '#shared/unsoaped/schema'
+import { formatMetric } from './format'
+import { publicStoryPath, storyChapters, type UnsoapedStory } from './story-schema'
 
 const props = defineProps<{ story: UnsoapedStory }>()
 const chapters = computed(() => storyChapters(props.story))
@@ -23,7 +23,7 @@ onMounted(() => { ready.value = true })
 		<a class="skip-story" href="#unsoaped-content">Skip to recap</a>
 		<header class="story-nav">
 			<NuxtLink class="nav-brand" to="/unsoaped" aria-label="Zeepkist Unsoaped community recap">
-				<span aria-hidden="true" class="nav-mark">✦</span> Unsoaped
+				<UIcon name="i-tabler-flag-check" class="nav-mark" aria-hidden="true" /> Unsoaped
 			</NuxtLink>
 			<span class="sample-tag">Sample</span>
 			<nav aria-label="Unsoaped navigation">
@@ -52,12 +52,9 @@ onMounted(() => { ready.value = true })
 						</h1>
 						<p v-if="player" class="hero-description">{{ player }}, your year in downhill racing.</p>
 						<p v-else class="hero-description">A whole year of downhill racing.</p>
-						<a v-if="firstChapter" class="begin-story" :href="`#${firstChapter}`">Relive {{ story.year }} <span aria-hidden="true">↓</span></a>
+						<a v-if="firstChapter" class="begin-story" :href="`#${firstChapter}`">Relive {{ story.year }} <UIcon name="i-tabler-arrow-down" aria-hidden="true" /></a>
 					</div>
-					<div class="hero-graphic" aria-hidden="true">
-						<div class="hero-badge"><span class="hero-number">{{ String(story.year).slice(-2) }}</span></div>
-						<UnsoapedArt art="track" />
-					</div>
+					<UnsoapedArt class="hero-graphic" art="track" photo eager :alternate="Boolean(player)" />
 				</div>
 				<div class="hero-footer"><span>{{ player ? 'Player recap' : 'Community recap' }}</span><span class="hero-stripe" aria-hidden="true" /></div>
 			</section>
@@ -85,11 +82,17 @@ onMounted(() => { ready.value = true })
 								<span class="lead-label">{{ lead.label }}</span>
 							</div>
 						</div>
-						<UnsoapedArt v-if="chapter.art !== 'none'" class="chapter-graphic" :art="chapter.art" />
+						<UnsoapedArt
+							v-if="chapter.art !== 'none'"
+							class="chapter-graphic"
+							:art="chapter.art"
+							:photo="chapter.art === 'track' && chapter.id !== 'racing' && chapter.id !== 'recap'"
+							:alternate="Boolean(player)"
+						/>
 					</div>
 				</div>
-				<div class="chapter-blocks">
-					<UnsoapedBlock v-for="block in chapter.blocks" :key="block.id" :block="block" :year="story.year" :path="path" />
+				<div class="chapter-blocks" :class="{ 'award-spread': chapter.blocks.every(({ type }) => type === 'award') }">
+					<UnsoapedBlock v-for="block in chapter.blocks" :key="block.id" :block="block" :featured="block === chapter.blocks[0] && block.type === 'stats'" :year="story.year" :path="path" />
 				</div>
 			</section>
 		</main>
@@ -153,44 +156,42 @@ onMounted(() => { ready.value = true })
 .reading-progress { display: none; }
 .story-hero, .story-chapter, .story-footer { color: var(--scene-fg); background: var(--scene-bg); }
 .story-hero { position: relative; display: grid; align-content: space-between; min-height: calc(100svh - var(--nav-height)); isolation: isolate; overflow: clip; }
-.hero-grid { position: relative; display: grid; align-items: center; min-height: calc(100svh - var(--nav-height) - 3.2rem); padding: clamp(2rem, 5vw, 6rem) var(--rail); }
-.hero-copy { position: relative; z-index: 1; width: fit-content; }
-.hero-label { display: flex; align-items: center; gap: .65rem; margin-bottom: clamp(1rem, 4vw, 3rem); font-size: clamp(.65rem, 1.65vw, .93rem); font-weight: 850; text-transform: uppercase; letter-spacing: .13em; }
+.hero-grid { position: relative; display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(1.5rem,5vw,7rem); min-height: calc(100svh - var(--nav-height) - 3.2rem); padding: clamp(2rem, 5vw, 6rem) var(--rail); }
+.hero-copy { position: relative; z-index: 1; }
+.hero-label { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-bottom: clamp(1rem, 3vw, 2rem); font-size: .9rem; font-weight: 750; text-transform: uppercase; letter-spacing: .075em; }
 .hero-label span { width: .43rem; height: .43rem; background: currentColor; transform: rotate(45deg); }
-.hero-copy h1, .chapter-copy h2 { font-family: Impact, 'Arial Black', system-ui, sans-serif; font-weight: 950; text-transform: uppercase; letter-spacing: -.022em; }
-.hero-copy h1 { font-size: clamp(3.55rem, 12.5vw, 13rem); line-height: .92; transform: rotate(-4deg); transform-origin: left center; }
+.hero-copy h1, .chapter-copy h2 { font-family: var(--font-sans); font-weight: 900; line-height: .96; letter-spacing: 0; overflow-wrap: anywhere; }
+.hero-copy h1 { font-size: clamp(3.2rem, 7.3vw, 9.5rem); }
 .hero-copy h1 > span { display: block; }
-.hero-period { color: var(--scene-fg); }
-.hero-description { margin-top: clamp(1.8rem, 5vw, 4rem); font-weight: 750; font-size: clamp(1rem, 2.6vw, 1.52rem); }
-.begin-story { display: inline-flex; gap: 1.6rem; text-decoration: none; align-items: center; margin-top: 1.25rem; padding: .65rem .95rem; color: var(--scene-bg); background: var(--scene-fg); font-weight: 870; }
-.hero-graphic { position: absolute; width: min(56vw, 60rem); right: -3vw; bottom: 3%; color: var(--scene-fg); pointer-events: none; }
-.hero-graphic svg { position: relative; z-index: 1; transform: rotate(-12deg); opacity: .76; }
-.hero-badge { position: absolute; display: grid; place-items: center; inset: -23% 10% auto auto; width: 63%; aspect-ratio: 1; border-radius: 50%; border: .4rem solid var(--scene-fg); background: var(--scene-accent); transform: rotate(12deg); }
-.hero-number { font-size: clamp(4rem, 17vw, 18rem); font-family: Impact, 'Arial Black', sans-serif; color: #1b1322; line-height: 1; letter-spacing: -.07em; }
+.hero-period { color: inherit; }
+.hero-description { margin-top: clamp(1.2rem, 3vw, 2.8rem); font-weight: 650; font-size: clamp(1.1rem, 2.5vw, 1.65rem); }
+.begin-story { display: inline-flex; gap: 1.2rem; text-decoration: none; align-items: center; margin-top: 1.25rem; padding: .65rem .95rem; color: var(--scene-bg); background: var(--scene-fg); font-weight: 850; }
+.hero-graphic { width: 100%; transform: rotate(2deg); transform-origin: center; }
 .hero-footer { display: flex; justify-content: space-between; align-items: center; min-height: 3.2rem; gap: 1rem; padding-inline: var(--rail); background: var(--scene-fg); color: var(--scene-bg); text-transform: uppercase; font-weight: 850; font-size: .73rem; letter-spacing: .12em; }
 .hero-stripe { width: min(26vw, 15rem); height: .69rem; transform: skewX(-25deg); background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 12px); }
 .story-chapter { scroll-margin-block-start: var(--nav-height); }
 .chapter-intro { overflow: clip; }
-.chapter-frame { position: relative; display: grid; align-items: center; min-height: 74svh; padding: clamp(2.4rem, 7vw, 8rem) var(--rail); isolation: isolate; }
-.chapter-copy { position: relative; z-index: 1; width: min(100%, 53rem); }
-.chapter-copy h2 { font-size: clamp(2.75rem, 8vw, 9.5rem); line-height: .93; word-spacing: .06em; text-wrap: balance; overflow-wrap: anywhere; }
-.chapter-copy p { margin-top: 1.25rem; max-width: 33rem; font-size: clamp(1rem, 2.4vw, 1.55rem); font-weight: 680; text-wrap: balance; }
-.chapter-graphic { position: absolute; z-index: 0; inset-inline-end: -4vw; width: min(60vw, 54rem); opacity: .37; }
+.chapter-frame { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(1rem,5vw,5rem); align-items: center; min-height: 43svh; padding: clamp(2.4rem, 7vw, 7rem) var(--rail); isolation: isolate; }
+.chapter-copy { position: relative; }
+.chapter-copy h2 { font-size: clamp(2.9rem, 6.5vw, 7.6rem); text-wrap: balance; }
+.chapter-copy p { margin-top: 1rem; max-width: 36rem; font-size: clamp(1.06rem, 2.25vw, 1.48rem); font-weight: 650; text-wrap: pretty; }
+.chapter-graphic { position: relative; width: min(100%, 33rem); justify-self: center; }
 .chapter-lead { display: flex; gap: .25rem .65rem; align-items: baseline; flex-wrap: wrap; margin-top: clamp(1rem, 3vw, 2rem); }
-.lead-value, .lead-animated { font-size: clamp(2.4rem, 8vw, 7rem); font-weight: 940; letter-spacing: -.075em; line-height: 1; font-variant-numeric: tabular-nums; }
+.lead-value, .lead-animated { font-size: clamp(2.4rem, 8vw, 7rem); font-weight: 940; letter-spacing: 0; line-height: 1; font-variant-numeric: tabular-nums; }
 .lead-label { font-weight: 760; }
 .lead-animated { display: none; }
-.chapter-blocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; padding: 0 var(--rail) clamp(2rem, 8vw, 8rem); max-width: 112rem; margin-inline: auto; }
+.chapter-blocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem,4vw,4rem) clamp(1.5rem,5vw,6rem); padding: 0 var(--rail) clamp(2rem, 8vw, 8rem); max-width: 112rem; margin-inline: auto; }
+.award-spread { background: #17131d; color: #fff5e3; --scene-bg: #17131d; --scene-fg: #fff5e3; --scene-accent: #f5c66f; padding-block-start: clamp(1.5rem,5vw,4rem); }
 .story-footer { padding: clamp(1.35rem, 5vw, 4rem) var(--rail); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.2rem; }
 .story-footer p { font-size: 1.2rem; font-weight: 880; }
 .story-footer a { display: inline-block; margin-top: .75rem; }
 @media (max-width: 750px) {
-	.hero-graphic { width: min(100%, 31rem); bottom: 4%; right: -17%; opacity: .52; }
-	.hero-grid { align-items: start; padding-top: clamp(3rem, 13svh, 7rem); }
-	.hero-copy h1 { font-size: clamp(2.7rem, 13.5vw, 6rem); }
+	.hero-grid { grid-template-columns: minmax(0,1fr); align-content: center; }
+	.hero-copy h1 { font-size: clamp(3.35rem, 13vw, 6rem); }
+	.hero-graphic { width: min(100%, 34rem); justify-self: center; transform: none; }
 	.chapter-blocks { grid-template-columns: minmax(0,1fr); }
-	.chapter-graphic { width: min(78vw, 28rem); bottom: 0; }
-	.chapter-frame { align-items: start; min-height: 65svh; }
+	.chapter-frame { grid-template-columns: minmax(0,1fr); align-content: center; }
+	.chapter-graphic { width: min(100%, 19rem); justify-self: start; }
 }
 @supports (animation-timeline: view()) {
 	@media (prefers-reduced-motion: no-preference) {
@@ -198,7 +199,7 @@ onMounted(() => { ready.value = true })
 		.story-hero, .chapter-intro { view-timeline: --unsoaped-scene block; }
 		.hero-graphic { animation: hero-drift linear both; animation-timeline: scroll(root block); animation-range: 0 100svh; }
 		.chapter-copy, .chapter-graphic { animation: sweep linear both; animation-timeline: --unsoaped-scene; animation-range: entry 0% cover 42%; }
-		.is-pinned { min-height: 122svh; overflow: clip; }
+		.is-pinned { min-height: 111svh; overflow: clip; }
 		.is-pinned .chapter-frame { position: sticky; inset-block-start: var(--nav-height); min-height: calc(100svh - var(--nav-height)); }
 		.lead-value { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 		.lead-animated { display: inline-grid; }
@@ -209,8 +210,8 @@ onMounted(() => { ready.value = true })
 	}
 }
 @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes hero-drift { to { transform: translate3d(-12%, 20%, 0) rotate(5deg); } }
-@keyframes sweep { from { transform: translate3d(-7%, 17%, 0) rotate(-4deg); opacity: .55; } to { transform: none; } }
+@keyframes hero-drift { to { transform: translate3d(-4%, 9%, 0) rotate(-3deg); } }
+@keyframes sweep { from { transform: translate3d(0, 12%, 0); opacity: .72; } to { transform: none; } }
 @keyframes count-up { 0% { --unsoaped-count: 0; opacity: 1; } 99% { opacity: 1; } 100% { --unsoaped-count: var(--counter-target); opacity: 0; } }
 @keyframes show-final { from { opacity: 0; } to { opacity: 1; } }
 </style>
