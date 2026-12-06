@@ -1,0 +1,127 @@
+import { z } from 'zod'
+
+export const steamIdSchema = z.string().regex(/^[0-9]{17}$/)
+
+const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+const label = z.string().min(1)
+const number = z.number()
+const count = number.int().nonnegative()
+const metric = z.discriminatedUnion('unit', [
+	z.strictObject({
+		label,
+		unit: z.enum([
+			'count',
+			'rank',
+			'percent',
+			'milliseconds',
+			'seconds',
+			'hours',
+			'km',
+			'km/h',
+			'ratio',
+		]),
+		value: number,
+	}),
+	z.strictObject({ label, unit: z.literal('date'), value: z.iso.date() }),
+	z.strictObject({ label, unit: z.literal('text'), value: label }),
+])
+const metrics = z.array(metric).min(1)
+const ranking = z.array(z.strictObject({ name: label, place: count.min(1), result: metric })).min(1)
+const level = z.strictObject({
+	UID: label,
+	WorkshopID: count.positive(),
+	Name: label,
+	Author: label,
+})
+const point = z.strictObject({ x: number.min(0).max(100), y: number.min(0).max(100) })
+const blockFields = {
+	id: slug,
+	concept: count.min(1).max(94),
+	title: label,
+	description: label.optional(),
+	creatorOnly: z.boolean().optional(),
+}
+const block = z.discriminatedUnion('type', [
+	z.strictObject({ ...blockFields, type: z.literal('stats'), metrics }),
+	z.strictObject({ ...blockFields, type: z.literal('summary'), metrics }),
+	z.strictObject({ ...blockFields, type: z.literal('comparison'), metrics }),
+	z.strictObject({
+		...blockFields,
+		type: z.literal('chart'),
+		style: z.enum(['bars', 'calendar', 'paints', 'wheels', 'months', 'scale']),
+		unit: z.enum(['count', 'percent', 'seconds', 'km']),
+		points: z.array(z.strictObject({ label, value: number.nonnegative() })).min(1),
+		metrics: metrics.optional(),
+	}),
+	z.strictObject({
+		...blockFields,
+		type: z.literal('ranking'),
+		ranking,
+		metrics: metrics.optional(),
+	}),
+	z.strictObject({ ...blockFields, type: z.literal('award'), criteria: label, ranking }),
+	z.strictObject({
+		...blockFields,
+		type: z.literal('preview'),
+		kind: z.enum(['tracks', 'players', 'events', 'ghosts']),
+		items: z
+			.array(
+				z.strictObject({
+					title: label,
+					panels: z.array(z.strictObject({ label, metrics })).min(1),
+					live: z.enum(['/totd', '/totw', '/totm', '/super-league']).optional(),
+				}),
+			)
+			.min(1),
+		playlist: z.array(level).min(1).optional(),
+		replay: z
+			.strictObject({ seconds: number.positive(), points: z.array(point).min(2) })
+			.optional(),
+	}),
+])
+const chapter = z.strictObject({
+	id: slug,
+	title: label,
+	intro: label,
+	theme: z.enum(['lime', 'ink', 'violet', 'ice', 'orange', 'pink']),
+	art: z.enum(['track', 'speed', 'medals', 'blocks', 'podium', 'none']),
+	pinned: z.boolean().optional(),
+	creatorOnly: z.boolean().optional(),
+	blocks: z.array(block).min(1),
+})
+const documentFields = {
+	schemaVersion: z.literal(1),
+	year: count.min(2000).max(9999),
+	chapters: z.array(chapter).min(1),
+}
+
+export const communitySchema = z.strictObject({
+	...documentFields,
+	story: z.literal('community'),
+})
+export const playerSchema = z.strictObject({
+	...documentFields,
+	story: z.literal('player'),
+	player: z.strictObject({ name: label, steamId: steamIdSchema, eligiblePublications: count }),
+})
+export const fixtureSchema = z.strictObject({ community: communitySchema, player: playerSchema })
+
+export type UnsoapedStory = z.infer<typeof communitySchema> | z.infer<typeof playerSchema>
+export type UnsoapedBlock = z.infer<typeof block>
+export type UnsoapedMetric = z.infer<typeof metric>
+export type UnsoapedChapter = z.infer<typeof chapter>
+
+export function storyChapters(story: UnsoapedStory) {
+	if (story.story === 'player' && story.player.eligiblePublications > 0) return story.chapters
+	return story.chapters
+		.filter((chapter) => !chapter.creatorOnly)
+		.map((chapter) => ({
+			...chapter,
+			blocks: chapter.blocks.filter((block) => !block.creatorOnly),
+		}))
+		.filter((chapter) => chapter.blocks.length > 0)
+}
+
+export function publicStoryPath(story: UnsoapedStory) {
+	return story.story === 'community' ? '/unsoaped' : `/unsoaped/${story.player.steamId}`
+}

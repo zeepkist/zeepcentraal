@@ -1,0 +1,7138 @@
+{
+	"community": {
+		"schemaVersion": 1,
+		"year": 2026,
+		"story": "community",
+		"chapters": [
+			{
+				"id": "racing",
+				"title": "Gravity was busy.",
+				"intro": "A whole year of racing, measured in milliseconds.",
+				"theme": "violet",
+				"art": "track",
+				"pinned": true,
+				"blocks": [
+					{
+						"id": "the-year-in-numbers",
+						"concept": 1,
+						"title": "The Year in Numbers",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Records",
+								"unit": "count",
+								"value": 4286142
+							},
+							{
+								"label": "Active players",
+								"unit": "count",
+								"value": 18640
+							},
+							{
+								"label": "Levels played",
+								"unit": "count",
+								"value": 68412
+							},
+							{
+								"label": "Workshop uploads",
+								"unit": "count",
+								"value": 8426
+							}
+						]
+					},
+					{
+						"id": "a-growing-community",
+						"concept": 2,
+						"title": "A Growing Community",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "New players",
+								"unit": "count",
+								"value": 6810
+							},
+							{
+								"label": "Returning players",
+								"unit": "count",
+								"value": 11830
+							},
+							{
+								"label": "Player growth",
+								"unit": "percent",
+								"value": 18.4
+							}
+						]
+					},
+					{
+						"id": "every-millisecond-counts",
+						"concept": 3,
+						"title": "Every Millisecond Counts",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Personal Best improvements",
+								"unit": "count",
+								"value": 810420
+							},
+							{
+								"label": "World Record claims",
+								"unit": "count",
+								"value": 38184
+							},
+							{
+								"label": "Time saved",
+								"unit": "milliseconds",
+								"value": 44208000
+							}
+						]
+					},
+					{
+						"id": "a-year-of-racing",
+						"concept": 4,
+						"title": "A Year of Racing",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Recorded racing",
+								"unit": "hours",
+								"value": 35842
+							},
+							{
+								"label": "Equivalent days",
+								"unit": "count",
+								"value": 1493.4
+							},
+							{
+								"label": "Equivalent months",
+								"unit": "count",
+								"value": 49.1
+							},
+							{
+								"label": "Equivalent years",
+								"unit": "count",
+								"value": 4.09
+							}
+						]
+					},
+					{
+						"id": "around-the-world",
+						"concept": 5,
+						"title": "Around the World",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Distance",
+								"unit": "km",
+								"value": 4728100
+							},
+							{
+								"label": "Laps around Earth",
+								"unit": "ratio",
+								"value": 118
+							},
+							{
+								"label": "Moon trips",
+								"unit": "ratio",
+								"value": 12.3
+							}
+						]
+					},
+					{
+						"id": "a-year-that-never-stood-still",
+						"concept": 6,
+						"title": "A Year That Never Stood Still",
+						"type": "chart",
+						"style": "months",
+						"unit": "count",
+						"points": [
+							{
+								"label": "Jan",
+								"value": 284000
+							},
+							{
+								"label": "Feb",
+								"value": 290000
+							},
+							{
+								"label": "Mar",
+								"value": 325000
+							},
+							{
+								"label": "Apr",
+								"value": 350000
+							},
+							{
+								"label": "May",
+								"value": 330000
+							},
+							{
+								"label": "Jun",
+								"value": 310000
+							},
+							{
+								"label": "Jul",
+								"value": 340000
+							},
+							{
+								"label": "Aug",
+								"value": 348000
+							},
+							{
+								"label": "Sep",
+								"value": 320000
+							},
+							{
+								"label": "Oct",
+								"value": 372000
+							},
+							{
+								"label": "Nov",
+								"value": 540000
+							},
+							{
+								"label": "Dec",
+								"value": 477142
+							}
+						],
+						"metrics": [
+							{
+								"label": "Busiest month",
+								"unit": "text",
+								"value": "November"
+							},
+							{
+								"label": "Busiest day",
+								"unit": "date",
+								"value": "2026-11-21"
+							},
+							{
+								"label": "Active days",
+								"unit": "count",
+								"value": 365
+							}
+						]
+					},
+					{
+						"id": "bigger-than-last-year",
+						"concept": 7,
+						"title": "Bigger Than Last Year",
+						"type": "comparison",
+						"metrics": [
+							{
+								"label": "Records growth",
+								"unit": "percent",
+								"value": 23
+							},
+							{
+								"label": "Players growth",
+								"unit": "percent",
+								"value": 18.4
+							},
+							{
+								"label": "Levels growth",
+								"unit": "percent",
+								"value": 12
+							},
+							{
+								"label": "Creators growth",
+								"unit": "percent",
+								"value": 15
+							},
+							{
+								"label": "Distance growth",
+								"unit": "percent",
+								"value": 21
+							},
+							{
+								"label": "Racing time growth",
+								"unit": "percent",
+								"value": 16
+							}
+						]
+					},
+					{
+						"id": "never-race-alone",
+						"concept": 8,
+						"title": "Never Race Alone",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Peak concurrent players",
+								"unit": "count",
+								"value": 1862
+							},
+							{
+								"label": "Largest lobby",
+								"unit": "count",
+								"value": 64
+							},
+							{
+								"label": "Lobby sessions",
+								"unit": "count",
+								"value": 23108
+							},
+							{
+								"label": "Hosts",
+								"unit": "count",
+								"value": 1476
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "telemetry",
+				"title": "Four wheels optional.",
+				"intro": "Where the wheels went and what everyone did behind them.",
+				"theme": "ice",
+				"art": "speed",
+				"blocks": [
+					{
+						"id": "every-kind-of-road",
+						"concept": 9,
+						"title": "Every Kind of Road",
+						"type": "chart",
+						"style": "bars",
+						"unit": "km",
+						"points": [
+							{
+								"label": "Concrete",
+								"value": 1961000
+							},
+							{
+								"label": "Asphalt",
+								"value": 1500200
+							},
+							{
+								"label": "Grass",
+								"value": 771000
+							},
+							{
+								"label": "Ice",
+								"value": 404500
+							},
+							{
+								"label": "Sand",
+								"value": 91400
+							}
+						],
+						"metrics": [
+							{
+								"label": "Most driven",
+								"unit": "text",
+								"value": "Concrete"
+							},
+							{
+								"label": "Rarest driven",
+								"unit": "text",
+								"value": "Sand"
+							}
+						]
+					},
+					{
+						"id": "the-sound-of-zeepkist",
+						"concept": 10,
+						"title": "The Sound of Zeepkist",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Horn presses",
+								"unit": "count",
+								"value": 8412970
+							},
+							{
+								"label": "Honking",
+								"unit": "hours",
+								"value": 1910
+							},
+							{
+								"label": "Presses per run",
+								"unit": "ratio",
+								"value": 1.96
+							}
+						]
+					},
+					{
+						"id": "putting-on-the-brakes",
+						"concept": 11,
+						"title": "Putting on the Brakes",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Brake presses",
+								"unit": "count",
+								"value": 7401200
+							},
+							{
+								"label": "Braking",
+								"unit": "hours",
+								"value": 1834
+							},
+							{
+								"label": "Brake-free runs",
+								"unit": "count",
+								"value": 810402
+							}
+						]
+					},
+					{
+						"id": "left-or-right",
+						"concept": 12,
+						"title": "Left or Right?",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Steering left",
+								"unit": "hours",
+								"value": 12480
+							},
+							{
+								"label": "Steering right",
+								"unit": "hours",
+								"value": 12110
+							},
+							{
+								"label": "Driving straight",
+								"unit": "hours",
+								"value": 11252
+							}
+						]
+					},
+					{
+						"id": "gravity-had-other-plans",
+						"concept": 13,
+						"title": "Gravity Had Other Plans",
+						"type": "chart",
+						"style": "wheels",
+						"unit": "seconds",
+						"points": [
+							{
+								"label": "Airborne",
+								"value": 7812000
+							},
+							{
+								"label": "One wheel",
+								"value": 844500
+							},
+							{
+								"label": "Two wheels",
+								"value": 991200
+							},
+							{
+								"label": "Three wheels",
+								"value": 524000
+							},
+							{
+								"label": "Four wheels",
+								"value": 118100000
+							}
+						]
+					},
+					{
+						"id": "built-for-speed",
+						"concept": 14,
+						"title": "Built for Speed",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Peak speed",
+								"unit": "km/h",
+								"value": 241.8
+							},
+							{
+								"label": "Average speed",
+								"unit": "km/h",
+								"value": 83.2
+							},
+							{
+								"label": "Fastest run",
+								"unit": "text",
+								"value": "Velocity Valley"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "medals",
+				"title": "Beyond Author Time.",
+				"intro": "From first Bronze to a league of your own.",
+				"theme": "lime",
+				"art": "medals",
+				"blocks": [
+					{
+						"id": "a-mountain-of-medals",
+						"concept": 15,
+						"title": "A Mountain of Medals",
+						"type": "chart",
+						"style": "bars",
+						"unit": "count",
+						"points": [
+							{
+								"label": "Bronze",
+								"value": 424000
+							},
+							{
+								"label": "Silver",
+								"value": 381000
+							},
+							{
+								"label": "Gold",
+								"value": 309000
+							},
+							{
+								"label": "Author",
+								"value": 112410
+							},
+							{
+								"label": "Expert",
+								"value": 26410
+							},
+							{
+								"label": "Apex",
+								"value": 5088
+							}
+						]
+					},
+					{
+						"id": "beyond-author-time",
+						"concept": 16,
+						"title": "Beyond Author Time",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Expert tracks",
+								"unit": "count",
+								"value": 4400
+							},
+							{
+								"label": "Apex tracks",
+								"unit": "count",
+								"value": 2840
+							},
+							{
+								"label": "Expert racers",
+								"unit": "count",
+								"value": 4810
+							},
+							{
+								"label": "Apex racers",
+								"unit": "count",
+								"value": 1628
+							},
+							{
+								"label": "Expert medals",
+								"unit": "count",
+								"value": 26410
+							},
+							{
+								"label": "Apex medals",
+								"unit": "count",
+								"value": 5088
+							}
+						]
+					},
+					{
+						"id": "in-a-league-of-their-own",
+						"concept": 17,
+						"title": "In a League of Their Own",
+						"type": "ranking",
+						"ranking": [
+							{
+								"name": "GravityWho",
+								"place": 1,
+								"result": {
+									"label": "Exclusive Apex medals",
+									"unit": "count",
+									"value": 104
+								}
+							},
+							{
+								"name": "IceFox",
+								"place": 2,
+								"result": {
+									"label": "Exclusive Apex medals",
+									"unit": "count",
+									"value": 91
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 3,
+								"result": {
+									"label": "Exclusive Apex medals",
+									"unit": "count",
+									"value": 74
+								}
+							}
+						]
+					},
+					{
+						"id": "the-elite-club",
+						"concept": 18,
+						"title": "The Elite Club",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Top 10%",
+								"unit": "count",
+								"value": 68
+							},
+							{
+								"label": "Top 5%",
+								"unit": "count",
+								"value": 142
+							},
+							{
+								"label": "Top 1%",
+								"unit": "count",
+								"value": 511
+							},
+							{
+								"label": "Top 0.5%",
+								"unit": "count",
+								"value": 730
+							},
+							{
+								"label": "Top 0.1%",
+								"unit": "count",
+								"value": 1350
+							},
+							{
+								"label": "Top 0.05%",
+								"unit": "count",
+								"value": 2200
+							}
+						]
+					},
+					{
+						"id": "adventure-awaits",
+						"concept": 19,
+						"title": "Adventure Awaits",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Adventure racers",
+								"unit": "count",
+								"value": 7612
+							},
+							{
+								"label": "Levels completed",
+								"unit": "count",
+								"value": 165210
+							},
+							{
+								"label": "Series completed",
+								"unit": "count",
+								"value": 18412
+							},
+							{
+								"label": "Full completions",
+								"unit": "count",
+								"value": 412
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "workshop",
+				"title": "Built by you.",
+				"intro": "The tracks that kept the community rolling.",
+				"theme": "pink",
+				"art": "track",
+				"blocks": [
+					{
+						"id": "a-world-built-by-you",
+						"concept": 20,
+						"title": "A World Built by You",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "New tracks",
+								"unit": "count",
+								"value": 8426
+							},
+							{
+								"label": "Creators",
+								"unit": "count",
+								"value": 2046
+							},
+							{
+								"label": "First-time creators",
+								"unit": "count",
+								"value": 714
+							},
+							{
+								"label": "Collaborations",
+								"unit": "count",
+								"value": 581
+							}
+						]
+					},
+					{
+						"id": "the-communitys-favourite-tracks",
+						"concept": 21,
+						"title": "The Community's Favourite Tracks",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Most played",
+								"unit": "text",
+								"value": "Velocity Valley"
+							},
+							{
+								"label": "Most replayed",
+								"unit": "text",
+								"value": "Endless Descent"
+							},
+							{
+								"label": "Highest rated",
+								"unit": "text",
+								"value": "Soap Opera"
+							},
+							{
+								"label": "Most positive votes",
+								"unit": "text",
+								"value": "Velvet Switchback"
+							}
+						]
+					},
+					{
+						"id": "the-builders-felt-the-love",
+						"concept": 22,
+						"title": "The Builders Felt the Love",
+						"type": "chart",
+						"style": "bars",
+						"unit": "count",
+						"points": [
+							{
+								"label": "--",
+								"value": 8880
+							},
+							{
+								"label": "-",
+								"value": 20016
+							},
+							{
+								"label": "+",
+								"value": 58400
+							},
+							{
+								"label": "++",
+								"value": 125184
+							}
+						],
+						"metrics": [
+							{
+								"label": "Votes cast",
+								"unit": "count",
+								"value": 212480
+							},
+							{
+								"label": "Approval",
+								"unit": "percent",
+								"value": 86.4
+							}
+						]
+					},
+					{
+						"id": "the-people-behind-the-tracks",
+						"concept": 23,
+						"title": "The People Behind the Tracks",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Most played creator",
+								"unit": "text",
+								"value": "LoopLab"
+							},
+							{
+								"label": "Unique racers reached",
+								"unit": "count",
+								"value": 8420
+							},
+							{
+								"label": "Records on tracks",
+								"unit": "count",
+								"value": 89100
+							},
+							{
+								"label": "Racing time generated",
+								"unit": "hours",
+								"value": 749
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "building",
+				"title": "Brick by brick.",
+				"intro": "A closer look at the things creators put together.",
+				"theme": "ice",
+				"art": "blocks",
+				"pinned": true,
+				"blocks": [
+					{
+						"id": "brick-by-brick",
+						"concept": 24,
+						"title": "Brick by Brick",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Published blocks",
+								"unit": "count",
+								"value": 12639000
+							},
+							{
+								"label": "Average per level",
+								"unit": "count",
+								"value": 1500
+							},
+							{
+								"label": "Median per level",
+								"unit": "count",
+								"value": 1120
+							}
+						]
+					},
+					{
+						"id": "big-and-small",
+						"concept": 25,
+						"title": "Big and Small",
+						"type": "chart",
+						"style": "scale",
+						"unit": "count",
+						"points": [
+							{
+								"label": "Tiny Turn",
+								"value": 12
+							},
+							{
+								"label": "Median",
+								"value": 1120
+							},
+							{
+								"label": "Average",
+								"value": 1500
+							},
+							{
+								"label": "Mega Descent",
+								"value": 3980
+							}
+						],
+						"metrics": [
+							{
+								"label": "Largest track",
+								"unit": "text",
+								"value": "Mega Descent"
+							},
+							{
+								"label": "Smallest track",
+								"unit": "text",
+								"value": "Tiny Turn"
+							}
+						]
+					},
+					{
+						"id": "the-communitys-toolbox",
+						"concept": 26,
+						"title": "The Community's Toolbox",
+						"type": "chart",
+						"style": "bars",
+						"unit": "count",
+						"points": [
+							{
+								"label": "Straight road",
+								"value": 1284000
+							},
+							{
+								"label": "Curved road",
+								"value": 842000
+							},
+							{
+								"label": "Support beam",
+								"value": 624000
+							}
+						],
+						"metrics": [
+							{
+								"label": "Most placed",
+								"unit": "text",
+								"value": "Straight road"
+							},
+							{
+								"label": "Appears in most levels",
+								"unit": "text",
+								"value": "Straight road"
+							}
+						]
+					},
+					{
+						"id": "the-forgotten-blocks",
+						"concept": 27,
+						"title": "The Forgotten Blocks",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Rarest used",
+								"unit": "text",
+								"value": "Blue pennant"
+							},
+							{
+								"label": "Available but unused",
+								"unit": "count",
+								"value": 18
+							},
+							{
+								"label": "Used once",
+								"unit": "count",
+								"value": 32
+							}
+						]
+					},
+					{
+						"id": "a-year-in-colour",
+						"concept": 28,
+						"title": "A Year in Colour",
+						"type": "chart",
+						"style": "paints",
+						"unit": "percent",
+						"points": [
+							{
+								"label": "Concrete",
+								"value": 32
+							},
+							{
+								"label": "Grass",
+								"value": 21
+							},
+							{
+								"label": "Asphalt",
+								"value": 18
+							},
+							{
+								"label": "Ice",
+								"value": 12
+							},
+							{
+								"label": "Orange",
+								"value": 8
+							},
+							{
+								"label": "Yellow",
+								"value": 5
+							},
+							{
+								"label": "Purple",
+								"value": 3
+							},
+							{
+								"label": "Other",
+								"value": 1
+							}
+						],
+						"metrics": [
+							{
+								"label": "Unique paints",
+								"unit": "count",
+								"value": 122
+							}
+						]
+					},
+					{
+						"id": "perfect-combinations",
+						"concept": 29,
+						"title": "Perfect Combinations",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Straight road + concrete",
+								"unit": "count",
+								"value": 510410
+							},
+							{
+								"label": "Curved road + asphalt",
+								"unit": "count",
+								"value": 261806
+							},
+							{
+								"label": "Support beam + purple",
+								"unit": "count",
+								"value": 83120
+							}
+						]
+					},
+					{
+						"id": "creative-diversity",
+						"concept": 30,
+						"title": "Creative Diversity",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Average block types",
+								"unit": "count",
+								"value": 39
+							},
+							{
+								"label": "Average paints",
+								"unit": "count",
+								"value": 12
+							},
+							{
+								"label": "Catalogue coverage",
+								"unit": "percent",
+								"value": 96.4
+							},
+							{
+								"label": "Most diverse",
+								"unit": "text",
+								"value": "Soap Opera"
+							}
+						]
+					},
+					{
+						"id": "checkpoint-to-checkpoint",
+						"concept": 31,
+						"title": "Checkpoint to Checkpoint",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Checkpoints",
+								"unit": "count",
+								"value": 48120
+							},
+							{
+								"label": "Average per level",
+								"unit": "ratio",
+								"value": 5.71
+							},
+							{
+								"label": "Most checkpoints",
+								"unit": "count",
+								"value": 72
+							},
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Loop Century"
+							}
+						]
+					},
+					{
+						"id": "powered-by-logic",
+						"concept": 32,
+						"title": "Powered by Logic",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Logic blocks",
+								"unit": "count",
+								"value": 184200
+							},
+							{
+								"label": "Levels using logic",
+								"unit": "percent",
+								"value": 28
+							},
+							{
+								"label": "Average on logic levels",
+								"unit": "ratio",
+								"value": 78.1
+							},
+							{
+								"label": "Most complex",
+								"unit": "text",
+								"value": "Relay Race"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "competitions",
+				"title": "Down to the millisecond.",
+				"intro": "Big stages, tight finishes and winning tracks.",
+				"theme": "orange",
+				"art": "podium",
+				"blocks": [
+					{
+						"id": "the-big-stage",
+						"concept": 33,
+						"title": "The Big Stage",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Rounds",
+								"unit": "count",
+								"value": 16
+							},
+							{
+								"label": "Unique competitors",
+								"unit": "count",
+								"value": 1240
+							},
+							{
+								"label": "Entries",
+								"unit": "count",
+								"value": 5180
+							},
+							{
+								"label": "Largest round",
+								"unit": "count",
+								"value": 482
+							}
+						]
+					},
+					{
+						"id": "super-league-champions",
+						"concept": 34,
+						"title": "Super League Champions",
+						"type": "ranking",
+						"ranking": [
+							{
+								"name": "GravityWho",
+								"place": 1,
+								"result": {
+									"label": "Championship points",
+									"unit": "count",
+									"value": 1428
+								}
+							},
+							{
+								"name": "IceFox",
+								"place": 2,
+								"result": {
+									"label": "Championship points",
+									"unit": "count",
+									"value": 1311
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 3,
+								"result": {
+									"label": "Championship points",
+									"unit": "count",
+									"value": 1196
+								}
+							}
+						],
+						"metrics": [
+							{
+								"label": "Champion",
+								"unit": "text",
+								"value": "GravityWho"
+							},
+							{
+								"label": "Round wins",
+								"unit": "count",
+								"value": 6
+							},
+							{
+								"label": "Podiums",
+								"unit": "count",
+								"value": 10
+							},
+							{
+								"label": "Final round winner",
+								"unit": "text",
+								"value": "IceFox"
+							}
+						]
+					},
+					{
+						"id": "level-contest-creations",
+						"concept": 35,
+						"title": "Level Contest Creations",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Contests",
+								"unit": "count",
+								"value": 8
+							},
+							{
+								"label": "Submissions",
+								"unit": "count",
+								"value": 526
+							},
+							{
+								"label": "Participants",
+								"unit": "count",
+								"value": 301
+							},
+							{
+								"label": "Collaborations",
+								"unit": "count",
+								"value": 67
+							},
+							{
+								"label": "Votes",
+								"unit": "count",
+								"value": 18027
+							}
+						]
+					},
+					{
+						"id": "award-winning-tracks",
+						"concept": 36,
+						"title": "Award-Winning Tracks",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Track Layout",
+								"unit": "text",
+								"value": "Velocity Valley"
+							},
+							{
+								"label": "Decoration",
+								"unit": "text",
+								"value": "Soap Opera"
+							},
+							{
+								"label": "Overall",
+								"unit": "text",
+								"value": "Velvet Switchback"
+							}
+						]
+					},
+					{
+						"id": "track-of-the-day",
+						"concept": 37,
+						"title": "Track of the Day",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Events",
+								"unit": "count",
+								"value": 365
+							},
+							{
+								"label": "Racers",
+								"unit": "count",
+								"value": 9620
+							},
+							{
+								"label": "Entries",
+								"unit": "count",
+								"value": 78200
+							},
+							{
+								"label": "Winners",
+								"unit": "count",
+								"value": 246
+							},
+							{
+								"label": "First-time winners",
+								"unit": "count",
+								"value": 83
+							}
+						]
+					},
+					{
+						"id": "track-of-the-week",
+						"concept": 38,
+						"title": "Track of the Week",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Events",
+								"unit": "count",
+								"value": 52
+							},
+							{
+								"label": "Racers",
+								"unit": "count",
+								"value": 2518
+							},
+							{
+								"label": "Entries",
+								"unit": "count",
+								"value": 17280
+							},
+							{
+								"label": "Winners",
+								"unit": "count",
+								"value": 38
+							},
+							{
+								"label": "First-time winners",
+								"unit": "count",
+								"value": 15
+							}
+						]
+					},
+					{
+						"id": "track-of-the-month",
+						"concept": 39,
+						"title": "Track of the Month",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Events",
+								"unit": "count",
+								"value": 12
+							},
+							{
+								"label": "Racers",
+								"unit": "count",
+								"value": 1314
+							},
+							{
+								"label": "Entries",
+								"unit": "count",
+								"value": 4881
+							},
+							{
+								"label": "Winners",
+								"unit": "count",
+								"value": 11
+							},
+							{
+								"label": "First-time winners",
+								"unit": "count",
+								"value": 4
+							}
+						]
+					},
+					{
+						"id": "down-to-the-millisecond",
+						"concept": 40,
+						"title": "Down to the Millisecond",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Closest victory",
+								"unit": "milliseconds",
+								"value": 1
+							},
+							{
+								"label": "Largest margin",
+								"unit": "milliseconds",
+								"value": 8142
+							},
+							{
+								"label": "Closest finish",
+								"unit": "text",
+								"value": "Loop Century"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "racing-awards",
+				"title": "The racing awards.",
+				"intro": "Meet the racers who set the pace.",
+				"theme": "ink",
+				"art": "podium",
+				"pinned": true,
+				"blocks": [
+					{
+						"id": "the-record-machine",
+						"concept": 41,
+						"title": "The Record Machine",
+						"type": "award",
+						"criteria": "most records submitted.",
+						"ranking": [
+							{
+								"name": "GravityWho",
+								"place": 1,
+								"result": {
+									"label": "Records",
+									"unit": "count",
+									"value": 24682
+								}
+							},
+							{
+								"name": "BrakeLate",
+								"place": 2,
+								"result": {
+									"label": "Records",
+									"unit": "count",
+									"value": 21824
+								}
+							}
+						]
+					},
+					{
+						"id": "the-perfectionist",
+						"concept": 42,
+						"title": "The Perfectionist",
+						"type": "award",
+						"criteria": "most Personal Best improvements.",
+						"ranking": [
+							{
+								"name": "IceFox",
+								"place": 1,
+								"result": {
+									"label": "Personal Best improvements",
+									"unit": "count",
+									"value": 5341
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 2,
+								"result": {
+									"label": "Personal Best improvements",
+									"unit": "count",
+									"value": 2948
+								}
+							}
+						]
+					},
+					{
+						"id": "the-world-record-hunter",
+						"concept": 43,
+						"title": "The World Record Hunter",
+						"type": "award",
+						"criteria": "most World Record claims.",
+						"ranking": [
+							{
+								"name": "GravityWho",
+								"place": 1,
+								"result": {
+									"label": "World Record claims",
+									"unit": "count",
+									"value": 612
+								}
+							},
+							{
+								"name": "IceFox",
+								"place": 2,
+								"result": {
+									"label": "World Record claims",
+									"unit": "count",
+									"value": 489
+								}
+							}
+						]
+					},
+					{
+						"id": "the-grinder",
+						"concept": 44,
+						"title": "The Grinder",
+						"type": "award",
+						"criteria": "most records submitted by one player on a single level.",
+						"ranking": [
+							{
+								"name": "BrakeLate",
+								"place": 1,
+								"result": {
+									"label": "Runs on Endless Descent",
+									"unit": "count",
+									"value": 1842
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 2,
+								"result": {
+									"label": "Runs on Velocity Valley",
+									"unit": "count",
+									"value": 182
+								}
+							}
+						]
+					},
+					{
+						"id": "the-explorer",
+						"concept": 45,
+						"title": "The Explorer",
+						"type": "award",
+						"criteria": "most unique levels played.",
+						"ranking": [
+							{
+								"name": "SoapRacer",
+								"place": 1,
+								"result": {
+									"label": "Unique levels",
+									"unit": "count",
+									"value": 1280
+								}
+							},
+							{
+								"name": "LoopLab",
+								"place": 2,
+								"result": {
+									"label": "Unique levels",
+									"unit": "count",
+									"value": 1120
+								}
+							}
+						]
+					},
+					{
+						"id": "the-apex-predator",
+						"concept": 46,
+						"title": "The Apex Predator",
+						"type": "award",
+						"criteria": "most Apex medals earned.",
+						"ranking": [
+							{
+								"name": "IceFox",
+								"place": 1,
+								"result": {
+									"label": "Apex medals earned",
+									"unit": "count",
+									"value": 302
+								}
+							},
+							{
+								"name": "GravityWho",
+								"place": 2,
+								"result": {
+									"label": "Apex medals earned",
+									"unit": "count",
+									"value": 281
+								}
+							}
+						]
+					},
+					{
+						"id": "in-a-league-of-their-own-award",
+						"concept": 47,
+						"title": "In a League of Their Own",
+						"type": "award",
+						"criteria": "most exclusive Apex medals.",
+						"ranking": [
+							{
+								"name": "GravityWho",
+								"place": 1,
+								"result": {
+									"label": "Exclusive Apex medals",
+									"unit": "count",
+									"value": 104
+								}
+							},
+							{
+								"name": "IceFox",
+								"place": 2,
+								"result": {
+									"label": "Exclusive Apex medals",
+									"unit": "count",
+									"value": 91
+								}
+							}
+						]
+					},
+					{
+						"id": "the-speed-demon",
+						"concept": 48,
+						"title": "The Speed Demon",
+						"type": "award",
+						"criteria": "highest validated recorded speed.",
+						"ranking": [
+							{
+								"name": "VelocityKid",
+								"place": 1,
+								"result": {
+									"label": "Validated speed",
+									"unit": "km/h",
+									"value": 241.8
+								}
+							},
+							{
+								"name": "IceFox",
+								"place": 2,
+								"result": {
+									"label": "Validated speed",
+									"unit": "km/h",
+									"value": 239.6
+								}
+							}
+						]
+					},
+					{
+						"id": "the-marathon-racer",
+						"concept": 49,
+						"title": "The Marathon Racer",
+						"type": "award",
+						"criteria": "most recorded racing time.",
+						"ranking": [
+							{
+								"name": "BrakeLate",
+								"place": 1,
+								"result": {
+									"label": "Racing time",
+									"unit": "hours",
+									"value": 418
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 2,
+								"result": {
+									"label": "Racing time",
+									"unit": "hours",
+									"value": 86.4
+								}
+							}
+						]
+					},
+					{
+						"id": "the-globetrotter",
+						"concept": 50,
+						"title": "The Globetrotter",
+						"type": "award",
+						"criteria": "greatest total distance travelled.",
+						"ranking": [
+							{
+								"name": "IceFox",
+								"place": 1,
+								"result": {
+									"label": "Distance",
+									"unit": "km",
+									"value": 18420
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 2,
+								"result": {
+									"label": "Distance",
+									"unit": "km",
+									"value": 9440
+								}
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "driving-awards",
+				"title": "The driving awards.",
+				"intro": "Every honk, skid and second in the air counts.",
+				"theme": "orange",
+				"art": "speed",
+				"blocks": [
+					{
+						"id": "the-flying-dutchman",
+						"concept": 51,
+						"title": "The Flying Dutchman",
+						"type": "award",
+						"criteria": "most time with all four wheels off the ground.",
+						"ranking": [
+							{
+								"name": "GravityWho",
+								"place": 1,
+								"result": {
+									"label": "Airborne time",
+									"unit": "hours",
+									"value": 48.2
+								}
+							},
+							{
+								"name": "IceFox",
+								"place": 2,
+								"result": {
+									"label": "Airborne time",
+									"unit": "hours",
+									"value": 44.6
+								}
+							}
+						]
+					},
+					{
+						"id": "the-horn-enthusiast",
+						"concept": 52,
+						"title": "The Horn Enthusiast",
+						"type": "award",
+						"criteria": "most horn presses.",
+						"ranking": [
+							{
+								"name": "HonkIfLost",
+								"place": 1,
+								"result": {
+									"label": "Horn presses",
+									"unit": "count",
+									"value": 84512
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 2,
+								"result": {
+									"label": "Horn presses",
+									"unit": "count",
+									"value": 52840
+								}
+							}
+						]
+					},
+					{
+						"id": "the-brake-checker",
+						"concept": 53,
+						"title": "The Brake Checker",
+						"type": "award",
+						"criteria": "most brake presses.",
+						"ranking": [
+							{
+								"name": "BrakeLate",
+								"place": 1,
+								"result": {
+									"label": "Brake presses",
+									"unit": "count",
+									"value": 56081
+								}
+							},
+							{
+								"name": "IceFox",
+								"place": 2,
+								"result": {
+									"label": "Brake presses",
+									"unit": "count",
+									"value": 44112
+								}
+							}
+						]
+					},
+					{
+						"id": "the-ice-skater",
+						"concept": 54,
+						"title": "The Ice Skater",
+						"type": "award",
+						"criteria": "greatest distance travelled on ice.",
+						"ranking": [
+							{
+								"name": "IceFox",
+								"place": 1,
+								"result": {
+									"label": "Distance on ice",
+									"unit": "km",
+									"value": 4116
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 2,
+								"result": {
+									"label": "Distance on ice",
+									"unit": "km",
+									"value": 1416
+								}
+							}
+						]
+					},
+					{
+						"id": "the-wheel-wizard",
+						"concept": 55,
+						"title": "The Wheel Wizard",
+						"type": "award",
+						"criteria": "most time driving with only one wheel grounded.",
+						"ranking": [
+							{
+								"name": "GravityWho",
+								"place": 1,
+								"result": {
+									"label": "One-wheel time",
+									"unit": "hours",
+									"value": 14
+								}
+							},
+							{
+								"name": "VelocityKid",
+								"place": 2,
+								"result": {
+									"label": "One-wheel time",
+									"unit": "hours",
+									"value": 11
+								}
+							}
+						]
+					},
+					{
+						"id": "the-left-turn-specialist",
+						"concept": 56,
+						"title": "The Left Turn Specialist",
+						"type": "award",
+						"criteria": "highest proportion of directional steering spent steering left, subject to minimum activity. Minimum 10 hours of directional steering.",
+						"ranking": [
+							{
+								"name": "LeftLane",
+								"place": 1,
+								"result": {
+									"label": "Left steering share",
+									"unit": "percent",
+									"value": 84.2
+								}
+							},
+							{
+								"name": "HonkIfLost",
+								"place": 2,
+								"result": {
+									"label": "Left steering share",
+									"unit": "percent",
+									"value": 72
+								}
+							}
+						]
+					},
+					{
+						"id": "the-right-turn-specialist",
+						"concept": 57,
+						"title": "The Right Turn Specialist",
+						"type": "award",
+						"criteria": "equivalent award for steering right. Minimum 10 hours of directional steering.",
+						"ranking": [
+							{
+								"name": "RightLane",
+								"place": 1,
+								"result": {
+									"label": "Right steering share",
+									"unit": "percent",
+									"value": 85.1
+								}
+							},
+							{
+								"name": "BrakeLate",
+								"place": 2,
+								"result": {
+									"label": "Right steering share",
+									"unit": "percent",
+									"value": 74
+								}
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "building-awards",
+				"title": "The building awards.",
+				"intro": "Celebrating the people behind the tracks.",
+				"theme": "violet",
+				"art": "blocks",
+				"blocks": [
+					{
+						"id": "the-architect",
+						"concept": 58,
+						"title": "The Architect",
+						"type": "award",
+						"criteria": "most new Workshop levels published.",
+						"ranking": [
+							{
+								"name": "LoopLab",
+								"place": 1,
+								"result": {
+									"label": "Workshop publications",
+									"unit": "count",
+									"value": 72
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 2,
+								"result": {
+									"label": "Workshop publications",
+									"unit": "count",
+									"value": 24
+								}
+							}
+						]
+					},
+					{
+						"id": "the-master-builder",
+						"concept": 59,
+						"title": "The Master Builder",
+						"type": "award",
+						"criteria": "most blocks across newly published levels.",
+						"ranking": [
+							{
+								"name": "LoopLab",
+								"place": 1,
+								"result": {
+									"label": "Published blocks",
+									"unit": "count",
+									"value": 98400
+								}
+							},
+							{
+								"name": "PaintBox",
+								"place": 2,
+								"result": {
+									"label": "Published blocks",
+									"unit": "count",
+									"value": 72180
+								}
+							}
+						]
+					},
+					{
+						"id": "the-minimalist",
+						"concept": 60,
+						"title": "The Minimalist",
+						"type": "award",
+						"criteria": "highly rated creation with exceptionally few blocks. At least 25 votes and 90% approval.",
+						"ranking": [
+							{
+								"name": "Tiny Turn",
+								"place": 1,
+								"result": {
+									"label": "Blocks",
+									"unit": "count",
+									"value": 12
+								}
+							},
+							{
+								"name": "Short Stack",
+								"place": 2,
+								"result": {
+									"label": "Blocks",
+									"unit": "count",
+									"value": 18
+								}
+							}
+						]
+					},
+					{
+						"id": "the-maximalist",
+						"concept": 61,
+						"title": "The Maximalist",
+						"type": "award",
+						"criteria": "published level containing the most blocks.",
+						"ranking": [
+							{
+								"name": "Mega Descent",
+								"place": 1,
+								"result": {
+									"label": "Blocks",
+									"unit": "count",
+									"value": 3980
+								}
+							},
+							{
+								"name": "Over the Top",
+								"place": 2,
+								"result": {
+									"label": "Blocks",
+									"unit": "count",
+									"value": 3820
+								}
+							}
+						]
+					},
+					{
+						"id": "the-colourist",
+						"concept": 62,
+						"title": "The Colourist",
+						"type": "award",
+						"criteria": "most unique paints used across published levels.",
+						"ranking": [
+							{
+								"name": "PaintBox",
+								"place": 1,
+								"result": {
+									"label": "Distinct paints",
+									"unit": "count",
+									"value": 124
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 2,
+								"result": {
+									"label": "Distinct paints",
+									"unit": "count",
+									"value": 118
+								}
+							}
+						]
+					},
+					{
+						"id": "the-engineer",
+						"concept": 63,
+						"title": "The Engineer",
+						"type": "award",
+						"criteria": "most logic blocks used across published levels.",
+						"ranking": [
+							{
+								"name": "CircuitSmith",
+								"place": 1,
+								"result": {
+									"label": "Logic blocks",
+									"unit": "count",
+									"value": 4250
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 2,
+								"result": {
+									"label": "Logic blocks",
+									"unit": "count",
+									"value": 1240
+								}
+							}
+						]
+					},
+					{
+						"id": "the-inventor",
+						"concept": 64,
+						"title": "The Inventor",
+						"type": "award",
+						"criteria": "most unique block types used.",
+						"ranking": [
+							{
+								"name": "LoopLab",
+								"place": 1,
+								"result": {
+									"label": "Distinct blocks",
+									"unit": "count",
+									"value": 248
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 2,
+								"result": {
+									"label": "Distinct blocks",
+									"unit": "count",
+									"value": 182
+								}
+							}
+						]
+					},
+					{
+						"id": "the-detail-artist",
+						"concept": 65,
+						"title": "The Detail Artist",
+						"type": "award",
+						"criteria": "most decorative blocks used.",
+						"ranking": [
+							{
+								"name": "SoapRacer",
+								"place": 1,
+								"result": {
+									"label": "Decorative blocks",
+									"unit": "count",
+									"value": 18240
+								}
+							},
+							{
+								"name": "PaintBox",
+								"place": 2,
+								"result": {
+									"label": "Decorative blocks",
+									"unit": "count",
+									"value": 16014
+								}
+							}
+						]
+					},
+					{
+						"id": "the-specialist",
+						"concept": 66,
+						"title": "The Specialist",
+						"type": "award",
+						"criteria": "strongest statistically significant preference for an uncommon block. At least 100 placements across published tracks.",
+						"ranking": [
+							{
+								"name": "PaintBox",
+								"place": 1,
+								"result": {
+									"label": "Blue pennant usage vs community",
+									"unit": "ratio",
+									"value": 4.8
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 2,
+								"result": {
+									"label": "Decorative arch usage vs community",
+									"unit": "ratio",
+									"value": 4.2
+								}
+							}
+						]
+					},
+					{
+						"id": "the-monochromist",
+						"concept": 67,
+						"title": "The Monochromist",
+						"type": "award",
+						"criteria": "most consistent paint palette, subject to minimum construction size. At least 1,000 painted blocks.",
+						"ranking": [
+							{
+								"name": "GreyScale",
+								"place": 1,
+								"result": {
+									"label": "Dominant paint share",
+									"unit": "percent",
+									"value": 98
+								}
+							},
+							{
+								"name": "PaintBox",
+								"place": 2,
+								"result": {
+									"label": "Dominant paint share",
+									"unit": "percent",
+									"value": 93
+								}
+							}
+						]
+					},
+					{
+						"id": "the-rainbow",
+						"concept": 68,
+						"title": "The Rainbow",
+						"type": "award",
+						"criteria": "most unique paints used in a single level.",
+						"ranking": [
+							{
+								"name": "PaintBox",
+								"place": 1,
+								"result": {
+									"label": "Paints on Prism Pass",
+									"unit": "count",
+									"value": 92
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 2,
+								"result": {
+									"label": "Paints on Soap Opera",
+									"unit": "count",
+									"value": 62
+								}
+							}
+						]
+					},
+					{
+						"id": "the-collaborator",
+						"concept": 69,
+						"title": "The Collaborator",
+						"type": "award",
+						"criteria": "most collaborative level publications.",
+						"ranking": [
+							{
+								"name": "LoopLab",
+								"place": 1,
+								"result": {
+									"label": "Collaborative publications",
+									"unit": "count",
+									"value": 31
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 2,
+								"result": {
+									"label": "Collaborative publications",
+									"unit": "count",
+									"value": 8
+								}
+							}
+						]
+					},
+					{
+						"id": "the-crowd-pleaser",
+						"concept": 70,
+						"title": "The Crowd Pleaser",
+						"type": "award",
+						"criteria": "most positive votes received across published levels.",
+						"ranking": [
+							{
+								"name": "SoapRacer",
+								"place": 1,
+								"result": {
+									"label": "Positive votes",
+									"unit": "count",
+									"value": 8412
+								}
+							},
+							{
+								"name": "LoopLab",
+								"place": 2,
+								"result": {
+									"label": "Positive votes",
+									"unit": "count",
+									"value": 8024
+								}
+							}
+						]
+					},
+					{
+						"id": "the-fan-favourite",
+						"concept": 71,
+						"title": "The Fan Favourite",
+						"type": "award",
+						"criteria": "most `++` votes received.",
+						"ranking": [
+							{
+								"name": "SoapRacer",
+								"place": 1,
+								"result": {
+									"label": "Strong positive votes",
+									"unit": "count",
+									"value": 6612
+								}
+							},
+							{
+								"name": "LoopLab",
+								"place": 2,
+								"result": {
+									"label": "Strong positive votes",
+									"unit": "count",
+									"value": 6174
+								}
+							}
+						]
+					},
+					{
+						"id": "the-masterpiece",
+						"concept": 72,
+						"title": "The Masterpiece",
+						"type": "award",
+						"criteria": "highest-rated eligible published level, subject to minimum vote count. At least 100 votes.",
+						"ranking": [
+							{
+								"name": "Soap Opera",
+								"place": 1,
+								"result": {
+									"label": "Approval",
+									"unit": "percent",
+									"value": 98.4
+								}
+							},
+							{
+								"name": "Velvet Switchback",
+								"place": 2,
+								"result": {
+									"label": "Approval",
+									"unit": "percent",
+									"value": 97.6
+								}
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "community-awards",
+				"title": "The community awards.",
+				"intro": "For showing up, winning and cheering creators on.",
+				"theme": "ink",
+				"art": "podium",
+				"blocks": [
+					{
+						"id": "the-daily-champion",
+						"concept": 73,
+						"title": "The Daily Champion",
+						"type": "award",
+						"criteria": "most Track of the Day victories.",
+						"ranking": [
+							{
+								"name": "GravityWho",
+								"place": 1,
+								"result": {
+									"label": "Daily victories",
+									"unit": "count",
+									"value": 38
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 2,
+								"result": {
+									"label": "Daily victories",
+									"unit": "count",
+									"value": 18
+								}
+							}
+						]
+					},
+					{
+						"id": "the-weekly-champion",
+						"concept": 74,
+						"title": "The Weekly Champion",
+						"type": "award",
+						"criteria": "most Track of the Week victories.",
+						"ranking": [
+							{
+								"name": "GravityWho",
+								"place": 1,
+								"result": {
+									"label": "Weekly victories",
+									"unit": "count",
+									"value": 12
+								}
+							},
+							{
+								"name": "IceFox",
+								"place": 2,
+								"result": {
+									"label": "Weekly victories",
+									"unit": "count",
+									"value": 8
+								}
+							}
+						]
+					},
+					{
+						"id": "the-monthly-champion",
+						"concept": 75,
+						"title": "The Monthly Champion",
+						"type": "award",
+						"criteria": "most Track of the Month victories.",
+						"ranking": [
+							{
+								"name": "IceFox",
+								"place": 1,
+								"result": {
+									"label": "Monthly victories",
+									"unit": "count",
+									"value": 3
+								}
+							},
+							{
+								"name": "GravityWho",
+								"place": 1,
+								"result": {
+									"label": "Monthly victories",
+									"unit": "count",
+									"value": 3
+								}
+							}
+						]
+					},
+					{
+						"id": "the-league-champion",
+						"concept": 76,
+						"title": "The League Champion",
+						"type": "award",
+						"criteria": "strongest Super League performance.",
+						"ranking": [
+							{
+								"name": "GravityWho",
+								"place": 1,
+								"result": {
+									"label": "Championship points",
+									"unit": "count",
+									"value": 1428
+								}
+							},
+							{
+								"name": "IceFox",
+								"place": 2,
+								"result": {
+									"label": "Championship points",
+									"unit": "count",
+									"value": 1311
+								}
+							}
+						]
+					},
+					{
+						"id": "the-community-cheerleader",
+						"concept": 77,
+						"title": "The Community Cheerleader",
+						"type": "award",
+						"criteria": "most positive level votes given.",
+						"ranking": [
+							{
+								"name": "HonkIfLost",
+								"place": 1,
+								"result": {
+									"label": "Positive votes given",
+									"unit": "count",
+									"value": 2618
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 2,
+								"result": {
+									"label": "Positive votes given",
+									"unit": "count",
+									"value": 1218
+								}
+							}
+						]
+					},
+					{
+						"id": "the-dedicated-competitor",
+						"concept": 78,
+						"title": "The Dedicated Competitor",
+						"type": "award",
+						"criteria": "most eligible tournament participations.",
+						"ranking": [
+							{
+								"name": "BrakeLate",
+								"place": 1,
+								"result": {
+									"label": "Eligible entries",
+									"unit": "count",
+									"value": 284
+								}
+							},
+							{
+								"name": "GravityWho",
+								"place": 2,
+								"result": {
+									"label": "Eligible entries",
+									"unit": "count",
+									"value": 248
+								}
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "explore",
+				"title": "Take another run.",
+				"intro": "Open the rankings, tracks and runs behind the year.",
+				"theme": "ice",
+				"art": "none",
+				"blocks": [
+					{
+						"id": "community-hall-of-fame",
+						"concept": 79,
+						"title": "Community Hall of Fame",
+						"type": "ranking",
+						"ranking": [
+							{
+								"name": "GravityWho",
+								"place": 1,
+								"result": {
+									"label": "Awards won",
+									"unit": "count",
+									"value": 8
+								}
+							},
+							{
+								"name": "SoapRacer",
+								"place": 2,
+								"result": {
+									"label": "Awards won",
+									"unit": "count",
+									"value": 5
+								}
+							},
+							{
+								"name": "IceFox",
+								"place": 2,
+								"result": {
+									"label": "Awards won",
+									"unit": "count",
+									"value": 5
+								}
+							}
+						],
+						"metrics": [
+							{
+								"label": "Award groups",
+								"unit": "count",
+								"value": 4
+							},
+							{
+								"label": "Individual awards",
+								"unit": "count",
+								"value": 38
+							}
+						]
+					},
+					{
+						"id": "explore-the-years-tracks",
+						"concept": 80,
+						"title": "Explore the Year's Tracks",
+						"type": "preview",
+						"kind": "tracks",
+						"items": [
+							{
+								"title": "Velocity Valley",
+								"panels": [
+									{
+										"label": "Track snapshot",
+										"metrics": [
+											{
+												"label": "Creator",
+												"unit": "text",
+												"value": "LoopLab"
+											},
+											{
+												"label": "Unique racers",
+												"unit": "count",
+												"value": 842
+											},
+											{
+												"label": "Records",
+												"unit": "count",
+												"value": 12480
+											},
+											{
+												"label": "Approval",
+												"unit": "percent",
+												"value": 96
+											}
+										]
+									},
+									{
+										"label": "Leaderboard",
+										"metrics": [
+											{
+												"label": "GravityWho",
+												"unit": "milliseconds",
+												"value": 31482
+											},
+											{
+												"label": "SoapRacer",
+												"unit": "milliseconds",
+												"value": 31510
+											},
+											{
+												"label": "IceFox",
+												"unit": "milliseconds",
+												"value": 31682
+											}
+										]
+									},
+									{
+										"label": "Record history",
+										"metrics": [
+											{
+												"label": "First personal best",
+												"unit": "milliseconds",
+												"value": 36330
+											},
+											{
+												"label": "Year-end personal best",
+												"unit": "milliseconds",
+												"value": 31510
+											}
+										]
+									}
+								]
+							}
+						],
+						"playlist": [
+							{
+								"UID": "t3DP6_N3pkyWCvK_[CSC]Tommygaming",
+								"WorkshopID": 3811485780,
+								"Name": "Sunup Smiles",
+								"Author": "[CSC]Tommygaming"
+							},
+							{
+								"UID": "Fullspeed II-rex-01KJ6EWBTJSF0NCSFFR7KS08Q1",
+								"WorkshopID": 3672419317,
+								"Name": "ZSL - The Night",
+								"Author": "[Dino] Rex"
+							}
+						]
+					},
+					{
+						"id": "explore-the-years-players",
+						"concept": 81,
+						"title": "Explore the Year's Players",
+						"type": "preview",
+						"kind": "players",
+						"items": [
+							{
+								"title": "GravityWho",
+								"panels": [
+									{
+										"label": "Profile",
+										"metrics": [
+											{
+												"label": "Skill rank",
+												"unit": "rank",
+												"value": 47
+											},
+											{
+												"label": "Levels played",
+												"unit": "count",
+												"value": 1280
+											},
+											{
+												"label": "World Record claims",
+												"unit": "count",
+												"value": 36
+											}
+										]
+									},
+									{
+										"label": "Comparison",
+										"metrics": [
+											{
+												"label": "SoapRacer rank",
+												"unit": "rank",
+												"value": 48
+											},
+											{
+												"label": "GravityWho rank",
+												"unit": "rank",
+												"value": 47
+											},
+											{
+												"label": "Skill point gap",
+												"unit": "count",
+												"value": 16
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"id": "relive-the-competitions",
+						"concept": 82,
+						"title": "Relive the Competitions",
+						"type": "preview",
+						"kind": "events",
+						"items": [
+							{
+								"title": "Super League final",
+								"panels": [
+									{
+										"label": "Results",
+										"metrics": [
+											{
+												"label": "Competitors",
+												"unit": "count",
+												"value": 482
+											},
+											{
+												"label": "Winner",
+												"unit": "text",
+												"value": "GravityWho"
+											}
+										]
+									},
+									{
+										"label": "Featured tracks",
+										"metrics": [
+											{
+												"label": "Final",
+												"unit": "text",
+												"value": "Velocity Valley"
+											},
+											{
+												"label": "Qualifier",
+												"unit": "text",
+												"value": "Ice Breaker"
+											}
+										]
+									},
+									{
+										"label": "Standings",
+										"metrics": [
+											{
+												"label": "Winner",
+												"unit": "text",
+												"value": "GravityWho"
+											},
+											{
+												"label": "Second",
+												"unit": "text",
+												"value": "SoapRacer"
+											},
+											{
+												"label": "Third",
+												"unit": "text",
+												"value": "IceFox"
+											}
+										]
+									}
+								],
+								"live": "/super-league"
+							}
+						]
+					},
+					{
+						"id": "relive-the-best-runs",
+						"concept": 83,
+						"title": "Relive the Best Runs",
+						"type": "preview",
+						"kind": "ghosts",
+						"items": [
+							{
+								"title": "Velocity Valley",
+								"panels": [
+									{
+										"label": "Run",
+										"metrics": [
+											{
+												"label": "Racer",
+												"unit": "text",
+												"value": "SoapRacer"
+											},
+											{
+												"label": "Run time",
+												"unit": "milliseconds",
+												"value": 31510
+											},
+											{
+												"label": "Peak speed",
+												"unit": "km/h",
+												"value": 186.4
+											}
+										]
+									}
+								]
+							}
+						],
+						"replay": {
+							"seconds": 31.51,
+							"points": [
+								{
+									"x": 8,
+									"y": 83
+								},
+								{
+									"x": 15,
+									"y": 68
+								},
+								{
+									"x": 28,
+									"y": 64
+								},
+								{
+									"x": 37,
+									"y": 42
+								},
+								{
+									"x": 32,
+									"y": 24
+								},
+								{
+									"x": 41,
+									"y": 13
+								},
+								{
+									"x": 56,
+									"y": 21
+								},
+								{
+									"x": 62,
+									"y": 47
+								},
+								{
+									"x": 75,
+									"y": 54
+								},
+								{
+									"x": 87,
+									"y": 35
+								},
+								{
+									"x": 94,
+									"y": 15
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "recap",
+				"title": "Keep rolling.",
+				"intro": "The community year in one card.",
+				"theme": "lime",
+				"art": "track",
+				"blocks": [
+					{
+						"id": "the-year-unsoaped",
+						"concept": 84,
+						"title": "The Year, Unsoaped",
+						"type": "summary",
+						"metrics": [
+							{
+								"label": "Records",
+								"unit": "count",
+								"value": 4286142
+							},
+							{
+								"label": "Racers",
+								"unit": "count",
+								"value": 18640
+							},
+							{
+								"label": "Tracks played",
+								"unit": "count",
+								"value": 68412
+							},
+							{
+								"label": "Workshop uploads",
+								"unit": "count",
+								"value": 8426
+							},
+							{
+								"label": "Community awards",
+								"unit": "count",
+								"value": 38
+							}
+						]
+					}
+				]
+			}
+		]
+	},
+	"player": {
+		"schemaVersion": 1,
+		"year": 2026,
+		"story": "player",
+		"chapters": [
+			{
+				"id": "racing",
+				"title": "You kept rolling.",
+				"intro": "From your first run to your favourite track.",
+				"theme": "lime",
+				"art": "track",
+				"pinned": true,
+				"blocks": [
+					{
+						"id": "your-year-in-numbers",
+						"concept": 1,
+						"title": "Your Year in Numbers",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Records",
+								"unit": "count",
+								"value": 10200
+							},
+							{
+								"label": "Personal Best improvements",
+								"unit": "count",
+								"value": 2948
+							},
+							{
+								"label": "World Record claims",
+								"unit": "count",
+								"value": 32
+							},
+							{
+								"label": "Tracks played",
+								"unit": "count",
+								"value": 1280
+							}
+						]
+					},
+					{
+						"id": "your-first-race",
+						"concept": 2,
+						"title": "Your First Race",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "First run",
+								"unit": "date",
+								"value": "2026-01-02"
+							},
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Morning Roll"
+							},
+							{
+								"label": "Time",
+								"unit": "milliseconds",
+								"value": 65182
+							}
+						]
+					},
+					{
+						"id": "your-final-race",
+						"concept": 3,
+						"title": "Your Final Race",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Last run",
+								"unit": "date",
+								"value": "2026-12-31"
+							},
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Velocity Valley"
+							},
+							{
+								"label": "Time",
+								"unit": "milliseconds",
+								"value": 31510
+							}
+						]
+					},
+					{
+						"id": "a-year-behind-the-wheel",
+						"concept": 4,
+						"title": "A Year Behind the Wheel",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Racing time",
+								"unit": "hours",
+								"value": 86.4
+							},
+							{
+								"label": "Equivalent days",
+								"unit": "count",
+								"value": 3.6
+							}
+						]
+					},
+					{
+						"id": "your-racing-calendar",
+						"concept": 5,
+						"title": "Your Racing Calendar",
+						"type": "chart",
+						"style": "calendar",
+						"unit": "count",
+						"points": [
+							{
+								"label": "2026-01-01",
+								"value": 0
+							},
+							{
+								"label": "2026-01-02",
+								"value": 38
+							},
+							{
+								"label": "2026-01-03",
+								"value": 25
+							},
+							{
+								"label": "2026-01-04",
+								"value": 0
+							},
+							{
+								"label": "2026-01-05",
+								"value": 26
+							},
+							{
+								"label": "2026-01-06",
+								"value": 110
+							},
+							{
+								"label": "2026-01-07",
+								"value": 110
+							},
+							{
+								"label": "2026-01-08",
+								"value": 0
+							},
+							{
+								"label": "2026-01-09",
+								"value": 62
+							},
+							{
+								"label": "2026-01-10",
+								"value": 44
+							},
+							{
+								"label": "2026-01-11",
+								"value": 31
+							},
+							{
+								"label": "2026-01-12",
+								"value": 0
+							},
+							{
+								"label": "2026-01-13",
+								"value": 32
+							},
+							{
+								"label": "2026-01-14",
+								"value": 46
+							},
+							{
+								"label": "2026-01-15",
+								"value": 0
+							},
+							{
+								"label": "2026-01-16",
+								"value": 0
+							},
+							{
+								"label": "2026-01-17",
+								"value": 34
+							},
+							{
+								"label": "2026-01-18",
+								"value": 48
+							},
+							{
+								"label": "2026-01-19",
+								"value": 0
+							},
+							{
+								"label": "2026-01-20",
+								"value": 49
+							},
+							{
+								"label": "2026-01-21",
+								"value": 36
+							},
+							{
+								"label": "2026-01-22",
+								"value": 50
+							},
+							{
+								"label": "2026-01-23",
+								"value": 0
+							},
+							{
+								"label": "2026-01-24",
+								"value": 51
+							},
+							{
+								"label": "2026-01-25",
+								"value": 38
+							},
+							{
+								"label": "2026-01-26",
+								"value": 52
+							},
+							{
+								"label": "2026-01-27",
+								"value": 0
+							},
+							{
+								"label": "2026-01-28",
+								"value": 26
+							},
+							{
+								"label": "2026-01-29",
+								"value": 40
+							},
+							{
+								"label": "2026-01-30",
+								"value": 0
+							},
+							{
+								"label": "2026-01-31",
+								"value": 0
+							},
+							{
+								"label": "2026-02-01",
+								"value": 28
+							},
+							{
+								"label": "2026-02-02",
+								"value": 42
+							},
+							{
+								"label": "2026-02-03",
+								"value": 0
+							},
+							{
+								"label": "2026-02-04",
+								"value": 0
+							},
+							{
+								"label": "2026-02-05",
+								"value": 30
+							},
+							{
+								"label": "2026-02-06",
+								"value": 44
+							},
+							{
+								"label": "2026-02-07",
+								"value": 0
+							},
+							{
+								"label": "2026-02-08",
+								"value": 45
+							},
+							{
+								"label": "2026-02-09",
+								"value": 32
+							},
+							{
+								"label": "2026-02-10",
+								"value": 46
+							},
+							{
+								"label": "2026-02-11",
+								"value": 0
+							},
+							{
+								"label": "2026-02-12",
+								"value": 47
+							},
+							{
+								"label": "2026-02-13",
+								"value": 34
+							},
+							{
+								"label": "2026-02-14",
+								"value": 48
+							},
+							{
+								"label": "2026-02-15",
+								"value": 0
+							},
+							{
+								"label": "2026-02-16",
+								"value": 49
+							},
+							{
+								"label": "2026-02-17",
+								"value": 36
+							},
+							{
+								"label": "2026-02-18",
+								"value": 0
+							},
+							{
+								"label": "2026-02-19",
+								"value": 0
+							},
+							{
+								"label": "2026-02-20",
+								"value": 51
+							},
+							{
+								"label": "2026-02-21",
+								"value": 38
+							},
+							{
+								"label": "2026-02-22",
+								"value": 0
+							},
+							{
+								"label": "2026-02-23",
+								"value": 39
+							},
+							{
+								"label": "2026-02-24",
+								"value": 26
+							},
+							{
+								"label": "2026-02-25",
+								"value": 40
+							},
+							{
+								"label": "2026-02-26",
+								"value": 0
+							},
+							{
+								"label": "2026-02-27",
+								"value": 41
+							},
+							{
+								"label": "2026-02-28",
+								"value": 28
+							},
+							{
+								"label": "2026-03-01",
+								"value": 42
+							},
+							{
+								"label": "2026-03-02",
+								"value": 0
+							},
+							{
+								"label": "2026-03-03",
+								"value": 43
+							},
+							{
+								"label": "2026-03-04",
+								"value": 30
+							},
+							{
+								"label": "2026-03-05",
+								"value": 0
+							},
+							{
+								"label": "2026-03-06",
+								"value": 0
+							},
+							{
+								"label": "2026-03-07",
+								"value": 45
+							},
+							{
+								"label": "2026-03-08",
+								"value": 32
+							},
+							{
+								"label": "2026-03-09",
+								"value": 46
+							},
+							{
+								"label": "2026-03-10",
+								"value": 33
+							},
+							{
+								"label": "2026-03-11",
+								"value": 47
+							},
+							{
+								"label": "2026-03-12",
+								"value": 34
+							},
+							{
+								"label": "2026-03-13",
+								"value": 48
+							},
+							{
+								"label": "2026-03-14",
+								"value": 35
+							},
+							{
+								"label": "2026-03-15",
+								"value": 49
+							},
+							{
+								"label": "2026-03-16",
+								"value": 36
+							},
+							{
+								"label": "2026-03-17",
+								"value": 50
+							},
+							{
+								"label": "2026-03-18",
+								"value": 37
+							},
+							{
+								"label": "2026-03-19",
+								"value": 51
+							},
+							{
+								"label": "2026-03-20",
+								"value": 38
+							},
+							{
+								"label": "2026-03-21",
+								"value": 52
+							},
+							{
+								"label": "2026-03-22",
+								"value": 39
+							},
+							{
+								"label": "2026-03-23",
+								"value": 26
+							},
+							{
+								"label": "2026-03-24",
+								"value": 40
+							},
+							{
+								"label": "2026-03-25",
+								"value": 27
+							},
+							{
+								"label": "2026-03-26",
+								"value": 41
+							},
+							{
+								"label": "2026-03-27",
+								"value": 28
+							},
+							{
+								"label": "2026-03-28",
+								"value": 42
+							},
+							{
+								"label": "2026-03-29",
+								"value": 29
+							},
+							{
+								"label": "2026-03-30",
+								"value": 43
+							},
+							{
+								"label": "2026-03-31",
+								"value": 30
+							},
+							{
+								"label": "2026-04-01",
+								"value": 44
+							},
+							{
+								"label": "2026-04-02",
+								"value": 31
+							},
+							{
+								"label": "2026-04-03",
+								"value": 45
+							},
+							{
+								"label": "2026-04-04",
+								"value": 32
+							},
+							{
+								"label": "2026-04-05",
+								"value": 46
+							},
+							{
+								"label": "2026-04-06",
+								"value": 33
+							},
+							{
+								"label": "2026-04-07",
+								"value": 47
+							},
+							{
+								"label": "2026-04-08",
+								"value": 34
+							},
+							{
+								"label": "2026-04-09",
+								"value": 0
+							},
+							{
+								"label": "2026-04-10",
+								"value": 35
+							},
+							{
+								"label": "2026-04-11",
+								"value": 49
+							},
+							{
+								"label": "2026-04-12",
+								"value": 0
+							},
+							{
+								"label": "2026-04-13",
+								"value": 0
+							},
+							{
+								"label": "2026-04-14",
+								"value": 37
+							},
+							{
+								"label": "2026-04-15",
+								"value": 51
+							},
+							{
+								"label": "2026-04-16",
+								"value": 0
+							},
+							{
+								"label": "2026-04-17",
+								"value": 52
+							},
+							{
+								"label": "2026-04-18",
+								"value": 39
+							},
+							{
+								"label": "2026-04-19",
+								"value": 26
+							},
+							{
+								"label": "2026-04-20",
+								"value": 0
+							},
+							{
+								"label": "2026-04-21",
+								"value": 27
+							},
+							{
+								"label": "2026-04-22",
+								"value": 41
+							},
+							{
+								"label": "2026-04-23",
+								"value": 28
+							},
+							{
+								"label": "2026-04-24",
+								"value": 0
+							},
+							{
+								"label": "2026-04-25",
+								"value": 29
+							},
+							{
+								"label": "2026-04-26",
+								"value": 43
+							},
+							{
+								"label": "2026-04-27",
+								"value": 0
+							},
+							{
+								"label": "2026-04-28",
+								"value": 0
+							},
+							{
+								"label": "2026-04-29",
+								"value": 31
+							},
+							{
+								"label": "2026-04-30",
+								"value": 45
+							},
+							{
+								"label": "2026-05-01",
+								"value": 0
+							},
+							{
+								"label": "2026-05-02",
+								"value": 0
+							},
+							{
+								"label": "2026-05-03",
+								"value": 33
+							},
+							{
+								"label": "2026-05-04",
+								"value": 47
+							},
+							{
+								"label": "2026-05-05",
+								"value": 0
+							},
+							{
+								"label": "2026-05-06",
+								"value": 48
+							},
+							{
+								"label": "2026-05-07",
+								"value": 35
+							},
+							{
+								"label": "2026-05-08",
+								"value": 49
+							},
+							{
+								"label": "2026-05-09",
+								"value": 0
+							},
+							{
+								"label": "2026-05-10",
+								"value": 50
+							},
+							{
+								"label": "2026-05-11",
+								"value": 37
+							},
+							{
+								"label": "2026-05-12",
+								"value": 51
+							},
+							{
+								"label": "2026-05-13",
+								"value": 0
+							},
+							{
+								"label": "2026-05-14",
+								"value": 52
+							},
+							{
+								"label": "2026-05-15",
+								"value": 39
+							},
+							{
+								"label": "2026-05-16",
+								"value": 0
+							},
+							{
+								"label": "2026-05-17",
+								"value": 0
+							},
+							{
+								"label": "2026-05-18",
+								"value": 27
+							},
+							{
+								"label": "2026-05-19",
+								"value": 41
+							},
+							{
+								"label": "2026-05-20",
+								"value": 0
+							},
+							{
+								"label": "2026-05-21",
+								"value": 42
+							},
+							{
+								"label": "2026-05-22",
+								"value": 29
+							},
+							{
+								"label": "2026-05-23",
+								"value": 43
+							},
+							{
+								"label": "2026-05-24",
+								"value": 0
+							},
+							{
+								"label": "2026-05-25",
+								"value": 44
+							},
+							{
+								"label": "2026-05-26",
+								"value": 31
+							},
+							{
+								"label": "2026-05-27",
+								"value": 45
+							},
+							{
+								"label": "2026-05-28",
+								"value": 0
+							},
+							{
+								"label": "2026-05-29",
+								"value": 46
+							},
+							{
+								"label": "2026-05-30",
+								"value": 33
+							},
+							{
+								"label": "2026-05-31",
+								"value": 47
+							},
+							{
+								"label": "2026-06-01",
+								"value": 0
+							},
+							{
+								"label": "2026-06-02",
+								"value": 48
+							},
+							{
+								"label": "2026-06-03",
+								"value": 35
+							},
+							{
+								"label": "2026-06-04",
+								"value": 0
+							},
+							{
+								"label": "2026-06-05",
+								"value": 0
+							},
+							{
+								"label": "2026-06-06",
+								"value": 50
+							},
+							{
+								"label": "2026-06-07",
+								"value": 37
+							},
+							{
+								"label": "2026-06-08",
+								"value": 0
+							},
+							{
+								"label": "2026-06-09",
+								"value": 38
+							},
+							{
+								"label": "2026-06-10",
+								"value": 52
+							},
+							{
+								"label": "2026-06-11",
+								"value": 39
+							},
+							{
+								"label": "2026-06-12",
+								"value": 0
+							},
+							{
+								"label": "2026-06-13",
+								"value": 40
+							},
+							{
+								"label": "2026-06-14",
+								"value": 27
+							},
+							{
+								"label": "2026-06-15",
+								"value": 41
+							},
+							{
+								"label": "2026-06-16",
+								"value": 0
+							},
+							{
+								"label": "2026-06-17",
+								"value": 42
+							},
+							{
+								"label": "2026-06-18",
+								"value": 29
+							},
+							{
+								"label": "2026-06-19",
+								"value": 0
+							},
+							{
+								"label": "2026-06-20",
+								"value": 0
+							},
+							{
+								"label": "2026-06-21",
+								"value": 44
+							},
+							{
+								"label": "2026-06-22",
+								"value": 31
+							},
+							{
+								"label": "2026-06-23",
+								"value": 0
+							},
+							{
+								"label": "2026-06-24",
+								"value": 0
+							},
+							{
+								"label": "2026-06-25",
+								"value": 46
+							},
+							{
+								"label": "2026-06-26",
+								"value": 33
+							},
+							{
+								"label": "2026-06-27",
+								"value": 0
+							},
+							{
+								"label": "2026-06-28",
+								"value": 34
+							},
+							{
+								"label": "2026-06-29",
+								"value": 48
+							},
+							{
+								"label": "2026-06-30",
+								"value": 35
+							},
+							{
+								"label": "2026-07-01",
+								"value": 0
+							},
+							{
+								"label": "2026-07-02",
+								"value": 36
+							},
+							{
+								"label": "2026-07-03",
+								"value": 50
+							},
+							{
+								"label": "2026-07-04",
+								"value": 37
+							},
+							{
+								"label": "2026-07-05",
+								"value": 0
+							},
+							{
+								"label": "2026-07-06",
+								"value": 38
+							},
+							{
+								"label": "2026-07-07",
+								"value": 52
+							},
+							{
+								"label": "2026-07-08",
+								"value": 0
+							},
+							{
+								"label": "2026-07-09",
+								"value": 0
+							},
+							{
+								"label": "2026-07-10",
+								"value": 40
+							},
+							{
+								"label": "2026-07-11",
+								"value": 27
+							},
+							{
+								"label": "2026-07-12",
+								"value": 0
+							},
+							{
+								"label": "2026-07-13",
+								"value": 28
+							},
+							{
+								"label": "2026-07-14",
+								"value": 42
+							},
+							{
+								"label": "2026-07-15",
+								"value": 29
+							},
+							{
+								"label": "2026-07-16",
+								"value": 0
+							},
+							{
+								"label": "2026-07-17",
+								"value": 30
+							},
+							{
+								"label": "2026-07-18",
+								"value": 44
+							},
+							{
+								"label": "2026-07-19",
+								"value": 31
+							},
+							{
+								"label": "2026-07-20",
+								"value": 0
+							},
+							{
+								"label": "2026-07-21",
+								"value": 32
+							},
+							{
+								"label": "2026-07-22",
+								"value": 46
+							},
+							{
+								"label": "2026-07-23",
+								"value": 0
+							},
+							{
+								"label": "2026-07-24",
+								"value": 0
+							},
+							{
+								"label": "2026-07-25",
+								"value": 34
+							},
+							{
+								"label": "2026-07-26",
+								"value": 48
+							},
+							{
+								"label": "2026-07-27",
+								"value": 0
+							},
+							{
+								"label": "2026-07-28",
+								"value": 0
+							},
+							{
+								"label": "2026-07-29",
+								"value": 36
+							},
+							{
+								"label": "2026-07-30",
+								"value": 50
+							},
+							{
+								"label": "2026-07-31",
+								"value": 0
+							},
+							{
+								"label": "2026-08-01",
+								"value": 51
+							},
+							{
+								"label": "2026-08-02",
+								"value": 38
+							},
+							{
+								"label": "2026-08-03",
+								"value": 52
+							},
+							{
+								"label": "2026-08-04",
+								"value": 0
+							},
+							{
+								"label": "2026-08-05",
+								"value": 26
+							},
+							{
+								"label": "2026-08-06",
+								"value": 40
+							},
+							{
+								"label": "2026-08-07",
+								"value": 27
+							},
+							{
+								"label": "2026-08-08",
+								"value": 0
+							},
+							{
+								"label": "2026-08-09",
+								"value": 28
+							},
+							{
+								"label": "2026-08-10",
+								"value": 42
+							},
+							{
+								"label": "2026-08-11",
+								"value": 0
+							},
+							{
+								"label": "2026-08-12",
+								"value": 0
+							},
+							{
+								"label": "2026-08-13",
+								"value": 30
+							},
+							{
+								"label": "2026-08-14",
+								"value": 44
+							},
+							{
+								"label": "2026-08-15",
+								"value": 0
+							},
+							{
+								"label": "2026-08-16",
+								"value": 0
+							},
+							{
+								"label": "2026-08-17",
+								"value": 32
+							},
+							{
+								"label": "2026-08-18",
+								"value": 46
+							},
+							{
+								"label": "2026-08-19",
+								"value": 0
+							},
+							{
+								"label": "2026-08-20",
+								"value": 47
+							},
+							{
+								"label": "2026-08-21",
+								"value": 34
+							},
+							{
+								"label": "2026-08-22",
+								"value": 48
+							},
+							{
+								"label": "2026-08-23",
+								"value": 0
+							},
+							{
+								"label": "2026-08-24",
+								"value": 49
+							},
+							{
+								"label": "2026-08-25",
+								"value": 36
+							},
+							{
+								"label": "2026-08-26",
+								"value": 50
+							},
+							{
+								"label": "2026-08-27",
+								"value": 0
+							},
+							{
+								"label": "2026-08-28",
+								"value": 51
+							},
+							{
+								"label": "2026-08-29",
+								"value": 38
+							},
+							{
+								"label": "2026-08-30",
+								"value": 0
+							},
+							{
+								"label": "2026-08-31",
+								"value": 0
+							},
+							{
+								"label": "2026-09-01",
+								"value": 26
+							},
+							{
+								"label": "2026-09-02",
+								"value": 40
+							},
+							{
+								"label": "2026-09-03",
+								"value": 0
+							},
+							{
+								"label": "2026-09-04",
+								"value": 41
+							},
+							{
+								"label": "2026-09-05",
+								"value": 28
+							},
+							{
+								"label": "2026-09-06",
+								"value": 42
+							},
+							{
+								"label": "2026-09-07",
+								"value": 0
+							},
+							{
+								"label": "2026-09-08",
+								"value": 43
+							},
+							{
+								"label": "2026-09-09",
+								"value": 30
+							},
+							{
+								"label": "2026-09-10",
+								"value": 44
+							},
+							{
+								"label": "2026-09-11",
+								"value": 0
+							},
+							{
+								"label": "2026-09-12",
+								"value": 45
+							},
+							{
+								"label": "2026-09-13",
+								"value": 32
+							},
+							{
+								"label": "2026-09-14",
+								"value": 0
+							},
+							{
+								"label": "2026-09-15",
+								"value": 0
+							},
+							{
+								"label": "2026-09-16",
+								"value": 47
+							},
+							{
+								"label": "2026-09-17",
+								"value": 34
+							},
+							{
+								"label": "2026-09-18",
+								"value": 0
+							},
+							{
+								"label": "2026-09-19",
+								"value": 0
+							},
+							{
+								"label": "2026-09-20",
+								"value": 49
+							},
+							{
+								"label": "2026-09-21",
+								"value": 36
+							},
+							{
+								"label": "2026-09-22",
+								"value": 0
+							},
+							{
+								"label": "2026-09-23",
+								"value": 37
+							},
+							{
+								"label": "2026-09-24",
+								"value": 51
+							},
+							{
+								"label": "2026-09-25",
+								"value": 38
+							},
+							{
+								"label": "2026-09-26",
+								"value": 0
+							},
+							{
+								"label": "2026-09-27",
+								"value": 39
+							},
+							{
+								"label": "2026-09-28",
+								"value": 26
+							},
+							{
+								"label": "2026-09-29",
+								"value": 40
+							},
+							{
+								"label": "2026-09-30",
+								"value": 0
+							},
+							{
+								"label": "2026-10-01",
+								"value": 41
+							},
+							{
+								"label": "2026-10-02",
+								"value": 28
+							},
+							{
+								"label": "2026-10-03",
+								"value": 0
+							},
+							{
+								"label": "2026-10-04",
+								"value": 0
+							},
+							{
+								"label": "2026-10-05",
+								"value": 43
+							},
+							{
+								"label": "2026-10-06",
+								"value": 30
+							},
+							{
+								"label": "2026-10-07",
+								"value": 0
+							},
+							{
+								"label": "2026-10-08",
+								"value": 31
+							},
+							{
+								"label": "2026-10-09",
+								"value": 45
+							},
+							{
+								"label": "2026-10-10",
+								"value": 32
+							},
+							{
+								"label": "2026-10-11",
+								"value": 0
+							},
+							{
+								"label": "2026-10-12",
+								"value": 33
+							},
+							{
+								"label": "2026-10-13",
+								"value": 47
+							},
+							{
+								"label": "2026-10-14",
+								"value": 34
+							},
+							{
+								"label": "2026-10-15",
+								"value": 0
+							},
+							{
+								"label": "2026-10-16",
+								"value": 35
+							},
+							{
+								"label": "2026-10-17",
+								"value": 49
+							},
+							{
+								"label": "2026-10-18",
+								"value": 0
+							},
+							{
+								"label": "2026-10-19",
+								"value": 0
+							},
+							{
+								"label": "2026-10-20",
+								"value": 37
+							},
+							{
+								"label": "2026-10-21",
+								"value": 51
+							},
+							{
+								"label": "2026-10-22",
+								"value": 0
+							},
+							{
+								"label": "2026-10-23",
+								"value": 0
+							},
+							{
+								"label": "2026-10-24",
+								"value": 39
+							},
+							{
+								"label": "2026-10-25",
+								"value": 26
+							},
+							{
+								"label": "2026-10-26",
+								"value": 0
+							},
+							{
+								"label": "2026-10-27",
+								"value": 27
+							},
+							{
+								"label": "2026-10-28",
+								"value": 41
+							},
+							{
+								"label": "2026-10-29",
+								"value": 28
+							},
+							{
+								"label": "2026-10-30",
+								"value": 0
+							},
+							{
+								"label": "2026-10-31",
+								"value": 29
+							},
+							{
+								"label": "2026-11-01",
+								"value": 115
+							},
+							{
+								"label": "2026-11-02",
+								"value": 115
+							},
+							{
+								"label": "2026-11-03",
+								"value": 0
+							},
+							{
+								"label": "2026-11-04",
+								"value": 115
+							},
+							{
+								"label": "2026-11-05",
+								"value": 45
+							},
+							{
+								"label": "2026-11-06",
+								"value": 0
+							},
+							{
+								"label": "2026-11-07",
+								"value": 0
+							},
+							{
+								"label": "2026-11-08",
+								"value": 33
+							},
+							{
+								"label": "2026-11-09",
+								"value": 47
+							},
+							{
+								"label": "2026-11-10",
+								"value": 0
+							},
+							{
+								"label": "2026-11-11",
+								"value": 0
+							},
+							{
+								"label": "2026-11-12",
+								"value": 35
+							},
+							{
+								"label": "2026-11-13",
+								"value": 49
+							},
+							{
+								"label": "2026-11-14",
+								"value": 0
+							},
+							{
+								"label": "2026-11-15",
+								"value": 50
+							},
+							{
+								"label": "2026-11-16",
+								"value": 37
+							},
+							{
+								"label": "2026-11-17",
+								"value": 51
+							},
+							{
+								"label": "2026-11-18",
+								"value": 0
+							},
+							{
+								"label": "2026-11-19",
+								"value": 52
+							},
+							{
+								"label": "2026-11-20",
+								"value": 39
+							},
+							{
+								"label": "2026-11-21",
+								"value": 146
+							},
+							{
+								"label": "2026-11-22",
+								"value": 0
+							},
+							{
+								"label": "2026-11-23",
+								"value": 27
+							},
+							{
+								"label": "2026-11-24",
+								"value": 41
+							},
+							{
+								"label": "2026-11-25",
+								"value": 0
+							},
+							{
+								"label": "2026-11-26",
+								"value": 0
+							},
+							{
+								"label": "2026-11-27",
+								"value": 29
+							},
+							{
+								"label": "2026-11-28",
+								"value": 43
+							},
+							{
+								"label": "2026-11-29",
+								"value": 0
+							},
+							{
+								"label": "2026-11-30",
+								"value": 44
+							},
+							{
+								"label": "2026-12-01",
+								"value": 31
+							},
+							{
+								"label": "2026-12-02",
+								"value": 45
+							},
+							{
+								"label": "2026-12-03",
+								"value": 0
+							},
+							{
+								"label": "2026-12-04",
+								"value": 46
+							},
+							{
+								"label": "2026-12-05",
+								"value": 33
+							},
+							{
+								"label": "2026-12-06",
+								"value": 47
+							},
+							{
+								"label": "2026-12-07",
+								"value": 0
+							},
+							{
+								"label": "2026-12-08",
+								"value": 48
+							},
+							{
+								"label": "2026-12-09",
+								"value": 35
+							},
+							{
+								"label": "2026-12-10",
+								"value": 0
+							},
+							{
+								"label": "2026-12-11",
+								"value": 0
+							},
+							{
+								"label": "2026-12-12",
+								"value": 50
+							},
+							{
+								"label": "2026-12-13",
+								"value": 37
+							},
+							{
+								"label": "2026-12-14",
+								"value": 0
+							},
+							{
+								"label": "2026-12-15",
+								"value": 0
+							},
+							{
+								"label": "2026-12-16",
+								"value": 52
+							},
+							{
+								"label": "2026-12-17",
+								"value": 39
+							},
+							{
+								"label": "2026-12-18",
+								"value": 0
+							},
+							{
+								"label": "2026-12-19",
+								"value": 40
+							},
+							{
+								"label": "2026-12-20",
+								"value": 27
+							},
+							{
+								"label": "2026-12-21",
+								"value": 41
+							},
+							{
+								"label": "2026-12-22",
+								"value": 0
+							},
+							{
+								"label": "2026-12-23",
+								"value": 42
+							},
+							{
+								"label": "2026-12-24",
+								"value": 29
+							},
+							{
+								"label": "2026-12-25",
+								"value": 43
+							},
+							{
+								"label": "2026-12-26",
+								"value": 0
+							},
+							{
+								"label": "2026-12-27",
+								"value": 44
+							},
+							{
+								"label": "2026-12-28",
+								"value": 31
+							},
+							{
+								"label": "2026-12-29",
+								"value": 0
+							},
+							{
+								"label": "2026-12-30",
+								"value": 0
+							},
+							{
+								"label": "2026-12-31",
+								"value": 46
+							}
+						],
+						"metrics": [
+							{
+								"label": "Active days",
+								"unit": "count",
+								"value": 247
+							}
+						]
+					},
+					{
+						"id": "your-busiest-month",
+						"concept": 6,
+						"title": "Your Busiest Month",
+						"type": "chart",
+						"style": "months",
+						"unit": "count",
+						"points": [
+							{
+								"label": "Jan",
+								"value": 948
+							},
+							{
+								"label": "Feb",
+								"value": 744
+							},
+							{
+								"label": "Mar",
+								"value": 1093
+							},
+							{
+								"label": "Apr",
+								"value": 845
+							},
+							{
+								"label": "May",
+								"value": 869
+							},
+							{
+								"label": "Jun",
+								"value": 749
+							},
+							{
+								"label": "Jul",
+								"value": 730
+							},
+							{
+								"label": "Aug",
+								"value": 809
+							},
+							{
+								"label": "Sep",
+								"value": 768
+							},
+							{
+								"label": "Oct",
+								"value": 726
+							},
+							{
+								"label": "Nov",
+								"value": 1113
+							},
+							{
+								"label": "Dec",
+								"value": 806
+							}
+						],
+						"metrics": [
+							{
+								"label": "Busiest month",
+								"unit": "text",
+								"value": "November"
+							},
+							{
+								"label": "Records that month",
+								"unit": "count",
+								"value": 1113
+							}
+						]
+					},
+					{
+						"id": "your-busiest-day",
+						"concept": 7,
+						"title": "Your Busiest Day",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Busiest day",
+								"unit": "date",
+								"value": "2026-11-21"
+							},
+							{
+								"label": "Records that day",
+								"unit": "count",
+								"value": 146
+							}
+						]
+					},
+					{
+						"id": "your-racing-streak",
+						"concept": 8,
+						"title": "Your Racing Streak",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Longest streak days",
+								"unit": "count",
+								"value": 33
+							},
+							{
+								"label": "Active days",
+								"unit": "count",
+								"value": 247
+							}
+						]
+					},
+					{
+						"id": "your-favourite-racing-day",
+						"concept": 9,
+						"title": "Your Favourite Racing Day",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Favourite day",
+								"unit": "text",
+								"value": "Wednesday"
+							},
+							{
+								"label": "Records that weekday",
+								"unit": "count",
+								"value": 1578
+							}
+						]
+					},
+					{
+						"id": "your-favourite-track",
+						"concept": 10,
+						"title": "Your Favourite Track",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Velocity Valley"
+							},
+							{
+								"label": "Records",
+								"unit": "count",
+								"value": 182
+							},
+							{
+								"label": "Best rank",
+								"unit": "rank",
+								"value": 2
+							},
+							{
+								"label": "First PB",
+								"unit": "milliseconds",
+								"value": 36330
+							},
+							{
+								"label": "Final PB",
+								"unit": "milliseconds",
+								"value": 31510
+							}
+						]
+					},
+					{
+						"id": "always-another-track",
+						"concept": 11,
+						"title": "Always Another Track",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Tracks played",
+								"unit": "count",
+								"value": 1280
+							},
+							{
+								"label": "First-time tracks",
+								"unit": "count",
+								"value": 842
+							},
+							{
+								"label": "Creators discovered",
+								"unit": "count",
+								"value": 315
+							}
+						]
+					},
+					{
+						"id": "your-favourite-creator",
+						"concept": 12,
+						"title": "Your Favourite Creator",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Creator",
+								"unit": "text",
+								"value": "LoopLab"
+							},
+							{
+								"label": "Their levels played",
+								"unit": "count",
+								"value": 82
+							},
+							{
+								"label": "Your runs on their levels",
+								"unit": "count",
+								"value": 484
+							}
+						]
+					},
+					{
+						"id": "your-year-on-year-growth",
+						"concept": 13,
+						"title": "Your Year-on-Year Growth",
+						"type": "comparison",
+						"metrics": [
+							{
+								"label": "Records growth",
+								"unit": "percent",
+								"value": 25
+							},
+							{
+								"label": "Distance growth",
+								"unit": "percent",
+								"value": 14
+							},
+							{
+								"label": "Apex medal growth",
+								"unit": "percent",
+								"value": 18
+							},
+							{
+								"label": "Competition wins growth",
+								"unit": "percent",
+								"value": 33
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "competition",
+				"title": "Among the fastest.",
+				"intro": "The places you climbed and the records you kept.",
+				"theme": "violet",
+				"art": "speed",
+				"blocks": [
+					{
+						"id": "climbing-the-ranks",
+						"concept": 14,
+						"title": "Climbing the Ranks",
+						"type": "chart",
+						"style": "bars",
+						"unit": "count",
+						"points": [
+							{
+								"label": "Jan",
+								"value": 112
+							},
+							{
+								"label": "Apr",
+								"value": 94
+							},
+							{
+								"label": "Jul",
+								"value": 78
+							},
+							{
+								"label": "Oct",
+								"value": 61
+							},
+							{
+								"label": "Dec",
+								"value": 48
+							}
+						],
+						"metrics": [
+							{
+								"label": "Starting skill rank",
+								"unit": "rank",
+								"value": 112
+							},
+							{
+								"label": "Year-end skill rank",
+								"unit": "rank",
+								"value": 48
+							},
+							{
+								"label": "Places gained",
+								"unit": "count",
+								"value": 64
+							}
+						]
+					},
+					{
+						"id": "your-rival",
+						"concept": 15,
+						"title": "Your Rival",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Rival",
+								"unit": "text",
+								"value": "GravityWho"
+							},
+							{
+								"label": "Their rank",
+								"unit": "rank",
+								"value": 47
+							},
+							{
+								"label": "Your rank",
+								"unit": "rank",
+								"value": 48
+							},
+							{
+								"label": "Skill point gap",
+								"unit": "count",
+								"value": 16
+							}
+						]
+					},
+					{
+						"id": "your-most-valuable-personal-bests",
+						"concept": 16,
+						"title": "Your Most Valuable Personal Bests",
+						"type": "ranking",
+						"ranking": [
+							{
+								"name": "Velocity Valley",
+								"place": 1,
+								"result": {
+									"label": "Skill points",
+									"unit": "count",
+									"value": 922
+								}
+							},
+							{
+								"name": "Gravity Garden",
+								"place": 2,
+								"result": {
+									"label": "Skill points",
+									"unit": "count",
+									"value": 860
+								}
+							},
+							{
+								"name": "Ice Breaker",
+								"place": 3,
+								"result": {
+									"label": "Skill points",
+									"unit": "count",
+									"value": 818
+								}
+							},
+							{
+								"name": "Tiny Turn",
+								"place": 4,
+								"result": {
+									"label": "Skill points",
+									"unit": "count",
+									"value": 794
+								}
+							},
+							{
+								"name": "Soap Opera",
+								"place": 5,
+								"result": {
+									"label": "Skill points",
+									"unit": "count",
+									"value": 760
+								}
+							}
+						]
+					},
+					{
+						"id": "among-the-fastest",
+						"concept": 17,
+						"title": "Among the Fastest",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Top 16",
+								"unit": "count",
+								"value": 242
+							},
+							{
+								"label": "Top 5",
+								"unit": "count",
+								"value": 124
+							},
+							{
+								"label": "Top 3",
+								"unit": "count",
+								"value": 88
+							},
+							{
+								"label": "First place",
+								"unit": "count",
+								"value": 32
+							}
+						]
+					},
+					{
+						"id": "every-millisecond-matters",
+						"concept": 18,
+						"title": "Every Millisecond Matters",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Time saved on PBs",
+								"unit": "milliseconds",
+								"value": 820000
+							},
+							{
+								"label": "Improvements",
+								"unit": "count",
+								"value": 2948
+							}
+						]
+					},
+					{
+						"id": "your-biggest-improvement",
+						"concept": 19,
+						"title": "Your Biggest Improvement",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Endless Descent"
+							},
+							{
+								"label": "Time saved",
+								"unit": "milliseconds",
+								"value": 9240
+							},
+							{
+								"label": "Old PB",
+								"unit": "milliseconds",
+								"value": 61810
+							},
+							{
+								"label": "New PB",
+								"unit": "milliseconds",
+								"value": 52570
+							}
+						]
+					},
+					{
+						"id": "so-close",
+						"concept": 20,
+						"title": "So Close",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Velocity Valley"
+							},
+							{
+								"label": "Off World Record",
+								"unit": "milliseconds",
+								"value": 28
+							}
+						]
+					},
+					{
+						"id": "your-greatest-comeback",
+						"concept": 21,
+						"title": "Your Greatest Comeback",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Ice Breaker"
+							},
+							{
+								"label": "Starting place",
+								"unit": "rank",
+								"value": 198
+							},
+							{
+								"label": "Final place",
+								"unit": "rank",
+								"value": 8
+							},
+							{
+								"label": "Places gained",
+								"unit": "count",
+								"value": 190
+							}
+						]
+					},
+					{
+						"id": "your-world-record-collection",
+						"concept": 22,
+						"title": "Your World Record Collection",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "World Record claims",
+								"unit": "count",
+								"value": 32
+							},
+							{
+								"label": "Held at year end",
+								"unit": "count",
+								"value": 14
+							}
+						]
+					},
+					{
+						"id": "your-longest-reign",
+						"concept": 23,
+						"title": "Your Longest Reign",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Tiny Turn"
+							},
+							{
+								"label": "Reign days",
+								"unit": "count",
+								"value": 131
+							},
+							{
+								"label": "Started",
+								"unit": "date",
+								"value": "2026-03-05"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "medals",
+				"title": "Your trophy cabinet.",
+				"intro": "Every medal, from Bronze to exclusive Apex.",
+				"theme": "ice",
+				"art": "medals",
+				"blocks": [
+					{
+						"id": "your-trophy-cabinet",
+						"concept": 24,
+						"title": "Your Trophy Cabinet",
+						"type": "chart",
+						"style": "bars",
+						"unit": "count",
+						"points": [
+							{
+								"label": "Bronze",
+								"value": 1180
+							},
+							{
+								"label": "Silver",
+								"value": 1020
+							},
+							{
+								"label": "Gold",
+								"value": 920
+							},
+							{
+								"label": "Author",
+								"value": 410
+							},
+							{
+								"label": "Expert",
+								"value": 184
+							},
+							{
+								"label": "Apex",
+								"value": 104
+							}
+						]
+					},
+					{
+						"id": "beyond-author-time",
+						"concept": 25,
+						"title": "Beyond Author Time",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Expert medals",
+								"unit": "count",
+								"value": 184
+							},
+							{
+								"label": "Apex medals",
+								"unit": "count",
+								"value": 104
+							},
+							{
+								"label": "Top Apex percentile",
+								"unit": "percent",
+								"value": 0.5
+							}
+						]
+					},
+					{
+						"id": "in-a-league-of-your-own",
+						"concept": 26,
+						"title": "In a League of Your Own",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Exclusive Apex medals",
+								"unit": "count",
+								"value": 74
+							}
+						]
+					},
+					{
+						"id": "your-apex-exclusivity-rate",
+						"concept": 27,
+						"title": "Your Apex Exclusivity Rate",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Apex exclusivity",
+								"unit": "percent",
+								"value": 71.15
+							},
+							{
+								"label": "Exclusive",
+								"unit": "count",
+								"value": 74
+							},
+							{
+								"label": "Apex earned",
+								"unit": "count",
+								"value": 104
+							}
+						]
+					},
+					{
+						"id": "your-longest-apex-reign",
+						"concept": 28,
+						"title": "Your Longest Apex Reign",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Gravity Garden"
+							},
+							{
+								"label": "Exclusive days",
+								"unit": "count",
+								"value": 194
+							}
+						]
+					},
+					{
+						"id": "untouchable",
+						"concept": 29,
+						"title": "Untouchable",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Soap Opera"
+							},
+							{
+								"label": "Lead",
+								"unit": "milliseconds",
+								"value": 1842
+							},
+							{
+								"label": "Second place",
+								"unit": "text",
+								"value": "IceFox"
+							}
+						]
+					},
+					{
+						"id": "your-closest-challenger",
+						"concept": 30,
+						"title": "Your Closest Challenger",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Morning Roll"
+							},
+							{
+								"label": "Challenger",
+								"unit": "text",
+								"value": "IceFox"
+							},
+							{
+								"label": "Time to Apex",
+								"unit": "milliseconds",
+								"value": 16
+							}
+						]
+					},
+					{
+						"id": "your-adventure",
+						"concept": 31,
+						"title": "Your Adventure",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Adventure levels",
+								"unit": "count",
+								"value": 120
+							},
+							{
+								"label": "Series",
+								"unit": "count",
+								"value": 6
+							},
+							{
+								"label": "Medals",
+								"unit": "count",
+								"value": 468
+							},
+							{
+								"label": "Progress",
+								"unit": "percent",
+								"value": 100
+							}
+						]
+					},
+					{
+						"id": "your-strongest-percentiles",
+						"concept": 32,
+						"title": "Your Strongest Percentiles",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Records top percentile",
+								"unit": "percent",
+								"value": 1
+							},
+							{
+								"label": "Unique tracks top percentile",
+								"unit": "percent",
+								"value": 0.5
+							},
+							{
+								"label": "Decorative blocks top percentile",
+								"unit": "percent",
+								"value": 0.05
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "telemetry",
+				"title": "We heard you coming.",
+				"intro": "Your year in metres, milliseconds and horn presses.",
+				"theme": "orange",
+				"art": "speed",
+				"blocks": [
+					{
+						"id": "how-far-did-you-go",
+						"concept": 33,
+						"title": "How Far Did You Go?",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Distance",
+								"unit": "km",
+								"value": 9440
+							},
+							{
+								"label": "Earth laps",
+								"unit": "ratio",
+								"value": 0.24
+							},
+							{
+								"label": "Equivalent marathons",
+								"unit": "ratio",
+								"value": 223.7
+							}
+						]
+					},
+					{
+						"id": "your-favourite-surface",
+						"concept": 34,
+						"title": "Your Favourite Surface",
+						"type": "chart",
+						"style": "bars",
+						"unit": "km",
+						"points": [
+							{
+								"label": "Concrete",
+								"value": 4000
+							},
+							{
+								"label": "Asphalt",
+								"value": 2300
+							},
+							{
+								"label": "Grass",
+								"value": 1110
+							},
+							{
+								"label": "Ice",
+								"value": 1416
+							},
+							{
+								"label": "Sand",
+								"value": 614
+							}
+						],
+						"metrics": [
+							{
+								"label": "Favourite surface",
+								"unit": "text",
+								"value": "Concrete"
+							},
+							{
+								"label": "Community concrete share",
+								"unit": "percent",
+								"value": 41.5
+							},
+							{
+								"label": "Your concrete share",
+								"unit": "percent",
+								"value": 42.4
+							}
+						]
+					},
+					{
+						"id": "your-driving-fingerprint",
+						"concept": 35,
+						"title": "Your Driving Fingerprint",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Steering left",
+								"unit": "hours",
+								"value": 32
+							},
+							{
+								"label": "Steering right",
+								"unit": "hours",
+								"value": 30
+							},
+							{
+								"label": "Driving straight",
+								"unit": "hours",
+								"value": 24.4
+							}
+						]
+					},
+					{
+						"id": "putting-on-the-brakes",
+						"concept": 36,
+						"title": "Putting on the Brakes",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Brake presses",
+								"unit": "count",
+								"value": 0
+							},
+							{
+								"label": "Braking",
+								"unit": "seconds",
+								"value": 0
+							},
+							{
+								"label": "Brake-free runs",
+								"unit": "count",
+								"value": 10200
+							}
+						]
+					},
+					{
+						"id": "make-some-noise",
+						"concept": 37,
+						"title": "Make Some Noise",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Horn presses",
+								"unit": "count",
+								"value": 52840
+							},
+							{
+								"label": "Honking",
+								"unit": "hours",
+								"value": 8.4
+							},
+							{
+								"label": "Horn-free runs",
+								"unit": "count",
+								"value": 183
+							}
+						]
+					},
+					{
+						"id": "four-wheels-are-optional",
+						"concept": 38,
+						"title": "Four Wheels Are Optional",
+						"type": "chart",
+						"style": "wheels",
+						"unit": "seconds",
+						"points": [
+							{
+								"label": "Airborne",
+								"value": 42120
+							},
+							{
+								"label": "One wheel",
+								"value": 1452
+							},
+							{
+								"label": "Two wheels",
+								"value": 2018
+							},
+							{
+								"label": "Three wheels",
+								"value": 2950
+							},
+							{
+								"label": "Four wheels",
+								"value": 262500
+							}
+						]
+					},
+					{
+						"id": "defying-gravity",
+						"concept": 39,
+						"title": "Defying Gravity",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Airborne time",
+								"unit": "hours",
+								"value": 11.7
+							},
+							{
+								"label": "Top percentile",
+								"unit": "percent",
+								"value": 2.1
+							}
+						]
+					},
+					{
+						"id": "your-need-for-speed",
+						"concept": 40,
+						"title": "Your Need for Speed",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Peak speed",
+								"unit": "km/h",
+								"value": 186.4
+							},
+							{
+								"label": "Fastest run",
+								"unit": "milliseconds",
+								"value": 31510
+							},
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Velocity Valley"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "creations",
+				"title": "You built it. They raced it.",
+				"intro": "The tracks you made and the players who made them their favourites.",
+				"theme": "pink",
+				"art": "track",
+				"creatorOnly": true,
+				"blocks": [
+					{
+						"id": "you-built-it-they-raced-it",
+						"concept": 41,
+						"title": "You Built It. They Raced It.",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Publications",
+								"unit": "count",
+								"value": 24
+							},
+							{
+								"label": "Collaborations",
+								"unit": "count",
+								"value": 8
+							},
+							{
+								"label": "Unique racers reached",
+								"unit": "count",
+								"value": 4840
+							}
+						]
+					},
+					{
+						"id": "your-creative-journey",
+						"concept": 42,
+						"title": "Your Creative Journey",
+						"type": "chart",
+						"style": "months",
+						"unit": "count",
+						"points": [
+							{
+								"label": "Jan",
+								"value": 1
+							},
+							{
+								"label": "Feb",
+								"value": 3
+							},
+							{
+								"label": "Mar",
+								"value": 0
+							},
+							{
+								"label": "Apr",
+								"value": 2
+							},
+							{
+								"label": "May",
+								"value": 2
+							},
+							{
+								"label": "Jun",
+								"value": 1
+							},
+							{
+								"label": "Jul",
+								"value": 1
+							},
+							{
+								"label": "Aug",
+								"value": 2
+							},
+							{
+								"label": "Sep",
+								"value": 3
+							},
+							{
+								"label": "Oct",
+								"value": 2
+							},
+							{
+								"label": "Nov",
+								"value": 4
+							},
+							{
+								"label": "Dec",
+								"value": 3
+							}
+						],
+						"metrics": [
+							{
+								"label": "Previous-year publications",
+								"unit": "count",
+								"value": 18
+							},
+							{
+								"label": "Year-on-year growth",
+								"unit": "percent",
+								"value": 33.3
+							}
+						]
+					},
+					{
+						"id": "your-building-legacy",
+						"concept": 43,
+						"title": "Your Building Legacy",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Records on your tracks",
+								"unit": "count",
+								"value": 48120
+							},
+							{
+								"label": "Racing time generated",
+								"unit": "hours",
+								"value": 481
+							},
+							{
+								"label": "Distance by other racers",
+								"unit": "km",
+								"value": 89140
+							}
+						]
+					},
+					{
+						"id": "your-fan-favourite",
+						"concept": 44,
+						"title": "Your Fan Favourite",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Soap Opera"
+							},
+							{
+								"label": "Unique racers",
+								"unit": "count",
+								"value": 1262
+							}
+						]
+					},
+					{
+						"id": "your-most-replayed-creation",
+						"concept": 45,
+						"title": "Your Most Replayed Creation",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Mega Descent"
+							},
+							{
+								"label": "Records",
+								"unit": "count",
+								"value": 8280
+							}
+						]
+					},
+					{
+						"id": "your-highest-rated-creation",
+						"concept": 46,
+						"title": "Your Highest-Rated Creation",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Soap Opera"
+							},
+							{
+								"label": "Approval",
+								"unit": "percent",
+								"value": 98.4
+							},
+							{
+								"label": "Votes",
+								"unit": "count",
+								"value": 1420
+							}
+						]
+					},
+					{
+						"id": "a-little-love-goes-a-long-way",
+						"concept": 47,
+						"title": "A Little Love Goes a Long Way",
+						"type": "chart",
+						"style": "bars",
+						"unit": "count",
+						"points": [
+							{
+								"label": "--",
+								"value": 118
+							},
+							{
+								"label": "-",
+								"value": 274
+							},
+							{
+								"label": "+",
+								"value": 1800
+							},
+							{
+								"label": "++",
+								"value": 6612
+							}
+						],
+						"metrics": [
+							{
+								"label": "Votes received",
+								"unit": "count",
+								"value": 8804
+							},
+							{
+								"label": "Approval",
+								"unit": "percent",
+								"value": 95.55
+							}
+						]
+					},
+					{
+						"id": "your-competitive-creations",
+						"concept": 48,
+						"title": "Your Competitive Creations",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Featured tracks",
+								"unit": "count",
+								"value": 3
+							},
+							{
+								"label": "Most featured",
+								"unit": "text",
+								"value": "Soap Opera"
+							},
+							{
+								"label": "Appearances",
+								"unit": "count",
+								"value": 4
+							}
+						]
+					},
+					{
+						"id": "your-unbeaten-author-times",
+						"concept": 49,
+						"title": "Your Unbeaten Author Times",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Unbeaten Author Times",
+								"unit": "count",
+								"value": 4
+							},
+							{
+								"label": "Closest challenger",
+								"unit": "text",
+								"value": "IceFox"
+							},
+							{
+								"label": "Gap",
+								"unit": "milliseconds",
+								"value": 24
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "building",
+				"title": "You built a world.",
+				"intro": "A closer look at your blocks, palette and building style.",
+				"theme": "ice",
+				"art": "blocks",
+				"pinned": true,
+				"creatorOnly": true,
+				"blocks": [
+					{
+						"id": "brick-by-brick",
+						"concept": 50,
+						"title": "Brick by Brick",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Published blocks",
+								"unit": "count",
+								"value": 48240
+							},
+							{
+								"label": "Top builders percentile",
+								"unit": "percent",
+								"value": 1
+							}
+						]
+					},
+					{
+						"id": "your-building-scale",
+						"concept": 51,
+						"title": "Your Building Scale",
+						"type": "comparison",
+						"metrics": [
+							{
+								"label": "Mean blocks",
+								"unit": "count",
+								"value": 2010
+							},
+							{
+								"label": "Median blocks",
+								"unit": "count",
+								"value": 1890
+							},
+							{
+								"label": "Community mean",
+								"unit": "count",
+								"value": 1500
+							},
+							{
+								"label": "Community median",
+								"unit": "count",
+								"value": 1120
+							}
+						]
+					},
+					{
+						"id": "your-biggest-creation",
+						"concept": 52,
+						"title": "Your Biggest Creation",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Mega Descent"
+							},
+							{
+								"label": "Blocks",
+								"unit": "count",
+								"value": 3820
+							}
+						]
+					},
+					{
+						"id": "less-is-more",
+						"concept": 53,
+						"title": "Less Is More",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Tiny Turn"
+							},
+							{
+								"label": "Blocks",
+								"unit": "count",
+								"value": 84
+							}
+						]
+					},
+					{
+						"id": "your-favourite-block",
+						"concept": 54,
+						"title": "Your Favourite Block",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Block",
+								"unit": "text",
+								"value": "Straight road"
+							},
+							{
+								"label": "Placements",
+								"unit": "count",
+								"value": 8420
+							}
+						]
+					},
+					{
+						"id": "your-signature-block",
+						"concept": 55,
+						"title": "Your Signature Block",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Signature block",
+								"unit": "text",
+								"value": "Decorative arch"
+							},
+							{
+								"label": "Placements",
+								"unit": "count",
+								"value": 1240
+							},
+							{
+								"label": "Community usage multiple",
+								"unit": "ratio",
+								"value": 4.2
+							}
+						]
+					},
+					{
+						"id": "your-toolbox",
+						"concept": 56,
+						"title": "Your Toolbox",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Distinct block types",
+								"unit": "count",
+								"value": 182
+							},
+							{
+								"label": "Catalogue coverage",
+								"unit": "percent",
+								"value": 36.1
+							}
+						]
+					},
+					{
+						"id": "your-signature-paint",
+						"concept": 57,
+						"title": "Your Signature Paint",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Signature paint",
+								"unit": "text",
+								"value": "Purple"
+							},
+							{
+								"label": "Share",
+								"unit": "percent",
+								"value": 38
+							}
+						]
+					},
+					{
+						"id": "your-colour-palette",
+						"concept": 58,
+						"title": "Your Colour Palette",
+						"type": "chart",
+						"style": "paints",
+						"unit": "percent",
+						"points": [
+							{
+								"label": "Purple",
+								"value": 38
+							},
+							{
+								"label": "Concrete",
+								"value": 30
+							},
+							{
+								"label": "Ice",
+								"value": 20
+							},
+							{
+								"label": "Orange",
+								"value": 5
+							},
+							{
+								"label": "Yellow",
+								"value": 4
+							},
+							{
+								"label": "Other",
+								"value": 3
+							}
+						],
+						"metrics": [
+							{
+								"label": "Distinct paints",
+								"unit": "count",
+								"value": 118
+							}
+						]
+					},
+					{
+						"id": "your-favourite-combination",
+						"concept": 59,
+						"title": "Your Favourite Combination",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Combination",
+								"unit": "text",
+								"value": "Support beam + purple"
+							},
+							{
+								"label": "Placements",
+								"unit": "count",
+								"value": 1810
+							}
+						]
+					},
+					{
+						"id": "your-most-diverse-creation",
+						"concept": 60,
+						"title": "Your Most Diverse Creation",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Soap Opera"
+							},
+							{
+								"label": "Block types",
+								"unit": "count",
+								"value": 96
+							},
+							{
+								"label": "Paints",
+								"unit": "count",
+								"value": 62
+							}
+						]
+					},
+					{
+						"id": "your-decorative-touch",
+						"concept": 61,
+						"title": "Your Decorative Touch",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Decorative blocks",
+								"unit": "count",
+								"value": 18240
+							},
+							{
+								"label": "Share",
+								"unit": "percent",
+								"value": 37.81
+							}
+						]
+					},
+					{
+						"id": "your-checkpoints",
+						"concept": 62,
+						"title": "Your Checkpoints",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Checkpoints",
+								"unit": "count",
+								"value": 224
+							},
+							{
+								"label": "Average per track",
+								"unit": "ratio",
+								"value": 9.33
+							}
+						]
+					},
+					{
+						"id": "your-inner-engineer",
+						"concept": 63,
+						"title": "Your Inner Engineer",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Logic blocks",
+								"unit": "count",
+								"value": 1240
+							},
+							{
+								"label": "Tracks using logic",
+								"unit": "count",
+								"value": 8
+							},
+							{
+								"label": "Most complex",
+								"unit": "text",
+								"value": "Soap Opera"
+							}
+						]
+					},
+					{
+						"id": "your-building-efficiency",
+						"concept": 64,
+						"title": "Your Building Efficiency",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Positive votes per 100 blocks",
+								"unit": "ratio",
+								"value": 17.44
+							},
+							{
+								"label": "Unique racers per 100 blocks",
+								"unit": "ratio",
+								"value": 10.03
+							},
+							{
+								"label": "Racing hours per 100 blocks",
+								"unit": "ratio",
+								"value": 1
+							}
+						]
+					},
+					{
+						"id": "your-building-style",
+						"concept": 65,
+						"title": "Your Building Style",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Building style",
+								"unit": "text",
+								"value": "The Detail Artist"
+							},
+							{
+								"label": "Decorative share",
+								"unit": "percent",
+								"value": 37.81
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "voting",
+				"title": "You spread the love.",
+				"intro": "The creators and tracks you supported.",
+				"theme": "lime",
+				"art": "none",
+				"blocks": [
+					{
+						"id": "supporting-the-builders",
+						"concept": 66,
+						"title": "Supporting the Builders",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Votes given",
+								"unit": "count",
+								"value": 1422
+							},
+							{
+								"label": "Positive votes",
+								"unit": "count",
+								"value": 1218
+							}
+						]
+					},
+					{
+						"id": "your-voting-fingerprint",
+						"concept": 67,
+						"title": "Your Voting Fingerprint",
+						"type": "chart",
+						"style": "bars",
+						"unit": "count",
+						"points": [
+							{
+								"label": "--",
+								"value": 62
+							},
+							{
+								"label": "-",
+								"value": 142
+							},
+							{
+								"label": "+",
+								"value": 498
+							},
+							{
+								"label": "++",
+								"value": 720
+							}
+						],
+						"metrics": [
+							{
+								"label": "Votes given",
+								"unit": "count",
+								"value": 1422
+							}
+						]
+					},
+					{
+						"id": "your-favourite-supported-creator",
+						"concept": 68,
+						"title": "Your Favourite Supported Creator",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Creator",
+								"unit": "text",
+								"value": "LoopLab"
+							},
+							{
+								"label": "Positive votes given",
+								"unit": "count",
+								"value": 81
+							}
+						]
+					},
+					{
+						"id": "spreading-the-love",
+						"concept": 69,
+						"title": "Spreading the Love",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Tracks with positive votes",
+								"unit": "count",
+								"value": 1218
+							},
+							{
+								"label": "Creators supported",
+								"unit": "count",
+								"value": 318
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "events",
+				"title": "Made for competition.",
+				"intro": "Your strongest moments on the big stage.",
+				"theme": "violet",
+				"art": "podium",
+				"blocks": [
+					{
+						"id": "your-competitive-year",
+						"concept": 70,
+						"title": "Your Competitive Year",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Tournament entries",
+								"unit": "count",
+								"value": 218
+							},
+							{
+								"label": "Victories",
+								"unit": "count",
+								"value": 24
+							},
+							{
+								"label": "Podiums",
+								"unit": "count",
+								"value": 62
+							},
+							{
+								"label": "Competition tracks",
+								"unit": "count",
+								"value": 194
+							}
+						]
+					},
+					{
+						"id": "your-super-league-journey",
+						"concept": 71,
+						"title": "Your Super League Journey",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Super League rounds",
+								"unit": "count",
+								"value": 16
+							},
+							{
+								"label": "Total points",
+								"unit": "count",
+								"value": 1196
+							},
+							{
+								"label": "Championship place",
+								"unit": "rank",
+								"value": 3
+							},
+							{
+								"label": "Participation",
+								"unit": "text",
+								"value": "Full season"
+							}
+						]
+					},
+					{
+						"id": "your-super-league-highlights",
+						"concept": 72,
+						"title": "Your Super League Highlights",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Best round place",
+								"unit": "rank",
+								"value": 1
+							},
+							{
+								"label": "Average place",
+								"unit": "rank",
+								"value": 8.4
+							},
+							{
+								"label": "Victories",
+								"unit": "count",
+								"value": 2
+							},
+							{
+								"label": "Podiums",
+								"unit": "count",
+								"value": 5
+							}
+						]
+					},
+					{
+						"id": "your-level-contest-journey",
+						"concept": 73,
+						"title": "Your Level Contest Journey",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Submissions",
+								"unit": "count",
+								"value": 8
+							},
+							{
+								"label": "Collaborations",
+								"unit": "count",
+								"value": 3
+							},
+							{
+								"label": "Selected tracks",
+								"unit": "count",
+								"value": 4
+							},
+							{
+								"label": "Community votes",
+								"unit": "count",
+								"value": 1120
+							}
+						]
+					},
+					{
+						"id": "your-level-contest-awards",
+						"concept": 74,
+						"title": "Your Level Contest Awards",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Track Layout awards",
+								"unit": "count",
+								"value": 1
+							},
+							{
+								"label": "Decoration awards",
+								"unit": "count",
+								"value": 2
+							},
+							{
+								"label": "Winning track",
+								"unit": "text",
+								"value": "Soap Opera"
+							}
+						]
+					},
+					{
+						"id": "your-track-of-the-day-journey",
+						"concept": 75,
+						"title": "Your Track of the Day Journey",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Entries",
+								"unit": "count",
+								"value": 142
+							},
+							{
+								"label": "Wins",
+								"unit": "count",
+								"value": 18
+							},
+							{
+								"label": "Podiums",
+								"unit": "count",
+								"value": 41
+							},
+							{
+								"label": "Best place",
+								"unit": "rank",
+								"value": 1
+							},
+							{
+								"label": "Average place",
+								"unit": "rank",
+								"value": 12.8
+							},
+							{
+								"label": "Points",
+								"unit": "count",
+								"value": 3480
+							},
+							{
+								"label": "Streak",
+								"unit": "count",
+								"value": 16
+							}
+						]
+					},
+					{
+						"id": "your-track-of-the-week-journey",
+						"concept": 76,
+						"title": "Your Track of the Week Journey",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Entries",
+								"unit": "count",
+								"value": 48
+							},
+							{
+								"label": "Wins",
+								"unit": "count",
+								"value": 4
+							},
+							{
+								"label": "Podiums",
+								"unit": "count",
+								"value": 12
+							},
+							{
+								"label": "Best place",
+								"unit": "rank",
+								"value": 1
+							},
+							{
+								"label": "Average place",
+								"unit": "rank",
+								"value": 10.4
+							},
+							{
+								"label": "Points",
+								"unit": "count",
+								"value": 940
+							},
+							{
+								"label": "Streak",
+								"unit": "count",
+								"value": 8
+							}
+						]
+					},
+					{
+						"id": "your-track-of-the-month-journey",
+						"concept": 77,
+						"title": "Your Track of the Month Journey",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Entries",
+								"unit": "count",
+								"value": 12
+							},
+							{
+								"label": "Wins",
+								"unit": "count",
+								"value": 0
+							},
+							{
+								"label": "Podiums",
+								"unit": "count",
+								"value": 4
+							},
+							{
+								"label": "Best place",
+								"unit": "rank",
+								"value": 2
+							},
+							{
+								"label": "Average place",
+								"unit": "rank",
+								"value": 9.7
+							},
+							{
+								"label": "Points",
+								"unit": "count",
+								"value": 228
+							},
+							{
+								"label": "Streak",
+								"unit": "count",
+								"value": 12
+							}
+						]
+					},
+					{
+						"id": "your-finest-competitive-moment",
+						"concept": 78,
+						"title": "Your Finest Competitive Moment",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Closest victory",
+								"unit": "milliseconds",
+								"value": 1
+							},
+							{
+								"label": "Event",
+								"unit": "text",
+								"value": "Super League November"
+							},
+							{
+								"label": "Track",
+								"unit": "text",
+								"value": "Loop Century"
+							}
+						]
+					},
+					{
+						"id": "your-tournament-progression",
+						"concept": 79,
+						"title": "Your Tournament Progression",
+						"type": "chart",
+						"style": "bars",
+						"unit": "count",
+						"points": [
+							{
+								"label": "Jan",
+								"value": 31
+							},
+							{
+								"label": "Apr",
+								"value": 23
+							},
+							{
+								"label": "Jul",
+								"value": 17
+							},
+							{
+								"label": "Oct",
+								"value": 9
+							},
+							{
+								"label": "Dec",
+								"value": 4
+							}
+						],
+						"metrics": [
+							{
+								"label": "First event rank",
+								"unit": "rank",
+								"value": 31
+							},
+							{
+								"label": "Final event rank",
+								"unit": "rank",
+								"value": 4
+							},
+							{
+								"label": "Places gained",
+								"unit": "count",
+								"value": 27
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "awards",
+				"title": "You left your mark.",
+				"intro": "Your wins, podiums and nearest misses.",
+				"theme": "ink",
+				"art": "podium",
+				"pinned": true,
+				"blocks": [
+					{
+						"id": "your-community-awards",
+						"concept": 80,
+						"title": "Your Community Awards",
+						"type": "ranking",
+						"ranking": [
+							{
+								"name": "The Detail Artist",
+								"place": 1,
+								"result": {
+									"label": "Decorative blocks",
+									"unit": "count",
+									"value": 18240
+								}
+							},
+							{
+								"name": "The Explorer",
+								"place": 1,
+								"result": {
+									"label": "Unique tracks",
+									"unit": "count",
+									"value": 1280
+								}
+							},
+							{
+								"name": "The Crowd Pleaser",
+								"place": 1,
+								"result": {
+									"label": "Positive votes",
+									"unit": "count",
+									"value": 8412
+								}
+							},
+							{
+								"name": "The Fan Favourite",
+								"place": 1,
+								"result": {
+									"label": "Strong positive votes",
+									"unit": "count",
+									"value": 6612
+								}
+							},
+							{
+								"name": "The Masterpiece",
+								"place": 1,
+								"result": {
+									"label": "Track",
+									"unit": "text",
+									"value": "Soap Opera"
+								}
+							}
+						],
+						"metrics": [
+							{
+								"label": "Awards won",
+								"unit": "count",
+								"value": 5
+							}
+						]
+					},
+					{
+						"id": "your-podium-finishes",
+						"concept": 81,
+						"title": "Your Podium Finishes",
+						"type": "ranking",
+						"ranking": [
+							{
+								"name": "The Colourist",
+								"place": 2,
+								"result": {
+									"label": "Distinct paints",
+									"unit": "count",
+									"value": 118
+								}
+							},
+							{
+								"name": "The Specialist",
+								"place": 2,
+								"result": {
+									"label": "Usage multiple",
+									"unit": "ratio",
+									"value": 4.2
+								}
+							},
+							{
+								"name": "Exclusive Apex",
+								"place": 3,
+								"result": {
+									"label": "Exclusive medals",
+									"unit": "count",
+									"value": 74
+								}
+							}
+						],
+						"metrics": [
+							{
+								"label": "Second places",
+								"unit": "count",
+								"value": 2
+							},
+							{
+								"label": "Third places",
+								"unit": "count",
+								"value": 1
+							}
+						]
+					},
+					{
+						"id": "your-near-misses",
+						"concept": 82,
+						"title": "Your Near Misses",
+						"type": "ranking",
+						"ranking": [
+							{
+								"name": "The Master Builder",
+								"place": 4,
+								"result": {
+									"label": "Published blocks",
+									"unit": "count",
+									"value": 48240
+								}
+							}
+						],
+						"metrics": [
+							{
+								"label": "Master Builder place",
+								"unit": "rank",
+								"value": 4
+							},
+							{
+								"label": "Blocks short of podium",
+								"unit": "count",
+								"value": 840
+							}
+						]
+					},
+					{
+						"id": "your-hall-of-fame-placements",
+						"concept": 83,
+						"title": "Your Hall of Fame Placements",
+						"type": "ranking",
+						"ranking": [
+							{
+								"name": "The Master Builder",
+								"place": 4,
+								"result": {
+									"label": "Published blocks",
+									"unit": "count",
+									"value": 48240
+								}
+							},
+							{
+								"name": "The Engineer",
+								"place": 7,
+								"result": {
+									"label": "Logic blocks",
+									"unit": "count",
+									"value": 1240
+								}
+							}
+						],
+						"metrics": [
+							{
+								"label": "Master Builder place",
+								"unit": "rank",
+								"value": 4
+							},
+							{
+								"label": "The Engineer place",
+								"unit": "rank",
+								"value": 7
+							},
+							{
+								"label": "Top decoration percentile",
+								"unit": "percent",
+								"value": 0.05
+							}
+						]
+					},
+					{
+						"id": "your-award-trophy-cabinet",
+						"concept": 84,
+						"title": "Your Award Trophy Cabinet",
+						"type": "award",
+						"criteria": "Recognises the most decorative blocks used across eligible Workshop publications.",
+						"ranking": [
+							{
+								"name": "SoapRacer",
+								"place": 1,
+								"result": {
+									"label": "Decorative blocks",
+									"unit": "count",
+									"value": 18240
+								}
+							},
+							{
+								"name": "PaintBox",
+								"place": 2,
+								"result": {
+									"label": "Decorative blocks",
+									"unit": "count",
+									"value": 16014
+								}
+							}
+						],
+						"description": "Your award snapshot, with the original community criteria."
+					}
+				]
+			},
+			{
+				"id": "personality",
+				"title": "The Explorer.",
+				"intro": "There is always another track waiting to be discovered.",
+				"theme": "orange",
+				"art": "track",
+				"blocks": [
+					{
+						"id": "your-racing-personality",
+						"concept": 85,
+						"title": "Your Racing Personality",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Racing personality",
+								"unit": "text",
+								"value": "The Explorer"
+							},
+							{
+								"label": "Unique tracks",
+								"unit": "count",
+								"value": 1280
+							},
+							{
+								"label": "Creators discovered",
+								"unit": "count",
+								"value": 315
+							}
+						]
+					},
+					{
+						"id": "your-creator-personality",
+						"concept": 86,
+						"title": "Your Creator Personality",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Creator personality",
+								"unit": "text",
+								"value": "The Detail Artist"
+							},
+							{
+								"label": "Decorative blocks",
+								"unit": "count",
+								"value": 18240
+							}
+						],
+						"creatorOnly": true
+					},
+					{
+						"id": "what-makes-you-unique",
+						"concept": 87,
+						"title": "What Makes You Unique",
+						"type": "stats",
+						"metrics": [
+							{
+								"label": "Brake-free runs",
+								"unit": "count",
+								"value": 10200
+							},
+							{
+								"label": "Distinct collaborators",
+								"unit": "count",
+								"value": 8
+							},
+							{
+								"label": "Exclusive Apex medals",
+								"unit": "count",
+								"value": 74
+							}
+						]
+					},
+					{
+						"id": "your-year-compared",
+						"concept": 88,
+						"title": "Your Year Compared",
+						"type": "comparison",
+						"metrics": [
+							{
+								"label": "Racing hours vs typical eligible racer",
+								"unit": "ratio",
+								"value": 4.8
+							},
+							{
+								"label": "Blocks vs average creator",
+								"unit": "ratio",
+								"value": 6.9
+							},
+							{
+								"label": "Unique tracks vs community median",
+								"unit": "ratio",
+								"value": 8.2
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "explore",
+				"title": "Run it back.",
+				"intro": "Open your favourite tracks, rivals, events and replays.",
+				"theme": "ice",
+				"art": "none",
+				"blocks": [
+					{
+						"id": "explore-your-tracks",
+						"concept": 89,
+						"title": "Explore Your Tracks",
+						"type": "preview",
+						"kind": "tracks",
+						"items": [
+							{
+								"title": "Velocity Valley",
+								"panels": [
+									{
+										"label": "Track snapshot",
+										"metrics": [
+											{
+												"label": "Your records",
+												"unit": "count",
+												"value": 182
+											},
+											{
+												"label": "Your rank",
+												"unit": "rank",
+												"value": 2
+											},
+											{
+												"label": "Your best time",
+												"unit": "milliseconds",
+												"value": 31510
+											}
+										]
+									},
+									{
+										"label": "Leaderboard",
+										"metrics": [
+											{
+												"label": "GravityWho",
+												"unit": "milliseconds",
+												"value": 31482
+											},
+											{
+												"label": "SoapRacer",
+												"unit": "milliseconds",
+												"value": 31510
+											},
+											{
+												"label": "IceFox",
+												"unit": "milliseconds",
+												"value": 31682
+											}
+										]
+									},
+									{
+										"label": "Record history",
+										"metrics": [
+											{
+												"label": "First personal best",
+												"unit": "milliseconds",
+												"value": 36330
+											},
+											{
+												"label": "Year-end personal best",
+												"unit": "milliseconds",
+												"value": 31510
+											}
+										]
+									}
+								]
+							}
+						],
+						"playlist": [
+							{
+								"UID": "t3DP6_N3pkyWCvK_[CSC]Tommygaming",
+								"WorkshopID": 3811485780,
+								"Name": "Sunup Smiles",
+								"Author": "[CSC]Tommygaming"
+							},
+							{
+								"UID": "Fullspeed II-rex-01KJ6EWBTJSF0NCSFFR7KS08Q1",
+								"WorkshopID": 3672419317,
+								"Name": "ZSL - The Night",
+								"Author": "[Dino] Rex"
+							}
+						]
+					},
+					{
+						"id": "explore-your-creations",
+						"concept": 90,
+						"title": "Explore Your Creations",
+						"type": "preview",
+						"kind": "tracks",
+						"items": [
+							{
+								"title": "Soap Opera",
+								"panels": [
+									{
+										"label": "Track snapshot",
+										"metrics": [
+											{
+												"label": "Publications",
+												"unit": "count",
+												"value": 24
+											},
+											{
+												"label": "Approval",
+												"unit": "percent",
+												"value": 98.4
+											},
+											{
+												"label": "Decorative blocks",
+												"unit": "count",
+												"value": 18240
+											}
+										]
+									},
+									{
+										"label": "Leaderboard",
+										"metrics": [
+											{
+												"label": "GravityWho",
+												"unit": "milliseconds",
+												"value": 31482
+											},
+											{
+												"label": "SoapRacer",
+												"unit": "milliseconds",
+												"value": 31510
+											},
+											{
+												"label": "IceFox",
+												"unit": "milliseconds",
+												"value": 31682
+											}
+										]
+									},
+									{
+										"label": "Record history",
+										"metrics": [
+											{
+												"label": "First personal best",
+												"unit": "milliseconds",
+												"value": 36330
+											},
+											{
+												"label": "Year-end personal best",
+												"unit": "milliseconds",
+												"value": 31510
+											}
+										]
+									}
+								]
+							}
+						],
+						"playlist": [
+							{
+								"UID": "t3DP6_N3pkyWCvK_[CSC]Tommygaming",
+								"WorkshopID": 3811485780,
+								"Name": "Sunup Smiles",
+								"Author": "[CSC]Tommygaming"
+							},
+							{
+								"UID": "Fullspeed II-rex-01KJ6EWBTJSF0NCSFFR7KS08Q1",
+								"WorkshopID": 3672419317,
+								"Name": "ZSL - The Night",
+								"Author": "[Dino] Rex"
+							}
+						],
+						"creatorOnly": true
+					},
+					{
+						"id": "explore-your-rivals",
+						"concept": 91,
+						"title": "Explore Your Rivals",
+						"type": "preview",
+						"kind": "players",
+						"items": [
+							{
+								"title": "GravityWho",
+								"panels": [
+									{
+										"label": "Profile",
+										"metrics": [
+											{
+												"label": "Their rank",
+												"unit": "rank",
+												"value": 47
+											},
+											{
+												"label": "Your rank",
+												"unit": "rank",
+												"value": 48
+											},
+											{
+												"label": "Difference",
+												"unit": "count",
+												"value": 16
+											}
+										]
+									},
+									{
+										"label": "Comparison",
+										"metrics": [
+											{
+												"label": "SoapRacer rank",
+												"unit": "rank",
+												"value": 48
+											},
+											{
+												"label": "GravityWho rank",
+												"unit": "rank",
+												"value": 47
+											},
+											{
+												"label": "Skill point gap",
+												"unit": "count",
+												"value": 16
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"id": "relive-your-competitions",
+						"concept": 92,
+						"title": "Relive Your Competitions",
+						"type": "preview",
+						"kind": "events",
+						"items": [
+							{
+								"title": "Track of the Day",
+								"panels": [
+									{
+										"label": "Results",
+										"metrics": [
+											{
+												"label": "Entries",
+												"unit": "count",
+												"value": 142
+											},
+											{
+												"label": "Wins",
+												"unit": "count",
+												"value": 18
+											},
+											{
+												"label": "Podiums",
+												"unit": "count",
+												"value": 41
+											}
+										]
+									},
+									{
+										"label": "Featured tracks",
+										"metrics": [
+											{
+												"label": "Final",
+												"unit": "text",
+												"value": "Velocity Valley"
+											},
+											{
+												"label": "Qualifier",
+												"unit": "text",
+												"value": "Ice Breaker"
+											}
+										]
+									},
+									{
+										"label": "Standings",
+										"metrics": [
+											{
+												"label": "Winner",
+												"unit": "text",
+												"value": "GravityWho"
+											},
+											{
+												"label": "Second",
+												"unit": "text",
+												"value": "SoapRacer"
+											},
+											{
+												"label": "Third",
+												"unit": "text",
+												"value": "IceFox"
+											}
+										]
+									}
+								],
+								"live": "/totd"
+							}
+						]
+					},
+					{
+						"id": "relive-your-best-runs",
+						"concept": 93,
+						"title": "Relive Your Best Runs",
+						"type": "preview",
+						"kind": "ghosts",
+						"items": [
+							{
+								"title": "Velocity Valley",
+								"panels": [
+									{
+										"label": "Run",
+										"metrics": [
+											{
+												"label": "Racer",
+												"unit": "text",
+												"value": "SoapRacer"
+											},
+											{
+												"label": "Run time",
+												"unit": "milliseconds",
+												"value": 31510
+											},
+											{
+												"label": "Peak speed",
+												"unit": "km/h",
+												"value": 186.4
+											}
+										]
+									}
+								]
+							}
+						],
+						"replay": {
+							"seconds": 31.51,
+							"points": [
+								{
+									"x": 8,
+									"y": 83
+								},
+								{
+									"x": 15,
+									"y": 68
+								},
+								{
+									"x": 28,
+									"y": 64
+								},
+								{
+									"x": 37,
+									"y": 42
+								},
+								{
+									"x": 32,
+									"y": 24
+								},
+								{
+									"x": 41,
+									"y": 13
+								},
+								{
+									"x": 56,
+									"y": 21
+								},
+								{
+									"x": 62,
+									"y": 47
+								},
+								{
+									"x": 75,
+									"y": 54
+								},
+								{
+									"x": 87,
+									"y": 35
+								},
+								{
+									"x": 94,
+									"y": 15
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "recap",
+				"title": "Your year, unsoaped.",
+				"intro": "Share your year in one card.",
+				"theme": "lime",
+				"art": "track",
+				"blocks": [
+					{
+						"id": "your-year-unsoaped",
+						"concept": 94,
+						"title": "Your Year, Unsoaped",
+						"type": "summary",
+						"metrics": [
+							{
+								"label": "Tracks played",
+								"unit": "count",
+								"value": 1280
+							},
+							{
+								"label": "Records",
+								"unit": "count",
+								"value": 10200
+							},
+							{
+								"label": "Apex medals",
+								"unit": "count",
+								"value": 104
+							},
+							{
+								"label": "Awards",
+								"unit": "count",
+								"value": 5
+							},
+							{
+								"label": "Top percentile",
+								"unit": "percent",
+								"value": 0.05
+							},
+							{
+								"label": "Personality",
+								"unit": "text",
+								"value": "The Explorer"
+							}
+						]
+					}
+				]
+			}
+		],
+		"player": {
+			"name": "SoapRacer",
+			"steamId": "76561199999999999",
+			"eligiblePublications": 24
+		}
+	}
+}
