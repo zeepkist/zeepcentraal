@@ -5,18 +5,28 @@ import { formatMetric } from './format'
 import type { UnsoapedBlock } from './story-schema'
 
 const props = defineProps<{ chart: Extract<UnsoapedBlock, { type: 'chart' }> }>()
-const points = computed(() => props.chart.points)
+const points = computed(() => {
+	const ordered = props.chart.style === 'ratings' ? [...props.chart.points].reverse() : props.chart.points
+	return ordered.map((point) => ({ ...point, rating: rating(point.label) }))
+})
 const isLine = computed(() => props.chart.style === 'line')
 const isDonut = computed(() => ['paints', 'wheels', 'ratings'].includes(props.chart.style))
 const isFunnel = computed(() => props.chart.style === 'funnel')
 const ratings = {
-	'--': { icon: 'mood-angry-filled', label: 'Very negative', color: '#991a3a' },
-	'-': { icon: 'mood-sad-filled', label: 'Negative', color: '#bd4b4e' },
-	'0': { icon: 'mood-empty-filled', label: 'Neutral', color: '#8b5600' },
-	'+': { icon: 'mood-smile-filled', label: 'Positive', color: '#377c30' },
-	'++': { icon: 'mood-happy-filled', label: 'Very positive', color: '#005339' },
+	'--': { icon: 'mood-angry-filled', label: 'Very negative', fill: '#db91ad', ink: '#713149' },
+	'-': { icon: 'mood-sad-filled', label: 'Negative', fill: '#f3ad98', ink: '#853d30' },
+	'0': { icon: 'mood-empty-filled', label: 'Neutral', fill: '#f9da8f', ink: '#76500c' },
+	'+': { icon: 'mood-smile-filled', label: 'Positive', fill: '#b9d996', ink: '#3e5f25' },
+	'++': { icon: 'mood-happy-filled', label: 'Very positive', fill: '#8ec5ae', ink: '#16584b' },
 } as const
-const isRating = computed(() => points.value.every(({ label }) => Boolean(rating(label))))
+const playerRatingColors: Record<string, { fill: string; ink: string }> = {
+	'--': { fill: '#a94e78', ink: '#713149' },
+	'-': { fill: '#dc7755', ink: '#321a1b' },
+	'0': { fill: '#d4a83b', ink: '#342700' },
+	'+': { fill: '#539a72', ink: '#102d20' },
+	'++': { fill: '#16705f', ink: '#16584b' },
+}
+const isRating = computed(() => points.value.every((point) => point.rating))
 const chartTheme = {
 	axis: { tickColor: 'var(--scene-fg)', labelColor: 'var(--scene-fg)', tickSize: '1rem', labelSize: '1.125rem', tickWeight: 600 },
 	grid: { color: 'color-mix(in srgb,var(--scene-fg) 24%,transparent)' },
@@ -36,8 +46,8 @@ const categories = computed(() =>
 	Object.fromEntries(points.value.map((point, index) => [
 		String(index),
 		{
-			name: rating(point.label)?.label ?? point.label,
-			color: rating(point.label)?.color ?? paint[point.label] ?? palette[index % palette.length] ?? '#55349d',
+			name: point.rating?.label ?? point.label,
+			color: point.rating?.fill ?? paint[point.label] ?? palette[index % palette.length] ?? '#55349d',
 		},
 	])),
 )
@@ -58,7 +68,9 @@ function tooltipTitle(point: { label: string }) {
 	return rating(point.label)?.label ?? point.label
 }
 function rating(label: string) {
-	return ratings[label as keyof typeof ratings]
+	const base = ratings[label as keyof typeof ratings]
+	if (!base || props.chart.id !== 'your-voting-fingerprint') return base
+	return { ...base, ...playerRatingColors[label] }
 }
 function formatValue(value: number) {
 	return formatMetric({ label: '', unit: props.chart.unit, value })
@@ -73,20 +85,22 @@ function medalAsset(label: string) {
 		<div class="chart-viewport" :class="{ 'month-viewport': chart.style === 'months' }">
 			<div class="chart-plot" :class="{ 'funnel-plot': isFunnel }">
 				<ClientOnly>
-					<DonutChart v-if="isDonut" :data="values" :theme="chartTheme" :categories="categories" :height="250" :duration="0" hide-legend />
+					<DonutChart v-if="isDonut" :data="values" :theme="chartTheme" :categories="categories" :height="250" :duration="0" :pad-angle="3" :corner-radius="5" hide-legend :start-angle="450" :end-angle="90" />
 					<FunnelChart v-else-if="isFunnel" :data="values" :theme="chartTheme" :categories="categories" :height="320" :duration="0" :value-formatter="formatValue" :show-percentage="false" :label-size="24" hide-legend variant="layered" last-shape-type="rectangle"/>
 					<LineChart v-else-if="isLine" v-bind="cartesianAxes" :data="points" :theme="chartTheme" :categories="series" :y-axis="['value']" :tooltip-title-formatter="tooltipTitle" :height="250" :duration="0" hide-legend />
 					<BarChart v-else v-bind="cartesianAxes" :data="points" :theme="chartTheme" :categories="series" :y-axis="['value']" :tooltip-title-formatter="tooltipTitle" :height="250" :duration="0" :hide-x-axis="isRating" hide-legend />
 				</ClientOnly>
 			</div>
 		</div>
-		<dl class="chart-legend" :class="{ 'ratings-legend': isRatingDonut }">
+		<dl class="chart-legend" :class="{ 'ratings-legend': isRatingDonut, 'player-ratings': chart.id === 'your-voting-fingerprint' }">
 			<div v-for="(point, index) in points" :key="point.label" class="chart-stat">
 				<dt>
 					<img v-if="medalAsset(point.label)" :src="medalAsset(point.label)" width="30" height="30" alt="">
-					<TablerIcon v-else-if="rating(point.label)" :name="rating(point.label)?.icon ?? 'mood-empty-filled'" :style="{ color: isRatingDonut ? rating(point.label)?.color : undefined }" class="size-7" aria-hidden="true" />
+					<span v-else-if="point.rating" class="rating-icon" :style="{ '--rating-fill': point.rating.fill, color: point.rating.ink }" aria-hidden="true">
+						<TablerIcon :name="point.rating.icon" />
+					</span>
 					<span v-else-if="isDonut" class="swatch" :style="{ backgroundColor: categories[String(index)]?.color }" aria-hidden="true" />
-					<span :class="{ 'sr-only': rating(point.label) && !isRatingDonut }">{{ rating(point.label)?.label ?? point.label }}<template v-if="isFunnel && index < points.length - 1"> or better</template></span>
+					<span :class="{ 'sr-only': point.rating && !isRatingDonut }">{{ point.rating?.label ?? point.label }}<template v-if="isFunnel && index < points.length - 1"> or better</template></span>
 				</dt>
 				<dd>{{ formatValue(point.value) }}</dd>
 			</div>
@@ -119,6 +133,17 @@ function medalAsset(label: string) {
 .chart-stat { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding-block: .55rem; border-block-end: 1px solid color-mix(in srgb,currentColor 24%,transparent); }
 .chart-stat dt { display: flex; align-items: center; gap: .35rem; font-size: .875rem; }
 .chart-stat dd { font-weight: 800; font-variant-numeric: tabular-nums; }
+.rating-icon {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	inline-size: 2rem;
+	block-size: 2rem;
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--rating-fill) 75%, var(--scene-bg));
+}
+.ratings-legend .rating-icon { background: var(--rating-fill); }
+.player-ratings .rating-icon { background: color-mix(in srgb, var(--rating-fill) 65%, white); }
 .swatch { flex: 0 0 .65rem; height: .65rem; border-radius: 50%; }
 @media (max-width: 46rem) {
 	.distribution-chart { grid-template-columns: minmax(0,1fr); }

@@ -21,10 +21,12 @@
 				:class="{ 'aspect-square h-auto!': stackedLegend }"
 				:data="chartValues"
 				:categories="categories"
-				:radius="chartRadius"
+				:corner-radius="5"
 				:height="chartHeight"
 				:arc-width="arcWidth"
-				:pad-angle="padAngle"
+				:pad-angle="3"
+				:start-angle="half ? undefined : 450"
+				:end-angle="half ? undefined : 90"
 				:type="donutType"
 				:duration="chartDuration"
 				stroke="none"
@@ -99,10 +101,11 @@ const padAngle = 0.035 * 180 / Math.PI
 const hover = shallowRef<{ x: number; y: number; key: string } | null>(null)
 const hoveredEntry = computed(() => props.entries.find((entry) => entry.key === hover.value?.key))
 const total = computed(() => props.entries.reduce((sum, entry) => sum + entry.value, 0))
-const chartValues = computed(() => props.entries.map((entry) => entry.value))
+const chartEntries = computed(() => props.entries.filter((entry) => entry.value !== 0))
+const chartValues = computed(() => chartEntries.value.map((entry) => entry.value))
 const categories = computed(() =>
 	Object.fromEntries(
-		props.entries.map((entry) => [entry.key, { name: entry.label, color: entry.color }]),
+		chartEntries.value.map((entry) => [entry.key, { name: entry.label, color: entry.color }]),
 	),
 )
 
@@ -115,7 +118,7 @@ function moveTooltip(event: PointerEvent) {
 	}
 	const container = event.currentTarget as HTMLElement
 	const sectors = Array.from(container.querySelectorAll('.v-charts-sector'))
-	const entry = props.entries.filter((entry) => entry.value > 0)[sectors.indexOf(target)]
+	const entry = chartEntries.value.filter((entry) => entry.value > 0)[sectors.indexOf(target)]
 	if (!entry) {
 		hover.value = null
 		return

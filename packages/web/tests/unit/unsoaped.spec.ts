@@ -176,6 +176,17 @@ describe('Unsoaped fixture', () => {
 		])
 	})
 
+	it('uses the player vote distribution to calculate total votes and positive share', () => {
+		const votes = player.chapters.find(({ id }) => id === 'voting')?.blocks
+		expect(votes?.some(({ id }) => id === 'supporting-the-builders')).toBe(false)
+		const chart = votes?.find(({ id }) => id === 'your-voting-fingerprint')
+		if (chart?.type !== 'chart') throw new Error('Missing player vote distribution')
+		expect(chart.style).toBe('ratings')
+		expect(chart.points.map(({ value }) => value)).toEqual([10, 7, 2, 8, 12])
+		expect(chart.metrics?.[0]?.value).toBe(39)
+		expect(chart.metrics?.[1]?.value).toBeCloseTo(51.282051)
+	})
+
 	it('preserves zeroes, millisecond precision and award placements', () => {
 		expect(formatMetric({ label: 'Braking', unit: 'seconds', value: 0 })).toBe('0 s')
 		expect(formatMetric({ label: 'Braking', unit: 'seconds', value: 15_594.1 })).toBe('4.33 h')

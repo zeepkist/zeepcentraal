@@ -33,6 +33,8 @@ type BlockCopy =
 	  })
 type ChapterCopy = Omit<UnsoapedChapter, 'blocks'> & { blocks: BlockCopy[] }
 
+const voteLabels = ['--', '-', '0', '+', '++']
+
 function entity(value: Value | undefined) {
 	return typeof value === 'string' ? (entityNames as Record<string, string>)[value] : undefined
 }
@@ -92,7 +94,23 @@ function presentBlock(copy: BlockCopy, values: Value[]) {
 				const value = read()
 				return typeof value === 'number' ? [{ label, value }] : []
 			})
-			const metrics = copy.metrics?.flatMap(metric)
+			const metrics = copy.metrics?.flatMap(metric) ?? []
+			if (copy.style === 'ratings') {
+				const total = points.reduce((sum, { value }) => sum + value, 0)
+				const positive = points.reduce(
+					(sum, { label, value }) =>
+						label === '+' || label === '++' ? sum + value : sum,
+					0,
+				)
+				metrics.push({ label: 'Votes cast', unit: 'count', value: total })
+				if (total > 0) {
+					metrics.push({
+						label: 'Positive share of all votes',
+						unit: 'percent',
+						value: (100 * positive) / total,
+					})
+				}
+			}
 			return {
 				...copy,
 				points:
@@ -104,7 +122,7 @@ function presentBlock(copy: BlockCopy, values: Value[]) {
 									.reduce((sum, tier) => sum + tier.value, 0),
 							}))
 						: points,
-				metrics: metrics?.length ? metrics : undefined,
+				metrics: metrics.length ? metrics : undefined,
 				ranking: copy.ranking && {
 					title: copy.ranking.title,
 					description: copy.ranking.description,
@@ -413,8 +431,7 @@ const communityCopy = [
 				type: 'chart',
 				style: 'ratings',
 				unit: 'count',
-				points: ['--', '-', '0', '+', '++'],
-				metrics: ['Votes cast', ['Positive share of all votes', 'percent']],
+				points: voteLabels,
 				ranking: {
 					title: 'Highest Rated Levels',
 					description: 'Ranked by combined positive and very positive votes.',
@@ -1820,20 +1837,13 @@ const playerCopy = [
 		art: 'none',
 		blocks: [
 			{
-				id: 'supporting-the-builders',
-				concept: 66,
-				title: 'Supporting the Builders',
-				type: 'stats',
-				metrics: ['Non-neutral votes given', 'Positive votes'],
-			},
-			{
 				id: 'your-voting-fingerprint',
 				concept: 67,
 				title: 'Your Voting Fingerprint',
 				type: 'chart',
-				style: 'bars',
+				style: 'ratings',
 				unit: 'count',
-				points: ['--', '-', '+', '++'],
+				points: voteLabels,
 			},
 			{
 				id: 'your-favourite-supported-creator',

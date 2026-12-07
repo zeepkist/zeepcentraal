@@ -5,7 +5,21 @@ import { storyChapters, type UnsoapedStory } from './story-schema'
 
 const props = defineProps<{ story: UnsoapedStory }>()
 const through = computed(() => formatMetric({ label: '', unit: 'date', value: props.story.through }))
-const chapters = computed(() => storyChapters(props.story))
+const chapterBackdrops: Readonly<Partial<Record<string, 'racing' | 'building' | 'awards'>>> = {
+	racing: 'racing',
+	building: 'building',
+	'racing-awards': 'awards',
+	events: 'awards',
+	awards: 'awards',
+}
+const wallChapters = new Set(['racing-awards', 'events', 'awards'])
+const chapters = computed(() =>
+	storyChapters(props.story).map((chapter) => ({
+		...chapter,
+		backdrop: chapterBackdrops[chapter.id],
+		texture: wallChapters.has(chapter.id) ? 'wall' : undefined,
+	})),
+)
 const firstChapter = computed(() => chapters.value[0]?.id)
 const player = computed(() => props.story.story === 'player' ? props.story.player.name : undefined)
 const lead = computed(() => {
@@ -95,11 +109,13 @@ onBeforeUnmount(() => {
 				class="story-chapter"
 				tabindex="-1"
 				:data-theme="chapter.theme"
+				:data-texture="chapter.texture"
 				:aria-labelledby="`${chapter.id}-heading`"
 			>
 				<div class="chapter-intro" :class="{ 'is-pinned': chapter.pinned }">
-					<div class="chapter-frame" :class="{ 'medal-frame': chapter.art === 'medals' }">
+					<div class="chapter-frame" :class="{ 'backdrop-frame': chapter.art === 'medals' || chapter.backdrop }">
 						<UnsoapedMedalBackdrop v-if="chapter.art === 'medals'" />
+						<UnsoapedChapterBackdrop v-else-if="chapter.backdrop" :scene="chapter.backdrop" />
 						<div class="chapter-copy">
 							<h2 :id="`${chapter.id}-heading`">{{ chapter.title }}</h2>
 							<p>{{ chapter.intro }}</p>
@@ -113,7 +129,7 @@ onBeforeUnmount(() => {
 							</div>
 						</div>
 						<UnsoapedArt
-							v-if="chapter.art !== 'none' && chapter.art !== 'medals'"
+							v-if="chapter.art !== 'none' && chapter.art !== 'medals' && !chapter.backdrop"
 							class="chapter-graphic"
 							:art="chapter.art"
 							:photo="chapter.art === 'track' && chapter.id !== 'racing' && chapter.id !== 'recap'"
@@ -200,11 +216,16 @@ onBeforeUnmount(() => {
 .hero-footer { display: flex; justify-content: space-between; align-items: center; min-height: 3.2rem; gap: 1rem; padding-inline: var(--rail); background: var(--scene-fg); color: var(--scene-bg); text-transform: uppercase; font-weight: 850; font-size: .73rem; letter-spacing: .12em; }
 .hero-stripe { width: min(26vw, 15rem); height: .69rem; transform: skewX(-25deg); background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 12px); }
 .story-chapter { scroll-margin-block-start: var(--nav-height); }
+[data-texture='wall'] {
+	--texture-wash: color-mix(in srgb, var(--scene-bg) 93%, transparent);
+	background-image: linear-gradient(var(--texture-wash), var(--texture-wash)), url('/unsoaped/found-footage-wall.png');
+	background-size: auto, 19rem;
+}
 .chapter-intro { overflow: clip; }
 .chapter-frame { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(1rem,5vw,5rem); align-items: center; min-height: 43svh; padding: clamp(2.4rem, 7vw, 7rem) var(--rail); isolation: isolate; }
-.medal-frame { grid-template-columns: minmax(0, 1fr); min-height: clamp(26rem, 57svh, 47rem); }
+.backdrop-frame { grid-template-columns: minmax(0, 1fr); min-height: clamp(26rem, 57svh, 47rem); }
 .chapter-copy { position: relative; }
-.medal-frame .chapter-copy { max-width: min(39rem, 49%); }
+.backdrop-frame .chapter-copy { max-width: min(39rem, 49%); }
 .chapter-copy h2 { font-size: clamp(2.9rem, 6.5vw, 7.6rem); text-wrap: balance; }
 .chapter-copy p { margin-top: 1rem; max-width: 36rem; font-size: clamp(1.06rem, 2.25vw, 1.48rem); font-weight: 650; text-wrap: pretty; }
 .chapter-graphic { position: relative; width: min(100%, 33rem); justify-self: center; }
@@ -223,8 +244,8 @@ onBeforeUnmount(() => {
 	.hero-graphic { width: min(100%, 34rem); justify-self: center; transform: none; }
 	.chapter-blocks { grid-template-columns: minmax(0,1fr); }
 	.chapter-frame { grid-template-columns: minmax(0,1fr); align-content: center; }
-	.medal-frame { min-height: 0; padding-block-start: min(37svh, 19rem); }
-	.medal-frame .chapter-copy { max-width: 36rem; }
+	.backdrop-frame { min-height: 0; padding-block-start: min(37svh, 19rem); }
+	.backdrop-frame .chapter-copy { max-width: 36rem; }
 	.chapter-graphic { width: min(100%, 19rem); justify-self: start; }
 }
 @supports (animation-timeline: view()) {
@@ -232,7 +253,7 @@ onBeforeUnmount(() => {
 		.reading-progress { display: block; position: absolute; inset: auto 0 0; height: .19rem; background: #e6ff55; transform-origin: left; animation: progress linear both; animation-timeline: scroll(root block); }
 		.story-hero, .chapter-intro { view-timeline: --unsoaped-scene block; }
 		.hero-graphic { animation: hero-drift linear both; animation-timeline: scroll(root block); animation-range: 0 100svh; }
-		.chapter-frame:not(.medal-frame) > .chapter-copy, .chapter-graphic { animation: sweep linear both; animation-timeline: --unsoaped-scene; animation-range: entry 0% cover 42%; }
+		.chapter-frame:not(.backdrop-frame) > .chapter-copy, .chapter-graphic { animation: sweep linear both; animation-timeline: --unsoaped-scene; animation-range: entry 0% cover 42%; }
 		.is-pinned { min-height: 111svh; overflow: clip; }
 		.is-pinned .chapter-frame { position: sticky; inset-block-start: var(--nav-height); min-height: calc(100svh - var(--nav-height)); }
 		.lead-value { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }

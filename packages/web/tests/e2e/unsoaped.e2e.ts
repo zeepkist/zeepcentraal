@@ -21,6 +21,7 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 	})
 	page.on('request', (request) => {
 		const { pathname } = new URL(request.url())
+		if (pathname === '/api/session') return
 		if (pathname.endsWith('/graphql') || pathname.startsWith('/api/'))
 			statsRequests.push(request.url())
 	})
@@ -37,6 +38,13 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 	await expect(page.locator('#explore-the-years-tracks .playlist-group')).toHaveCount(3)
 	const builderVotes = page.locator('#the-builders-felt-the-love')
 	const voteLegend = builderVotes.locator('.ratings-legend')
+	await expect(voteLegend.locator('dt')).toHaveText([
+		'Very positive',
+		'Positive',
+		'Neutral',
+		'Negative',
+		'Very negative',
+	])
 	await expect(voteLegend.getByText('Neutral', { exact: true })).toBeVisible()
 	await expect(voteLegend.getByText('794', { exact: true })).toBeVisible()
 	await expect(
@@ -44,13 +52,13 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 			.locator('dt')
 			.filter({ hasText: /^Positive$/ })
 			.locator('svg'),
-	).toHaveCSS('color', 'rgb(55, 124, 48)')
+	).toHaveCSS('color', 'rgb(62, 95, 37)')
 	await expect(
 		voteLegend
 			.locator('dt')
 			.filter({ hasText: /^Very positive$/ })
 			.locator('svg'),
-	).toHaveCSS('color', 'rgb(0, 83, 57)')
+	).toHaveCSS('color', 'rgb(22, 88, 75)')
 	await expect(
 		builderVotes.getByRole('list', { name: 'Highest Rated Levels' }).getByRole('link'),
 	).toHaveCount(3)
@@ -69,7 +77,9 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 	await expect(page.locator('#a-mountain-of-medals img[src$="MED_Apex.png"]')).toBeVisible()
 	const funnel = page.locator('#a-mountain-of-medals .chart-plot svg')
 	await expect(funnel).toBeVisible()
-	await expect(funnel.locator('.vc-funnel-classic-shape')).toHaveCount(6)
+	await expect(funnel.locator('.vc-funnel-classic-shape, .vc-funnel-layered-shape')).toHaveCount(
+		6,
+	)
 	await expect(page.locator('#gravity-had-other-plans .chart-plot svg').first()).toBeVisible()
 	await expect(
 		page.locator('#a-year-that-never-stood-still .chart-plot svg').first(),
@@ -86,10 +96,33 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 	await page.getByRole('link', { name: 'Player recap' }).click()
 	await expect(page).toHaveURL(/\/unsoaped\/me$/)
 	await expect(page.locator('[data-concept]')).toHaveCount(count('player'))
+	await expect(page.locator('#racing [data-scene="racing"] img')).toHaveCount(3)
+	await expect(page.locator('#building [data-scene="building"] img')).toHaveCount(3)
+	await expect(page.locator('#events [data-scene="awards"] img')).toHaveCount(2)
 	await expect(
 		page.getByText(`${unsoapedFixture.player.player.name}’s year in downhill racing.`),
 	).toBeVisible()
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(/justMaki\s*Unsoaped\./)
+	const fingerprint = page.locator('#your-voting-fingerprint')
+	const fingerprintKey = fingerprint.locator('.distribution-chart .ratings-legend')
+	await expect(fingerprint.locator('.distribution-chart .chart-plot svg')).toBeVisible()
+	await expect(fingerprintKey.locator('.rating-icon svg')).toHaveCount(5)
+	await expect(fingerprintKey.locator('dt')).toHaveText([
+		'Very positive',
+		'Positive',
+		'Neutral',
+		'Negative',
+		'Very negative',
+	])
+	await expect(fingerprintKey.getByText('Neutral', { exact: true })).toBeVisible()
+	await expect(fingerprint.getByText('Votes cast', { exact: true })).toBeVisible()
+	await expect(fingerprint.getByText('39', { exact: true })).toBeVisible()
+	await expect(
+		fingerprint.getByText('Positive share of all votes', { exact: true }),
+	).toBeVisible()
+	await expect(fingerprint.getByText('51.28%', { exact: true })).toBeVisible()
+	await expect(page.locator('#supporting-the-builders')).toHaveCount(0)
+
 	await expect(page.locator('#your-racing-calendar')).toHaveCount(0)
 	await expect(page.locator('#a-year-behind-the-wheel')).toContainText('224')
 	await expect(page.locator('#a-year-behind-the-wheel')).toContainText('1,810')
@@ -183,12 +216,40 @@ test('native scroll, reduced motion and keyboard access', async ({ page, browser
 	const frame = page.locator('#racing .chapter-frame')
 	const supports = await page.evaluate(() => CSS.supports('animation-timeline: view()'))
 	await expect(frame).toHaveCSS('position', supports ? 'sticky' : 'relative')
+	for (const [chapter, art, texture] of [
+		['racing', 'racing', 'none'],
+		['building', 'building', 'none'],
+		['racing-awards', 'awards', /\/unsoaped\/found-footage-wall\.png/],
+	] as const) {
+		const section = page.locator(`#${chapter}`)
+		await expect(section).toHaveCSS('background-image', texture)
+		const backdrop = section.locator(`[data-scene="${art}"]`)
+		await expect(backdrop).toHaveAttribute('aria-hidden', 'true')
+		await expect(backdrop.locator('[data-layer="main"]')).toHaveCount(1)
+		await backdrop.locator('[data-layer="main"]').scrollIntoViewIfNeeded()
+		await expect
+			.poll(() =>
+				backdrop
+					.locator('img')
+					.evaluateAll((images) =>
+						images.every(
+							(image) =>
+								image instanceof HTMLImageElement &&
+								image.complete &&
+								image.naturalWidth > 0,
+						),
+					),
+			)
+			.toBe(true)
+	}
+
 	const medals = page.locator('#medals .medal-backdrop')
 	await expect(medals).toHaveAttribute('aria-hidden', 'true')
 	await expect(medals.locator('img')).toHaveCount(6)
 	const apex = medals.locator('[data-medal="apex"]')
-	if (supports) {
-		const [entry, exit] = await apex.evaluate(async (image) => {
+	const racingArt = frame.locator('[data-scene="racing"] [data-layer="main"]')
+	for (const piece of supports ? [apex, racingArt] : []) {
+		const [entry, exit] = await piece.evaluate(async (image) => {
 			const intro = image.closest('.chapter-intro')
 			if (!intro) throw new Error('Missing medal chapter')
 			const top = intro.getBoundingClientRect().top + window.scrollY
@@ -210,6 +271,7 @@ test('native scroll, reduced motion and keyboard access', async ({ page, browser
 	await page.emulateMedia({ reducedMotion: 'reduce' })
 	await expect(frame).toHaveCSS('position', 'relative')
 	await expect(apex).toHaveCSS('animation-name', 'none')
+	await expect(racingArt).toHaveCSS('animation-name', 'none')
 	await expect(apex).toBeVisible()
 	await expect(page.locator('.lead-value')).toHaveText(
 		new Intl.NumberFormat('en-GB').format(
