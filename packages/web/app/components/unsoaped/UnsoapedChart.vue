@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BarChart, DonutChart, FunnelChart, LineChart } from '#components'
 import { MEDALS } from '~/utils/medals'
 import { formatMetric } from './format'
 import type { UnsoapedBlock } from './story-schema'
@@ -20,6 +21,10 @@ const chartTheme = {
 	axis: { tickColor: 'var(--scene-fg)', labelColor: 'var(--scene-fg)', tickSize: '1rem', labelSize: '1.125rem', tickWeight: 600 },
 	grid: { color: 'color-mix(in srgb,var(--scene-fg) 24%,transparent)' },
 	legend: { color: 'var(--scene-fg)' },
+	funnel: {
+		valueWeight: 700,
+		labelWeight: 700
+	}
 }
 const palette = ['#55349d', '#166384', '#bc521a', '#b52d6a', '#47651a', '#92700e', '#614677', '#365863']
 const paint: Record<string, string> = {
@@ -69,7 +74,7 @@ function medalAsset(label: string) {
 			<div class="chart-plot" :class="{ 'funnel-plot': isFunnel }">
 				<ClientOnly>
 					<DonutChart v-if="isDonut" :data="values" :theme="chartTheme" :categories="categories" :height="250" :duration="0" hide-legend />
-					<FunnelChart v-else-if="isFunnel" :data="values" :theme="chartTheme" :categories="categories" :height="320" :duration="0" :value-formatter="formatValue" :show-percentage="false" label-size="lg" hide-legend />
+					<FunnelChart v-else-if="isFunnel" :data="values" :theme="chartTheme" :categories="categories" :height="320" :duration="0" :value-formatter="formatValue" :show-percentage="false" :label-size="24" hide-legend variant="layered" last-shape-type="rectangle"/>
 					<LineChart v-else-if="isLine" v-bind="cartesianAxes" :data="points" :theme="chartTheme" :categories="series" :y-axis="['value']" :tooltip-title-formatter="tooltipTitle" :height="250" :duration="0" hide-legend />
 					<BarChart v-else v-bind="cartesianAxes" :data="points" :theme="chartTheme" :categories="series" :y-axis="['value']" :tooltip-title-formatter="tooltipTitle" :height="250" :duration="0" :hide-x-axis="isRating" hide-legend />
 				</ClientOnly>

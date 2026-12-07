@@ -98,7 +98,8 @@ onBeforeUnmount(() => {
 				:aria-labelledby="`${chapter.id}-heading`"
 			>
 				<div class="chapter-intro" :class="{ 'is-pinned': chapter.pinned }">
-					<div class="chapter-frame">
+					<div class="chapter-frame" :class="{ 'medal-frame': chapter.art === 'medals' }">
+						<UnsoapedMedalBackdrop v-if="chapter.art === 'medals'" />
 						<div class="chapter-copy">
 							<h2 :id="`${chapter.id}-heading`">{{ chapter.title }}</h2>
 							<p>{{ chapter.intro }}</p>
@@ -112,7 +113,7 @@ onBeforeUnmount(() => {
 							</div>
 						</div>
 						<UnsoapedArt
-							v-if="chapter.art !== 'none'"
+							v-if="chapter.art !== 'none' && chapter.art !== 'medals'"
 							class="chapter-graphic"
 							:art="chapter.art"
 							:photo="chapter.art === 'track' && chapter.id !== 'racing' && chapter.id !== 'recap'"
@@ -201,7 +202,9 @@ onBeforeUnmount(() => {
 .story-chapter { scroll-margin-block-start: var(--nav-height); }
 .chapter-intro { overflow: clip; }
 .chapter-frame { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(1rem,5vw,5rem); align-items: center; min-height: 43svh; padding: clamp(2.4rem, 7vw, 7rem) var(--rail); isolation: isolate; }
+.medal-frame { grid-template-columns: minmax(0, 1fr); min-height: clamp(26rem, 57svh, 47rem); }
 .chapter-copy { position: relative; }
+.medal-frame .chapter-copy { max-width: min(39rem, 49%); }
 .chapter-copy h2 { font-size: clamp(2.9rem, 6.5vw, 7.6rem); text-wrap: balance; }
 .chapter-copy p { margin-top: 1rem; max-width: 36rem; font-size: clamp(1.06rem, 2.25vw, 1.48rem); font-weight: 650; text-wrap: pretty; }
 .chapter-graphic { position: relative; width: min(100%, 33rem); justify-self: center; }
@@ -220,6 +223,8 @@ onBeforeUnmount(() => {
 	.hero-graphic { width: min(100%, 34rem); justify-self: center; transform: none; }
 	.chapter-blocks { grid-template-columns: minmax(0,1fr); }
 	.chapter-frame { grid-template-columns: minmax(0,1fr); align-content: center; }
+	.medal-frame { min-height: 0; padding-block-start: min(37svh, 19rem); }
+	.medal-frame .chapter-copy { max-width: 36rem; }
 	.chapter-graphic { width: min(100%, 19rem); justify-self: start; }
 }
 @supports (animation-timeline: view()) {
@@ -227,7 +232,7 @@ onBeforeUnmount(() => {
 		.reading-progress { display: block; position: absolute; inset: auto 0 0; height: .19rem; background: #e6ff55; transform-origin: left; animation: progress linear both; animation-timeline: scroll(root block); }
 		.story-hero, .chapter-intro { view-timeline: --unsoaped-scene block; }
 		.hero-graphic { animation: hero-drift linear both; animation-timeline: scroll(root block); animation-range: 0 100svh; }
-		.chapter-copy, .chapter-graphic { animation: sweep linear both; animation-timeline: --unsoaped-scene; animation-range: entry 0% cover 42%; }
+		.chapter-frame:not(.medal-frame) > .chapter-copy, .chapter-graphic { animation: sweep linear both; animation-timeline: --unsoaped-scene; animation-range: entry 0% cover 42%; }
 		.is-pinned { min-height: 111svh; overflow: clip; }
 		.is-pinned .chapter-frame { position: sticky; inset-block-start: var(--nav-height); min-height: calc(100svh - var(--nav-height)); }
 		.lead-value { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }

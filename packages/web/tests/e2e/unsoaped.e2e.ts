@@ -9,6 +9,16 @@ const playerPath = `/unsoaped/${unsoapedSnapshot.player.steamId}`
 
 test('recap routes, anchors and fixture-only content', async ({ page }) => {
 	const statsRequests: string[] = []
+	const chartWarnings: string[] = []
+	page.on('console', (message) => {
+		if (
+			/Failed to resolve component: (BarChart|DonutChart|FunnelChart|LineChart)\b/.test(
+				message.text(),
+			)
+		) {
+			chartWarnings.push(message.text().split('\n')[0] ?? message.text())
+		}
+	})
 	page.on('request', (request) => {
 		const { pathname } = new URL(request.url())
 		if (pathname.endsWith('/graphql') || pathname.startsWith('/api/'))
@@ -57,7 +67,9 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 	await expect(page.getByRole('button', { name: sharing })).toHaveCount(0)
 	await expect(page.locator('summary').filter({ hasText: 'Share' })).toHaveCount(0)
 	await expect(page.locator('#a-mountain-of-medals img[src$="MED_Apex.png"]')).toBeVisible()
-	await expect(page.locator('#a-mountain-of-medals .chart-plot svg').first()).toBeVisible()
+	const funnel = page.locator('#a-mountain-of-medals .chart-plot svg')
+	await expect(funnel).toBeVisible()
+	await expect(funnel.locator('.vc-funnel-classic-shape')).toHaveCount(6)
 	await expect(page.locator('#gravity-had-other-plans .chart-plot svg').first()).toBeVisible()
 	await expect(
 		page.locator('#a-year-that-never-stood-still .chart-plot svg').first(),
@@ -102,6 +114,7 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 		)
 	}
 	await expect(page.locator('#your-trophy-cabinet .chart-plot svg').first()).toBeVisible()
+	await expect(page.locator('#medals .medal-backdrop img')).toHaveCount(6)
 	await expect(page.locator('#creations .chapter-graphic a').first()).toHaveAttribute(
 		'href',
 		'/level/344D4D6CF6C385A88B3DB9F768624FE8',
@@ -126,6 +139,7 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 		)
 	}
 	expect(statsRequests).toEqual([])
+	expect(chartWarnings).toEqual([])
 })
 
 test('playlist and published replay references remain available without sharing', async ({
@@ -169,8 +183,34 @@ test('native scroll, reduced motion and keyboard access', async ({ page, browser
 	const frame = page.locator('#racing .chapter-frame')
 	const supports = await page.evaluate(() => CSS.supports('animation-timeline: view()'))
 	await expect(frame).toHaveCSS('position', supports ? 'sticky' : 'relative')
+	const medals = page.locator('#medals .medal-backdrop')
+	await expect(medals).toHaveAttribute('aria-hidden', 'true')
+	await expect(medals.locator('img')).toHaveCount(6)
+	const apex = medals.locator('[data-medal="apex"]')
+	if (supports) {
+		const [entry, exit] = await apex.evaluate(async (image) => {
+			const intro = image.closest('.chapter-intro')
+			if (!intro) throw new Error('Missing medal chapter')
+			const top = intro.getBoundingClientRect().top + window.scrollY
+			const sample = async (position: number) => {
+				window.scrollTo({ top: position, behavior: 'instant' })
+				await new Promise((resolve) =>
+					requestAnimationFrame(() => requestAnimationFrame(resolve)),
+				)
+				return getComputedStyle(image).transform
+			}
+			return [
+				await sample(top - innerHeight * 0.8),
+				await sample(top + intro.clientHeight - innerHeight * 0.2),
+			]
+		})
+		expect(entry).not.toBe(exit)
+	}
+
 	await page.emulateMedia({ reducedMotion: 'reduce' })
 	await expect(frame).toHaveCSS('position', 'relative')
+	await expect(apex).toHaveCSS('animation-name', 'none')
+	await expect(apex).toBeVisible()
 	await expect(page.locator('.lead-value')).toHaveText(
 		new Intl.NumberFormat('en-GB').format(
 			Number(unsoapedSnapshot.community.values['the-year-in-numbers']?.[0]),
