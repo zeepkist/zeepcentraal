@@ -1,5 +1,8 @@
 import { unsoapedSnapshot } from '../../../shared/unsoaped/data'
 import type { UnsoapedSnapshot } from '../../../shared/unsoaped/schema'
+import { featuredTracks, trackThumbnails } from './featured-tracks'
+import { formatMetric } from './format'
+import entityNames from './snapshot-entities.json'
 import {
 	storyViewSchema,
 	type UnsoapedBlock,
@@ -7,14 +10,18 @@ import {
 	type UnsoapedMetric,
 } from './story-schema'
 
-type Value = number | string
-type MetricCopy = string | [label: string, unit: UnsoapedMetric['unit']]
+type Value = number | string | null
+type MetricCopy = string | [label: string, unit: UnsoapedMetric['unit'], reference?: 'record']
 type Block<T extends UnsoapedBlock['type']> = Extract<UnsoapedBlock, { type: T }>
 type BlockCopy =
 	| (Omit<Block<'stats'> | Block<'comparison'> | Block<'summary'>, 'metrics'> & {
 			metrics: MetricCopy[]
 	  })
-	| (Omit<Block<'chart'>, 'points' | 'metrics'> & { points: string[]; metrics?: MetricCopy[] })
+	| (Omit<Block<'chart'>, 'points' | 'metrics' | 'ranking'> & {
+			points: string[]
+			metrics?: MetricCopy[]
+			ranking?: { title: string; description?: string; results: MetricCopy[] }
+	  })
 	| (Omit<Block<'ranking'>, 'ranking' | 'metrics'> & {
 			ranking: MetricCopy[]
 			metrics?: MetricCopy[]
@@ -23,150 +30,144 @@ type BlockCopy =
 	| (Omit<Block<'preview'>, 'items' | 'playlist' | 'replay'> & {
 			items: { panels: { label: string; metrics: MetricCopy[] }[]; live?: string }[]
 			playlist?: number
-			replay?: number
 	  })
 type ChapterCopy = Omit<UnsoapedChapter, 'blocks'> & { blocks: BlockCopy[] }
 
-const entityNames: Record<string, string> = {
-	november: 'November',
-	concrete: 'Concrete',
-	sand: 'Sand',
-	'61d1198ce56ec9331c5184ca8b78f905': 'Velocity Valley',
-	'76561199999999996': 'GravityWho',
-	'76561199999999993': 'IceFox',
-	'76561199999999999': 'SoapRacer',
-	'20dcaa0d128c79fd5a30feaa9efe80bc': 'Endless Descent',
-	'1a9d13389111ecb16cc805c5672dafcd': 'Soap Opera',
-	'1e6256ecb665f129a1af150bd86809bb': 'Velvet Switchback',
-	'76561199999999991': 'LoopLab',
-	eda27b2e2f3a6ddbf0233cb489e899f8: 'Mega Descent',
-	'40f31f24fbf19c57c190b44599151828': 'Tiny Turn',
-	'straight-road': 'Straight road',
-	'blue-pennant': 'Blue pennant',
-	'7d80a01e27c757793ce7a72335137092': 'Loop Century',
-	'8f1a0c0ce854a709f92ebf36470b9398': 'Relay Race',
-	'76561199999999998': 'BrakeLate',
-	'76561199999999988': 'VelocityKid',
-	'76561199999999994': 'HonkIfLost',
-	'76561199999999992': 'LeftLane',
-	'76561199999999989': 'RightLane',
-	'76561199999999990': 'PaintBox',
-	'65091c68402db5248d8a0dbf1424d8fa': 'Short Stack',
-	'83c090badbf2ee93fc6398b8f6a77c89': 'Over the Top',
-	'76561199999999997': 'CircuitSmith',
-	'76561199999999995': 'GreyScale',
-	'super-league-final': 'Super League final',
-	b51966de6c3f5f4550e60b59add16355: 'Ice Breaker',
-	a1fec58dde0e3e1fd5b1b68c18ef6163: 'Morning Roll',
-	wednesday: 'Wednesday',
-	f71b077c643016744486eeb040c41aeb: 'Gravity Garden',
-	'decorative-arch': 'Decorative arch',
-	purple: 'Purple',
-	'support-beam-purple': 'Support beam + purple',
-	'the-detail-artist': 'The Detail Artist',
-	'full-season': 'Full season',
-	'super-league-november': 'Super League November',
-	'the-explorer': 'The Explorer',
-	'the-crowd-pleaser': 'The Crowd Pleaser',
-	'the-fan-favourite': 'The Fan Favourite',
-	'the-masterpiece': 'The Masterpiece',
-	'the-colourist': 'The Colourist',
-	'the-specialist': 'The Specialist',
-	'exclusive-apex': 'Exclusive Apex',
-	'the-master-builder': 'The Master Builder',
-	'the-engineer': 'The Engineer',
-	'track-of-the-day': 'Track of the Day',
-}
-
 function entity(value: Value | undefined) {
-	return typeof value === 'string' ? entityNames[value] : undefined
+	return typeof value === 'string' ? (entityNames as Record<string, string>)[value] : undefined
 }
 
-const workshop = {
-	3811485780: {
-		UID: 't3DP6_N3pkyWCvK_[CSC]Tommygaming',
-		Name: 'Sunup Smiles',
-		Author: '[CSC]Tommygaming',
-	},
-	3672419317: {
-		UID: 'Fullspeed II-rex-01KJ6EWBTJSF0NCSFFR7KS08Q1',
-		Name: 'ZSL - The Night',
-		Author: '[Dino] Rex',
-	},
-} as const
+function entityLink(id: Value | undefined) {
+	if (typeof id !== 'string') return undefined
+	if (/^[0-9a-f]{32}$/.test(id)) return `/level/${id.toUpperCase()}`
+	if (/^[0-9]{17}$/.test(id)) return `/user/${id}`
+}
+
+function recordLink(id: Value | undefined) {
+	return typeof id === 'number' && id > 0 ? `/record/${id}` : undefined
+}
 
 function playlistLevel(id: Value | undefined) {
-	const WorkshopID = Number(id)
-	const item = workshop[WorkshopID as keyof typeof workshop]
-	return item && { ...item, WorkshopID }
+	const track = featuredTracks.find(({ workshopId }) => workshopId === id)
+	if (!track) throw new Error(`Unknown Unsoaped playlist item: ${id}`)
+	return { UID: track.uid, Name: track.name, Author: track.author, WorkshopID: track.workshopId }
 }
 
-function presentBlock(copy: BlockCopy, values: Value[] = [], year: number) {
+function presentBlock(copy: BlockCopy, values: Value[]) {
 	let index = 0
 	const read = () => values[index++]
-	const metric = (definition: MetricCopy) => {
-		const [label, unit] = typeof definition === 'string' ? [definition, 'count'] : definition
+	const metric = (definition: MetricCopy): UnsoapedMetric[] => {
+		const [label, unit, reference] =
+			typeof definition === 'string' ? ([definition, 'count'] as const) : definition
 		const raw = read()
-		return { label, unit, value: unit === 'text' ? entity(raw) : raw }
+		const to = reference === 'record' ? recordLink(read()) : undefined
+		if (unit === 'date-range') {
+			const end = read()
+			return typeof raw === 'string' && typeof end === 'string'
+				? [{ label, unit, value: [raw, end] }]
+				: []
+		}
+		if (unit === 'text') {
+			const value = entity(raw)
+			return value ? [{ label, unit, value, to: entityLink(raw) }] : []
+		}
+		if (unit === 'date') return typeof raw === 'string' ? [{ label, unit, value: raw }] : []
+		return typeof raw === 'number' ? [{ label, unit, value: raw, to }] : []
 	}
+	const rankingRows = (definitions: MetricCopy[]) =>
+		definitions.flatMap((definition) => {
+			const id = read()
+			const name =
+				typeof id === 'number'
+					? formatMetric({ label: '', unit: 'block-id', value: id })
+					: entity(id)
+			const place = read()
+			const [result] = metric(definition)
+			return name && place && result ? [{ name, place, result, to: entityLink(id) }] : []
+		})
+
 	switch (copy.type) {
 		case 'chart': {
-			const labels =
-				copy.style === 'calendar'
-					? Array.from(
-							{ length: (Date.UTC(year + 1, 0) - Date.UTC(year, 0)) / 86_400_000 },
-							(_, day) =>
-								new Date(Date.UTC(year, 0, day + 1)).toISOString().slice(0, 10),
-						)
-					: copy.points
-			const points = labels.map((label) => ({ label, value: read() }))
-			return { ...copy, points, metrics: copy.metrics?.map(metric) }
+			const points = copy.points.flatMap((label) => {
+				const value = read()
+				return typeof value === 'number' ? [{ label, value }] : []
+			})
+			const metrics = copy.metrics?.flatMap(metric)
+			return {
+				...copy,
+				points:
+					copy.style === 'funnel'
+						? points.map((point, index) => ({
+								...point,
+								value: points
+									.slice(index)
+									.reduce((sum, tier) => sum + tier.value, 0),
+							}))
+						: points,
+				metrics: metrics?.length ? metrics : undefined,
+				ranking: copy.ranking && {
+					title: copy.ranking.title,
+					description: copy.ranking.description,
+					rows: rankingRows(copy.ranking.results),
+				},
+			}
 		}
 		case 'ranking':
 		case 'award': {
-			const ranking = copy.ranking.map((definition) => ({
-				name: entity(read()),
-				place: read(),
-				result: metric(definition),
-			}))
+			const definitions = [...copy.ranking]
+			if (copy.type === 'award' && values.length >= 9 && definitions.length === 2) {
+				const third = definitions[1]
+				if (third) definitions.push(third)
+			}
+			const ranking = rankingRows(definitions)
 			return copy.type === 'award'
 				? { ...copy, ranking }
-				: { ...copy, ranking, metrics: copy.metrics?.map(metric) }
+				: { ...copy, ranking, metrics: copy.metrics?.flatMap(metric) }
 		}
 		case 'preview': {
-			const items = copy.items.map((item) => ({
-				...item,
-				title: entity(read()),
-				panels: item.panels.map((panel) => ({
-					...panel,
-					metrics: panel.metrics.map(metric),
-				})),
-			}))
+			const items = copy.items.map((item) => {
+				const id = read()
+				const panels = item.panels.flatMap((panel) => {
+					const metrics = panel.metrics.flatMap(metric)
+					return metrics.length ? [{ ...panel, metrics }] : []
+				})
+				const to = entityLink(id)
+				const replay = panels
+					.flatMap((panel) => panel.metrics)
+					.find((metric) => 'to' in metric && metric.to?.startsWith('/record/'))
+				const live =
+					copy.kind === 'ghosts' && replay && 'to' in replay
+						? replay.to
+						: copy.kind === 'tracks'
+							? to
+							: item.live
+				const image = typeof id === 'string' ? trackThumbnails[id] : undefined
+				return { title: entity(id), panels, live, to, image }
+			})
 			const playlist =
 				copy.playlist && Array.from({ length: copy.playlist }, () => playlistLevel(read()))
-			const replay = copy.replay && {
-				seconds: read(),
-				points: Array.from({ length: copy.replay }, () => ({ x: read(), y: read() })),
-			}
-			return { ...copy, items, playlist, replay }
+			return { ...copy, items, playlist }
 		}
 		default:
-			return { ...copy, metrics: copy.metrics.map(metric) }
+			return { ...copy, metrics: copy.metrics.flatMap(metric) }
 	}
 }
 
-function chapters(copy: ChapterCopy[], { year, values }: UnsoapedSnapshot['community']) {
-	return copy.map((chapter) => ({
-		...chapter,
-		blocks: chapter.blocks.map((block) => presentBlock(block, values[block.id], year)),
-	}))
+function chapters(copy: ChapterCopy[], { values }: UnsoapedSnapshot['community']) {
+	return copy.flatMap((chapter) => {
+		const blocks = chapter.blocks.flatMap((block) => {
+			const raw = values[block.id]
+			return raw ? [presentBlock(block, raw)] : []
+		})
+		return blocks.length ? [{ ...chapter, blocks }] : []
+	})
 }
 
 const communityCopy = [
 	{
 		id: 'racing',
 		title: 'Gravity was busy.',
-		intro: 'A whole year of racing, measured in milliseconds.',
+		intro: 'The community’s year on the track since January.',
 		theme: 'violet',
 		art: 'track',
 		pinned: true,
@@ -190,11 +191,7 @@ const communityCopy = [
 				concept: 3,
 				title: 'Every Millisecond Counts',
 				type: 'stats',
-				metrics: [
-					'Personal Best improvements',
-					'World Record claims',
-					['Time saved', 'milliseconds'],
-				],
+				metrics: ['Personal Bests', 'World Records', ['Time saved', 'milliseconds']],
 			},
 			{
 				id: 'a-year-of-racing',
@@ -202,7 +199,7 @@ const communityCopy = [
 				title: 'A Year of Racing',
 				type: 'stats',
 				metrics: [
-					['Recorded racing', 'hours'],
+					['Racing time', 'hours'],
 					'Equivalent days',
 					'Equivalent months',
 					'Equivalent years',
@@ -243,20 +240,6 @@ const communityCopy = [
 				metrics: [['Busiest month', 'text'], ['Busiest day', 'date'], 'Active days'],
 			},
 			{
-				id: 'bigger-than-last-year',
-				concept: 7,
-				title: 'Bigger Than Last Year',
-				type: 'comparison',
-				metrics: [
-					['Records growth', 'percent'],
-					['Players growth', 'percent'],
-					['Levels growth', 'percent'],
-					['Creators growth', 'percent'],
-					['Distance growth', 'percent'],
-					['Racing time growth', 'percent'],
-				],
-			},
-			{
 				id: 'never-race-alone',
 				concept: 8,
 				title: 'Never Race Alone',
@@ -279,7 +262,7 @@ const communityCopy = [
 				type: 'chart',
 				style: 'bars',
 				unit: 'km',
-				points: ['Concrete', 'Asphalt', 'Grass', 'Ice', 'Sand'],
+				points: ['Tarmac', 'Grass', 'Sand', 'Ice', 'Soap', 'Wood', 'Mud'],
 				metrics: [
 					['Most driven', 'text'],
 					['Rarest driven', 'text'],
@@ -343,8 +326,10 @@ const communityCopy = [
 				id: 'a-mountain-of-medals',
 				concept: 15,
 				title: 'A Mountain of Medals',
+				description:
+					'Each tier includes all higher medals earned on Personal Bests set in 2026.',
 				type: 'chart',
-				style: 'bars',
+				style: 'funnel',
 				unit: 'count',
 				points: ['Bronze', 'Silver', 'Gold', 'Author', 'Expert', 'Apex'],
 			},
@@ -405,8 +390,9 @@ const communityCopy = [
 				id: 'a-world-built-by-you',
 				concept: 20,
 				title: 'A World Built by You',
+				description: 'Workshop releases with an available level.',
 				type: 'stats',
-				metrics: ['New tracks', 'Creators', 'First-time creators', 'Collaborations'],
+				metrics: ['Workshop releases', 'Creators', 'First-time creators', 'Collaborations'],
 			},
 			{
 				id: 'the-communitys-favourite-tracks',
@@ -425,10 +411,15 @@ const communityCopy = [
 				concept: 22,
 				title: 'The Builders Felt the Love',
 				type: 'chart',
-				style: 'bars',
+				style: 'ratings',
 				unit: 'count',
-				points: ['--', '-', '+', '++'],
-				metrics: ['Votes cast', ['Approval', 'percent']],
+				points: ['--', '-', '0', '+', '++'],
+				metrics: ['Votes cast', ['Positive share of all votes', 'percent']],
+				ranking: {
+					title: 'Highest Rated Levels',
+					description: 'Ranked by combined positive and very positive votes.',
+					results: ['Positive votes', 'Positive votes', 'Positive votes'],
+				},
 			},
 			{
 				id: 'the-people-behind-the-tracks',
@@ -446,30 +437,45 @@ const communityCopy = [
 	},
 	{
 		id: 'building',
-		title: 'Brick by brick.',
+		title: 'Block by block.',
 		intro: 'A closer look at the things creators put together.',
 		theme: 'ice',
 		art: 'blocks',
 		pinned: true,
 		blocks: [
 			{
-				id: 'brick-by-brick',
+				id: 'block-by-block',
 				concept: 24,
-				title: 'Brick by Brick',
+				title: 'Block by Block',
+				description: 'One level with build metadata per Workshop item.',
 				type: 'stats',
-				metrics: ['Published blocks', 'Average per level', 'Median per level'],
+				metrics: ['Blocks placed', 'Average per level', 'Median per level'],
 			},
 			{
 				id: 'big-and-small',
 				concept: 25,
-				title: 'Big and Small',
-				type: 'chart',
-				style: 'scale',
-				unit: 'count',
-				points: ['Tiny Turn', 'Median', 'Average', 'Mega Descent'],
+				title: 'Most Used Block IDs',
+				description:
+					'Counts use block IDs available for 2026 Workshop releases. Ties for rarest block show the lowest ID.',
+				type: 'ranking',
+				ranking: ['Placements', 'Placements', 'Placements'],
 				metrics: [
-					['Largest track', 'text'],
-					['Smallest track', 'text'],
+					'Average unique blocks per level',
+					'Total unique blocks used',
+					['Rarest block', 'block-id'],
+					'Rarest block placements',
+					'Block IDs tied for rarest',
+				],
+			},
+			{
+				id: 'track-size-extremes',
+				concept: 25,
+				title: 'Track Size Extremes',
+				type: 'preview',
+				kind: 'tracks',
+				items: [
+					{ panels: [{ label: 'Largest track', metrics: ['Blocks placed'] }] },
+					{ panels: [{ label: 'Smallest track', metrics: ['Blocks placed'] }] },
 				],
 			},
 			{
@@ -563,14 +569,14 @@ const communityCopy = [
 	{
 		id: 'competitions',
 		title: 'Down to the millisecond.',
-		intro: 'Big stages, tight finishes and winning tracks.',
+		intro: 'Zeepkist Super League, tight finishes and winning tracks.',
 		theme: 'orange',
 		art: 'podium',
 		blocks: [
 			{
 				id: 'the-big-stage',
 				concept: 33,
-				title: 'The Big Stage',
+				title: 'Zeepkist Super League',
 				type: 'stats',
 				metrics: ['Rounds', 'Unique competitors', 'Entries', 'Largest round'],
 			},
@@ -652,7 +658,7 @@ const communityCopy = [
 				concept: 41,
 				title: 'The Record Machine',
 				type: 'award',
-				criteria: 'most records submitted.',
+				criteria: 'Most records submitted.',
 				ranking: ['Records', 'Records'],
 			},
 			{
@@ -660,16 +666,16 @@ const communityCopy = [
 				concept: 42,
 				title: 'The Perfectionist',
 				type: 'award',
-				criteria: 'most Personal Best improvements.',
-				ranking: ['Personal Best improvements', 'Personal Best improvements'],
+				criteria: 'Most Personal Bests.',
+				ranking: ['Personal Bests', 'Personal Bests'],
 			},
 			{
 				id: 'the-world-record-hunter',
 				concept: 43,
 				title: 'The World Record Hunter',
 				type: 'award',
-				criteria: 'most World Record claims.',
-				ranking: ['World Record claims', 'World Record claims'],
+				criteria: 'Most World Records.',
+				ranking: ['World Records', 'World Records'],
 			},
 			{
 				id: 'the-grinder',
@@ -677,7 +683,7 @@ const communityCopy = [
 				title: 'The Grinder',
 				type: 'award',
 				criteria: 'most records submitted by one player on a single level.',
-				ranking: ['Runs on Endless Descent', 'Runs on Velocity Valley'],
+				ranking: ['Runs on one level', 'Runs on one level'],
 			},
 			{
 				id: 'the-explorer',
@@ -700,7 +706,8 @@ const communityCopy = [
 				concept: 47,
 				title: 'In a League of Their Own',
 				type: 'award',
-				criteria: 'most exclusive Apex medals.',
+				criteria:
+					'Most levels where you set an Apex time in 2026 and held the only Apex medal at the snapshot.',
 				ranking: ['Exclusive Apex medals', 'Exclusive Apex medals'],
 			},
 			{
@@ -708,10 +715,10 @@ const communityCopy = [
 				concept: 48,
 				title: 'The Speed Demon',
 				type: 'award',
-				criteria: 'highest validated recorded speed.',
+				criteria: 'Highest average speed on a run with a peak below 500 km/h.',
 				ranking: [
-					['Validated speed', 'km/h'],
-					['Validated speed', 'km/h'],
+					['Average speed', 'km/h'],
+					['Average speed', 'km/h'],
 				],
 			},
 			{
@@ -719,7 +726,7 @@ const communityCopy = [
 				concept: 49,
 				title: 'The Marathon Racer',
 				type: 'award',
-				criteria: 'most recorded racing time.',
+				criteria: 'most racing time.',
 				ranking: [
 					['Racing time', 'hours'],
 					['Racing time', 'hours'],
@@ -841,7 +848,7 @@ const communityCopy = [
 				title: 'The Master Builder',
 				type: 'award',
 				criteria: 'most blocks across newly published levels.',
-				ranking: ['Published blocks', 'Published blocks'],
+				ranking: ['Blocks placed', 'Blocks placed'],
 			},
 			{
 				id: 'the-minimalist',
@@ -954,7 +961,7 @@ const communityCopy = [
 				title: 'The Masterpiece',
 				type: 'award',
 				criteria:
-					'highest-rated eligible published level, subject to minimum vote count. At least 100 votes.',
+					'highest-rated published level, subject to minimum vote count. At least 100 votes.',
 				ranking: [
 					['Approval', 'percent'],
 					['Approval', 'percent'],
@@ -1014,8 +1021,8 @@ const communityCopy = [
 				concept: 78,
 				title: 'The Dedicated Competitor',
 				type: 'award',
-				criteria: 'most eligible tournament participations.',
-				ranking: ['Eligible entries', 'Eligible entries'],
+				criteria: 'most tournament participations.',
+				ranking: ['Entries', 'Entries'],
 			},
 		],
 	},
@@ -1038,39 +1045,13 @@ const communityCopy = [
 				id: 'explore-the-years-tracks',
 				concept: 80,
 				title: "Explore the Year's Tracks",
+				description: 'The three tracks with the most unique racers in 2026.',
 				type: 'preview',
 				kind: 'tracks',
-				items: [
-					{
-						panels: [
-							{
-								label: 'Track snapshot',
-								metrics: [
-									['Creator', 'text'],
-									'Unique racers',
-									'Records',
-									['Approval', 'percent'],
-								],
-							},
-							{
-								label: 'Leaderboard',
-								metrics: [
-									['GravityWho', 'milliseconds'],
-									['SoapRacer', 'milliseconds'],
-									['IceFox', 'milliseconds'],
-								],
-							},
-							{
-								label: 'Record history',
-								metrics: [
-									['First personal best', 'milliseconds'],
-									['Year-end personal best', 'milliseconds'],
-								],
-							},
-						],
-					},
-				],
-				playlist: 2,
+				items: Array.from({ length: 3 }, () => ({
+					panels: [{ label: 'Track snapshot', metrics: ['Unique racers', 'Records'] }],
+				})),
+				playlist: 6,
 			},
 			{
 				id: 'explore-the-years-players',
@@ -1083,17 +1064,13 @@ const communityCopy = [
 						panels: [
 							{
 								label: 'Profile',
-								metrics: [
-									['Skill rank', 'rank'],
-									'Levels played',
-									'World Record claims',
-								],
+								metrics: [['Skill rank', 'rank'], 'Levels played', 'World Records'],
 							},
 							{
 								label: 'Comparison',
 								metrics: [
-									['SoapRacer rank', 'rank'],
-									['GravityWho rank', 'rank'],
+									['Featured player rank', 'rank'],
+									['Comparison player rank', 'rank'],
 									'Skill point gap',
 								],
 							},
@@ -1134,7 +1111,9 @@ const communityCopy = [
 			{
 				id: 'relive-the-best-runs',
 				concept: 83,
-				title: 'Relive the Best Runs',
+				title: 'Relive the Best Run',
+				description:
+					'Replayable 2026 run worth the most level points. Ties favour the longer run.',
 				type: 'preview',
 				kind: 'ghosts',
 				items: [
@@ -1142,23 +1121,18 @@ const communityCopy = [
 						panels: [
 							{
 								label: 'Run',
-								metrics: [
-									['Racer', 'text'],
-									['Run time', 'milliseconds'],
-									['Peak speed', 'km/h'],
-								],
+								metrics: [['Run time', 'milliseconds', 'record'], 'Level points'],
 							},
 						],
 					},
 				],
-				replay: 11,
 			},
 		],
 	},
 	{
 		id: 'recap',
 		title: 'Keep rolling.',
-		intro: 'The community year in one card.',
+		intro: 'The community results at a glance.',
 		theme: 'lime',
 		art: 'track',
 		blocks: [
@@ -1193,12 +1167,7 @@ const playerCopy = [
 				concept: 1,
 				title: 'Your Year in Numbers',
 				type: 'stats',
-				metrics: [
-					'Records',
-					'Personal Best improvements',
-					'World Record claims',
-					'Tracks played',
-				],
+				metrics: ['Records', 'Personal Bests', 'World Records', 'Tracks played'],
 			},
 			{
 				id: 'your-first-race',
@@ -1208,18 +1177,18 @@ const playerCopy = [
 				metrics: [
 					['First run', 'date'],
 					['Track', 'text'],
-					['Time', 'milliseconds'],
+					['Time', 'milliseconds', 'record'],
 				],
 			},
 			{
 				id: 'your-final-race',
 				concept: 3,
-				title: 'Your Final Race',
+				title: 'Your Latest Race',
 				type: 'stats',
 				metrics: [
 					['Last run', 'date'],
 					['Track', 'text'],
-					['Time', 'milliseconds'],
+					['Time', 'milliseconds', 'record'],
 				],
 			},
 			{
@@ -1227,17 +1196,7 @@ const playerCopy = [
 				concept: 4,
 				title: 'A Year Behind the Wheel',
 				type: 'stats',
-				metrics: [['Racing time', 'hours'], 'Equivalent days'],
-			},
-			{
-				id: 'your-racing-calendar',
-				concept: 5,
-				title: 'Your Racing Calendar',
-				type: 'chart',
-				style: 'calendar',
-				unit: 'count',
-				points: [],
-				metrics: ['Active days'],
+				metrics: [['Racing time', 'hours'], 'Active days', 'Tracks played'],
 			},
 			{
 				id: 'your-busiest-month',
@@ -1274,7 +1233,7 @@ const playerCopy = [
 				concept: 8,
 				title: 'Your Racing Streak',
 				type: 'stats',
-				metrics: ['Longest streak days', 'Active days'],
+				metrics: ['Longest streak days', ['Longest streak dates', 'date-range']],
 			},
 			{
 				id: 'your-favourite-racing-day',
@@ -1293,15 +1252,8 @@ const playerCopy = [
 					'Records',
 					['Best rank', 'rank'],
 					['First PB', 'milliseconds'],
-					['Final PB', 'milliseconds'],
+					['Best time', 'milliseconds', 'record'],
 				],
-			},
-			{
-				id: 'always-another-track',
-				concept: 11,
-				title: 'Always Another Track',
-				type: 'stats',
-				metrics: ['Tracks played', 'First-time tracks', 'Creators discovered'],
 			},
 			{
 				id: 'your-favourite-creator',
@@ -1341,7 +1293,7 @@ const playerCopy = [
 				points: ['Jan', 'Apr', 'Jul', 'Oct', 'Dec'],
 				metrics: [
 					['Starting skill rank', 'rank'],
-					['Year-end skill rank', 'rank'],
+					['Snapshot skill rank', 'rank'],
 					'Places gained',
 				],
 			},
@@ -1387,13 +1339,15 @@ const playerCopy = [
 			{
 				id: 'your-biggest-improvement',
 				concept: 19,
-				title: 'Your Biggest Improvement',
+				title: 'Your Best Improvement',
+				description:
+					'Your biggest gap between the slowest and fastest runs submitted on the same track in 2026.',
 				type: 'stats',
 				metrics: [
 					['Track', 'text'],
 					['Time saved', 'milliseconds'],
-					['Old PB', 'milliseconds'],
-					['New PB', 'milliseconds'],
+					['Slowest run', 'milliseconds', 'record'],
+					['Fastest run', 'milliseconds', 'record'],
 				],
 			},
 			{
@@ -1423,7 +1377,7 @@ const playerCopy = [
 				concept: 22,
 				title: 'Your World Record Collection',
 				type: 'stats',
-				metrics: ['World Record claims', 'Held at year end'],
+				metrics: ['World Records', 'Still held at snapshot'],
 			},
 			{
 				id: 'your-longest-reign',
@@ -1445,6 +1399,7 @@ const playerCopy = [
 				id: 'your-trophy-cabinet',
 				concept: 24,
 				title: 'Your Trophy Cabinet',
+				description: 'Medals earned on Personal Bests set in 2026.',
 				type: 'chart',
 				style: 'bars',
 				unit: 'count',
@@ -1545,11 +1500,11 @@ const playerCopy = [
 				type: 'chart',
 				style: 'bars',
 				unit: 'km',
-				points: ['Concrete', 'Asphalt', 'Grass', 'Ice', 'Sand'],
+				points: ['Tarmac', 'Grass', 'Sand', 'Ice', 'Soap', 'Wood', 'Mud'],
 				metrics: [
 					['Favourite surface', 'text'],
-					['Community concrete share', 'percent'],
-					['Your concrete share', 'percent'],
+					['Community tarmac share', 'percent'],
+					['Your tarmac share', 'percent'],
 				],
 			},
 			{
@@ -1602,8 +1557,8 @@ const playerCopy = [
 				title: 'Your Need for Speed',
 				type: 'stats',
 				metrics: [
-					['Peak speed', 'km/h'],
-					['Fastest run', 'milliseconds'],
+					['Fastest average speed', 'km/h'],
+					['Run time', 'milliseconds', 'record'],
 					['Track', 'text'],
 				],
 			},
@@ -1620,9 +1575,13 @@ const playerCopy = [
 			{
 				id: 'you-built-it-they-raced-it',
 				concept: 41,
-				title: 'You Built It. They Raced It.',
+				title: 'Your Levels in Numbers',
 				type: 'stats',
-				metrics: ['Publications', 'Collaborations', 'Unique racers reached'],
+				metrics: [
+					'Publications',
+					'Personal Bests on your levels',
+					'Records on your levels',
+				],
 			},
 			{
 				id: 'your-creative-journey',
@@ -1659,25 +1618,11 @@ const playerCopy = [
 				],
 			},
 			{
-				id: 'your-fan-favourite',
-				concept: 44,
-				title: 'Your Fan Favourite',
-				type: 'stats',
-				metrics: [['Track', 'text'], 'Unique racers'],
-			},
-			{
 				id: 'your-most-replayed-creation',
 				concept: 45,
 				title: 'Your Most Replayed Creation',
 				type: 'stats',
 				metrics: [['Track', 'text'], 'Records'],
-			},
-			{
-				id: 'your-highest-rated-creation',
-				concept: 46,
-				title: 'Your Highest-Rated Creation',
-				type: 'stats',
-				metrics: [['Track', 'text'], ['Approval', 'percent'], 'Votes'],
 			},
 			{
 				id: 'a-little-love-goes-a-long-way',
@@ -1719,11 +1664,29 @@ const playerCopy = [
 		creatorOnly: true,
 		blocks: [
 			{
-				id: 'brick-by-brick',
-				concept: 50,
-				title: 'Brick by Brick',
+				id: 'your-fan-favourite',
+				concept: 44,
+				title: 'Your Most Played Level',
+				description: 'Your level with the most unique racers in 2026.',
 				type: 'stats',
-				metrics: ['Published blocks', ['Top builders percentile', 'percent']],
+				metrics: [['Track', 'text'], 'Unique racers'],
+			},
+			{
+				id: 'your-highest-rated-creation',
+				concept: 46,
+				title: 'Your Highest Rated Level',
+				description:
+					'Your level with the highest average non-neutral vote in 2026. More votes break ties.',
+				type: 'stats',
+				metrics: [['Track', 'text'], ['Approval', 'percent'], 'Votes'],
+			},
+			{
+				id: 'block-by-block',
+				concept: 50,
+				title: 'Block by Block',
+				description: 'One level with build metadata per Workshop item.',
+				type: 'stats',
+				metrics: ['Blocks placed', ['Top builders percentile', 'percent']],
 			},
 			{
 				id: 'your-building-scale',
@@ -1861,7 +1824,7 @@ const playerCopy = [
 				concept: 66,
 				title: 'Supporting the Builders',
 				type: 'stats',
-				metrics: ['Votes given', 'Positive votes'],
+				metrics: ['Non-neutral votes given', 'Positive votes'],
 			},
 			{
 				id: 'your-voting-fingerprint',
@@ -1871,7 +1834,6 @@ const playerCopy = [
 				style: 'bars',
 				unit: 'count',
 				points: ['--', '-', '+', '++'],
-				metrics: ['Votes given'],
 			},
 			{
 				id: 'your-favourite-supported-creator',
@@ -1892,7 +1854,7 @@ const playerCopy = [
 	{
 		id: 'events',
 		title: 'Made for competition.',
-		intro: 'Your strongest moments on the big stage.',
+		intro: 'Your strongest moments in organised competition.',
 		theme: 'violet',
 		art: 'podium',
 		blocks: [
@@ -2048,7 +2010,7 @@ const playerCopy = [
 				concept: 82,
 				title: 'Your Near Misses',
 				type: 'ranking',
-				ranking: ['Published blocks'],
+				ranking: ['Blocks placed'],
 				metrics: [['Master Builder place', 'rank'], 'Blocks short of podium'],
 			},
 			{
@@ -2056,7 +2018,7 @@ const playerCopy = [
 				concept: 83,
 				title: 'Your Hall of Fame Placements',
 				type: 'ranking',
-				ranking: ['Published blocks', 'Logic blocks'],
+				ranking: ['Blocks placed', 'Logic blocks'],
 				metrics: [
 					['Master Builder place', 'rank'],
 					['The Engineer place', 'rank'],
@@ -2069,7 +2031,7 @@ const playerCopy = [
 				title: 'Your Award Trophy Cabinet',
 				type: 'award',
 				criteria:
-					'Recognises the most decorative blocks used across eligible Workshop publications.',
+					'Recognises the most decorative blocks used across Workshop publications.',
 				description: 'Your award snapshot, with the original community criteria.',
 				ranking: ['Decorative blocks', 'Decorative blocks'],
 			},
@@ -2110,7 +2072,7 @@ const playerCopy = [
 				title: 'Your Year Compared',
 				type: 'comparison',
 				metrics: [
-					['Racing hours vs typical eligible racer', 'ratio'],
+					['Racing hours vs typical racer', 'ratio'],
 					['Blocks vs average creator', 'ratio'],
 					['Unique tracks vs community median', 'ratio'],
 				],
@@ -2138,28 +2100,13 @@ const playerCopy = [
 								metrics: [
 									'Your records',
 									['Your rank', 'rank'],
-									['Your best time', 'milliseconds'],
-								],
-							},
-							{
-								label: 'Leaderboard',
-								metrics: [
-									['GravityWho', 'milliseconds'],
-									['SoapRacer', 'milliseconds'],
-									['IceFox', 'milliseconds'],
-								],
-							},
-							{
-								label: 'Record history',
-								metrics: [
-									['First personal best', 'milliseconds'],
-									['Year-end personal best', 'milliseconds'],
+									['Your best time', 'milliseconds', 'record'],
 								],
 							},
 						],
 					},
 				],
-				playlist: 2,
+				playlist: 6,
 			},
 			{
 				id: 'explore-your-creations',
@@ -2182,9 +2129,9 @@ const playerCopy = [
 							{
 								label: 'Leaderboard',
 								metrics: [
-									['GravityWho', 'milliseconds'],
-									['SoapRacer', 'milliseconds'],
-									['IceFox', 'milliseconds'],
+									['First place time', 'milliseconds'],
+									['Second place time', 'milliseconds'],
+									['Third place time', 'milliseconds'],
 								],
 							},
 							{
@@ -2197,7 +2144,7 @@ const playerCopy = [
 						],
 					},
 				],
-				playlist: 2,
+				playlist: 6,
 			},
 			{
 				id: 'explore-your-rivals',
@@ -2219,8 +2166,8 @@ const playerCopy = [
 							{
 								label: 'Comparison',
 								metrics: [
-									['SoapRacer rank', 'rank'],
-									['GravityWho rank', 'rank'],
+									['Featured player rank', 'rank'],
+									['Comparison player rank', 'rank'],
 									'Skill point gap',
 								],
 							},
@@ -2261,7 +2208,9 @@ const playerCopy = [
 			{
 				id: 'relive-your-best-runs',
 				concept: 93,
-				title: 'Relive Your Best Runs',
+				title: 'Relive Your Best Run',
+				description:
+					'Your replayable 2026 run worth the most level points. Ties favour the longer run.',
 				type: 'preview',
 				kind: 'ghosts',
 				items: [
@@ -2269,23 +2218,18 @@ const playerCopy = [
 						panels: [
 							{
 								label: 'Run',
-								metrics: [
-									['Racer', 'text'],
-									['Run time', 'milliseconds'],
-									['Peak speed', 'km/h'],
-								],
+								metrics: [['Run time', 'milliseconds', 'record'], 'Level points'],
 							},
 						],
 					},
 				],
-				replay: 11,
 			},
 		],
 	},
 	{
 		id: 'recap',
 		title: 'Your year, unsoaped.',
-		intro: 'Share your year in one card.',
+		intro: 'Your snapshot at a glance.',
 		theme: 'lime',
 		art: 'track',
 		blocks: [
@@ -2313,12 +2257,14 @@ export function presentUnsoaped(snapshot: UnsoapedSnapshot) {
 		community: {
 			schemaVersion: community.schemaVersion,
 			year: community.year,
+			through: community.through,
 			story: 'community',
 			chapters: chapters(communityCopy, community),
 		},
 		player: {
 			schemaVersion: player.schemaVersion,
 			year: player.year,
+			through: player.through,
 			story: 'player',
 			chapters: chapters(playerCopy, player),
 			player: {

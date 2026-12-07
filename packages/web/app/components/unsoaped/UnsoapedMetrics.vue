@@ -9,7 +9,10 @@ defineProps<{ metrics: UnsoapedMetric[] }>()
 	<dl class="metric-grid">
 		<div v-for="metric in metrics" :key="metric.label">
 			<dt>{{ metric.label }}</dt>
-			<dd>{{ formatMetric(metric) }}</dd>
+			<dd>
+				<NuxtLink v-if="'to' in metric && metric.to" :to="metric.to">{{ formatMetric(metric) }}</NuxtLink>
+				<span v-else>{{ formatMetric(metric) }}</span>
+			</dd>
 		</div>
 	</dl>
 </template>
@@ -19,5 +22,6 @@ defineProps<{ metrics: UnsoapedMetric[] }>()
 .metric-grid > div { display: flex; flex-direction: column-reverse; gap: .18rem; align-self: start; }
 .metric-grid dt { font-size: .9rem; line-height: 1.25; font-weight: 650; }
 .metric-grid dd { font-size: clamp(1.2rem, 3.5vw, 2.55rem); line-height: 1.03; font-weight: 900; letter-spacing: 0; overflow-wrap: anywhere; }
+a { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .12em; }
 .featured-block .metric-grid dd { font-size: clamp(1.8rem, 5.4vw, 4rem); }
 </style>

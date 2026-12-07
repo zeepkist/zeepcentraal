@@ -2,7 +2,7 @@
 import { unsoapedFixture } from '~/components/unsoaped/story-content'
 
 definePageMeta({ layout: 'unsoaped' })
-useSeoMeta({ title: 'Zeepkist Unsoaped 2026', description: 'Explore a fictional year of Zeepkist community racing, building and awards.', robots: 'noindex' })
+useSeoMeta({ title: 'Zeepkist Unsoaped 2026', description: 'Explore the 2026 Zeepkist community snapshot.', robots: 'noindex' })
 </script>
 
 <template>

@@ -1,13 +1,13 @@
 <script setup lang="ts">
+import { mostPlayedCreation } from './featured-tracks'
 import { formatMetric } from './format'
-import { publicStoryPath, storyChapters, type UnsoapedStory } from './story-schema'
+import { storyChapters, type UnsoapedStory } from './story-schema'
 
 const props = defineProps<{ story: UnsoapedStory }>()
+const through = computed(() => formatMetric({ label: '', unit: 'date', value: props.story.through }))
 const chapters = computed(() => storyChapters(props.story))
-const path = computed(() => publicStoryPath(props.story))
 const firstChapter = computed(() => chapters.value[0]?.id)
 const player = computed(() => props.story.story === 'player' ? props.story.player.name : undefined)
-const summary = computed(() => chapters.value.at(-1)?.blocks.find((block) => block.type === 'summary'))
 const lead = computed(() => {
 	const firstBlock = chapters.value[0]?.blocks[0]
 	const metric = firstBlock?.type === 'stats' ? firstBlock.metrics[0] : undefined
@@ -15,7 +15,33 @@ const lead = computed(() => {
 })
 const menu = useTemplateRef<HTMLDetailsElement>('chapters-menu')
 const ready = shallowRef(false)
-onMounted(() => { ready.value = true })
+const countFormat = new Intl.NumberFormat('en-GB')
+const counter = useTemplateRef<HTMLElement[]>('lead-counter')
+let frame = 0
+let resize: ResizeObserver | undefined
+function updateCount() {
+	frame = 0
+	const element = counter.value?.[0]
+	if (!element?.getClientRects().length) return
+	const count = Number(getComputedStyle(element).getPropertyValue('--unsoaped-count'))
+	element.textContent = countFormat.format(count)
+}
+function queueCount() {
+	if (!frame) frame = requestAnimationFrame(updateCount)
+}
+onMounted(() => {
+	ready.value = true
+	if (!CSS.supports('animation-timeline: view()')) return
+	window.addEventListener('scroll', queueCount, { passive: true })
+	resize = new ResizeObserver(queueCount)
+	resize.observe(document.documentElement)
+	queueCount()
+})
+onBeforeUnmount(() => {
+	window.removeEventListener('scroll', queueCount)
+	resize?.disconnect()
+	cancelAnimationFrame(frame)
+})
 </script>
 
 <template>
@@ -25,10 +51,10 @@ onMounted(() => { ready.value = true })
 			<NuxtLink class="nav-brand" to="/unsoaped" aria-label="Zeepkist Unsoaped community recap">
 				<UIcon name="i-tabler-flag-check" class="nav-mark" aria-hidden="true" /> Unsoaped
 			</NuxtLink>
-			<span class="sample-tag">Sample</span>
+			<span class="sample-tag">Snapshot</span>
 			<nav aria-label="Unsoaped navigation">
 				<NuxtLink v-if="player" to="/unsoaped">Community recap</NuxtLink>
-				<NuxtLink v-else to="/unsoaped/me">My recap</NuxtLink>
+				<NuxtLink v-else to="/unsoaped/me">Player recap</NuxtLink>
 				<details ref="chapters-menu" class="chapter-menu">
 					<summary>Chapters</summary>
 					<ul>
@@ -45,13 +71,16 @@ onMounted(() => { ready.value = true })
 			<section class="story-hero" :data-theme="player ? 'violet' : 'lime'">
 				<div class="hero-grid">
 					<div class="hero-copy">
-						<p class="hero-label">ZeepCentraal <span /> {{ story.year }} · Sample data</p>
+						<p class="hero-label">ZeepCentraal <span /> {{ story.year }} · Through {{ through }}</p>
 						<h1>
-							<span>Zeepkist</span>
+							<span>
+								<NuxtLink v-if="story.story === 'player'" :to="`/user/${story.player.steamId}`">{{ story.player.name }}</NuxtLink>
+								<template v-else>Zeepkist</template>
+							</span>
 							<span>Unsoaped<span class="hero-period">.</span></span>
 						</h1>
-						<p v-if="player" class="hero-description">{{ player }}, your year in downhill racing.</p>
-						<p v-else class="hero-description">A whole year of downhill racing.</p>
+						<p v-if="player" class="hero-description">{{ player }}’s year in downhill racing.</p>
+						<p v-else class="hero-description">Downhill racing in {{ story.year }}.</p>
 						<a v-if="firstChapter" class="begin-story" :href="`#${firstChapter}`">Relive {{ story.year }} <UIcon name="i-tabler-arrow-down" aria-hidden="true" /></a>
 					</div>
 					<UnsoapedArt class="hero-graphic" art="track" photo eager :alternate="Boolean(player)" />
@@ -76,7 +105,7 @@ onMounted(() => { ready.value = true })
 							<div v-if="index === 0 && lead" class="chapter-lead" :style="{ '--counter-target': lead.value }">
 								<span class="lead-value">{{ formatMetric(lead) }}</span>
 								<span class="lead-animated" aria-hidden="true">
-									<span class="lead-counter" />
+									<span ref="lead-counter" class="lead-counter">0</span>
 									<span class="lead-rest">{{ formatMetric(lead) }}</span>
 								</span>
 								<span class="lead-label">{{ lead.label }}</span>
@@ -88,21 +117,21 @@ onMounted(() => { ready.value = true })
 							:art="chapter.art"
 							:photo="chapter.art === 'track' && chapter.id !== 'racing' && chapter.id !== 'recap'"
 							:alternate="Boolean(player)"
+							:track="player && chapter.id === 'creations' ? mostPlayedCreation : undefined"
 						/>
 					</div>
 				</div>
 				<div class="chapter-blocks" :class="{ 'award-spread': chapter.blocks.every(({ type }) => type === 'award') }">
-					<UnsoapedBlock v-for="block in chapter.blocks" :key="block.id" :block="block" :featured="block === chapter.blocks[0] && block.type === 'stats'" :year="story.year" :path="path" />
+					<UnsoapedBlock v-for="block in chapter.blocks" :key="block.id" :block="block" :featured="block === chapter.blocks[0] && block.type === 'stats'" />
 				</div>
 			</section>
 		</main>
 		<footer class="story-footer" data-theme="ink">
 			<div>
-				<p>Zeepkist Unsoaped {{ story.year }}</p>
-				<small>Fictional sample data.</small>
+				<p>{{ player ?? 'Zeepkist' }} Unsoaped {{ story.year }}</p>
+				<small>Snapshot through {{ through }} UTC. Racing totals use ghost checks marked pass or uncertain. Telemetry uses runs with available measurements.</small>
 			</div>
 			<div>
-				<UnsoapedShare title="Zeepkist Unsoaped" :year="story.year" :path="path" :metrics="summary?.metrics ?? []" />
 				<NuxtLink to="/">Back to ZeepCentraal</NuxtLink>
 			</div>
 		</footer>
@@ -204,8 +233,7 @@ onMounted(() => { ready.value = true })
 		.lead-value { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 		.lead-animated { display: inline-grid; }
 		.lead-counter, .lead-rest { grid-area: 1 / 1; animation-timeline: --unsoaped-scene; animation-range: entry 10% cover 43%; animation-fill-mode: both; }
-		.lead-counter { animation-name: count-up; animation-timing-function: linear; counter-reset: lead var(--unsoaped-count); }
-		.lead-counter::after { content: counter(lead); }
+		.lead-counter { animation-name: count-up; animation-timing-function: linear; }
 		.lead-rest { animation-name: show-final; animation-timing-function: step-end; }
 	}
 }

@@ -5,11 +5,16 @@ const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
 const label = z.string().min(1)
 const number = z.number()
 const count = number.int().nonnegative()
+const entityLink = z
+	.string()
+	.regex(/^\/(?:level\/[A-F0-9]{32}|record\/[1-9][0-9]*|user\/[0-9]{17})$/)
+	.optional()
 const metric = z.discriminatedUnion('unit', [
 	z.strictObject({
 		label,
 		unit: z.enum([
 			'count',
+			'block-id',
 			'rank',
 			'percent',
 			'milliseconds',
@@ -20,19 +25,26 @@ const metric = z.discriminatedUnion('unit', [
 			'ratio',
 		]),
 		value: number,
+		to: entityLink,
 	}),
 	z.strictObject({ label, unit: z.literal('date'), value: z.iso.date() }),
-	z.strictObject({ label, unit: z.literal('text'), value: label }),
+	z.strictObject({ label, unit: z.literal('text'), value: label, to: entityLink }),
+	z.strictObject({
+		label,
+		unit: z.literal('date-range'),
+		value: z.tuple([z.iso.date(), z.iso.date()]),
+	}),
 ])
 const metrics = z.array(metric).min(1)
-const ranking = z.array(z.strictObject({ name: label, place: count.min(1), result: metric })).min(1)
+const ranking = z
+	.array(z.strictObject({ name: label, to: entityLink, place: count.min(1), result: metric }))
+	.min(1)
 const level = z.strictObject({
 	UID: label,
 	WorkshopID: count.positive(),
 	Name: label,
 	Author: label,
 })
-const point = z.strictObject({ x: number.min(0).max(100), y: number.min(0).max(100) })
 const blockFields = {
 	id: slug,
 	concept: count.min(1).max(94),
@@ -47,10 +59,22 @@ const block = z.discriminatedUnion('type', [
 	z.strictObject({
 		...blockFields,
 		type: z.literal('chart'),
-		style: z.enum(['bars', 'line', 'calendar', 'paints', 'wheels', 'months', 'scale']),
+		style: z.enum([
+			'bars',
+			'line',
+			'calendar',
+			'paints',
+			'wheels',
+			'months',
+			'ratings',
+			'funnel',
+		]),
 		unit: z.enum(['count', 'percent', 'seconds', 'km']),
 		points: z.array(z.strictObject({ label, value: number.nonnegative() })).min(1),
 		metrics: metrics.optional(),
+		ranking: z
+			.strictObject({ title: label, description: label.optional(), rows: ranking })
+			.optional(),
 	}),
 	z.strictObject({
 		...blockFields,
@@ -67,15 +91,19 @@ const block = z.discriminatedUnion('type', [
 			.array(
 				z.strictObject({
 					title: label,
+					image: z.url().optional(),
+					to: entityLink,
 					panels: z.array(z.strictObject({ label, metrics })).min(1),
-					live: z.enum(['/totd', '/totw', '/totm', '/super-league']).optional(),
+					live: z
+						.string()
+						.regex(
+							/^\/(?:totd|totw|totm|super-league|level\/[A-F0-9]{32}|record\/[1-9][0-9]*)$/,
+						)
+						.optional(),
 				}),
 			)
 			.min(1),
 		playlist: z.array(level).min(1).optional(),
-		replay: z
-			.strictObject({ seconds: number.positive(), points: z.array(point).min(2) })
-			.optional(),
 	}),
 ])
 const chapter = z.strictObject({
@@ -91,6 +119,7 @@ const chapter = z.strictObject({
 const documentFields = {
 	schemaVersion: z.literal(2),
 	year: count.min(2000).max(9999),
+	through: z.iso.date(),
 	chapters: z.array(chapter).min(1),
 }
 
@@ -107,6 +136,7 @@ export const storyViewSchema = z.strictObject({ community: communitySchema, play
 
 export type UnsoapedStory = z.infer<typeof communitySchema> | z.infer<typeof playerSchema>
 export type UnsoapedBlock = z.infer<typeof block>
+export type UnsoapedRanking = z.infer<typeof ranking>
 export type UnsoapedMetric = z.infer<typeof metric>
 export type UnsoapedChapter = z.infer<typeof chapter>
 
@@ -119,8 +149,4 @@ export function storyChapters(story: UnsoapedStory) {
 			blocks: chapter.blocks.filter((block) => !block.creatorOnly),
 		}))
 		.filter((chapter) => chapter.blocks.length > 0)
-}
-
-export function publicStoryPath(story: UnsoapedStory) {
-	return story.story === 'community' ? '/unsoaped' : `/unsoaped/${story.player.steamId}`
 }
