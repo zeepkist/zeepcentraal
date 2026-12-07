@@ -664,8 +664,8 @@ const communityCopy = [
 	},
 	{
 		id: 'racing-awards',
-		title: 'The racing awards.',
-		intro: 'Meet the racers who set the pace.',
+		title: 'Born to Race.',
+		intro: 'Chasing records, breaking limits and leaving rivals behind.',
 		theme: 'ink',
 		art: 'podium',
 		pinned: true,
@@ -673,7 +673,7 @@ const communityCopy = [
 			{
 				id: 'the-record-machine',
 				concept: 41,
-				title: 'The Record Machine',
+				title: 'The Run Factory',
 				type: 'award',
 				criteria: 'Most records submitted',
 				ranking: ['Records', 'Records'],
@@ -689,7 +689,7 @@ const communityCopy = [
 			{
 				id: 'the-world-record-hunter',
 				concept: 43,
-				title: 'The World Record Hunter',
+				title: 'The Record Hunter',
 				type: 'award',
 				criteria: 'Most World Records claimed',
 				ranking: ['World Records', 'World Records'],
@@ -732,7 +732,7 @@ const communityCopy = [
 			{
 				id: 'in-a-league-of-their-own-award',
 				concept: 47,
-				title: 'In a League of Their Own',
+				title: 'The Untouchable',
 				type: 'award',
 				criteria: 'So fast, nobody else could beat the Apex medal time',
 				ranking: ['Levels', 'Levels'],
@@ -740,7 +740,7 @@ const communityCopy = [
 			{
 				id: 'the-marathon-racer',
 				concept: 49,
-				title: 'The Marathon Racer',
+				title: 'The Endurance King',
 				type: 'award',
 				criteria: 'Most time spent racing (completed runs only)',
 				ranking: [
@@ -763,15 +763,15 @@ const communityCopy = [
 	},
 	{
 		id: 'driving-awards',
-		title: 'The driving awards.',
-		intro: 'Every honk, skid and second in the air counts.',
+		title: 'Behind the Wheel.',
+		intro: 'From questionable driving habits to gravity-defying feats.',
 		theme: 'orange',
 		art: 'speed',
 		blocks: [
 			{
 				id: 'the-flying-dutchman',
 				concept: 51,
-				title: 'The Flying Dutchman',
+				title: 'The Frequent Flyer',
 				type: 'award',
 				criteria: 'Most time with all four wheels off the ground (completed runs only)',
 				ranking: [
@@ -782,7 +782,7 @@ const communityCopy = [
 			{
 				id: 'the-horn-enthusiast',
 				concept: 52,
-				title: 'The Horn Enthusiast',
+				title: 'The Honk Meister',
 				type: 'award',
 				criteria: 'Most horn presses (completed runs only)',
 				ranking: ['Horn presses', 'Horn presses'],
@@ -809,7 +809,7 @@ const communityCopy = [
 			{
 				id: 'the-wheel-wizard',
 				concept: 55,
-				title: 'The Monokist',
+				title: 'The Monokister',
 				type: 'award',
 				criteria: 'Most time spent on just one wheel (completed runs only)',
 				ranking: [
@@ -820,7 +820,7 @@ const communityCopy = [
 			{
 				id: 'the-left-turn-specialist',
 				concept: 56,
-				title: 'The Left Turn Specialist',
+				title: 'The Left Turn Legend',
 				type: 'award',
 				criteria:
 					'Favoured left turns more than anyone else (Minimum 10 hours of steering inputs)',
@@ -832,7 +832,7 @@ const communityCopy = [
 			{
 				id: 'the-right-turn-specialist',
 				concept: 57,
-				title: 'The Right Turn Specialist',
+				title: 'The Right Turn Maestro',
 				type: 'award',
 				criteria:
 					'Favoured right turns more than anyone else (Minimum 10 hours of steering inputs)',
@@ -845,8 +845,8 @@ const communityCopy = [
 	},
 	{
 		id: 'building-awards',
-		title: 'The building awards.',
-		intro: 'Celebrating the people behind the tracks.',
+		title: 'Master Builders.',
+		intro: 'Turning imagination into tracks, one block at a time.',
 		theme: 'violet',
 		art: 'blocks',
 		blocks: [
@@ -886,7 +886,7 @@ const communityCopy = [
 			{
 				id: 'the-inventor',
 				concept: 64,
-				title: 'The Inventor',
+				title: 'The Block Connoisseur',
 				type: 'award',
 				criteria: 'Most unique number of blocks used',
 				ranking: ['Distinct blocks', 'Distinct blocks'],
@@ -894,7 +894,7 @@ const communityCopy = [
 			{
 				id: 'the-rainbow',
 				concept: 68,
-				title: 'The Rainbow',
+				title: 'The Rainbow Architect',
 				type: 'award',
 				criteria: 'Most unique number of paints used in a single level',
 				ranking: ['Distinct paints on one level', 'Distinct paints on one level'],
@@ -902,7 +902,7 @@ const communityCopy = [
 			{
 				id: 'the-colourist',
 				concept: 62,
-				title: 'The Colourist',
+				title: 'The Palette Master',
 				type: 'award',
 				criteria: 'Most unique number of paints used',
 				ranking: ['Distinct paints', 'Distinct paints'],
@@ -946,15 +946,15 @@ const communityCopy = [
 	},
 	{
 		id: 'community-awards',
-		title: 'The community awards.',
-		intro: 'For showing up, winning and cheering creators on.',
+		title: 'Community Legends',
+		intro: 'The champions, regulars and supporters who keep Zeepkist rolling.',
 		theme: 'ink',
 		art: 'podium',
 		blocks: [
 			{
 				id: 'the-daily-champion',
 				concept: 73,
-				title: 'The Daily Champion',
+				title: 'The Daily Dominator',
 				type: 'award',
 				criteria: 'Most wins in Track of the Day',
 				ranking: ['Wins', 'Wins'],
@@ -962,7 +962,7 @@ const communityCopy = [
 			{
 				id: 'the-weekly-champion',
 				concept: 74,
-				title: 'The Weekly Champion',
+				title: 'The Weekly Warrior',
 				type: 'award',
 				criteria: 'Most wins in Track of the Week',
 				ranking: ['Wins', 'Wins'],
@@ -970,7 +970,7 @@ const communityCopy = [
 			{
 				id: 'the-monthly-champion',
 				concept: 75,
-				title: 'The Monthly Champion',
+				title: 'The Monthly Monarch',
 				type: 'award',
 				criteria: 'Most wins in Track of the Month',
 				ranking: ['Wins', 'Wins'],
@@ -978,7 +978,7 @@ const communityCopy = [
 			{
 				id: 'the-league-champion',
 				concept: 76,
-				title: 'The Super League Champion',
+				title: 'The Super League Superstar',
 				type: 'award',
 				criteria: 'Most wins in the Zeepkist Super League',
 				ranking: ['Wins', 'Wins'],
@@ -986,7 +986,7 @@ const communityCopy = [
 			{
 				id: 'the-dedicated-competitor',
 				concept: 78,
-				title: 'The Dedicated Competitor',
+				title: 'The Grid Regular',
 				type: 'award',
 				criteria:
 					'Most tournaments entered (ZSL and Track of the Day/Week/Month)',
@@ -995,7 +995,7 @@ const communityCopy = [
 			{
 				id: 'the-community-cheerleader',
 				concept: 77,
-				title: 'The Community Cheerleader',
+				title: 'The Hype Machine',
 				type: 'award',
 				criteria: 'Most positive votes given (+ and ++ combined)',
 				ranking: ['Votes', 'Votes'],
