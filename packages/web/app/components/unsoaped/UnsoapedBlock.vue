@@ -8,14 +8,15 @@ defineProps<{ block: UnsoapedBlock; featured?: boolean }>()
 	<article :id="block.id" class="story-block" tabindex="-1" :class="[`block-${block.type}`, { 'featured-block': featured }]" :data-concept="block.concept">
 		<h3>{{ block.title }}</h3>
 		<p v-if="block.description" class="block-description">{{ block.description }}</p>
-		<UnsoapedChart v-if="block.type === 'chart'" :chart="block" />
+		<UnsoapedMedalMountain v-if="block.type === 'chart' && block.id === 'a-mountain-of-medals'" :chart="block" />
+		<UnsoapedChart v-else-if="block.type === 'chart'" :chart="block" />
 		<UnsoapedPreview v-else-if="block.type === 'preview'" :preview="block" />
 		<template v-else-if="block.type === 'award' || block.type === 'ranking'">
 			<p v-if="block.type === 'award'" class="award-criteria">{{ block.criteria }}</p>
 			<UnsoapedMetrics v-if="block.type === 'ranking' && block.metrics" :metrics="block.metrics" />
 			<UnsoapedRanking :label="`${block.title} rankings`" :rows="block.ranking" :award="block.type === 'award'" />
 		</template>
-		<UnsoapedMetrics v-else :metrics="block.metrics" />
+		<UnsoapedMetrics v-else :metrics="block.metrics" :medals="block.id === 'adventure-awaits'" />
 
 	</article>
 </template>
@@ -34,7 +35,7 @@ defineProps<{ block: UnsoapedBlock; featured?: boolean }>()
 .story-block h3 { font-weight: 820; font-size: clamp(1.35rem, 2.7vw, 2.2rem); line-height: 1.1; overflow-wrap: anywhere; }
 .story-block:target { outline: 3px solid currentColor; outline-offset: .4rem; }
 .block-description, .award-criteria { font-size: .95rem; }
-.block-chart, .block-summary, .block-comparison, .block-preview, .featured-block, #big-and-small { grid-column: 1 / -1; }
+.block-chart, .block-summary, .block-comparison, .block-preview, .featured-block, #big-and-small, #adventure-awaits { grid-column: 1 / -1; }
 .featured-block {
 	padding-block: clamp(1rem, 5vw, 3rem);
 	border-block: .2rem solid currentColor;

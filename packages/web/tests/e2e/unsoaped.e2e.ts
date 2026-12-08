@@ -7,6 +7,63 @@ const sharing = /^(Share|Copy link|Save PNG)( |$)/
 const count = (scope: 'community' | 'player') => Object.keys(unsoapedSnapshot[scope].values).length
 const playerPath = `/unsoaped/${unsoapedSnapshot.player.steamId}`
 
+test('medal mountain accumulates as you scroll', async ({ page }) => {
+	await page.goto('/unsoaped')
+	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true', {
+		timeout: 45_000,
+	})
+	test.skip(!(await page.evaluate(() => CSS.supports('animation-timeline: view()'))))
+	const mountain = page.locator('.medal-mountain')
+	const medalTotals = page.locator('#adventure-awaits')
+	await expect(medalTotals).toHaveCSS('grid-column', '1 / -1')
+	await expect(medalTotals.locator('.medal-image')).toHaveCount(6)
+	await expect(medalTotals.locator('.medal-image').first()).toHaveAttribute(
+		'src',
+		'/assets/medals/MED_Bronze.png',
+	)
+	await expect(medalTotals.locator('dt')).toHaveText([
+		'Bronze medals',
+		'Silver medals',
+		'Gold medals',
+		'Author medals',
+		'Expert medals',
+		'Apex medals',
+	])
+	await expect(medalTotals.locator('dd')).toHaveText([
+		'8,835',
+		'25,815',
+		'101,224',
+		'57,664',
+		'30,418',
+		'7,758',
+	])
+	await expect(mountain.locator('.pile img[data-tier="Bronze"]')).toHaveCount(14)
+	await expect(mountain.locator('.pile img[data-tier="Gold"]')).toHaveCount(157)
+	const scrollToProgress = async (progress: number) => {
+		await mountain.evaluate((element, fraction) => {
+			const top = element.getBoundingClientRect().top + window.scrollY
+			window.scrollTo(
+				0,
+				top + (element.getBoundingClientRect().height - innerHeight) * fraction,
+			)
+		}, progress)
+		await page.waitForTimeout(150)
+	}
+	await scrollToProgress(0.45)
+	await expect(mountain.locator('.pile img').nth(0)).toHaveCSS('opacity', '1')
+	await expect(mountain.locator('.pile img[data-tier="Apex"]').first()).toHaveCSS('opacity', '0')
+	const counter = mountain.locator('.tier-count .animated-label')
+	const halfwayCount = Number(((await counter.textContent()) ?? '').replaceAll(',', ''))
+	await scrollToProgress(0.99)
+	await expect(mountain.locator('.pile img').nth(0)).toHaveCSS('opacity', '1')
+	await expect(mountain.locator('.pile img[data-tier="Apex"]').first()).not.toHaveCSS(
+		'opacity',
+		'0',
+	)
+	const finalCount = Number(((await counter.textContent()) ?? '').replaceAll(',', ''))
+	expect(finalCount).toBeGreaterThan(halfwayCount)
+})
+
 test('recap routes, anchors and fixture-only content', async ({ page }) => {
 	const statsRequests: string[] = []
 	const chartWarnings: string[] = []
@@ -74,12 +131,20 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 	)
 	await expect(page.getByRole('button', { name: sharing })).toHaveCount(0)
 	await expect(page.locator('summary').filter({ hasText: 'Share' })).toHaveCount(0)
-	await expect(page.locator('#a-mountain-of-medals img[src$="MED_Apex.png"]')).toBeVisible()
-	const funnel = page.locator('#a-mountain-of-medals .chart-plot svg')
-	await expect(funnel).toBeVisible()
-	await expect(funnel.locator('.vc-funnel-classic-shape, .vc-funnel-layered-shape')).toHaveCount(
-		6,
-	)
+	await expect(page.locator('#a-mountain-of-medals .mountain-frame')).toHaveCount(1)
+	for (const [tier, count] of Object.entries({
+		Bronze: 14,
+		Silver: 40,
+		Gold: 157,
+		Author: 90,
+		Expert: 47,
+		Apex: 12,
+	})) {
+		await expect(
+			page.locator(`#a-mountain-of-medals .pile img[data-tier="${tier}"]`),
+		).toHaveCount(count)
+	}
+
 	await expect(page.locator('#gravity-had-other-plans .chart-plot svg').first()).toBeVisible()
 	await expect(
 		page.locator('#a-year-that-never-stood-still .chart-plot svg').first(),

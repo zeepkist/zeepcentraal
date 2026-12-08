@@ -181,7 +181,7 @@ function presentBlock(copy: BlockCopy, values: Value[]) {
 function chapters(copy: ChapterCopy[], { values }: UnsoapedSnapshot['community']) {
 	return copy.flatMap((chapter) => {
 		const blocks = chapter.blocks.flatMap((block) => {
-			const raw = values[block.id]
+			const raw = values[block.id === 'adventure-awaits' ? 'a-mountain-of-medals' : block.id]
 			return raw ? [presentBlock(block, raw)] : []
 		})
 		return blocks.length ? [{ ...chapter, blocks }] : []
@@ -348,8 +348,7 @@ const communityCopy = [
 				id: 'a-mountain-of-medals',
 				concept: 15,
 				title: 'A Mountain of Medals',
-				description:
-					'Each tier includes all higher medals earned on Personal Bests set in 2026.',
+				description: 'Medals earned on Personal Bests set in 2026.',
 				type: 'chart',
 				style: 'funnel',
 				unit: 'count',
@@ -390,13 +389,15 @@ const communityCopy = [
 			{
 				id: 'adventure-awaits',
 				concept: 19,
-				title: 'Adventure Awaits',
+				title: 'Medals Earned',
 				type: 'stats',
 				metrics: [
-					'Adventure racers',
-					'Levels completed',
-					'Series completed',
-					'Full completions',
+					'Bronze medals',
+					'Silver medals',
+					'Gold medals',
+					'Author medals',
+					'Expert medals',
+					'Apex medals',
 				],
 			},
 		],
