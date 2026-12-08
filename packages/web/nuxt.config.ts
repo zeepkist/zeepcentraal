@@ -279,7 +279,7 @@ export default defineNuxtConfig({
 		enabled: true,
 	},
 	aiReady: {
-		enabled: true,
+		enabled: false,
 	},
 	skewProtection: false,
 	schemaOrg: {
@@ -291,7 +291,7 @@ export default defineNuxtConfig({
 		},
 	},
 	ogImage: {
-		enabled: true,
+		enabled: false,
 		defaults: {
 			width: 1200,
 			height: 630,
@@ -309,7 +309,7 @@ export default defineNuxtConfig({
 	},
 	sitemap: {
 		defaults: {
-			changefreq: 'daily',
+			changefreq: 'weekly',
 			priority: 0.7,
 		},
 		sitemaps: {
