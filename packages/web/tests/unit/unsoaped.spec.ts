@@ -187,6 +187,38 @@ describe('Unsoaped fixture', () => {
 		expect(chart.metrics?.[1]?.value).toBeCloseTo(51.282051)
 	})
 
+	it('attaches thumbnails to every sourced level reference', () => {
+		for (const story of [community, player]) {
+			for (const block of story.chapters.flatMap(({ blocks }) => blocks)) {
+				const metrics = 'metrics' in block ? (block.metrics ?? []) : []
+				if (block.type === 'preview') {
+					for (const item of block.items) {
+						if (item.to?.startsWith('/level/'))
+							expect(item.image).toMatch(/^https:\/\//)
+						metrics.push(
+							...item.panels.flatMap(({ metrics: panelMetrics }) => panelMetrics),
+						)
+					}
+				}
+				if (block.type === 'ranking' || block.type === 'award') {
+					for (const row of block.ranking) {
+						if (row.to?.startsWith('/level/')) expect(row.image).toMatch(/^https:\/\//)
+					}
+				}
+				if (block.type === 'chart') {
+					for (const row of block.ranking?.rows ?? []) {
+						if (row.to?.startsWith('/level/')) expect(row.image).toMatch(/^https:\/\//)
+					}
+				}
+				for (const metric of metrics) {
+					if ('to' in metric && metric.to?.startsWith('/level/')) {
+						expect('image' in metric && metric.image).toMatch(/^https:\/\//)
+					}
+				}
+			}
+		}
+	})
+
 	it('preserves zeroes, millisecond precision and award placements', () => {
 		expect(formatMetric({ label: 'Braking', unit: 'seconds', value: 0 })).toBe('0 s')
 		expect(formatMetric({ label: 'Braking', unit: 'seconds', value: 15_594.1 })).toBe('4.33 h')

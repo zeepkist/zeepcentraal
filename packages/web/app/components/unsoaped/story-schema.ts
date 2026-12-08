@@ -20,6 +20,7 @@ const metric = z.discriminatedUnion('unit', [
 			'milliseconds',
 			'seconds',
 			'hours',
+			'years',
 			'km',
 			'km/h',
 			'ratio',
@@ -28,7 +29,13 @@ const metric = z.discriminatedUnion('unit', [
 		to: entityLink,
 	}),
 	z.strictObject({ label, unit: z.literal('date'), value: z.iso.date() }),
-	z.strictObject({ label, unit: z.literal('text'), value: label, to: entityLink }),
+	z.strictObject({
+		label,
+		unit: z.literal('text'),
+		value: label,
+		to: entityLink,
+		image: z.url().optional(),
+	}),
 	z.strictObject({
 		label,
 		unit: z.literal('date-range'),
@@ -37,7 +44,15 @@ const metric = z.discriminatedUnion('unit', [
 ])
 const metrics = z.array(metric).min(1)
 const ranking = z
-	.array(z.strictObject({ name: label, to: entityLink, place: count.min(1), result: metric }))
+	.array(
+		z.strictObject({
+			name: label,
+			to: entityLink,
+			image: z.url().optional(),
+			place: count.min(1),
+			result: metric,
+		}),
+	)
 	.min(1)
 const level = z.strictObject({
 	UID: label,

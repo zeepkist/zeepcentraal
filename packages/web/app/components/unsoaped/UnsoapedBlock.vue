@@ -45,4 +45,19 @@ defineProps<{ block: UnsoapedBlock; featured?: boolean }>()
 .block-comparison { padding-inline-start: clamp(.85rem, 3vw, 2.5rem); border-inline-start: .35rem solid currentColor; border-block-start: 0; }
 .block-award { --scene-fg: #fff5e3; --scene-bg: #17131d; color: var(--scene-fg); background: var(--scene-bg); }
 .block-award h3 { font-size: clamp(1.4rem, 2.8vw, 2.4rem); color: #f5c66f; }
+
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.story-block h3 {
+			animation: heading-arrive linear both;
+			animation-timeline: view();
+			animation-range: cover 5% cover 38%;
+		}
+		.story-block:focus-within h3, .story-block:target h3 { animation: none; }
+	}
+}
+@keyframes heading-arrive {
+	from { transform: translate3d(0, .6rem, 0); opacity: .7; }
+	to { transform: none; opacity: 1; }
+}
 </style>

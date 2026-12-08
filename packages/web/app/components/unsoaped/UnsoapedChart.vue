@@ -148,4 +148,38 @@ function medalAsset(label: string) {
 @media (max-width: 46rem) {
 	.distribution-chart { grid-template-columns: minmax(0,1fr); }
 }
+
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.chart-viewport { view-timeline: --chart-reveal block; }
+		.chart-plot :deep(.v-charts-bar-rectangle) {
+			transform-box: fill-box;
+			transform-origin: center bottom;
+			animation: bars-rise linear both;
+			animation-timeline: --chart-reveal;
+			animation-range: cover 18% cover 58%;
+		}
+		.chart-plot :deep(.v-charts-pie),
+		.chart-plot :deep(.vc-funnel-layered-shape),
+		.chart-plot :deep(.vc-funnel-classic-shape) {
+			transform-box: fill-box;
+			transform-origin: center;
+			animation: chart-settle linear both;
+			animation-timeline: --chart-reveal;
+			animation-range: cover 18% cover 58%;
+		}
+		.chart-plot:focus-within :deep(.v-charts-bar-rectangle),
+		.chart-plot:focus-within :deep(.v-charts-pie),
+		.chart-plot:focus-within :deep(.vc-funnel-layered-shape),
+		.chart-plot:focus-within :deep(.vc-funnel-classic-shape) { animation: none; }
+	}
+}
+@keyframes bars-rise {
+	from { transform: scaleY(.3); opacity: .7; }
+	to { transform: scaleY(1); opacity: 1; }
+}
+@keyframes chart-settle {
+	from { transform: scale(.94); opacity: .7; }
+	to { transform: scale(1); opacity: 1; }
+}
 </style>

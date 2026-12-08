@@ -79,15 +79,6 @@ export const mostPlayedCreation = {
 	image: 'https://cdn.zeepki.st/thumbnails/01KX9EZ5WH1K8STKZ97TDZE6FP.jpg',
 } as const
 
-export const trackThumbnails: Readonly<Record<string, string>> = {
-	'63a682fa35e163be56a19a3516207b48':
-		'https://cdn.zeepki.st/thumbnails/01KX96N8G78M5NE70PD3F812QG.jpg',
-	'861d3a989d704aa727f2f926a913b5d3':
-		'https://cdn.zeepki.st/thumbnails/01KY8CJYWAY15EQ3GZ8XE4GP6D.jpg',
-	'907a8bd1bf2890aa7592a8cbc57cabcd':
-		'https://cdn.zeepki.st/thumbnails/01M30KSH4TZJV74H48N6VETMG3.jpg',
-}
-
 export type TrackPhoto = {
 	name: string
 	to: string

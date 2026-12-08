@@ -76,4 +76,19 @@ function exportPlaylist() {
 .playlist-links { display: flex; flex-wrap: wrap; gap: .25rem .85rem; margin-top: .35rem; }
 .preview-link { display: inline-block; font-weight: 750; text-decoration: underline; text-underline-offset: .2em; }
 .download-playlist { display: flex; align-items: center; gap: .5rem; cursor: pointer; margin-top: 1rem; padding: .65rem .85rem; background: var(--scene-fg); color: var(--scene-bg); font-weight: 800; }
+
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.preview-thumbnail {
+			animation: photo-arrive linear both;
+			animation-timeline: view();
+			animation-range: cover 5% cover 38%;
+		}
+		a:focus-visible .preview-thumbnail { animation: none; }
+	}
+}
+@keyframes photo-arrive {
+	from { transform: translate3d(0, .75rem, 0) scale(.97); opacity: .7; }
+	to { transform: none; opacity: 1; }
+}
 </style>

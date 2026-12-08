@@ -1,8 +1,9 @@
 import { unsoapedSnapshot } from '../../../shared/unsoaped/data'
 import type { UnsoapedSnapshot } from '../../../shared/unsoaped/schema'
-import { featuredTracks, trackThumbnails } from './featured-tracks'
+import { featuredTracks } from './featured-tracks'
 import { formatMetric } from './format'
 import entityNames from './snapshot-entities.json'
+import thumbnails from './snapshot-thumbnails.json'
 import {
 	storyViewSchema,
 	type UnsoapedBlock,
@@ -39,6 +40,10 @@ function entity(value: Value | undefined) {
 	return typeof value === 'string' ? (entityNames as Record<string, string>)[value] : undefined
 }
 
+function thumbnail(id: Value | undefined) {
+	return typeof id === 'string' ? (thumbnails as Record<string, string>)[id] : undefined
+}
+
 function entityLink(id: Value | undefined) {
 	if (typeof id !== 'string') return undefined
 	if (/^[0-9a-f]{32}$/.test(id)) return `/level/${id.toUpperCase()}`
@@ -71,7 +76,7 @@ function presentBlock(copy: BlockCopy, values: Value[]) {
 		}
 		if (unit === 'text') {
 			const value = entity(raw)
-			return value ? [{ label, unit, value, to: entityLink(raw) }] : []
+			return value ? [{ label, unit, value, to: entityLink(raw), image: thumbnail(raw) }] : []
 		}
 		if (unit === 'date') return typeof raw === 'string' ? [{ label, unit, value: raw }] : []
 		return typeof raw === 'number' ? [{ label, unit, value: raw, to }] : []
@@ -85,7 +90,9 @@ function presentBlock(copy: BlockCopy, values: Value[]) {
 					: entity(id)
 			const place = read()
 			const [result] = metric(definition)
-			return name && place && result ? [{ name, place, result, to: entityLink(id) }] : []
+			return name && place && result
+				? [{ name, place, result, to: entityLink(id), image: thumbnail(id) }]
+				: []
 		})
 
 	switch (copy.type) {
@@ -159,7 +166,7 @@ function presentBlock(copy: BlockCopy, values: Value[]) {
 						: copy.kind === 'tracks'
 							? to
 							: item.live
-				const image = typeof id === 'string' ? trackThumbnails[id] : undefined
+				const image = thumbnail(id)
 				return { title: entity(id), panels, live, to, image }
 			})
 			const playlist =
@@ -217,10 +224,8 @@ const communityCopy = [
 				title: 'A Year of Racing',
 				type: 'stats',
 				metrics: [
-					['Racing time', 'hours'],
-					'Equivalent days',
-					'Equivalent months',
-					'Equivalent years',
+					['Racing time', 'years'],
+					['Distance', 'km'],
 				],
 			},
 			{
@@ -229,7 +234,6 @@ const communityCopy = [
 				title: 'Around the World',
 				type: 'stats',
 				metrics: [
-					['Distance', 'km'],
 					['Laps around Earth', 'ratio'],
 					['Moon trips', 'ratio'],
 				],
@@ -988,8 +992,7 @@ const communityCopy = [
 				concept: 78,
 				title: 'The Grid Regular',
 				type: 'award',
-				criteria:
-					'Most tournaments entered (ZSL and Track of the Day/Week/Month)',
+				criteria: 'Most tournaments entered (ZSL and Track of the Day/Week/Month)',
 				ranking: ['Entries', 'Entries'],
 			},
 			{

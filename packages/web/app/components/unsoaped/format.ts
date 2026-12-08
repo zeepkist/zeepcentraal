@@ -22,6 +22,7 @@ function formatDuration(seconds: number) {
 
 export function formatMetric({ unit, value }: UnsoapedMetric) {
 	if (unit === 'date-range') return value.map((iso) => day.format(new Date(iso))).join(' – ')
+	if (unit === 'years') return `${number.format(value)} ${value === 1 ? 'year' : 'years'}`
 	if (unit === 'seconds') return formatDuration(value)
 	if (unit === 'hours') return formatDuration(value * 3_600)
 	if (unit === 'date') return date.format(new Date(value))
