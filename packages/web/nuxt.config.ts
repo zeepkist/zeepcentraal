@@ -291,13 +291,13 @@ export default defineNuxtConfig({
 		},
 	},
 	ogImage: {
-		enabled: false,
+		enabled: true,
 		defaults: {
 			width: 1200,
 			height: 630,
 		},
 		security: {
-			//restrictRuntimeImagesToOrigin: true,
+			restrictRuntimeImagesToOrigin: true,
 		},
 	},
 	linkChecker: {

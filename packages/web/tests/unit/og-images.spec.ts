@@ -106,7 +106,7 @@ function ogImplementationSources(): Array<readonly [string, string]> {
 	return [...entries, ...composables]
 }
 
-describe.skip('OG image component contracts', () => {
+describe('OG image component contracts', () => {
 	test('provides the expected unique Takumi entries', () => {
 		const actual = readdirSync(ogImageRoot)
 			.filter((file) => file.endsWith('.takumi.vue'))
@@ -168,7 +168,7 @@ describe.skip('OG image component contracts', () => {
 	})
 })
 
-describe.skip('OG image route wiring', () => {
+describe('OG image route wiring', () => {
 	test('publishes one shared Records card from records and record detail routes', () => {
 		const recordsRoute = source('pages/records/index.vue')
 		const recordRoute = source('pages/record/[recordId].vue')
@@ -224,7 +224,7 @@ describe.skip('OG image route wiring', () => {
 	})
 })
 
-describe.skip('OG image data-source contracts', () => {
+describe('OG image data-source contracts', () => {
 	test('uses Nuxt Content only for content-backed OG data', () => {
 		const content = source('composables/useOgContentData.ts')
 		const developerGraphql = source('components/OgImage/DeveloperGraphql.takumi.vue')
