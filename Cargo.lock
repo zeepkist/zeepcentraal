@@ -3015,9 +3015,9 @@ dependencies = [
 
 [[package]]
 name = "scalar_api_reference"
-version = "0.2.34"
+version = "0.2.36"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2f3ef97f03dc1bbf78b46a23f4cab80b1eaa89ef51708d09a1be426e9d9cac08"
+checksum = "0c41d98450610a58fc48aa2841996409dbd5a96951e044b0ad3295a8532ccb5a"
 dependencies = [
  "rust-embed",
  "serde",
