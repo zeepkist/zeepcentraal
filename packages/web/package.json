@@ -33,7 +33,7 @@
 		"@nuxtjs/i18n": "~10.8.0",
 		"@nuxtjs/seo": "~6.1.0",
 		"@pinia/nuxt": "~1.0.0",
-		"@tabler/icons-vue": "~3.55.0",
+		"@tabler/icons-vue": "~3.56.0",
 		"@takumi-rs/core": "~2.22.0",
 		"@unhead/vue": "~3.5.0",
 		"@urql/vue": "~2.1.1",
