@@ -213,7 +213,13 @@ export async function buildSitemapInventory(endpoint: string, rootDir: string) {
 		}))
 		.sort((a, b) => a.loc.localeCompare(b.loc))
 	addShard('/sitemaps/wiki/0.xml', wikiEntries)
-	return { shards, timings }
+	const contentRoutes = [
+		'/developer/graphql',
+		'/privacy',
+		'/terms',
+		...wikiEntries.map(({ loc }) => loc),
+	]
+	return { contentRoutes, shards, timings }
 }
 
 export async function writeSitemapShards(

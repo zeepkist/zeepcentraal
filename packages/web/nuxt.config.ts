@@ -96,9 +96,10 @@ export default defineNuxtConfig({
 			let inventory: Awaited<
 				ReturnType<typeof import('./config/prerenderSitemap').buildSitemapInventory>
 			>
-			nitro.hooks.hook('prerender:routes', async () => {
+			nitro.hooks.hook('prerender:routes', async (routes) => {
 				const { buildSitemapInventory } = await import('./config/prerenderSitemap')
 				inventory = await buildSitemapInventory(graphqlUrl, nitro.options.rootDir)
+				for (const route of inventory.contentRoutes) routes.add(route)
 				nitro.logger.info(`Sitemap inventory: ${inventory.shards.size} XML shards`)
 				for (const [operation, { calls, totalMs, maxMs }] of inventory.timings) {
 					nitro.logger.info(

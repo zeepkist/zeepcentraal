@@ -56,13 +56,14 @@ test('record detail sends crawlable noindex directives', async ({ request }) => 
 	expect(await record.text()).toMatch(/<meta name="robots" content="[^"]*noindex/)
 })
 
-test('production sitemap lists routes without emitting static HTML', async ({ request }) => {
+test('production sitemap lists dynamic routes and prerenders Nuxt Content pages', async ({
+	request,
+}) => {
 	test.skip(!hasStaticSitemap)
 	for (const [group, path] of [
 		['users', '/user/76561198000000777'],
 		['levels', '/level/fixture-hydration-level'],
 		['workshops', '/workshop/777'],
-		['wiki', '/wiki/getting-started'],
 		['tournaments', '/totw/fixture-0'],
 		['tournaments', '/totm/fixture-1'],
 		['tournaments', '/totd/fixture-2'],
@@ -71,6 +72,37 @@ test('production sitemap lists routes without emitting static HTML', async ({ re
 		expect(await sitemap.text()).toContain(`https://zeepki.st${path}</loc>`)
 		expect(existsSync(`.output/public${path}/index.html`), path).toBe(false)
 	}
+	for (const path of [
+		'/developer/graphql',
+		'/privacy',
+		'/terms',
+		'/wiki',
+		'/wiki/getting-started',
+		'/wiki/setup-modkist',
+	]) {
+		expect(existsSync(`.output/public${path}/index.html`), path).toBe(true)
+		expect((await request.get(path)).status(), path).toBe(200)
+	}
+	const wikiSitemap = await request.get('/sitemaps/wiki/0.xml')
+	expect(await wikiSitemap.text()).toContain('https://zeepki.st/wiki/getting-started</loc>')
+})
+
+test('production sitemap build keeps Modkist release data current', async ({ page }) => {
+	test.skip(!hasStaticSitemap)
+	await page.route('**/api/modkist/releases', (route) =>
+		route.fulfill({
+			json: {
+				stable: {
+					tagName: 'fixture-current-release',
+					publishedAt: '2026-10-01T00:00:00Z',
+					assets: { msi: { size: 1024 } },
+				},
+				prerelease: null,
+			},
+		}),
+	)
+	await page.goto('/wiki/setup-modkist', { waitUntil: 'domcontentloaded' })
+	await expect(page.getByText('fixture-current-release', { exact: true })).toBeVisible()
 })
 
 test('AI Ready serves public Markdown and preserves HTML responses', async ({ request }) => {
@@ -113,7 +145,9 @@ test('signed OG images render and Records routes share one card', async ({ reque
 		expect(bytes.readUInt32BE(16)).toBe(1200)
 		expect(bytes.readUInt32BE(20)).toBe(630)
 		await test.info().attach(`OG image ${path}`, { body: bytes, contentType: 'image/png' })
-		if (process.env.PLAYWRIGHT_HYDRATION_RUNTIME !== 'development') {
+		if (hasStaticSitemap && path === '/privacy') {
+			expect(url.pathname).toMatch(/^\/_og\/s\//)
+		} else if (!development) {
 			expect(decodeURIComponent(url.pathname)).toContain(',s_')
 			const tampered = url.pathname.replace(/(%2C|,)s_/i, '$1s_invalid')
 			expect((await request.get(tampered)).status()).toBe(403)
