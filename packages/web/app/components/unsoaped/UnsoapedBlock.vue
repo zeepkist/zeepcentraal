@@ -42,7 +42,12 @@ const card = computed(() => {
 .story-block h3 { font-weight: 820; font-size: clamp(1.35rem, 2.7vw, 2.2rem); line-height: 1.1; overflow-wrap: anywhere; }
 .story-block:target { outline: 3px solid currentColor; outline-offset: .4rem; }
 .block-description, .award-criteria { font-size: .95rem; }
-.block-chart, .block-summary, .block-comparison, .block-preview, .featured-block, .block-gallery, #adventure-awaits { grid-column: 1 / -1; }
+.block-chart, .block-summary, .block-comparison, .block-preview, .featured-block, .block-gallery, #your-world-record-collection, #adventure-awaits { grid-column: 1 / -1; }
+#your-world-record-collection :deep(.metric-grid) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#your-world-record-collection :deep(dd) { font-size: clamp(2rem, 5vw, 5rem); }
+@media (max-width: 620px) {
+	#your-world-record-collection :deep(.metric-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .stat-art { align-self: center; width: clamp(4rem, 9svh, 7rem); rotate: -12deg; }
 .featured-block {
 	padding-block: clamp(1rem, 5vw, 3rem);

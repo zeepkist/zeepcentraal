@@ -2,6 +2,7 @@ import { unsoapedSnapshot } from '../../../shared/unsoaped/data'
 import type { UnsoapedSnapshot } from '../../../shared/unsoaped/schema'
 import { featuredTracks } from './featured-tracks'
 import { formatMetric } from './format'
+import { lobbyActivity } from './lobby-activity'
 import entityNames from './snapshot-entities.json'
 import thumbnails from './snapshot-thumbnails.json'
 import {
@@ -16,7 +17,7 @@ type MetricCopy = string | [label: string, unit: UnsoapedMetric['unit'], referen
 type Block<T extends UnsoapedBlock['type']> = Extract<UnsoapedBlock, { type: T }>
 type TopLevels = Pick<Block<'preview'>, 'id' | 'concept' | 'title' | 'description'> & {
 	type: 'top-levels'
-	by: 'Records' | 'Unique racers' | 'Checkpoints' | 'Rating' | 'Level points'
+	by: 'Personal records' | 'Records' | 'Unique racers' | 'Checkpoints' | 'Rating' | 'Level points'
 }
 type BlockCopy =
 	| TopLevels
@@ -40,6 +41,7 @@ type BlockCopy =
 type ChapterCopy = Omit<UnsoapedChapter, 'blocks'> & { blocks: BlockCopy[] }
 
 const blockPlacements: MetricCopy[] = Array.from({ length: 6 }, () => 'Placements' as const)
+const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const voteLabels = ['--', '-', '0', '+', '++']
 
 function entity(value: Value | undefined) {
@@ -121,9 +123,27 @@ function topLevels(
 				stats.push({ label: 'Run time', unit: 'milliseconds', value: time })
 			}
 			const count = values[index++]
-			if (typeof count !== 'number') continue
+			if (typeof count !== 'number') {
+				if (by === 'Personal records') index += 2
+				continue
+			}
 			score = count
-			stats.push({ label: by, unit: 'count', value: score })
+			stats.push({
+				label: by === 'Personal records' ? 'Records' : by,
+				unit: 'count',
+				value: score,
+			})
+			if (by === 'Personal records') {
+				const time = values[index++]
+				const record = recordLink(values[index++])
+				if (typeof time === 'number')
+					stats.push({
+						label: 'Best time',
+						unit: 'milliseconds',
+						value: time,
+						to: record,
+					})
+			}
 		}
 		if (!name || !to?.startsWith('/level/')) continue
 		candidates.push({
@@ -157,7 +177,7 @@ function topLevels(
 	}
 }
 
-function presentBlock(copy: BlockCopy, values: Value[]) {
+function presentBlock(copy: BlockCopy, values: Value[], through: string) {
 	if (copy.type === 'top-levels') return topLevels(copy, values)
 	let index = 0
 	const read = () => values[index++]
@@ -204,6 +224,7 @@ function presentBlock(copy: BlockCopy, values: Value[]) {
 
 	switch (copy.type) {
 		case 'chart': {
+			if (copy.style === 'calendar') return lobbyActivity(copy, values, through, entity)
 			const points = copy.points.flatMap((label) => {
 				const value = read()
 				return typeof value === 'number' ? [{ label, value }] : []
@@ -285,7 +306,7 @@ function presentBlock(copy: BlockCopy, values: Value[]) {
 	}
 }
 
-function chapters(copy: ChapterCopy[], { values }: UnsoapedSnapshot['community']) {
+function chapters(copy: ChapterCopy[], { values, through }: UnsoapedSnapshot['community']) {
 	return copy.flatMap((chapter) => {
 		const blocks = chapter.blocks.flatMap((block) => {
 			const raw = values[block.id === 'adventure-awaits' ? 'a-mountain-of-medals' : block.id]
@@ -294,7 +315,7 @@ function chapters(copy: ChapterCopy[], { values }: UnsoapedSnapshot['community']
 				block.id === 'you-built-it-they-raced-it'
 					? [...raw, values['block-by-block']?.[0] ?? null]
 					: raw
-			const result = presentBlock(block, source)
+			const result = presentBlock(block, source, through)
 			return result.type === 'preview' && !result.items.length ? [] : [result]
 		})
 		return blocks.length ? [{ ...chapter, blocks }] : []
@@ -375,11 +396,24 @@ const communityCopy = [
 				metrics: [['Busiest month', 'text'], ['Busiest day', 'date'], 'Active days'],
 			},
 			{
+				id: 'records-by-weekday',
+				concept: 7,
+				title: 'Records by Day of the Week',
+				type: 'chart',
+				style: 'bars',
+				unit: 'count',
+				points: weekdays,
+			},
+			{
 				id: 'never-race-alone',
 				concept: 8,
 				title: 'Never Race Alone',
-				type: 'stats',
-				metrics: ['Peak concurrent players', 'Largest lobby', 'Lobby sessions', 'Hosts'],
+				description:
+					'Online rooms since 21 August 2026, excluding rooms hosted by ZeepCentraal.',
+				type: 'chart',
+				style: 'calendar',
+				unit: 'count',
+				points: [],
 			},
 		],
 	},
@@ -1291,7 +1325,11 @@ const playerCopy = [
 				id: 'your-busiest-day',
 				concept: 7,
 				title: 'Your Busiest Day',
-				type: 'stats',
+				description: 'Records by day of the week.',
+				type: 'chart',
+				style: 'bars',
+				unit: 'count',
+				points: weekdays,
 				metrics: [['Busiest day', 'date'], 'Records that day'],
 			},
 			{
@@ -1311,15 +1349,10 @@ const playerCopy = [
 			{
 				id: 'your-favourite-track',
 				concept: 10,
-				title: 'Your Favourite Track',
-				type: 'stats',
-				metrics: [
-					['Track', 'text'],
-					'Records',
-					['Best rank', 'rank'],
-					['First PB', 'milliseconds'],
-					['Best time', 'milliseconds', 'record'],
-				],
+				title: 'Your Favourite Tracks',
+				description: 'The three levels where you set the most records.',
+				type: 'top-levels',
+				by: 'Personal records',
 			},
 			{
 				id: 'your-favourite-creator',
@@ -1441,9 +1474,10 @@ const playerCopy = [
 			{
 				id: 'your-world-record-collection',
 				concept: 22,
-				title: 'Your World Record Collection',
+				title: 'Your Leaderboard Placements',
+				description: 'Each level counts once in every top group you reached.',
 				type: 'stats',
-				metrics: ['World Records', 'Still held at snapshot'],
+				metrics: ['World Records', 'Podiums (Top 3)', 'Top 6', 'Top 12'],
 			},
 			{
 				id: 'your-longest-reign',

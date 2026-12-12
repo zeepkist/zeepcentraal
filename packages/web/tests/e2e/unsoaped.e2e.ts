@@ -487,7 +487,7 @@ test('level links share one thumbnail and caption across both recaps', async ({ 
 		)
 		await expect(page.locator('#building')).not.toContainText('Rarest')
 		const groups = page.locator('.ranked-tracks')
-		await expect(groups).toHaveCount(path === '/unsoaped' ? 3 : 4)
+		await expect(groups).toHaveCount(path === '/unsoaped' ? 3 : 5)
 		for (const group of await groups.all()) {
 			await expect(group.locator('.level-place')).toHaveText(['#1', '#2', '#3'])
 			const cards = await group
@@ -502,7 +502,7 @@ test('level links share one thumbnail and caption across both recaps', async ({ 
 				)
 			}
 		}
-		await expect(page.locator('.ranked-tracks a[href^="/record/"]')).toHaveCount(3)
+		await expect(page.locator('.ranked-tracks a.preview-link[href^="/record/"]')).toHaveCount(3)
 		const playlist = page.locator('.playlist')
 		await expect(playlist.locator('.level-card .event-results')).toHaveCount(6)
 		await expect(playlist.locator('a[href*="steamcommunity.com"]')).toHaveCount(0)
@@ -539,4 +539,39 @@ test('level links share one thumbnail and caption across both recaps', async ({ 
 			true,
 		)
 	}
+})
+
+test('weekday charts, busiest cards and weekly room activity', async ({ page }) => {
+	await page.goto('/unsoaped')
+	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true', {
+		timeout: 45_000,
+	})
+	const lobby = page.locator('#never-race-alone')
+	await expect(
+		page.locator('#a-year-that-never-stood-still + #records-by-weekday + #never-race-alone'),
+	).toHaveCount(1)
+	await expect(page.locator('#records-by-weekday .chart-stat')).toHaveCount(7)
+	await expect(lobby.locator('.calendar button')).toHaveCount(16)
+	await expect(lobby.locator('.calendar button span')).toHaveCount(108)
+	await expect(lobby.locator('.ranking-list li')).toHaveCount(3)
+	await expect(lobby.locator('a[href="/user/76561198679467221"]')).toHaveCount(0)
+	await lobby.locator('.calendar button').last().click()
+	await expect(lobby.locator('.week-total')).toContainText('6 Dec')
+	await page.goto('/unsoaped/me')
+	await expect(page.locator('#your-busiest-month .activity-card dd')).toHaveText([
+		'March',
+		'1,233',
+	])
+	await expect(page.locator('#your-busiest-day .activity-card dd')).toHaveText([
+		'14 Jan 2026',
+		'224',
+	])
+	await expect(page.locator('#your-busiest-day .v-charts-bar-rectangle')).toHaveCount(7)
+	await expect(page.locator('#your-favourite-track .level-card')).toHaveCount(3)
+	await expect(page.locator('#competition #your-world-record-collection dt')).toHaveText([
+		'World Records',
+		'Podiums (Top 3)',
+		'Top 6',
+		'Top 12',
+	])
 })

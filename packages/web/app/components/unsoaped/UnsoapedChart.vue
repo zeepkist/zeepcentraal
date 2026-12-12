@@ -9,6 +9,7 @@ const points = computed(() => {
 	const ordered = props.chart.style === 'ratings' ? [...props.chart.points].reverse() : props.chart.points
 	return ordered.map((point) => ({ ...point, rating: rating(point.label) }))
 })
+const activityCard = computed(() => ['your-busiest-month', 'your-busiest-day'].includes(props.chart.id))
 const isLine = computed(() => props.chart.style === 'line')
 const isDonut = computed(() => ['paints', 'wheels', 'ratings'].includes(props.chart.style))
 const isFunnel = computed(() => props.chart.style === 'funnel')
@@ -81,7 +82,8 @@ function medalAsset(label: string) {
 </script>
 
 <template>
-	<div class="data-chart" :class="{ 'distribution-chart': isDonut }">
+	<UnsoapedLobbyActivity v-if="chart.style === 'calendar'" :chart="chart" />
+	<div v-else class="data-chart" :class="{ 'distribution-chart': isDonut }">
 		<div class="chart-viewport" data-enter="plot" :class="{ 'month-viewport': chart.style === 'months' }">
 			<div class="chart-plot" :class="{ 'funnel-plot': isFunnel }">
 				<ClientOnly>
@@ -106,7 +108,7 @@ function medalAsset(label: string) {
 			</div>
 		</dl>
 	</div>
-	<UnsoapedMetrics v-if="chart.metrics" :metrics="chart.metrics" />
+	<UnsoapedMetrics v-if="chart.metrics && chart.style !== 'calendar'" :class="{ 'activity-card': activityCard }" :grouped="activityCard" :data-enter="activityCard ? 'card' : undefined" :metrics="chart.metrics" />
 	<section v-if="chart.ranking" class="chart-ranking">
 		<h4>{{ chart.ranking.title }}</h4>
 		<p v-if="chart.ranking.description">{{ chart.ranking.description }}</p>
@@ -115,6 +117,12 @@ function medalAsset(label: string) {
 </template>
 
 <style scoped>
+.activity-card {
+	background: color-mix(in srgb, var(--scene-fg) 7%, var(--scene-bg));
+	padding: clamp(1rem, 2vw, 2rem);
+	border-radius: 1.4rem;
+	margin-top: .5rem;
+}
 .data-chart { display: grid; gap: .85rem; }
 .distribution-chart { grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; }
 .chart-plot {

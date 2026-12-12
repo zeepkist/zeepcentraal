@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { formatMetric } from '../../app/components/unsoaped/format'
+import { summarizeRooms } from '../../app/components/unsoaped/lobby-activity'
 import { presentUnsoaped } from '../../app/components/unsoaped/story-content'
 import { storyChapters } from '../../app/components/unsoaped/story-schema'
 import fixture from '../../shared/unsoaped/fixture.json'
@@ -29,6 +30,56 @@ describe('Unsoaped fixture', () => {
 		).toBe(fixture.player.values['your-year-in-numbers']?.[0])
 	})
 
+	it('reconciles weekday totals, favourite levels and cumulative leaderboard ranks', () => {
+		for (const [story, id, total] of [
+			[community, 'records-by-weekday', 1115598],
+			[player, 'your-busiest-day', 10308],
+		] as const) {
+			const chart = story.chapters.flatMap((c) => c.blocks).find((b) => b.id === id)
+			if (chart?.type !== 'chart') throw new Error('Missing weekday activity')
+			expect(chart.points.map((p) => p.label)).toEqual([
+				'Mon',
+				'Tue',
+				'Wed',
+				'Thu',
+				'Fri',
+				'Sat',
+				'Sun',
+			])
+			expect(chart.points.reduce((sum, p) => sum + p.value, 0)).toBe(total)
+		}
+		const blocks = player.chapters.flatMap((c) => c.blocks)
+		const levels = blocks.find((b) => b.id === 'your-favourite-track')
+		expect(
+			levels?.type === 'preview' && levels.items.map((i) => i.panels[0]?.metrics[0]?.value),
+		).toEqual([56, 49, 43])
+		const ranks = blocks.find((b) => b.id === 'your-world-record-collection')
+		expect(ranks?.type === 'stats' && ranks.metrics.map((m) => m.value)).toEqual([
+			492, 836, 1148, 1396,
+		])
+	})
+	it('excludes ZeepCentraal rooms before counting hosts, activity, averages and maxima', () => {
+		const room = { host: 'a', day: '2026-08-21', seconds: 600, levels: 2, players: 8 }
+		const result = summarizeRooms(
+			['2026-08-21', '2026-08-22'],
+			[
+				room,
+				{ ...room, levels: 4, seconds: 1200 },
+				{ ...room, day: '2026-08-20' },
+				{ ...room, host: '76561198679467221', levels: 100, seconds: 99999, players: 100 },
+			],
+		)
+		expect(result.hosts).toEqual([['a', 2]])
+		expect(result.metrics.map((m) => m.value)).toEqual([2, 1, 8, 900, 3, 4])
+		expect(result.points.map((p) => p.value)).toEqual([2, 0])
+		const lobby = community.chapters
+			.flatMap((c) => c.blocks)
+			.find((b) => b.id === 'never-race-alone')
+		if (lobby?.type !== 'chart') throw new Error('Missing lobby stats')
+		expect(lobby.points).toHaveLength(108)
+		expect(lobby.points.reduce((sum, p) => sum + p.value, 0)).toBe(2936)
+		expect(lobby.ranking?.rows).toHaveLength(3)
+	})
 	it('matches the generated JSON Schema', () => {
 		expect(z.toJSONSchema(fixtureSchema)).toEqual(jsonSchema)
 		expect(fixtureSchema.safeParse({ ...fixture, extra: true }).success).toBe(false)
@@ -84,7 +135,7 @@ describe('Unsoaped fixture', () => {
 		const highlights = [...community.chapters, ...player.chapters]
 			.flatMap((c) => c.blocks)
 			.filter((b) => b.type === 'preview' && b.ranked)
-		expect(highlights).toHaveLength(7)
+		expect(highlights).toHaveLength(8)
 		for (const block of highlights) {
 			if (block.type !== 'preview') throw new Error('Missing preview')
 			expect(block.items).toHaveLength(3)
