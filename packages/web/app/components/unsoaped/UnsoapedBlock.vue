@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import type { UnsoapedBlock } from './story-schema'
 
-defineProps<{ block: UnsoapedBlock; featured?: boolean }>()
+const props = defineProps<{ block: UnsoapedBlock; featured?: boolean }>()
+const blockGallery = computed(() => props.block.type === 'ranking' && props.block.ranking[0]?.blockId !== undefined)
+const card = computed(() => {
+	const { block, featured } = props
+	return !blockGallery.value && (block.type === 'ranking' || block.type === 'award' || (block.type === 'stats' && !featured))
+})
 </script>
 
 <template>
-	<article :id="block.id" class="story-block" :data-enter="block.type === 'ranking' || block.type === 'award' || (block.type === 'stats' && !featured) ? 'card' : undefined" tabindex="-1" :class="[`block-${block.type}`, { 'featured-block': featured }]" :data-concept="block.concept">
+	<article :id="block.id" class="story-block" :data-enter="card ? 'card' : undefined" tabindex="-1" :class="[`block-${block.type}`, { 'featured-block': featured, 'block-gallery': blockGallery }]" :data-concept="block.concept">
 		<img v-if="featured" data-enter="art" class="stat-art" src="/unsoaped/finish-block.png" loading="lazy" width="128" height="128" alt="" />
 		<h3 data-enter="copy">{{ block.title }}</h3>
 		<p v-if="block.description" class="block-description">{{ block.description }}</p>
@@ -15,7 +20,8 @@ defineProps<{ block: UnsoapedBlock; featured?: boolean }>()
 		<template v-else-if="block.type === 'award' || block.type === 'ranking'">
 			<p v-if="block.type === 'award'" class="award-criteria">{{ block.criteria }}</p>
 			<UnsoapedMetrics v-if="block.type === 'ranking' && block.metrics" :metrics="block.metrics" />
-			<UnsoapedRanking :label="`${block.title} rankings`" :rows="block.ranking" :award="block.type === 'award'" />
+			<UnsoapedBlockRanking v-if="blockGallery" :rows="block.ranking" :label="block.title" />
+			<UnsoapedRanking v-else :label="`${block.title} rankings`" :rows="block.ranking" :award="block.type === 'award'" />
 		</template>
 		<UnsoapedMetrics v-else :featured="featured" :metrics="block.metrics" :medals="block.id === 'adventure-awaits'" />
 
@@ -36,7 +42,7 @@ defineProps<{ block: UnsoapedBlock; featured?: boolean }>()
 .story-block h3 { font-weight: 820; font-size: clamp(1.35rem, 2.7vw, 2.2rem); line-height: 1.1; overflow-wrap: anywhere; }
 .story-block:target { outline: 3px solid currentColor; outline-offset: .4rem; }
 .block-description, .award-criteria { font-size: .95rem; }
-.block-chart, .block-summary, .block-comparison, .block-preview, .featured-block, #big-and-small, #adventure-awaits { grid-column: 1 / -1; }
+.block-chart, .block-summary, .block-comparison, .block-preview, .featured-block, .block-gallery, #adventure-awaits { grid-column: 1 / -1; }
 .stat-art { align-self: center; width: clamp(4rem, 9svh, 7rem); rotate: -12deg; }
 .featured-block {
 	padding-block: clamp(1rem, 5vw, 3rem);

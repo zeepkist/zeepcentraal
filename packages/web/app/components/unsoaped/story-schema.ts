@@ -50,6 +50,7 @@ const ranking = z
 			to: entityLink,
 			image: z.url().optional(),
 			place: count.min(1),
+			blockId: count.optional(),
 			result: metric,
 		}),
 	)
@@ -101,6 +102,8 @@ const block = z.discriminatedUnion('type', [
 	z.strictObject({
 		...blockFields,
 		type: z.literal('preview'),
+		ranked: z.literal(true).optional(),
+		metrics: metrics.optional(),
 		kind: z.enum(['tracks', 'players', 'events', 'ghosts']),
 		items: z
 			.array(

@@ -20,17 +20,18 @@ function exportPlaylist() {
 
 <template>
 	<div class="preview-content">
-		<div class="preview-items" :class="{ 'track-previews': preview.items.length > 1 && preview.kind === 'tracks' }">
-			<section v-for="(item, index) in preview.items" data-enter="card" :style="{ '--delay': index % 3 * 60 + 'ms' }" :key="item.title" class="preview-item" :class="{ 'single-track': item.image && preview.items.length === 1 }">
+		<UnsoapedMetrics v-if="preview.metrics" :metrics="preview.metrics" />
+		<div class="preview-items" :class="{ 'track-previews': preview.items.length > 1 && (preview.kind === 'tracks' || preview.ranked), 'ranked-tracks': preview.ranked }">
+			<section v-for="(item, index) in preview.items" data-enter="card" :style="{ '--delay': index % 3 * 60 + 'ms' }" :key="item.to ?? item.title" class="preview-item" :class="{ 'single-track': item.image && preview.items.length === 1 }">
 				<h4>
-					<UnsoapedLevelCard v-if="item.to && item.image" :name="item.title" :to="item.to" :image="item.image" />
+					<UnsoapedLevelCard v-if="item.to && item.image" :place="preview.ranked ? index + 1 : undefined" :name="item.title" :to="item.to" :image="item.image" />
 					<NuxtLink v-else-if="item.to" class="preview-link" :to="item.to">{{ item.title }}</NuxtLink>
 					<span v-else>{{ item.title }}</span>
 				</h4>
 				<div class="preview-panels">
 					<section v-for="panel in item.panels" :key="panel.label" class="preview-panel">
-						<h5>{{ panel.label }}</h5>
-						<UnsoapedMetrics :metrics="panel.metrics" />
+						<h5 v-if="!preview.ranked">{{ panel.label }}</h5>
+						<UnsoapedMetrics :metrics="panel.metrics" :grouped="preview.ranked" />
 					</section>
 				</div>
 				<NuxtLink v-if="item.live && item.live !== item.to" class="preview-link" :to="item.live">{{ preview.kind === 'ghosts' ? 'Open replay' : 'Open live results on ZeepCentraal' }}</NuxtLink>
@@ -112,4 +113,21 @@ function exportPlaylist() {
 .preview-link { display: inline-block; font-weight: 750; text-decoration: underline; text-underline-offset: .2em; }
 .download-playlist { display: flex; align-items: center; gap: .5rem; cursor: pointer; border-radius: .75rem; padding: .65rem .85rem; background: var(--scene-fg); color: var(--scene-bg); font-weight: 800; }
 
+.ranked-tracks { margin-block: 1.5rem; gap: 1.5rem; }
+.ranked-tracks .preview-panels { margin: .85rem 0 0; }
+.ranked-tracks .preview-link { margin: .85rem .5rem 0; }
+.ranked-tracks :deep(.metric-grid) { grid-template-columns: repeat(auto-fit,minmax(min(100%,7rem),1fr)); }
+.ranked-tracks :deep(.metric-grid dd) { font-size: clamp(1.5rem, 3vw, 2.25rem); }
+@media (min-width: 751px) {
+	.track-previews.ranked-tracks { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: clamp(38rem, 85svh, 60rem); margin-inline: auto; }
+	.ranked-tracks .preview-item { grid-column: span 2; }
+	.ranked-tracks .preview-item:first-child { grid-column: 2 / span 2; }
+}
+@media (min-width: 360px) and (max-width: 750px) {
+	.preview-content .track-previews.ranked-tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem .75rem; }
+	.ranked-tracks .preview-item:first-child { grid-column: 1 / -1; width: 80%; justify-self: center; }
+	.ranked-tracks .preview-panels { padding-inline: .2rem; }
+	.ranked-tracks .preview-item:not(:first-child) :deep(.level-caption) { gap: .3rem; padding: .6rem; font-size: .92rem; }
+	.ranked-tracks :deep(.metric-grid dd) { font-size: 1.35rem; }
+}
 </style>

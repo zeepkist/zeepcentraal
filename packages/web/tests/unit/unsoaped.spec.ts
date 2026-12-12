@@ -78,12 +78,97 @@ describe('Unsoaped fixture', () => {
 		const blocks = player.chapters.flatMap((chapter) => chapter.blocks)
 		expect(blocks.some((block) => block.id === 'your-year-on-year-growth')).toBe(false)
 		expect(blocks.some((block) => block.id === 'your-racing-calendar')).toBe(false)
-		const levels = community.chapters
-			.flatMap((chapter) => chapter.blocks)
-			.find((block) => block.id === 'the-communitys-favourite-tracks')
-		expect(levels?.type === 'stats' && levels.metrics).toHaveLength(1)
 	})
 
+	it('ranks three distinct levels per highlight, including replay links and checkpoint totals', () => {
+		const highlights = [...community.chapters, ...player.chapters]
+			.flatMap((c) => c.blocks)
+			.filter((b) => b.type === 'preview' && b.ranked)
+		expect(highlights).toHaveLength(7)
+		for (const block of highlights) {
+			if (block.type !== 'preview') throw new Error('Missing preview')
+			expect(block.items).toHaveLength(3)
+			expect(new Set(block.items.map((item) => item.to)).size).toBe(3)
+			if (block.kind === 'ghosts')
+				for (const item of block.items) expect(item.live).toMatch(/^\/record\/\d+$/)
+			if (block.id === 'checkpoint-to-checkpoint')
+				expect(block.metrics?.map((m) => m.value)).toEqual([21889, 6.724731182795699])
+		}
+	})
+	it('shows whole percentage ratings with neutral votes at the midpoint', () => {
+		const snapshot = fixtureSchema.parse(fixture)
+		const id = 'your-highest-rated-creation'
+		const values = snapshot.player.values[id] ?? []
+		snapshot.player.values[id] = [
+			values[0] ?? null,
+			0,
+			0,
+			0,
+			0,
+			1,
+			values[6] ?? null,
+			0,
+			0,
+			1,
+			0,
+			0,
+			values[12] ?? null,
+			1,
+			0,
+			0,
+			0,
+			0,
+		]
+		const block = presentUnsoaped(snapshot)
+			.player.chapters.flatMap((ch) => ch.blocks)
+			.find((b) => b.id === id)
+		if (block?.type !== 'preview') throw new Error('Missing ratings')
+		expect(
+			block.items.map((item) => {
+				const rating = item.panels[0]?.metrics[0]
+				return rating && [formatMetric(rating), rating.label]
+			}),
+		).toEqual([
+			['100%', 'Rating'],
+			['50%', 'Rating'],
+			['0%', 'Rating'],
+		])
+	})
+	it('averages all five vote values and breaks ties by vote count', () => {
+		const snapshot = fixtureSchema.parse(fixture)
+		const id = 'your-highest-rated-creation'
+		const [first, , , , , , second, , , , , , third] = fixture.player.values[id]
+		if (!first || !second || !third) throw new Error('Missing level IDs')
+		snapshot.player.values[id] = [
+			first,
+			1,
+			2,
+			3,
+			4,
+			5,
+			second,
+			0,
+			0,
+			1,
+			2,
+			0,
+			third,
+			0,
+			0,
+			1,
+			0,
+			3,
+		]
+		const block = presentUnsoaped(snapshot)
+			.player.chapters.flatMap((ch) => ch.blocks)
+			.find((b) => b.id === id)
+		if (block?.type !== 'preview') throw new Error('Missing ratings')
+		expect(block.items.map((item) => item.panels[0]?.metrics.map((m) => m.value))).toEqual([
+			[88, 4],
+			[67, 15],
+			[67, 3],
+		])
+	})
 	it('omits creator content for a player without publications', () => {
 		const chapters = storyChapters({
 			...player,
@@ -140,7 +225,7 @@ describe('Unsoaped fixture', () => {
 				{ label: 'Apex', value: 7758 },
 			],
 		})
-		const awards = blocks.filter(({ type }) => type === 'award')
+		const awards = blocks.filter((block) => block.type === 'award')
 		expect(awards.every(({ ranking }) => ranking.length === 3)).toBe(true)
 		const speed = awards.find(({ id }) => id === 'the-speed-demon')
 		expect(speed?.ranking[0]?.to).toBe('/user/76561198049803270')
@@ -154,7 +239,7 @@ describe('Unsoaped fixture', () => {
 		])
 	})
 
-	it('shows block ID placement ranks, diversity, rarest ID and track sizes', () => {
+	it('shows six most used blocks, diversity and track sizes without rarest IDs', () => {
 		const blocks = community.chapters.find(({ id }) => id === 'building')?.blocks
 		const usage = blocks?.find(({ id }) => id === 'big-and-small')
 		expect(
@@ -164,9 +249,18 @@ describe('Unsoaped fixture', () => {
 			['Block #106', 93411],
 			['Block #44', 90213],
 			['Block #47', 89297],
+			['Block #98', 76654],
+			['Block #100', 66128],
+			['Block #107', 52740],
 		])
 		expect(usage?.type === 'ranking' && usage.metrics?.map(({ value }) => value)).toEqual([
-			47.85, 2211, 66, 1, 85,
+			47.85, 2211,
+		])
+		const personal = player.chapters
+			.find((c) => c.id === 'building')
+			?.blocks.find((b) => b.id === 'your-favourite-block')
+		expect(personal?.type === 'ranking' && personal.ranking.map((row) => row.blockId)).toEqual([
+			100, 106, 101, 107, 98, 44,
 		])
 		const sizes = blocks?.find(({ id }) => id === 'track-size-extremes')
 		expect(
@@ -207,7 +301,7 @@ describe('Unsoaped fixture', () => {
 	it('attaches thumbnails to every sourced level reference', () => {
 		for (const story of [community, player]) {
 			for (const block of story.chapters.flatMap(({ blocks }) => blocks)) {
-				const metrics = 'metrics' in block ? (block.metrics ?? []) : []
+				const metrics = 'metrics' in block ? [...(block.metrics ?? [])] : []
 				if (block.type === 'preview') {
 					for (const item of block.items) {
 						if (item.to?.startsWith('/level/'))

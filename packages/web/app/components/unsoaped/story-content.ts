@@ -14,7 +14,12 @@ import {
 type Value = number | string | null
 type MetricCopy = string | [label: string, unit: UnsoapedMetric['unit'], reference?: 'record']
 type Block<T extends UnsoapedBlock['type']> = Extract<UnsoapedBlock, { type: T }>
+type TopLevels = Pick<Block<'preview'>, 'id' | 'concept' | 'title' | 'description'> & {
+	type: 'top-levels'
+	by: 'Records' | 'Unique racers' | 'Checkpoints' | 'Rating' | 'Level points'
+}
 type BlockCopy =
+	| TopLevels
 	| (Omit<Block<'stats'> | Block<'comparison'> | Block<'summary'>, 'metrics'> & {
 			metrics: MetricCopy[]
 	  })
@@ -34,6 +39,7 @@ type BlockCopy =
 	  })
 type ChapterCopy = Omit<UnsoapedChapter, 'blocks'> & { blocks: BlockCopy[] }
 
+const blockPlacements: MetricCopy[] = Array.from({ length: 6 }, () => 'Placements' as const)
 const voteLabels = ['--', '-', '0', '+', '++']
 
 function entity(value: Value | undefined) {
@@ -60,7 +66,99 @@ function playlistLevel(id: Value | undefined) {
 	return { UID: track.uid, Name: track.name, Author: track.author, WorkshopID: track.workshopId }
 }
 
+function topLevels(
+	{ by, id, concept, title, description }: TopLevels,
+	values: Value[],
+): Block<'preview'> {
+	const runs = by === 'Level points'
+	const metrics: UnsoapedMetric[] = []
+	let index = 0
+	if (by === 'Checkpoints') {
+		const total = values[index++]
+		const average = values[index++]
+		if (typeof total === 'number')
+			metrics.push({ label: 'Checkpoints', unit: 'count', value: total })
+		if (typeof average === 'number')
+			metrics.push({ label: 'Average per level', unit: 'ratio', value: average })
+	}
+
+	const candidates: { score: number; tie: number; item: Block<'preview'>['items'][number] }[] = []
+	while (index < values.length) {
+		const key = values[index++]
+		const name = entity(key)
+		const to = entityLink(key)
+		const stats: UnsoapedMetric[] = []
+		let live: string | undefined
+		let score: number
+		let tie = 0
+		if (by === 'Rating') {
+			// Vote counts are stored in order from -2 through +2.
+			const votes = values.slice(index, index + 5)
+			index += 5
+			if (
+				votes.length !== 5 ||
+				!votes.every(
+					(n): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0,
+				)
+			)
+				continue
+			tie = votes.reduce((sum, n) => sum + n, 0)
+			if (!tie) continue
+			score = votes.reduce((sum, n, i) => sum + n * (i - 2), 0) / tie
+			stats.push(
+				{ label: 'Rating', unit: 'percent', value: Math.round((score + 2) * 25) },
+				{ label: 'Votes', unit: 'count', value: tie },
+			)
+		} else {
+			if (runs) {
+				const time = values[index++]
+				live = recordLink(values[index++])
+				if (!live || typeof time !== 'number') {
+					index++
+					continue
+				}
+				tie = time
+				stats.push({ label: 'Run time', unit: 'milliseconds', value: time })
+			}
+			const count = values[index++]
+			if (typeof count !== 'number') continue
+			score = count
+			stats.push({ label: by, unit: 'count', value: score })
+		}
+		if (!name || !to?.startsWith('/level/')) continue
+		candidates.push({
+			score,
+			tie,
+			item: {
+				title: name,
+				to,
+				image: thumbnail(key),
+				live,
+				panels: [{ label: by, metrics: stats }],
+			},
+		})
+	}
+	candidates.sort((a, b) => b.score - a.score || b.tie - a.tie)
+	const items: Block<'preview'>['items'] = []
+	for (const { item } of candidates) {
+		if (!items.some((existing) => existing.to === item.to)) items.push(item)
+		if (items.length === 3) break
+	}
+	return {
+		id,
+		concept,
+		title,
+		description,
+		type: 'preview',
+		kind: runs ? 'ghosts' : 'tracks',
+		ranked: true,
+		items,
+		metrics: metrics.length ? metrics : undefined,
+	}
+}
+
 function presentBlock(copy: BlockCopy, values: Value[]) {
+	if (copy.type === 'top-levels') return topLevels(copy, values)
 	let index = 0
 	const read = () => values[index++]
 	const metric = (definition: MetricCopy): UnsoapedMetric[] => {
@@ -91,7 +189,16 @@ function presentBlock(copy: BlockCopy, values: Value[]) {
 			const place = read()
 			const [result] = metric(definition)
 			return name && place && result
-				? [{ name, place, result, to: entityLink(id), image: thumbnail(id) }]
+				? [
+						{
+							name,
+							place,
+							result,
+							to: entityLink(id),
+							image: thumbnail(id),
+							blockId: typeof id === 'number' ? id : undefined,
+						},
+					]
 				: []
 		})
 
@@ -183,10 +290,12 @@ function chapters(copy: ChapterCopy[], { values }: UnsoapedSnapshot['community']
 		const blocks = chapter.blocks.flatMap((block) => {
 			const raw = values[block.id === 'adventure-awaits' ? 'a-mountain-of-medals' : block.id]
 			if (!raw) return []
-			if (block.id === 'you-built-it-they-raced-it') {
-				return [presentBlock(block, [...raw, values['block-by-block']?.[0] ?? null])]
-			}
-			return [presentBlock(block, raw)]
+			const source =
+				block.id === 'you-built-it-they-raced-it'
+					? [...raw, values['block-by-block']?.[0] ?? null]
+					: raw
+			const result = presentBlock(block, source)
+			return result.type === 'preview' && !result.items.length ? [] : [result]
 		})
 		return blocks.length ? [{ ...chapter, blocks }] : []
 	})
@@ -425,13 +534,9 @@ const communityCopy = [
 				id: 'the-communitys-favourite-tracks',
 				concept: 21,
 				title: "The Community's Favourite Tracks",
-				type: 'stats',
-				metrics: [
-					['Most played', 'text'],
-					['Most replayed', 'text'],
-					['Highest rated', 'text'],
-					['Most positive votes', 'text'],
-				],
+				description: 'The levels raced by the most players in 2026.',
+				type: 'top-levels',
+				by: 'Unique racers',
 			},
 			{
 				id: 'the-builders-felt-the-love',
@@ -480,18 +585,10 @@ const communityCopy = [
 			{
 				id: 'big-and-small',
 				concept: 25,
-				title: 'Most Used Block IDs',
-				description:
-					'Counts use block IDs available for 2026 Workshop releases. Ties for rarest block show the lowest ID.',
+				title: 'Most Used Blocks',
 				type: 'ranking',
-				ranking: ['Placements', 'Placements', 'Placements'],
-				metrics: [
-					'Average unique blocks per level',
-					'Total unique blocks used',
-					['Rarest block', 'block-id'],
-					'Rarest block placements',
-					'Block IDs tied for rarest',
-				],
+				ranking: blockPlacements,
+				metrics: ['Average unique blocks per level', 'Total unique blocks used'],
 			},
 			{
 				id: 'track-size-extremes',
@@ -570,13 +667,9 @@ const communityCopy = [
 				id: 'checkpoint-to-checkpoint',
 				concept: 31,
 				title: 'Checkpoint to Checkpoint',
-				type: 'stats',
-				metrics: [
-					'Checkpoints',
-					['Average per level', 'ratio'],
-					'Most checkpoints',
-					['Track', 'text'],
-				],
+				description: 'The levels with the most checkpoints.',
+				type: 'top-levels',
+				by: 'Checkpoints',
 			},
 			{
 				id: 'powered-by-logic',
@@ -1095,21 +1188,10 @@ const communityCopy = [
 			{
 				id: 'relive-the-best-runs',
 				concept: 83,
-				title: 'Relive the Best Run',
-				description:
-					'Replayable 2026 run worth the most level points. Ties favour the longer run.',
-				type: 'preview',
-				kind: 'ghosts',
-				items: [
-					{
-						panels: [
-							{
-								label: 'Run',
-								metrics: [['Run time', 'milliseconds', 'record'], 'Level points'],
-							},
-						],
-					},
-				],
+				title: 'Relive the Best Runs',
+				description: 'The highest-scoring replay on each level. Longer runs break ties.',
+				type: 'top-levels',
+				by: 'Level points',
 			},
 		],
 	},
@@ -1569,6 +1651,30 @@ const playerCopy = [
 				],
 			},
 			{
+				id: 'your-most-replayed-creation',
+				concept: 45,
+				title: 'Your Most Replayed Levels',
+				description: 'Your levels with the most records in 2026.',
+				type: 'top-levels',
+				by: 'Records',
+			},
+			{
+				id: 'your-highest-rated-creation',
+				concept: 46,
+				title: 'Your Highest Rated Levels',
+				description: 'All votes count, including neutral votes. More votes break ties.',
+				type: 'top-levels',
+				by: 'Rating',
+			},
+			{
+				id: 'your-fan-favourite',
+				concept: 44,
+				title: 'Your Most Played Levels',
+				description: 'Your levels with the most unique racers in 2026.',
+				type: 'top-levels',
+				by: 'Unique racers',
+			},
+			{
 				id: 'your-creative-journey',
 				concept: 42,
 				title: 'Your Creative Journey',
@@ -1601,13 +1707,6 @@ const playerCopy = [
 					['Racing time generated', 'hours'],
 					['Distance by other racers', 'km'],
 				],
-			},
-			{
-				id: 'your-most-replayed-creation',
-				concept: 45,
-				title: 'Your Most Replayed Creation',
-				type: 'stats',
-				metrics: [['Track', 'text'], 'Records'],
 			},
 			{
 				id: 'a-little-love-goes-a-long-way',
@@ -1649,21 +1748,11 @@ const playerCopy = [
 		creatorOnly: true,
 		blocks: [
 			{
-				id: 'your-fan-favourite',
-				concept: 44,
-				title: 'Your Most Played Level',
-				description: 'Your level with the most unique racers in 2026.',
-				type: 'stats',
-				metrics: [['Track', 'text'], 'Unique racers'],
-			},
-			{
-				id: 'your-highest-rated-creation',
-				concept: 46,
-				title: 'Your Highest Rated Level',
-				description:
-					'Your level with the highest average non-neutral vote in 2026. More votes break ties.',
-				type: 'stats',
-				metrics: [['Track', 'text'], ['Approval', 'percent'], 'Votes'],
+				id: 'your-favourite-block',
+				concept: 54,
+				title: 'Your Most Used Blocks',
+				type: 'ranking',
+				ranking: blockPlacements,
 			},
 			{
 				id: 'your-building-scale',
@@ -1685,13 +1774,6 @@ const playerCopy = [
 				title: 'Less Is More',
 				type: 'stats',
 				metrics: [['Track', 'text'], 'Blocks'],
-			},
-			{
-				id: 'your-favourite-block',
-				concept: 54,
-				title: 'Your Favourite Block',
-				type: 'stats',
-				metrics: [['Block', 'text'], 'Placements'],
 			},
 			{
 				id: 'your-signature-block',
@@ -2178,21 +2260,10 @@ const playerCopy = [
 			{
 				id: 'relive-your-best-runs',
 				concept: 93,
-				title: 'Relive Your Best Run',
-				description:
-					'Your replayable 2026 run worth the most level points. Ties favour the longer run.',
-				type: 'preview',
-				kind: 'ghosts',
-				items: [
-					{
-						panels: [
-							{
-								label: 'Run',
-								metrics: [['Run time', 'milliseconds', 'record'], 'Level points'],
-							},
-						],
-					},
-				],
+				title: 'Relive Your Best Runs',
+				description: 'Your highest-scoring replay on each level. Longer runs break ties.',
+				type: 'top-levels',
+				by: 'Level points',
 			},
 		],
 	},

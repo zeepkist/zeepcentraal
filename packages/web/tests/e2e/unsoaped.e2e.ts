@@ -125,7 +125,7 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 		builderVotes.getByRole('list', { name: 'Highest Rated Levels' }).getByRole('link'),
 	).toHaveCount(3)
 	await expect(builderVotes.locator('.chart-plot svg').first()).toBeVisible()
-	await expect(page.locator('#big-and-small .ranking-list li')).toHaveCount(3)
+	await expect(page.locator('#big-and-small .block-grid li')).toHaveCount(6)
 	await expect(page.locator('#big-and-small')).toContainText('47.85')
 	await expect(page.locator('#track-size-extremes')).toContainText('34,464')
 
@@ -226,7 +226,16 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 	await expect(page.locator('#you-built-it-they-raced-it')).toContainText('75,062')
 
 	await expect(page.locator('#your-biggest-improvement a[href^="/record/"]')).toHaveCount(2)
-	await expect(page.locator('#building #your-highest-rated-creation a')).toHaveAttribute(
+	await expect(
+		page.locator('#creations .chapter-blocks > article:nth-child(-n+5) > h3'),
+	).toHaveText([
+		'Your Levels in Numbers',
+		'Your Most Replayed Levels',
+		'Your Highest Rated Levels',
+		'Your Most Played Levels',
+		'Your Creative Journey',
+	])
+	await expect(page.locator('#creations #your-highest-rated-creation a').first()).toHaveAttribute(
 		'href',
 		/^\/level\/[A-F0-9]{32}$/,
 	)
@@ -279,7 +288,7 @@ test('playlist and published replay references remain available without sharing'
 	expect(contents.levels).toHaveLength(6)
 
 	await expect(
-		page.locator('#relive-your-best-runs').getByRole('link', { name: 'Open replay' }),
+		page.locator('#relive-your-best-runs').getByRole('link', { name: 'Open replay' }).first(),
 	).toHaveAttribute('href', /^\/record\/[1-9][0-9]*$/)
 })
 
@@ -465,6 +474,35 @@ test('level links share one thumbnail and caption across both recaps', async ({ 
 	for (const path of ['/unsoaped', '/unsoaped/me']) {
 		await page.goto(path)
 		await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
+		const blocks = page.locator('#building .block-grid')
+		await expect(blocks.locator('.place')).toHaveText(['#1', '#2', '#3', '#4', '#5', '#6'])
+		await expect(blocks.locator('img')).toHaveCount(6)
+		await blocks.evaluate(async (grid) =>
+			Promise.all(
+				Array.from(grid.querySelectorAll('img'), (img) => {
+					img.loading = 'eager'
+					return img.decode()
+				}),
+			),
+		)
+		await expect(page.locator('#building')).not.toContainText('Rarest')
+		const groups = page.locator('.ranked-tracks')
+		await expect(groups).toHaveCount(path === '/unsoaped' ? 3 : 4)
+		for (const group of await groups.all()) {
+			await expect(group.locator('.level-place')).toHaveText(['#1', '#2', '#3'])
+			const cards = await group
+				.locator('.level-card')
+				.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()))
+			if ((page.viewportSize()?.width ?? 0) >= 360) {
+				expect(cards[0].top).toBeLessThan(cards[1].top)
+				expect(cards[1].top).toBeCloseTo(cards[2].top, 0)
+				expect(cards[0].x + cards[0].width / 2).toBeCloseTo(
+					(cards[1].left + cards[2].right) / 2,
+					0,
+				)
+			}
+		}
+		await expect(page.locator('.ranked-tracks a[href^="/record/"]')).toHaveCount(3)
 		const playlist = page.locator('.playlist')
 		await expect(playlist.locator('.level-card .event-results')).toHaveCount(6)
 		await expect(playlist.locator('a[href*="steamcommunity.com"]')).toHaveCount(0)

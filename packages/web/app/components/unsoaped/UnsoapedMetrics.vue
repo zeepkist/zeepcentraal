@@ -3,7 +3,7 @@ import { MEDALS } from '~/utils/medals'
 import { formatMetric } from './format'
 import type { UnsoapedMetric } from './story-schema'
 
-defineProps<{ metrics: UnsoapedMetric[]; medals?: boolean; featured?: boolean }>()
+defineProps<{ metrics: UnsoapedMetric[]; medals?: boolean; featured?: boolean; grouped?: boolean }>()
 
 function medalImage(label: string) {
 	return MEDALS.find(({ key }) => label.toLowerCase() === `${key} medals`)?.src
@@ -12,7 +12,7 @@ function medalImage(label: string) {
 
 <template>
 	<dl class="metric-grid" :style="{ '--other-metrics': Math.max(1, metrics.length - 1) }" :class="{ 'medal-totals': medals }">
-		<div v-for="(metric, index) in metrics" data-enter="stat" :data-delay="index % 4 * 60" :style="{ '--delay': index % 4 * 60 + 'ms' }" :key="metric.label">
+		<div v-for="(metric, index) in metrics" :data-enter="grouped ? undefined : 'stat'" :data-delay="index % 4 * 60" :style="{ '--delay': index % 4 * 60 + 'ms' }" :key="metric.label">
 			<dt :class="{ 'sr-only': metric.label === 'Track' && 'image' in metric && metric.image }">{{ metric.label }}</dt>
 			<dd>
 				<img v-if="medals && medalImage(metric.label)" :src="medalImage(metric.label)" width="72" height="72" alt="" class="medal-image">

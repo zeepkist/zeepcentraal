@@ -278,7 +278,7 @@ const { ready, reduced, toggle } = useUnsoapedMotion(root)
 	gap: 2rem;
 }
 .unsoaped-story .featured-block h3 { font-size: clamp(2rem, 5vw, 5rem); text-wrap: balance; }
-.unsoaped-story :is(.block-ranking,.block-award,.block-stats:not(.featured-block)) {
+.unsoaped-story :is(.block-ranking:not(.block-gallery),.block-award,.block-stats:not(.featured-block)) {
 	--scene-fg: var(--card-ink, #fff5e3);
 	padding: clamp(1rem, 2vw, 2rem);
 	background-color: color-mix(in srgb, var(--scene-fg) 7%, var(--scene-bg));
@@ -294,19 +294,8 @@ const { ready, reduced, toggle } = useUnsoapedMotion(root)
 	border-radius: 0;
 }
 @media (min-width: 751px) {
-	.unsoaped-story .block-stats:has(.metric-grid > :only-child .level-card) {
-		grid-column: 1 / -1;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-		align-items: center;
-		gap: 5vw;
-	}
-	.unsoaped-story .block-stats:has(.metric-grid > :only-child .level-card) h3 {
-		font-size: clamp(2rem, 5vw, 5rem);
-		text-wrap: balance;
-	}
 	.unsoaped-story .chapter-blocks { align-items: start; gap: 2rem; }
-	.unsoaped-story :is(.chapter-blocks,.track-previews) > [data-enter=card]:nth-child(even) { margin-top: 3.5rem; }
+	.unsoaped-story :is(.chapter-blocks,.track-previews:not(.ranked-tracks)) > [data-enter=card]:nth-child(even) { margin-top: 3.5rem; }
 }
 @media (min-width: 1250px) {
 	.unsoaped-story .award-spread { grid-template-columns: repeat(3,minmax(0,1fr)); }
