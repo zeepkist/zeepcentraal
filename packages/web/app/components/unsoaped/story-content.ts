@@ -1255,6 +1255,24 @@ const communityCopy = [
 	},
 ] satisfies ChapterCopy[]
 
+const playerAwards = communityCopy.flatMap((chapter) =>
+	chapter.blocks.flatMap<BlockCopy>((award) => {
+		if (award.type !== 'award' || !award.ranking[0]) return []
+		return [
+			{
+				id: `standing-${award.id}`,
+				concept: 87,
+				type: 'stats',
+				awardGroup: chapter.title,
+				title: award.title,
+				description: award.criteria,
+				creatorOnly: chapter.id === 'building-awards',
+				metrics: [award.ranking[0], ['Top players', 'percent']],
+			},
+		]
+	}),
+)
+
 const playerCopy = [
 	{
 		id: 'racing',
@@ -1491,7 +1509,8 @@ const playerCopy = [
 				id: 'your-world-record-collection',
 				concept: 22,
 				title: 'Your Leaderboard Placements',
-				description: 'Each level counts once in every top group you reached.',
+				description:
+					'Top 3 includes World Records. Top 6 includes all Top 3 finishes. Top 12 includes all Top 6 finishes.',
 				type: 'stats',
 				metrics: ['World Records', 'Podiums (Top 3)', 'Top 6', 'Top 12'],
 			},
@@ -1577,17 +1596,6 @@ const playerCopy = [
 				title: 'Your Adventure',
 				type: 'stats',
 				metrics: ['Adventure levels', 'Series', 'Medals', ['Progress', 'percent']],
-			},
-			{
-				id: 'your-strongest-percentiles',
-				concept: 32,
-				title: 'Your Strongest Percentiles',
-				type: 'stats',
-				metrics: [
-					['Records top percentile', 'percent'],
-					['Unique tracks top percentile', 'percent'],
-					['Decorative blocks top percentile', 'percent'],
-				],
 			},
 		],
 	},
@@ -2141,10 +2149,10 @@ const playerCopy = [
 	},
 	{
 		id: 'personality',
-		title: 'The Explorer.',
-		intro: 'There is always another track waiting to be discovered.',
+		title: 'Your Award Standings.',
+		intro: 'See how you ranked among players in each community award.',
 		theme: 'orange',
-		art: 'track',
+		art: 'none',
 		blocks: [
 			{
 				id: 'your-racing-personality',
@@ -2161,13 +2169,7 @@ const playerCopy = [
 				creatorOnly: true,
 				metrics: [['Creator personality', 'text'], 'Decorative blocks'],
 			},
-			{
-				id: 'what-makes-you-unique',
-				concept: 87,
-				title: 'What Makes You Unique',
-				type: 'stats',
-				metrics: ['Brake-free runs', 'Distinct collaborators', 'Exclusive Apex medals'],
-			},
+			...playerAwards,
 			{
 				id: 'your-year-compared',
 				concept: 88,

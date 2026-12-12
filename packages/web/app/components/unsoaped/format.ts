@@ -33,3 +33,24 @@ export function formatMetric({ unit, value }: UnsoapedMetric) {
 	if (unit === 'milliseconds') return formatDuration(value / 1000)
 	return number.format(value) + suffixes[unit]
 }
+
+const percentile = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 })
+const smallPercentile = new Intl.NumberFormat('en-GB', {
+	maximumSignificantDigits: 1,
+	roundingMode: 'ceil',
+})
+
+export function formatAwardMetric(metric: UnsoapedMetric, isStanding: boolean) {
+	if (isStanding && metric.unit === 'percent') {
+		const formatter = metric.value < 0.1 ? smallPercentile : percentile
+		return `Top ${formatter.format(metric.value)}%`
+	}
+	if (metric.unit === 'hours') {
+		return metric.value < 1
+			? `${Math.round(metric.value * 60)} min`
+			: `${number.format(Math.round(metric.value))} h`
+	}
+	if (metric.unit === 'km/h' || metric.unit === 'km' || metric.unit === 'percent')
+		return formatMetric({ ...metric, value: Math.round(metric.value) })
+	return formatMetric(metric)
+}

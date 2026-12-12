@@ -64,6 +64,7 @@ const level = z.strictObject({
 const blockFields = {
 	id: slug,
 	concept: count.min(1).max(94),
+	awardGroup: label.optional(),
 	title: label,
 	description: label.optional(),
 	creatorOnly: z.boolean().optional(),
@@ -158,13 +159,55 @@ export type UnsoapedRanking = z.infer<typeof ranking>
 export type UnsoapedMetric = z.infer<typeof metric>
 export type UnsoapedChapter = z.infer<typeof chapter>
 
+function awardPercentile(block: UnsoapedBlock) {
+	const metric = block.type === 'stats' ? block.metrics[1] : undefined
+	return metric?.unit === 'percent' ? metric.value : undefined
+}
+
+function orderAwardGroups(blocks: UnsoapedBlock[]) {
+	const ordered: UnsoapedBlock[] = []
+	for (let start = 0; start < blocks.length; ) {
+		const group = blocks[start]?.awardGroup
+		let end = start + 1
+		while (group && blocks[end]?.awardGroup === group) end++
+		const section = blocks.slice(start, end)
+		if (group) section.sort((a, b) => (awardPercentile(b) ?? -1) - (awardPercentile(a) ?? -1))
+		ordered.push(...section)
+		start = end
+	}
+	return ordered
+}
+
+function bestAwardTitle(chapter: UnsoapedChapter) {
+	let title = chapter.title
+	let best = Infinity
+	for (const block of chapter.blocks) {
+		if (!block.awardGroup || block.type !== 'stats') continue
+		const percentile = awardPercentile(block)
+		// Keep the first visible award in recap order when percentiles tie.
+		if (percentile !== undefined && percentile < best) {
+			best = percentile
+			title = `${block.title}.`
+		}
+	}
+	return title
+}
+
 export function storyChapters(story: UnsoapedStory) {
-	if (story.story === 'player' && story.player.eligiblePublications > 0) return story.chapters
+	const creator = story.story === 'player' && story.player.eligiblePublications > 0
 	return story.chapters
-		.filter((chapter) => !chapter.creatorOnly)
-		.map((chapter) => ({
-			...chapter,
-			blocks: chapter.blocks.filter((block) => !block.creatorOnly),
-		}))
+		.filter((chapter) => creator || !chapter.creatorOnly)
+		.map((chapter) => {
+			const visible = creator
+				? chapter
+				: { ...chapter, blocks: chapter.blocks.filter((block) => !block.creatorOnly) }
+			return visible.id === 'personality'
+				? {
+						...visible,
+						title: bestAwardTitle(visible),
+						blocks: orderAwardGroups(visible.blocks),
+					}
+				: visible
+		})
 		.filter((chapter) => chapter.blocks.length > 0)
 }

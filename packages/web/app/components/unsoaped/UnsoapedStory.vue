@@ -26,6 +26,40 @@ const player = computed(() => props.story.story === 'player' ? props.story.playe
 const menu = useTemplateRef<HTMLDetailsElement>('chapters-menu')
 const root = useTemplateRef<HTMLElement>('story-root')
 const { ready, reduced, toggle } = useUnsoapedMotion(root)
+
+const chaptersUnlocked = shallowRef(false)
+onMounted(() => {
+	const element = root.value
+	const footer = element?.querySelector('.story-footer')
+	if (!element || !footer) return
+	const key = `unsoaped-${props.story.year}-${props.story.story}-complete`
+	try {
+		chaptersUnlocked.value = localStorage.getItem(key) === 'true'
+	} catch {
+		// Completion still works for this visit without storage.
+	}
+	if (chaptersUnlocked.value) return
+
+	const unseen = new Set(element.querySelectorAll('.story-chapter'))
+	let atEnd = false
+	const observer = new IntersectionObserver(entries => {
+		for (const entry of entries) {
+			if (entry.target === footer) atEnd = entry.isIntersecting
+			else if (entry.isIntersecting) unseen.delete(entry.target)
+		}
+		if (!atEnd || unseen.size) return
+		observer.disconnect()
+		chaptersUnlocked.value = true
+		try {
+			localStorage.setItem(key, 'true')
+		} catch {
+			// Storage may be disabled.
+		}
+	})
+	for (const chapter of unseen) observer.observe(chapter)
+	observer.observe(footer)
+	onBeforeUnmount(() => observer.disconnect())
+})
 </script>
 
 <template>
@@ -44,7 +78,7 @@ const { ready, reduced, toggle } = useUnsoapedMotion(root)
 				<button title="Reduced Motion" class="motion-switch" type="button" :aria-pressed="reduced" aria-label="Reduced Motion" @click="toggle">
 					<span>Reduced Motion</span>
 				</button>
-				<details ref="chapters-menu" class="chapter-menu">
+				<details v-if="chaptersUnlocked" ref="chapters-menu" class="chapter-menu">
 					<summary>Chapters</summary>
 					<ul>
 						<li v-for="chapter in chapters" :key="chapter.id">
@@ -106,7 +140,10 @@ const { ready, reduced, toggle } = useUnsoapedMotion(root)
 					</div>
 				</div>
 				<div class="chapter-blocks" :class="{ 'award-spread': chapter.blocks.every(({ type }) => type === 'award') }">
-					<UnsoapedBlock v-for="(block, position) in chapter.blocks" :style="{ '--delay': (position % 3) * 60 + 'ms' }" :key="block.id" :block="block" :featured="block === chapter.blocks[0] && block.type === 'stats'" />
+					<template v-for="(block, position) in chapter.blocks" :key="block.id">
+						<h3 v-if="block.awardGroup && block.awardGroup !== chapter.blocks[position - 1]?.awardGroup" class="award-group" data-enter="copy">{{ block.awardGroup }}</h3>
+						<UnsoapedBlock :class="{ 'award-standing': block.awardGroup }" :style="{ '--delay': (position % 3) * 60 + 'ms' }" :block="block" :featured="block.type === 'stats' && position === 0 && !block.awardGroup" />
+					</template>
 				</div>
 			</section>
 		</main>
@@ -286,6 +323,10 @@ const { ready, reduced, toggle } = useUnsoapedMotion(root)
 	border: none;
 	border-radius: 1.4rem;
 }
+.award-group { grid-column: 1 / -1; margin-top: 1rem; text-align: center; font-size: clamp(2.5rem, 7vw, 7rem); line-height: 1; font-weight: 900; text-wrap: balance; }
+.unsoaped-story .award-standing { text-align: center; gap: .65rem; }
+.unsoaped-story .award-standing h3 { font-size: clamp(1.6rem, 3vw, 3rem); }
+.unsoaped-story .award-standing .block-description { text-wrap: balance; }
 .unsoaped-story .featured-block:has(.level-card) .stat-art { display: none; }
 .unsoaped-story .story-block:has(> .metric-grid .level-card) { container: level-stats / inline-size; }
 .unsoaped-story .block-stats:not(.featured-block):has(.level-card) {
@@ -323,9 +364,9 @@ const { ready, reduced, toggle } = useUnsoapedMotion(root)
 @keyframes unsoaped-in {
 	from { opacity: 0; translate: var(--shift) var(--rise); scale: var(--zoom); rotate: var(--tilt-in); }
 }
-.unsoaped-story[data-active] .featured-block dd:has(.lead-counter) { display: grid; }
-.unsoaped-story[data-active] .featured-block .count-final { grid-area: 1/1; opacity: 0; }
-.unsoaped-story[data-active] .featured-block .lead-counter { grid-area: 1/1; display: inline; font-variant-numeric: tabular-nums; }
+.unsoaped-story[data-active] :is(.featured-block, .award-standing) dd:has(.lead-counter) { display: grid; }
+.unsoaped-story[data-active] :is(.featured-block, .award-standing) .count-final { grid-area: 1/1; opacity: 0; }
+.unsoaped-story[data-active] :is(.featured-block, .award-standing) .lead-counter { grid-area: 1/1; display: inline; font-variant-numeric: tabular-nums; }
 .unsoaped-story[data-active] [data-shown] :is(.v-charts-bar-rectangle,.v-charts-pie,.vc-funnel-layered-shape,.vc-funnel-classic-shape) {
 	transform-box: fill-box;
 	transform-origin: center bottom;

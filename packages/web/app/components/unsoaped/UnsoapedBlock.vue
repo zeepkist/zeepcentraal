@@ -11,7 +11,7 @@ const card = computed(() => {
 
 <template>
 	<article :id="block.id" class="story-block" :data-enter="card ? 'card' : undefined" tabindex="-1" :class="[`block-${block.type}`, { 'featured-block': featured, 'block-gallery': blockGallery }]" :data-concept="block.concept">
-		<img v-if="featured" data-enter="art" class="stat-art" src="/unsoaped/finish-block.png" loading="lazy" width="128" height="128" alt="" />
+		<img v-if="featured && !block.awardGroup" data-enter="art" class="stat-art" src="/unsoaped/finish-block.png" loading="lazy" width="128" height="128" alt="" />
 		<section v-if="block.id === 'a-mountain-of-medals'" class="medal-intro">
 			<h3 data-enter="copy">Beat Author Time. What’s next?</h3>
 			<p data-enter="copy">In 2026, ZeepCentraal added two new medals to Zeepkist. After Bronze, Silver, Gold and Author, you now have two more times to chase.</p>
@@ -37,7 +37,7 @@ const card = computed(() => {
 			<UnsoapedRanking v-else :label="`${block.title} rankings`" :rows="block.ranking" :award="block.type === 'award'" />
 		</template>
 		<UnsoapedMetrics v-else-if="block.id === 'your-global-ranking'" :metrics="block.metrics" progress />
-		<UnsoapedMetrics v-else :featured="featured" :metrics="block.metrics" :medals="block.id === 'adventure-awaits'" />
+		<UnsoapedMetrics v-else :standing="!!block.awardGroup" :featured="featured" :metrics="block.metrics" :medals="block.id === 'adventure-awaits'" />
 
 	</article>
 </template>

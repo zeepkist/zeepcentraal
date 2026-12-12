@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { formatMetric } from '../../app/components/unsoaped/format'
+import { formatAwardMetric, formatMetric } from '../../app/components/unsoaped/format'
 import { summarizeRooms } from '../../app/components/unsoaped/lobby-activity'
 import { presentUnsoaped } from '../../app/components/unsoaped/story-content'
 import { storyChapters } from '../../app/components/unsoaped/story-schema'
@@ -11,6 +11,75 @@ import { fixtureSchema } from '../../shared/unsoaped/schema'
 const { community, player } = presentUnsoaped(fixtureSchema.parse(fixture))
 
 describe('Unsoaped fixture', () => {
+	it('rounds award values separately from player percentiles', () => {
+		const display = (value: number) =>
+			formatAwardMetric({ label: 'Top players', unit: 'percent', value }, true)
+		expect([0.52, 0.04, 0.008, 0.083, 3.37, 100].map(display)).toEqual([
+			'Top 0.5%',
+			'Top 0.04%',
+			'Top 0.008%',
+			'Top 0.09%',
+			'Top 3.4%',
+			'Top 100%',
+		])
+		expect(formatAwardMetric({ label: 'Speed', unit: 'km/h', value: 228.94452 }, false)).toBe(
+			'229 km/h',
+		)
+		expect(formatAwardMetric({ label: 'Turning', unit: 'percent', value: 47.7 }, false)).toBe(
+			'48%',
+		)
+		expect(formatAwardMetric({ label: 'Time', unit: 'hours', value: 0.51 }, false)).toBe(
+			'31 min',
+		)
+	})
+	it('names the player chapter after the lowest visible percentile, breaking ties in story order', () => {
+		const snapshot = fixtureSchema.parse(fixture)
+		const title = () =>
+			storyChapters(presentUnsoaped(snapshot).player).find((c) => c.id === 'personality')
+				?.title
+		expect(title()).toBe('The Untouchable.')
+		snapshot.player.values['standing-the-speed-demon'] = [228.94452, 0.129]
+		expect(title()).toBe('The Speed Demon.')
+		snapshot.player.values['standing-the-inventor'] = [1125, 0]
+		expect(title()).toBe('The Block Connoisseur.')
+		snapshot.player.eligiblePublications = 0
+		expect(title()).toBe('The Speed Demon.')
+	})
+	it('orders each player award group by descending raw percentile without moving categories', () => {
+		const original = player.chapters.find((c) => c.id === 'personality')?.blocks ?? []
+		const cards = storyChapters(player).find((c) => c.id === 'personality')?.blocks ?? []
+		expect(cards.map((card) => card.awardGroup)).toEqual(
+			original.map((card) => card.awardGroup),
+		)
+		for (const group of new Set(cards.map((card) => card.awardGroup))) {
+			const values = cards.flatMap((card) =>
+				card.awardGroup === group && card.type === 'stats'
+					? [Number(card.metrics[1]?.value)]
+					: [],
+			)
+			expect(values.length).toBeGreaterThan(1)
+			expect(values).toEqual([...values].sort((a, b) => b - a))
+		}
+	})
+	it('pairs every visible community award with a player result and percentile', () => {
+		const awards = community.chapters
+			.flatMap((chapter) => chapter.blocks)
+			.filter((block) => block.type === 'award')
+		const results =
+			player.chapters.find((chapter) => chapter.id === 'personality')?.blocks ?? []
+		expect(results.map((block) => block.title)).toEqual(awards.map((award) => award.title))
+		for (const award of awards) {
+			const result = results.find((block) => block.id === `standing-${award.id}`)
+			if (result?.type !== 'stats' || award.type !== 'award') throw new Error(award.id)
+			expect(result.metrics).toHaveLength(2)
+			expect(result.metrics[0]?.unit).toBe(award.ranking[0]?.result.unit)
+			const podium = award.ranking.find((row) => row.to === `/user/${player.player.steamId}`)
+			if (podium) expect(result.metrics[0]?.value).toBe(podium.result.value)
+			expect(result.metrics[1]?.unit).toBe('percent')
+			expect(result.metrics[1]?.value).toBeGreaterThan(0)
+			expect(result.metrics[1]?.value).toBeLessThanOrEqual(100)
+		}
+	})
 	it('uses justMaki for the featured player routes', () => {
 		expect(player.player.steamId).toBe('76561198050792757')
 		expect(player.player.name).toBe('justMaki')

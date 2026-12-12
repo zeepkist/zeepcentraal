@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import { unsoapedFixture } from '../../app/components/unsoaped/story-content'
 import { unsoapedSnapshot } from '../../shared/unsoaped/data'
 
@@ -9,6 +9,38 @@ const count = (scope: 'community' | 'player') =>
 		(id) => scope !== 'player' || id !== 'block-by-block',
 	).length
 const playerPath = `/unsoaped/${unsoapedSnapshot.player.steamId}`
+
+async function finishRecap(page: Page) {
+	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
+	await page.locator('.story-chapter, .story-footer').evaluateAll(async (sections) => {
+		for (const section of sections) {
+			section.scrollIntoView({ behavior: 'instant', block: 'start' })
+			await new Promise<void>((resolve) =>
+				requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+			)
+		}
+	})
+	await expect(page.locator('.chapter-menu')).toBeVisible()
+}
+
+test('chapter completion is separate for community and shared across player recaps', async ({
+	page,
+}) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' })
+	await page.goto('/unsoaped/me#your-year-unsoaped')
+	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
+	await page.locator('.story-footer').scrollIntoViewIfNeeded()
+	await expect(page.locator('.chapter-menu')).toHaveCount(0)
+	await finishRecap(page)
+	await page.goto(playerPath)
+	await expect(page.locator('.chapter-menu')).toBeVisible()
+	await page.goto('/unsoaped')
+	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
+	await expect(page.locator('.chapter-menu')).toHaveCount(0)
+	await finishRecap(page)
+	await page.reload()
+	await expect(page.locator('.chapter-menu')).toBeVisible()
+})
 
 test('medal mountain accumulates as you scroll', async ({ page }) => {
 	await page.goto('/unsoaped')
@@ -184,12 +216,15 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 		'src',
 		/cdn\.zeepki\.st\/thumbnails/,
 	)
+	await expect(page.locator('.chapter-menu')).toHaveCount(0)
+	await finishRecap(page)
 	await page.getByText('Chapters', { exact: true }).click()
 	await page.getByRole('link', { name: 'Born to Race.' }).click()
 	await expect(page).toHaveURL(/#racing-awards$/)
 	await expect(page.locator('#the-record-machine')).toContainText(/most records submitted/i)
 	await page.getByRole('link', { name: 'Player recap' }).click()
 	await expect(page).toHaveURL(/\/unsoaped\/me$/)
+	await expect(page.locator('.chapter-menu')).toHaveCount(0)
 	await expect(page.locator('[data-concept]')).toHaveCount(count('player'))
 	await expect(page.locator('#racing [data-scene="racing"] img')).toHaveCount(3)
 	await expect(page.locator('#building [data-scene="building"] img')).toHaveCount(3)
@@ -605,6 +640,36 @@ test('weekday charts, busiest cards and weekly room activity', async ({ page }) 
 	])
 	await expect(page.locator('#your-busiest-day .v-charts-bar-rectangle')).toHaveCount(7)
 	await expect(page.locator('#your-favourite-track .level-card')).toHaveCount(3)
+	await expect(page.locator('#your-strongest-percentiles, #what-makes-you-unique')).toHaveCount(0)
+	await expect(page.locator('#personality .chapter-intro .level-card')).toHaveCount(0)
+	await expect(page.locator('#personality-heading')).toHaveText('The Untouchable.')
+	await expect(page.locator('#personality .award-group')).toHaveCount(4)
+	const award = page.locator('#standing-the-record-machine')
+	await award.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+	await expect(award.locator('.lead-counter')).toHaveText('10,308')
+	await expect(award).toContainText('Top 3.4%')
+	const cards = page.locator('#personality .award-standing')
+	expect(
+		await cards.evaluateAll((items) =>
+			items.every((card) => {
+				const [value, percentile] = card.querySelectorAll('dd')
+				return (
+					value &&
+					percentile &&
+					value.offsetLeft === percentile.offsetLeft &&
+					value.offsetWidth === percentile.offsetWidth &&
+					getComputedStyle(card).textAlign === 'center'
+				)
+			}),
+		),
+	).toBe(true)
+	const offsets = await cards.evaluateAll((items) =>
+		items.slice(0, 2).map((item) => getComputedStyle(item).marginTop),
+	)
+	expect(offsets).toEqual(
+		(page.viewportSize()?.width ?? 0) >= 751 ? ['56px', '0px'] : ['0px', '0px'],
+	)
+	await expect(page.locator('#standing-the-speed-demon')).toContainText('229 km/h')
 	await expect(page.locator('#competition #your-world-record-collection dt')).toHaveText([
 		'World Records',
 		'Podiums (Top 3)',

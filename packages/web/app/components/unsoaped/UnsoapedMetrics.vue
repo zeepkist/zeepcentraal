@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { MEDALS } from '~/utils/medals'
-import { formatMetric } from './format'
+import { formatAwardMetric, formatMetric } from './format'
 import type { UnsoapedMetric } from './story-schema'
 
-const props = defineProps<{ progress?: boolean; metrics: UnsoapedMetric[]; medals?: boolean; featured?: boolean; grouped?: boolean }>()
+const props = defineProps<{ standing?: boolean; progress?: boolean; metrics: UnsoapedMetric[]; medals?: boolean; featured?: boolean; grouped?: boolean }>()
 
 const signed = new Intl.NumberFormat('en-GB', { signDisplay: 'exceptZero' })
 const changes = computed(() => props.metrics.flatMap((end, index) => {
@@ -30,16 +30,16 @@ function medalImage(label: string) {
 	</dl>
 	<dl v-else class="metric-grid" :style="{ '--other-metrics': Math.max(1, metrics.length - 1) }" :class="{ 'medal-totals': medals }">
 		<div v-for="(metric, index) in metrics" :data-enter="grouped ? undefined : 'stat'" :data-delay="index % 4 * 60" :style="{ '--delay': index % 4 * 60 + 'ms' }" :key="metric.label">
-			<dt :class="{ 'sr-only': metric.label === 'Track' && 'image' in metric && metric.image }">{{ metric.label }}</dt>
+			<dt :class="{ 'sr-only': metric.label === 'Track' && 'image' in metric && metric.image }">{{ standing && index === 1 ? 'of players' : metric.label }}</dt>
 			<dd>
 				<img v-if="medals && medalImage(metric.label)" :src="medalImage(metric.label)" width="72" height="72" alt="" class="medal-image">
 				<UnsoapedLevelCard v-if="'image' in metric && metric.image && metric.to" :name="formatMetric(metric)" :to="metric.to" :image="metric.image" />
 				<NuxtLink v-else-if="'to' in metric && metric.to" :to="metric.to">{{ formatMetric(metric) }}</NuxtLink>
-				<template v-else-if="featured && metric.unit === 'count' && Number.isSafeInteger(metric.value)">
+				<template v-else-if="(featured || standing) && metric.unit === 'count' && Number.isSafeInteger(metric.value)">
 					<span :class="{ 'lead-value': index === 0 }" class="count-final">{{ formatMetric(metric) }}</span>
 					<span class="lead-counter" aria-hidden="true" :data-value="metric.value" />
 				</template>
-				<span v-else>{{ formatMetric(metric) }}</span>
+				<span v-else>{{ standing ? formatAwardMetric(metric, index === 1) : formatMetric(metric) }}</span>
 			</dd>
 		</div>
 	</dl>
@@ -63,6 +63,9 @@ a { text-decoration: underline; text-decoration-thickness: .06em; text-underline
 .featured-block .metric-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 2rem; }
 .featured-block .metric-grid:not(:has(.level-card)) > div:first-child { grid-column: 1 / -1; }
 .featured-block .metric-grid:not(:has(.level-card)) > div:first-child dd { font-size: clamp(2.5rem, 12vw, 12rem); letter-spacing: normal; }
+.award-standing .metric-grid { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+.award-standing .metric-grid > div:first-child dd { font-size: clamp(2.25rem, 5vw, 5rem); }
+.award-standing .metric-grid > div:last-child dd { font-size: clamp(1.4rem, 2.4vw, 2.4rem); }
 .featured-block dt { font-size: clamp(1rem, 2vw, 1.5rem); }
 .metric-grid:has(.level-card) {
 	grid-template-columns: repeat(min(2, var(--other-metrics)), minmax(0,1fr));
