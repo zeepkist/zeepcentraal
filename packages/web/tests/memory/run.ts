@@ -139,6 +139,7 @@ async function workload(telemetry: boolean, concurrency: number) {
 				while (index < count) {
 					const path = paths[index++ % paths.length]
 					const response = await fetch(`${url}${path}`, {
+						headers: { 'accept-encoding': 'identity' },
 						signal: AbortSignal.timeout(30_000),
 					})
 					const html = await response.text()

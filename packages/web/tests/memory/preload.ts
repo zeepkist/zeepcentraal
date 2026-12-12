@@ -15,7 +15,7 @@ process.on('message', async (message: unknown) => {
 	if (typeof message !== 'object' || message === null || !('sample' in message)) return
 	if (!announcedTelemetry && process.env.OTEL_SDK_DISABLED === 'false') {
 		announcedTelemetry = true
-		console.info('SSR memory test local collector enabled')
+		console.warn('SSR memory test local collector enabled')
 	}
 	await Bun.sleep(25)
 	Bun.gc(true)

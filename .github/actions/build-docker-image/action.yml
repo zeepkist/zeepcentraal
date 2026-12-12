@@ -74,6 +74,9 @@ runs:
         load: ${{ inputs.push == 'false' && startsWith(inputs.name, 'zc-') }}
         build-args: |
           SERVICE_VERSION=${{ inputs.service-version }}
+          ${{ inputs.name == 'web' && 'SOURCE_DATE_EPOCH=0' || '' }}
+        # Artifact extraction timestamps must not change otherwise identical web layers.
+        outputs: ${{ inputs.name == 'web' && inputs.push == 'true' && 'type=image,rewrite-timestamp=true' || '' }}
         tags: ${{ inputs.tags }}
         cache-from: type=gha,scope=${{ inputs.name }}
         cache-to: ${{ inputs.cache-write == 'true' && format('type=gha,mode=max,scope={0},ignore-error=true', inputs.name) || '' }}
