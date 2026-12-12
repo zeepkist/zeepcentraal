@@ -80,6 +80,7 @@ const block = z.discriminatedUnion('type', [
 			'bars',
 			'line',
 			'calendar',
+			'versions',
 			'paints',
 			'wheels',
 			'months',

@@ -114,6 +114,36 @@ describe('Unsoaped fixture', () => {
 		expect(player.player.steamId).toBe('76561198050792757')
 		expect(player.player.name).toBe('justMaki')
 	})
+	it('groups GTR patches, skips unused versions and reconciles every record', () => {
+		for (const [story, total, expected] of [
+			[community, 1141839, 107503],
+			[player, 10853, 1016],
+		] as const) {
+			const chart = story.chapters
+				.flatMap((c) => c.blocks)
+				.find((b) => b.id === 'gtr-versions')
+			if (chart?.type !== 'chart') throw new Error('Missing version split')
+			expect(chart.points.map((p) => p.label)).toEqual(
+				[
+					'0.40',
+					'0.41',
+					'1.0',
+					'1.1',
+					'1.2',
+					'1.3',
+					'1.4',
+					'1.5',
+					'1.6',
+					'1.7',
+					'1.8',
+					'1.9',
+					'1.10',
+				].filter((label) => story.story === 'community' || label !== '1.8'),
+			)
+			expect(chart.points.find((p) => p.label === '1.9')?.value).toBe(expected)
+			expect(chart.points.reduce((sum, p) => sum + p.value, 0)).toBe(total)
+		}
+	})
 	it('reconciles community and player activity charts with the snapshot totals', () => {
 		const communityBlocks = community.chapters.flatMap((chapter) => chapter.blocks)
 		const playerBlocks = player.chapters.flatMap((chapter) => chapter.blocks)

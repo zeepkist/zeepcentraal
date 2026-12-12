@@ -44,6 +44,64 @@ const blockPlacements: MetricCopy[] = Array.from({ length: 6 }, () => 'Placement
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const voteLabels = ['--', '-', '0', '+', '++']
 
+// Fixture counts follow the distinct record.modVersion strings in this order.
+const versionChart = {
+	id: 'gtr-versions',
+	concept: 8,
+	title: 'GTR Through the Year',
+	description: 'The share of records submitted with each version of GTR.',
+	type: 'chart',
+	style: 'versions',
+	unit: 'count',
+	points: [
+		'0.40.1',
+		'0.40.2',
+		'0.40.3',
+		'0.41.1',
+		'0.41.2',
+		'1.0.0',
+		'1.1.0',
+		'1.1.1',
+		'1.2.0',
+		'1.2.1',
+		'1.2.2',
+		'1.3.0',
+		'1.3.1',
+		'1.3.2',
+		'1.4.0',
+		'1.5.0',
+		'1.5.1',
+		'1.5.2',
+		'1.5.3',
+		'1.6.0',
+		'1.7.0',
+		'1.7.1',
+		'1.7.2',
+		'1.8.1',
+		'1.9.0',
+		'1.9.1',
+		'1.9.2',
+		'1.9.3',
+		'1.9.4',
+		'1.9.5',
+		'1.9.6',
+		'1.9.7',
+		'1.10.0',
+	],
+} satisfies BlockCopy
+
+function groupVersions(points: { label: string; value: number }[]) {
+	const counts = new Map<string, number>()
+	for (const { label, value } of points) {
+		if (!value) continue
+		const version = label.split('.').slice(0, 2).join('.')
+		counts.set(version, (counts.get(version) ?? 0) + value)
+	}
+	return Array.from(counts, ([label, value]) => ({ label, value })).sort((a, b) =>
+		a.label.localeCompare(b.label, 'en', { numeric: true }),
+	)
+}
+
 function entity(value: Value | undefined) {
 	return typeof value === 'string' ? (entityNames as Record<string, string>)[value] : undefined
 }
@@ -229,6 +287,13 @@ function presentBlock(copy: BlockCopy, values: Value[], through: string) {
 				const value = read()
 				return typeof value === 'number' ? [{ label, value }] : []
 			})
+			if (copy.style === 'versions')
+				return {
+					...copy,
+					points: groupVersions(points),
+					metrics: undefined,
+					ranking: undefined,
+				}
 			const metrics = copy.metrics?.flatMap(metric) ?? []
 			if (copy.style === 'ratings') {
 				const total = points.reduce((sum, { value }) => sum + value, 0)
@@ -310,7 +375,7 @@ function chapters(copy: ChapterCopy[], { values, through }: UnsoapedSnapshot['co
 	return copy.flatMap((chapter) => {
 		const blocks = chapter.blocks.flatMap((block) => {
 			const raw = values[block.id === 'adventure-awaits' ? 'a-mountain-of-medals' : block.id]
-			if (!raw) return []
+			if (!raw || (block.id === versionChart.id && !raw.some(Boolean))) return []
 			const source =
 				block.id === 'you-built-it-they-raced-it'
 					? [...raw, values['block-by-block']?.[0] ?? null]
@@ -429,6 +494,7 @@ const communityCopy = [
 				unit: 'count',
 				points: [],
 			},
+			versionChart,
 		],
 	},
 	{
@@ -1387,6 +1453,7 @@ const playerCopy = [
 				points: weekdays,
 				metrics: [['Busiest day', 'date'], 'Records that day'],
 			},
+			versionChart,
 			{
 				id: 'your-favourite-track',
 				concept: 10,

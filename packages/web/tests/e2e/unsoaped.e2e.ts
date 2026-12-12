@@ -687,6 +687,26 @@ test('level links share one thumbnail and caption across both recaps', async ({ 
 	}
 })
 
+test('GTR versions share one proportional bar in each racing chapter', async ({ page }) => {
+	for (const [path, selector, parts] of [
+		['/unsoaped', '#never-race-alone + #gtr-versions', 13],
+		['/unsoaped/me', '#gtr-versions:has(+ #your-favourite-track)', 12],
+	] as const) {
+		await page.goto(path)
+		const chart = page.locator(selector)
+		await expect(chart.locator('.version-key dt')).toHaveCount(parts)
+		await expect(chart.locator('.version-key')).toContainText('GTR 1.9')
+		await expect(chart.locator('.version-bar span')).toHaveCount(parts)
+		const ratio = await chart
+			.locator('.version-bar')
+			.evaluate(
+				(bar) =>
+					(bar.children[bar.children.length - 2]?.getBoundingClientRect().width ?? 0) /
+					bar.clientWidth,
+			)
+		expect(ratio).toBeCloseTo(parts === 13 ? 107503 / 1141839 : 1016 / 10853, 2)
+	}
+})
 test('month keys fill complete rows on both recaps', async ({ page }) => {
 	for (const path of ['/unsoaped', '/unsoaped/me']) {
 		await page.goto(path)

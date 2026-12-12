@@ -83,6 +83,7 @@ function medalAsset(label: string) {
 
 <template>
 	<UnsoapedLobbyActivity v-if="chart.style === 'calendar'" :chart="chart" />
+	<UnsoapedVersions v-else-if="chart.style === 'versions'" :points="chart.points" />
 	<div v-else class="data-chart" :class="{ 'distribution-chart': isDonut }">
 		<div class="chart-viewport" data-enter="plot" :class="{ 'month-viewport': chart.style === 'months' }">
 			<div class="chart-plot" :class="{ 'funnel-plot': isFunnel }">
