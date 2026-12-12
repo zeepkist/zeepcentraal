@@ -131,9 +131,20 @@ function medalAsset(label: string) {
 }
 .funnel-plot { block-size: 320px; }
 .chart-viewport { min-width: 0; }
+.data-chart:has(.month-viewport) { container: months / inline-size; }
 .month-viewport { overflow-x: auto; }
 .month-viewport .chart-plot { min-width: 38rem; }
 .chart-legend { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap: 0 1.2rem; }
+.month-viewport + .chart-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container months (min-width: 30rem) {
+	.month-viewport + .chart-legend { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container months (min-width: 40rem) {
+	.month-viewport + .chart-legend { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container months (min-width: 60rem) {
+	.month-viewport + .chart-legend { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
 .ratings-legend { grid-template-columns: minmax(0,1fr); }
 .chart-ranking { margin-block-start: .75rem; }
 .chart-ranking h4 { font-size: clamp(1.25rem, 3vw, 1.75rem); font-weight: 800; }

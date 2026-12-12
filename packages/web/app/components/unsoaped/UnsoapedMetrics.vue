@@ -30,7 +30,7 @@ function medalImage(label: string) {
 	</dl>
 	<dl v-else class="metric-grid" :style="{ '--other-metrics': Math.max(1, metrics.length - 1) }" :class="{ 'medal-totals': medals }">
 		<div v-for="(metric, index) in metrics" :data-enter="grouped ? undefined : 'stat'" :data-delay="index % 4 * 60" :style="{ '--delay': index % 4 * 60 + 'ms' }" :key="metric.label">
-			<dt :class="{ 'sr-only': metric.label === 'Track' && 'image' in metric && metric.image }">{{ standing && index === 1 ? 'of players' : metric.label }}</dt>
+			<dt :class="{ 'sr-only': metric.label === 'Level' && 'image' in metric && metric.image }">{{ standing && index === 1 ? 'of players' : metric.label }}</dt>
 			<dd>
 				<img v-if="medals && medalImage(metric.label)" :src="medalImage(metric.label)" width="72" height="72" alt="" class="medal-image">
 				<UnsoapedLevelCard v-if="'image' in metric && metric.image && metric.to" :name="formatMetric(metric)" :to="metric.to" :image="metric.image" />
@@ -60,8 +60,9 @@ a { text-decoration: underline; text-decoration-thickness: .06em; text-underline
 .medal-image { width: clamp(3rem, 5vw, 4.5rem); height: auto; flex: none; }
 .featured-block .metric-grid dd { font-size: clamp(1.8rem, 5.4vw, 4rem); }
 .lead-counter { display: none; }
-.featured-block .metric-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 2rem; }
-.featured-block .metric-grid:not(:has(.level-card)) > div:first-child { grid-column: 1 / -1; }
+.featured-block .metric-grid:not(:has(.level-card)) { display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; text-align: center; }
+.featured-block .metric-grid:not(:has(.level-card)) > div { flex: 0 1 18rem; min-width: 0; }
+.featured-block .metric-grid:not(:has(.level-card)) > div:first-child { flex-basis: 100%; }
 .featured-block .metric-grid:not(:has(.level-card)) > div:first-child dd { font-size: clamp(2.5rem, 12vw, 12rem); letter-spacing: normal; }
 .award-standing .metric-grid { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
 .award-standing .metric-grid > div:first-child dd { font-size: clamp(2.25rem, 5vw, 5rem); }

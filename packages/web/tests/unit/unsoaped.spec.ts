@@ -61,6 +61,36 @@ describe('Unsoaped fixture', () => {
 			expect(values).toEqual([...values].sort((a, b) => b - a))
 		}
 	})
+	it('matches the six surface podiums to player distances on completed runs', () => {
+		const awards =
+			community.chapters
+				.find((c) => c.id === 'driving-awards')
+				?.blocks.filter(
+					(b) => b.type === 'award' && b.criteria.startsWith('Most distance covered on'),
+				) ?? []
+		const blocks = player.chapters.flatMap((c) => c.blocks)
+		const surfaces = blocks.find((b) => b.id === 'your-favourite-surface')
+		if (surfaces?.type !== 'chart') throw new Error('Missing surface distances')
+		expect(awards.map((a) => a.title)).toEqual([
+			'The Ice Skater',
+			'The Mudslinger',
+			'The Lumberjack',
+			'The Groundskeeper',
+			'The Dune Runner',
+			'The Soap Surfer',
+		])
+		for (const award of awards) {
+			if (award.type !== 'award') throw new Error(award.id)
+			const point = surfaces.points.find(
+				(p) =>
+					award.criteria === `Most distance covered on ${p.label} (completed runs only)`,
+			)
+			expect(point).toBeDefined()
+			expect(award.ranking.map((row) => row.result.unit)).toEqual(['km', 'km', 'km'])
+			const standing = blocks.find((b) => b.id === `standing-${award.id}`)
+			expect(standing?.type === 'stats' && standing.metrics[0]?.value).toBe(point?.value)
+		}
+	})
 	it('pairs every visible community award with a player result and percentile', () => {
 		const awards = community.chapters
 			.flatMap((chapter) => chapter.blocks)

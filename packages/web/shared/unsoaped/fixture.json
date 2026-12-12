@@ -207,6 +207,61 @@
 				3,
 				426
 			],
+			"the-mudslinger": [
+				"76561197999607109",
+				1,
+				74,
+				"76561198758353504",
+				2,
+				58,
+				"76561198287630337",
+				3,
+				41
+			],
+			"the-lumberjack": [
+				"76561198299114586",
+				1,
+				264,
+				"76561199024808939",
+				2,
+				219,
+				"76561198160604987",
+				3,
+				193
+			],
+			"the-groundskeeper": [
+				"76561199380118922",
+				1,
+				692,
+				"76561198093160301",
+				2,
+				567,
+				"76561198091994639",
+				3,
+				491
+			],
+			"the-dune-runner": [
+				"76561198758353504",
+				1,
+				389,
+				"76561198299114586",
+				2,
+				304,
+				"76561197999607109",
+				3,
+				277
+			],
+			"the-soap-surfer": [
+				"76561198091994639",
+				1,
+				315,
+				"76561199380118922",
+				2,
+				242,
+				"76561199024808939",
+				3,
+				194
+			],
 			"the-wheel-wizard": [
 				"76561199380118922",
 				1,
@@ -575,6 +630,11 @@
 			"standing-the-horn-enthusiast": [1211, 2.85],
 			"standing-the-brake-checker": [27138, 1.68],
 			"standing-the-ice-skater": [207, 2.46],
+			"standing-the-mudslinger": [2, 28.9],
+			"standing-the-lumberjack": [35, 9.6],
+			"standing-the-groundskeeper": [95, 7.4],
+			"standing-the-dune-runner": [59, 6.8],
+			"standing-the-soap-surfer": [42, 8.3],
 			"standing-the-wheel-wizard": [0.5127221340603298, 4.15],
 			"standing-the-left-turn-specialist": [52.3, 11.2],
 			"standing-the-right-turn-specialist": [47.7, 88.9],

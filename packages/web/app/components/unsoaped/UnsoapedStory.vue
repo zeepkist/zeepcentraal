@@ -94,7 +94,6 @@ onMounted(() => {
 			<section class="story-hero" :data-theme="player ? 'violet' : 'lime'">
 				<div class="hero-grid">
 					<div class="hero-copy">
-						<p class="hero-label" data-enter="copy">ZeepCentraal <span /> {{ story.year }} · Through {{ through }}</p>
 						<h1 data-enter="title" style="--delay:60ms">
 							<span>
 								<NuxtLink v-if="story.story === 'player'" :to="`/user/${story.player.steamId}`">{{ story.player.name }}</NuxtLink>
@@ -108,7 +107,6 @@ onMounted(() => {
 					</div>
 					<div class="hero-graphic"><span aria-hidden="true" class="hero-car" data-enter="art" style="--delay:240ms" /><UnsoapedArt data-enter="art" style="--delay:120ms" art="track" photo eager :alternate="Boolean(player)" /></div>
 				</div>
-				<div class="hero-footer"><span>{{ player ? 'Player recap' : 'Community recap' }}</span><span class="hero-stripe" aria-hidden="true" /></div>
 			</section>
 
 			<section
@@ -194,10 +192,8 @@ onMounted(() => {
 .reading-progress { display: none; }
 .story-hero, .story-chapter { color: var(--scene-fg); background: var(--scene-bg); }
 .story-hero { position: relative; display: grid; align-content: space-between; min-height: calc(100svh - var(--nav-height)); isolation: isolate; overflow: clip; }
-.hero-grid { position: relative; display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(1.5rem,5vw,7rem); min-height: calc(100svh - var(--nav-height) - 3.2rem); padding: clamp(2rem, 5vw, 6rem) var(--rail); }
+.hero-grid { position: relative; display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(1.5rem,5vw,7rem); min-height: calc(100svh - var(--nav-height)); padding: clamp(2rem, 5vw, 6rem) var(--rail); }
 .hero-copy { position: relative; z-index: 1; }
-.hero-label { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-bottom: clamp(1rem, 3vw, 2rem); font-size: .9rem; font-weight: 750; text-transform: uppercase; letter-spacing: .075em; }
-.hero-label span { width: .43rem; height: .43rem; background: currentColor; transform: rotate(45deg); }
 .hero-copy h1, .chapter-copy h2 { font-family: var(--font-sans); font-weight: 900; line-height: 1; font-kerning: normal; letter-spacing: normal; overflow-wrap: anywhere; }
 .hero-copy h1 { font-size: clamp(2.7rem, 7.65vw, 10rem); }
 .hero-copy h1 > span { display: block; }
@@ -206,8 +202,6 @@ onMounted(() => {
 .begin-story { display: inline-flex; gap: 1.2rem; text-decoration: none; align-items: center; margin-top: 1.25rem; padding: .65rem .95rem; color: var(--scene-bg); background: var(--scene-fg); font-weight: 850; }
 .hero-car { background: url('/unsoaped/soapbox-blue.png') center / contain no-repeat; aspect-ratio: 1; position: absolute; z-index: 1; width: 26%; top: -5%; right: -4%; pointer-events: none; }
 .hero-graphic { position: relative; width: 100%; transform: rotate(2deg); transform-origin: center; }
-.hero-footer { display: flex; justify-content: space-between; align-items: center; min-height: 3.2rem; gap: 1rem; padding-inline: var(--rail); color: var(--scene-fg); text-transform: uppercase; font-weight: 850; font-size: .73rem; letter-spacing: .12em; }
-.hero-stripe { width: min(26vw, 15rem); height: .69rem; transform: skewX(-25deg); background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 12px); }
 .story-chapter { scroll-margin-block-start: var(--nav-height); }
 [data-texture='wall'] {
 	--texture-wash: color-mix(in srgb, var(--scene-bg) 93%, transparent);
@@ -348,6 +342,12 @@ onMounted(() => {
 .unsoaped-story[data-active] [data-enter]:not([data-shown],:focus-within,:target) { opacity: 0; }
 .unsoaped-story[data-active] [data-shown]:not(:focus-within,:target) {
 	animation: unsoaped-in var(--duration) var(--snap) var(--delay,0ms) backwards;
+}
+.unsoaped-story[data-active] [data-current] .finish-sheet {
+	animation: summary-fade 400ms var(--snap) backwards;
+}
+@keyframes summary-fade {
+	from { opacity: 0; }
 }
 @keyframes unsoaped-in {
 	from { opacity: 0; translate: var(--shift) var(--rise); scale: var(--zoom); rotate: var(--tilt-in); }

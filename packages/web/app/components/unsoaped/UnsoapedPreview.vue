@@ -41,8 +41,8 @@ function exportPlaylist() {
 		<section v-if="preview.playlist" class="playlist">
 			<div class="playlist-heading">
 				<div>
-					<h4>Play the most-entered event tracks</h4>
-					<p>The two tracks with the most entries in each 2026 event series.</p>
+					<h4>Play the most-entered event levels</h4>
+					<p>The two levels with the most entries in each 2026 event series.</p>
 				</div>
 				<button type="button" class="download-playlist" @click="exportPlaylist">
 					<UIcon name="i-tabler-download" aria-hidden="true" />

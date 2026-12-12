@@ -48,6 +48,11 @@ test('both finish sheets fit below navigation at the end of the recap', async ({
 		await finishRecap(page)
 		const sheet = page.locator('.finish-sheet')
 		await expect(sheet.locator('h2')).toHaveText('2026 Unsoaped')
+		await expect(sheet.locator('header img')).toHaveCount(0)
+		await expect(sheet).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+		await expect(page.locator('.scene-layer').last()).toHaveAttribute('data-theme', 'ink')
+		await expect(sheet).toHaveCSS('animation-name', /summary-fade/)
+		await expect(sheet).toHaveCSS('opacity', '1')
 		await expect(sheet.locator('.highlights dd')).toHaveCount(8)
 		await expect(sheet.locator('.medals dd')).toHaveCount(6)
 		await expect(sheet.locator('.medals dd').last()).toHaveText(
@@ -328,7 +333,7 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 		'Your Most Replayed Levels',
 		'Your Highest Rated Levels',
 		'Your Most Played Levels',
-		'Your Creative Journey',
+		'Levels Published This Year',
 	])
 	await expect(page.locator('#creations #your-highest-rated-creation a').first()).toHaveAttribute(
 		'href',
@@ -577,6 +582,40 @@ test('level links share one thumbnail and caption across both recaps', async ({ 
 	for (const path of ['/unsoaped', '/unsoaped/me']) {
 		await page.goto(path)
 		await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
+		await expect(page.locator('.unsoaped-story')).not.toContainText(
+			/\b(?:maps?|tracks?|mappers?)\b/i,
+		)
+		const metrics = page.locator('.featured-block .metric-grid:not(:has(.level-card))')
+		expect(
+			await metrics.evaluateAll(
+				(grids) =>
+					grids.length > 0 &&
+					grids.every((grid) => {
+						if (!(grid instanceof HTMLElement)) return false
+						const rows = new Map<number, HTMLElement[]>()
+						for (const item of grid.querySelectorAll<HTMLElement>(':scope > div')) {
+							const row = rows.get(item.offsetTop) ?? []
+							row.push(item)
+							rows.set(item.offsetTop, row)
+						}
+						return [...rows.values()].every((row) => {
+							const first = row[0]
+							const last = row.at(-1)
+							return (
+								first &&
+								last &&
+								Math.abs(
+									first.offsetLeft +
+										last.offsetLeft +
+										last.offsetWidth -
+										2 * grid.offsetLeft -
+										grid.clientWidth,
+								) <= 2
+							)
+						})
+					}),
+			),
+		).toBe(true)
 		const blocks = page.locator('#building .block-grid')
 		await expect(blocks.locator('.place')).toHaveText(['#1', '#2', '#3', '#4', '#5', '#6'])
 		await expect(blocks.locator('img')).toHaveCount(6)
@@ -648,6 +687,32 @@ test('level links share one thumbnail and caption across both recaps', async ({ 
 	}
 })
 
+test('month keys fill complete rows on both recaps', async ({ page }) => {
+	for (const path of ['/unsoaped', '/unsoaped/me']) {
+		await page.goto(path)
+		await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
+		const keys = page.locator('.month-viewport + .chart-legend')
+		await expect(keys.first()).toBeAttached()
+		for (const [width, columns] of [
+			[1440, 6],
+			[900, 4],
+			[620, 3],
+			[360, 2],
+		] as const) {
+			await page.setViewportSize({ width, height: 850 })
+			for (const key of await keys.all()) {
+				await expect(key.locator('.chart-stat')).toHaveCount(12)
+				await expect
+					.poll(() =>
+						key.evaluate(
+							(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length,
+						),
+					)
+					.toBe(columns)
+			}
+		}
+	}
+})
 test('weekday charts, busiest cards and weekly room activity', async ({ page }) => {
 	await page.goto('/unsoaped')
 	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true', {

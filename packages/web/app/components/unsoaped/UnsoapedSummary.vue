@@ -17,7 +17,7 @@ const highlights = computed(() => {
 		['your-year-in-numbers', 'Records'],
 		['your-year-in-numbers', 'Personal Bests'],
 		['your-year-in-numbers', 'World Records'],
-		['your-year-in-numbers', 'Tracks played'],
+		['your-year-in-numbers', 'Levels played'],
 		['how-far-did-you-go', 'Distance'],
 		['a-year-behind-the-wheel', 'Active days'],
 		...(blocks.value.has('you-built-it-they-raced-it') ? [['you-built-it-they-raced-it', 'Blocks placed'] as const] : [['your-world-record-collection', 'Podiums (Top 3)'] as const]),
@@ -56,7 +56,6 @@ const medals = computed(() => {
 					<h2 id="recap-heading">{{ summary.title }}</h2>
 					<div v-if="player && award" class="award">{{ award }}</div>
 				</div>
-				<img class="car" src="/unsoaped/soapbox-blue.png" alt="">
 			</header>
 			<dl class="highlights">
 				<div v-for="metric in highlights" :key="metric.label">
@@ -73,7 +72,7 @@ const medals = computed(() => {
 			<footer class="story-footer">
 				<NuxtLink to="/" aria-label="Back to ZeepCentraal">zeepki.st</NuxtLink>
 				<button type="button" popovertarget="recap-source">Through {{ through }} ⓘ</button>
-				<p id="recap-source" popover>Snapshot through {{ through }} UTC. Racing totals use ghost checks marked pass or uncertain. Telemetry uses runs with available measurements.</p>
+				<p id="recap-source" popover>Snapshot through {{ through }} UTC. Racing totals include only validated records. Some telemetry features launched during the year, so their stats cover only the period since launch.</p>
 			</footer>
 		</div>
 	</article>
@@ -84,7 +83,6 @@ const medals = computed(() => {
 	height: calc(100dvh - var(--nav-height));
 	scroll-margin-block-start: var(--nav-height);
 	container-type: size;
-	background: #17131d;
 	color: #fffaf0;
 }
 .sheet {
@@ -100,12 +98,10 @@ const medals = computed(() => {
 	font-weight: 750;
 	line-height: 1;
 }
-header { position: relative; display: flex; align-items: center; text-align: left; isolation: isolate; }
-header > div { max-width: 77%; }
+header { display: grid; place-items: center; }
 .identity { color: var(--lime); font-size: min(4cqh, 5cqw); overflow-wrap: anywhere; }
 .finish-sheet h2 { font-size: min(10cqh, 8cqw); font-weight: 950; margin-block: 1cqh; line-height: .98; }
 .award { font-size: min(3.5cqh, 4.4cqw); color: #ff9a54; }
-.car { position: absolute; right: 0; width: 31%; height: 100%; object-fit: contain; z-index: -1; }
 .highlights, .medals { display: grid; align-items: stretch; }
 .highlights { grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--gap); }
 .highlights div { display: flex; flex-direction: column-reverse; justify-content: center; gap: 1cqh; background: #331e73; border-radius: min(2cqh,3cqw); }
@@ -119,8 +115,7 @@ header > div { max-width: 77%; }
 .medals dd { font-size: min(3.6cqh, 3.95cqw); margin-top: .6cqh; }
 footer { display: flex; justify-content: space-between; align-items: center; gap: 3cqw; font-size: min(2.4cqh,3.1cqw); }
 footer a { color: var(--lime); }
-footer::before { content: ''; order: 1; flex: 1; height: 2cqh; background: repeating-conic-gradient(#fffaf0 0 25%, transparent 0 50%) 0 0 / 2cqh 2cqh; }
-footer button { order: 2; cursor: pointer; }
+footer button { cursor: pointer; }
 footer :is(a, button):hover { text-decoration: underline; }
 #recap-source { margin: auto; padding: 1.5rem; max-width: min(90vw, 32rem); font-size: 1rem; line-height: 1.5; border-radius: 1rem; }
 #recap-source::backdrop { background: #17131dbb; }
