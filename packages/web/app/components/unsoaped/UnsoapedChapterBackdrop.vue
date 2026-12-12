@@ -20,7 +20,7 @@ defineProps<{ scene: keyof typeof scenes }>()
 </script>
 
 <template>
-	<div class="chapter-backdrop" :data-scene="scene" aria-hidden="true">
+	<div class="chapter-backdrop" data-enter="art" :data-scene="scene" aria-hidden="true">
 		<img
 			v-for="{ layer, src, width, height } in scenes[scene]"
 			:key="layer"
@@ -41,9 +41,8 @@ defineProps<{ scene: keyof typeof scenes }>()
 	position: absolute;
 	inset: 0;
 	z-index: -1;
-	overflow: clip;
+	container-type: size;
 	pointer-events: none;
-	mask-image: linear-gradient(to right, transparent 13%, black 56%);
 }
 .chapter-backdrop::before {
 	content: '';
@@ -51,12 +50,6 @@ defineProps<{ scene: keyof typeof scenes }>()
 }
 .backdrop-piece {
 	position: absolute;
-	inset-block-start: var(--y);
-	inset-inline-start: var(--x);
-	inline-size: var(--size);
-	block-size: auto;
-	max-inline-size: none;
-	translate: -50% -50%;
 	transform: rotate(var(--tilt));
 	opacity: var(--presence);
 }
@@ -106,7 +99,6 @@ defineProps<{ scene: keyof typeof scenes }>()
 	.chapter-backdrop {
 		inset-block-end: auto;
 		block-size: min(44svh, 24rem);
-		mask-image: linear-gradient(black 65%, transparent);
 	}
 	.chapter-backdrop::before { inset-inline-start: 8%; }
 	[data-scene='racing'] [data-layer='main'] { --x: 58%; --y: 48%; --size: min(73vw, 28rem); }
@@ -120,7 +112,7 @@ defineProps<{ scene: keyof typeof scenes }>()
 	[data-scene='awards'] [data-layer='edge'] { --x: 23%; --y: 68%; }
 }
 @supports (animation-timeline: view()) {
-	@media (prefers-reduced-motion: no-preference) {
+	@scope (.unsoaped-story[data-active]) {
 		.backdrop-piece {
 			animation: backdrop-drift linear both;
 			animation-timeline: --unsoaped-scene;
@@ -129,7 +121,7 @@ defineProps<{ scene: keyof typeof scenes }>()
 	}
 }
 @keyframes backdrop-drift {
-	from { transform: translateY(calc(-1 * var(--drift))) rotate(calc(var(--tilt) - 5deg)); }
-	to { transform: translateY(var(--drift)) rotate(calc(var(--tilt) + 5deg)); }
+	from { transform: translateY(calc(-1 * var(--travel))) rotate(calc(var(--tilt) - 5deg)); }
+	to { transform: translateY(var(--travel)) rotate(calc(var(--tilt) + 5deg)); }
 }
 </style>

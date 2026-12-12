@@ -82,7 +82,7 @@ function medalAsset(label: string) {
 
 <template>
 	<div class="data-chart" :class="{ 'distribution-chart': isDonut }">
-		<div class="chart-viewport" :class="{ 'month-viewport': chart.style === 'months' }">
+		<div class="chart-viewport" data-enter="plot" :class="{ 'month-viewport': chart.style === 'months' }">
 			<div class="chart-plot" :class="{ 'funnel-plot': isFunnel }">
 				<ClientOnly>
 					<DonutChart v-if="isDonut" :data="values" :theme="chartTheme" :categories="categories" :height="250" :duration="0" :pad-angle="3" :corner-radius="5" hide-legend :start-angle="450" :end-angle="90" />
@@ -93,7 +93,7 @@ function medalAsset(label: string) {
 			</div>
 		</div>
 		<dl class="chart-legend" :class="{ 'ratings-legend': isRatingDonut, 'player-ratings': chart.id === 'your-voting-fingerprint' }">
-			<div v-for="(point, index) in points" :key="point.label" class="chart-stat">
+			<div v-for="(point, index) in points" :key="point.label" class="chart-stat" data-enter="row" :style="{ '--delay': index % 6 * 60 + 'ms' }">
 				<dt>
 					<img v-if="medalAsset(point.label)" :src="medalAsset(point.label)" width="30" height="30" alt="">
 					<span v-else-if="point.rating" class="rating-icon" :style="{ '--rating-fill': point.rating.fill, color: point.rating.ink }" aria-hidden="true">
@@ -149,37 +149,4 @@ function medalAsset(label: string) {
 	.distribution-chart { grid-template-columns: minmax(0,1fr); }
 }
 
-@supports (animation-timeline: view()) {
-	@media (prefers-reduced-motion: no-preference) {
-		.chart-viewport { view-timeline: --chart-reveal block; }
-		.chart-plot :deep(.v-charts-bar-rectangle) {
-			transform-box: fill-box;
-			transform-origin: center bottom;
-			animation: bars-rise linear both;
-			animation-timeline: --chart-reveal;
-			animation-range: cover 18% cover 58%;
-		}
-		.chart-plot :deep(.v-charts-pie),
-		.chart-plot :deep(.vc-funnel-layered-shape),
-		.chart-plot :deep(.vc-funnel-classic-shape) {
-			transform-box: fill-box;
-			transform-origin: center;
-			animation: chart-settle linear both;
-			animation-timeline: --chart-reveal;
-			animation-range: cover 18% cover 58%;
-		}
-		.chart-plot:focus-within :deep(.v-charts-bar-rectangle),
-		.chart-plot:focus-within :deep(.v-charts-pie),
-		.chart-plot:focus-within :deep(.vc-funnel-layered-shape),
-		.chart-plot:focus-within :deep(.vc-funnel-classic-shape) { animation: none; }
-	}
-}
-@keyframes bars-rise {
-	from { transform: scaleY(.3); opacity: .7; }
-	to { transform: scaleY(1); opacity: 1; }
-}
-@keyframes chart-settle {
-	from { transform: scale(.94); opacity: .7; }
-	to { transform: scale(1); opacity: 1; }
-}
 </style>

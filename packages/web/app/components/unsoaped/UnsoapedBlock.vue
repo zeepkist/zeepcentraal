@@ -5,8 +5,9 @@ defineProps<{ block: UnsoapedBlock; featured?: boolean }>()
 </script>
 
 <template>
-	<article :id="block.id" class="story-block" tabindex="-1" :class="[`block-${block.type}`, { 'featured-block': featured }]" :data-concept="block.concept">
-		<h3>{{ block.title }}</h3>
+	<article :id="block.id" class="story-block" :data-enter="block.type === 'ranking' || block.type === 'award' || (block.type === 'stats' && !featured) ? 'card' : undefined" tabindex="-1" :class="[`block-${block.type}`, { 'featured-block': featured }]" :data-concept="block.concept">
+		<img v-if="featured" data-enter="art" class="stat-art" src="/unsoaped/finish-block.png" loading="lazy" width="128" height="128" alt="" />
+		<h3 data-enter="copy">{{ block.title }}</h3>
 		<p v-if="block.description" class="block-description">{{ block.description }}</p>
 		<UnsoapedMedalMountain v-if="block.type === 'chart' && block.id === 'a-mountain-of-medals'" :chart="block" />
 		<UnsoapedChart v-else-if="block.type === 'chart'" :chart="block" />
@@ -16,7 +17,7 @@ defineProps<{ block: UnsoapedBlock; featured?: boolean }>()
 			<UnsoapedMetrics v-if="block.type === 'ranking' && block.metrics" :metrics="block.metrics" />
 			<UnsoapedRanking :label="`${block.title} rankings`" :rows="block.ranking" :award="block.type === 'award'" />
 		</template>
-		<UnsoapedMetrics v-else :metrics="block.metrics" :medals="block.id === 'adventure-awaits'" />
+		<UnsoapedMetrics v-else :featured="featured" :metrics="block.metrics" :medals="block.id === 'adventure-awaits'" />
 
 	</article>
 </template>
@@ -36,6 +37,7 @@ defineProps<{ block: UnsoapedBlock; featured?: boolean }>()
 .story-block:target { outline: 3px solid currentColor; outline-offset: .4rem; }
 .block-description, .award-criteria { font-size: .95rem; }
 .block-chart, .block-summary, .block-comparison, .block-preview, .featured-block, #big-and-small, #adventure-awaits { grid-column: 1 / -1; }
+.stat-art { align-self: center; width: clamp(4rem, 9svh, 7rem); rotate: -12deg; }
 .featured-block {
 	padding-block: clamp(1rem, 5vw, 3rem);
 	border-block: .2rem solid currentColor;
@@ -47,18 +49,4 @@ defineProps<{ block: UnsoapedBlock; featured?: boolean }>()
 .block-award { --scene-fg: #fff5e3; --scene-bg: #17131d; color: var(--scene-fg); background: var(--scene-bg); }
 .block-award h3 { font-size: clamp(1.4rem, 2.8vw, 2.4rem); color: #f5c66f; }
 
-@supports (animation-timeline: view()) {
-	@media (prefers-reduced-motion: no-preference) {
-		.story-block h3 {
-			animation: heading-arrive linear both;
-			animation-timeline: view();
-			animation-range: cover 5% cover 38%;
-		}
-		.story-block:focus-within h3, .story-block:target h3 { animation: none; }
-	}
-}
-@keyframes heading-arrive {
-	from { transform: translate3d(0, .6rem, 0); opacity: .7; }
-	to { transform: none; opacity: 1; }
-}
 </style>

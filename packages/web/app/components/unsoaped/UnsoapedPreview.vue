@@ -22,12 +22,10 @@ function exportPlaylist() {
 <template>
 	<div class="preview-content">
 		<div class="preview-items" :class="{ 'track-previews': preview.items.length > 1 && preview.kind === 'tracks' }">
-			<section v-for="item in preview.items" :key="item.title" class="preview-item">
+			<section v-for="(item, index) in preview.items" data-enter="card" :style="{ '--delay': index % 3 * 60 + 'ms' }" :key="item.title" class="preview-item" :class="{ 'single-track': item.image && preview.items.length === 1 }">
 				<h4>
-					<NuxtLink v-if="item.to" class="preview-link" :to="item.to">
-						<img v-if="item.image" :src="item.image" width="480" height="270" loading="lazy" alt="" class="preview-thumbnail">
-						{{ item.title }}
-					</NuxtLink>
+					<UnsoapedLevelCard v-if="item.to && item.image" :name="item.title" :to="item.to" :image="item.image" />
+					<NuxtLink v-else-if="item.to" class="preview-link" :to="item.to">{{ item.title }}</NuxtLink>
 					<span v-else>{{ item.title }}</span>
 				</h4>
 				<div class="preview-panels">
@@ -46,7 +44,7 @@ function exportPlaylist() {
 			<section v-for="[eventType, tracks] in eventGroups" :key="eventType" class="playlist-group">
 				<h5>{{ eventType }}</h5>
 				<ul class="playlist-photos">
-					<li v-for="track in tracks" :key="track.workshopId">
+					<li v-for="(track, index) in tracks" data-enter="card" :style="{ '--delay': index % 3 * 60 + 'ms' }" :key="track.workshopId">
 						<UnsoapedArt art="track" photo :track="track" />
 						<div class="playlist-links">
 							<NuxtLink class="preview-link" :to="track.event">{{ track.entrants }} entries · Event results</NuxtLink>
@@ -64,31 +62,26 @@ function exportPlaylist() {
 </template>
 
 <style scoped>
-.track-previews { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: 1rem; }
-.preview-thumbnail { inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-block-end: .5rem; }
+.track-previews { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,max(16rem,30%)),1fr)); gap: 1rem; }
+.preview-item { min-width: 0; }
+.track-previews .preview-panels { padding-inline: .5rem; }
+.single-track { display: grid; align-content: center; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(1.5rem, 5vw, 5rem); }
+.single-track h4 { grid-row: 1 / span 2; align-self: center; }
+.single-track .preview-panels { align-self: end; }
+.single-track > a { justify-self: start; align-self: start; }
+@media (max-width: 750px) {
+	.single-track { display: block; }
+	.playlist .playlist-photos { grid-template-columns: minmax(0,1fr); }
+}
 .preview-item h4, .playlist h4 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 850; overflow-wrap: anywhere; }
 .preview-panels { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: 1.5rem; margin-block: 1rem; }
 .preview-panel h5 { margin-bottom: .55rem; font-size: .85rem; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
 .playlist { margin-top: 2rem; }
-.playlist-photos { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: .8rem; margin-block: .85rem; }
+.playlist-photos { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,max(16rem,30%)),1fr)); gap: 1.5rem; margin-block: .85rem; }
 .playlist-group { margin-block: 1.25rem; }
 .playlist-group h5 { font-size: 1.15rem; font-weight: 800; }
-.playlist-links { display: flex; flex-wrap: wrap; gap: .25rem .85rem; margin-top: .35rem; }
+.playlist-links { display: flex; flex-wrap: wrap; gap: .25rem .85rem; margin-top: .75rem; padding-inline: .5rem; }
 .preview-link { display: inline-block; font-weight: 750; text-decoration: underline; text-underline-offset: .2em; }
 .download-playlist { display: flex; align-items: center; gap: .5rem; cursor: pointer; margin-top: 1rem; padding: .65rem .85rem; background: var(--scene-fg); color: var(--scene-bg); font-weight: 800; }
 
-@supports (animation-timeline: view()) {
-	@media (prefers-reduced-motion: no-preference) {
-		.preview-thumbnail {
-			animation: photo-arrive linear both;
-			animation-timeline: view();
-			animation-range: cover 5% cover 38%;
-		}
-		a:focus-visible .preview-thumbnail { animation: none; }
-	}
-}
-@keyframes photo-arrive {
-	from { transform: translate3d(0, .75rem, 0) scale(.97); opacity: .7; }
-	to { transform: none; opacity: 1; }
-}
 </style>

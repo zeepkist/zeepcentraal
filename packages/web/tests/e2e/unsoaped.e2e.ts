@@ -91,7 +91,9 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 	await expect(page.locator('.block-award').first()).toBeVisible()
 	await expect(page.locator('#the-speed-demon .ranking-list li')).toHaveCount(3)
 	await expect(page.locator('#in-a-league-of-their-own-award .ranking-list li')).toHaveCount(3)
-	await expect(page.locator('#explore-the-years-tracks .preview-thumbnail')).toHaveCount(3)
+	await expect(
+		page.locator('#explore-the-years-tracks .track-previews .level-thumbnail'),
+	).toHaveCount(3)
 	await expect(page.locator('#explore-the-years-tracks .playlist-group')).toHaveCount(3)
 	const builderVotes = page.locator('#the-builders-felt-the-love')
 	const voteLegend = builderVotes.locator('.ratings-legend')
@@ -155,7 +157,7 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 		/cdn\.zeepki\.st\/thumbnails/,
 	)
 	await page.getByText('Chapters', { exact: true }).click()
-	await page.getByRole('link', { name: 'The racing awards.' }).click()
+	await page.getByRole('link', { name: 'Born to Race.' }).click()
 	await expect(page).toHaveURL(/#racing-awards$/)
 	await expect(page.locator('#the-record-machine')).toContainText(/most records submitted/i)
 	await page.getByRole('link', { name: 'Player recap' }).click()
@@ -287,7 +289,10 @@ test('native scroll, reduced motion and keyboard access', async ({ page, browser
 		['racing-awards', 'awards', /\/unsoaped\/found-footage-wall\.png/],
 	] as const) {
 		const section = page.locator(`#${chapter}`)
-		await expect(section).toHaveCSS('background-image', texture)
+		await section.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+		await expect(section).toHaveAttribute('data-current', 'true')
+		await expect(section).toHaveCSS('background-image', 'none')
+		await expect(page.locator('.scene-layer').last()).toHaveCSS('background-image', texture)
 		const backdrop = section.locator(`[data-scene="${art}"]`)
 		await expect(backdrop).toHaveAttribute('aria-hidden', 'true')
 		await expect(backdrop.locator('[data-layer="main"]')).toHaveCount(1)
@@ -338,13 +343,142 @@ test('native scroll, reduced motion and keyboard access', async ({ page, browser
 	await expect(apex).toHaveCSS('animation-name', 'none')
 	await expect(racingArt).toHaveCSS('animation-name', 'none')
 	await expect(apex).toBeVisible()
-	await expect(page.locator('.lead-value')).toHaveText(
+	await expect(page.locator('#the-year-in-numbers .lead-value')).toHaveText(
 		new Intl.NumberFormat('en-GB').format(
 			Number(unsoapedSnapshot.community.values['the-year-in-numbers']?.[0]),
 		),
 	)
-	await expect(page.locator('.lead-counter')).toBeHidden()
+	await expect(page.locator('#the-year-in-numbers .lead-counter').first()).toBeHidden()
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
 		await page.evaluate(() => document.documentElement.clientWidth),
 	)
+})
+
+test('chapter entrances finish, reset offscreen and replay in both directions', async ({
+	page,
+}) => {
+	await page.goto('/unsoaped')
+	const root = page.locator('.unsoaped-story')
+	await expect(root).toHaveAttribute('data-active', 'lime', { timeout: 30000 })
+	const heading = page.locator('#racing-heading')
+	const move = (fraction: number) =>
+		heading.evaluate((el, y) => {
+			window.scrollBy({
+				top: el.getBoundingClientRect().top - innerHeight * y,
+				behavior: 'instant',
+			})
+		}, fraction)
+	await move(0.84)
+	await expect(heading).not.toHaveAttribute('data-shown', 'true')
+	await expect(root).toHaveAttribute('data-active', 'lime')
+	await expect(page.locator('#racing')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+	await move(0.7)
+	await expect(root).toHaveAttribute('data-active', 'violet')
+	await expect(page.locator('.story-hero')).toHaveCSS('opacity', '0')
+	const layer = page.locator('.scene-layer').last()
+	await expect(layer).toHaveCSS('position', 'fixed')
+	await expect(layer).toHaveCSS('inset', '0px')
+	await expect(heading).toHaveAttribute('data-shown', 'true')
+	await expect(heading).toHaveCSS('animation-duration', '0.6s')
+	await move(0.4)
+	await expect(page.locator('#racing .chapter-copy p')).toHaveCSS('animation-delay', '0.06s')
+	await expect(heading).toHaveCSS('opacity', '1')
+	await expect(root).toHaveAttribute('data-active', 'violet')
+	await move(-1)
+	await expect(heading).not.toHaveAttribute('data-shown', 'true')
+	await move(0.35)
+	await expect(heading).toHaveAttribute('data-shown', 'true')
+	await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+	await expect(root).toHaveAttribute('data-active', 'lime')
+	await expect(page.locator('.scene-layer').last()).toHaveCSS(
+		'background-color',
+		'rgb(230, 255, 85)',
+	)
+	await page.locator('#building').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+	await expect(root).toHaveAttribute(
+		'data-active',
+		(await page.locator('#building').getAttribute('data-theme')) ?? '',
+	)
+})
+
+test('motion preference persists across player and community anchors', async ({ page }) => {
+	await page.goto('/unsoaped/me#your-year-unsoaped')
+	const toggle = page.getByRole('button', { name: 'Reduced Motion' })
+	await expect(toggle).toHaveAttribute('aria-pressed', 'false', { timeout: 30000 })
+	await toggle.click()
+	await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+	await page.goto('/unsoaped#medals')
+	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
+	await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+	await expect(page.locator('#medals-heading')).toBeInViewport()
+	await expect(page.locator('#medals-heading')).toHaveCSS('animation-name', 'none')
+	await toggle.click()
+	await expect(page.locator('#medals-heading')).toHaveAttribute('data-shown', 'true')
+})
+
+test('cover artwork stays inside its frame throughout parallax', async ({ page }) => {
+	await page.goto('/unsoaped')
+	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true', {
+		timeout: 45000,
+	})
+	for (const id of ['racing', 'building', 'medals', 'racing-awards']) {
+		const intro = page.locator(`#${id} .chapter-intro`)
+		const clipped = await intro.evaluate(async (element) => {
+			const top = element.getBoundingClientRect().top + scrollY
+			const images = element.querySelectorAll('img')
+			for (const offset of [-0.9, 0, 0.9]) {
+				scrollTo({ top: top + innerHeight * offset, behavior: 'instant' })
+				await new Promise((resolve) =>
+					requestAnimationFrame(() => requestAnimationFrame(resolve)),
+				)
+				for (const image of images) {
+					const frame = image.parentElement?.getBoundingClientRect()
+					const bounds = image.getBoundingClientRect()
+					if (
+						!frame ||
+						bounds.top < frame.top - 1 ||
+						bounds.bottom > frame.bottom + 1 ||
+						bounds.left < frame.left - 1 ||
+						bounds.right > frame.right + 1
+					)
+						return image.src
+				}
+			}
+			return null
+		})
+		expect(clipped).toBeNull()
+	}
+})
+
+test('level links share one thumbnail and caption across both recaps', async ({ page }) => {
+	for (const path of ['/unsoaped', '/unsoaped/me']) {
+		await page.goto(path)
+		await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
+		const links = page.locator('.unsoaped-story a[href^="/level/"]')
+		expect(await links.count()).toBeGreaterThan(0)
+		expect(
+			await links.evaluateAll((items) =>
+				items.every(
+					(link) =>
+						link.closest('.level-card') &&
+						link.querySelector('img.level-thumbnail') &&
+						link.querySelector('.level-caption strong')?.textContent?.trim(),
+				),
+			),
+		).toBe(true)
+		expect(
+			await page
+				.locator('.hero-copy h1, .chapter-copy h2, .featured-block h3')
+				.evaluateAll((items) =>
+					items.every(
+						(title) =>
+							getComputedStyle(title).letterSpacing === 'normal' &&
+							title.scrollWidth <= title.clientWidth + 1,
+					),
+				),
+		).toBe(true)
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+			true,
+		)
+	}
 })

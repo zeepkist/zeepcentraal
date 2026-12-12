@@ -59,7 +59,7 @@ function scheduleProgress() {
 	if (!frame) frame = requestAnimationFrame(updateProgress)
 }
 onMounted(() => {
-	if (!CSS.supports('animation-timeline: view()') || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+	if (!CSS.supports('animation-timeline: view()')) return
 	window.addEventListener('scroll', scheduleProgress, { passive: true })
 	window.addEventListener('resize', scheduleProgress)
 	scheduleProgress()
@@ -124,7 +124,7 @@ onBeforeUnmount(() => {
 	.pile img { width: clamp(2rem, 7vw, 3.5rem); }
 }
 @supports (animation-timeline: view()) {
-	@media (prefers-reduced-motion: no-preference) {
+	@scope (.unsoaped-story[data-active]) {
 		.static-label { display: none; }
 		.animated-label { display: inline; }
 		.medal-mountain { min-height: 650svh; view-timeline: --medal-mountain block; }

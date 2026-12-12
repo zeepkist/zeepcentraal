@@ -3,7 +3,7 @@ import { MEDALS } from '~/utils/medals'
 </script>
 
 <template>
-	<div class="medal-backdrop" aria-hidden="true">
+	<div class="medal-backdrop" data-enter="art" aria-hidden="true">
 		<img
 			v-for="medal in MEDALS"
 			:key="medal.key"
@@ -24,18 +24,11 @@ import { MEDALS } from '~/utils/medals'
 	position: absolute;
 	inset: 0;
 	z-index: -1;
-	overflow: clip;
+	container-type: size;
 	pointer-events: none;
-	mask-image: linear-gradient(to right, transparent 18%, black 68%);
 }
 .medal {
 	position: absolute;
-	inset-block-start: var(--y);
-	inset-inline-start: var(--x);
-	inline-size: var(--size);
-	block-size: auto;
-	max-inline-size: none;
-	translate: -50% -50%;
 	transform: rotate(var(--tilt));
 	opacity: var(--presence);
 }
@@ -69,7 +62,6 @@ import { MEDALS } from '~/utils/medals'
 	.medal-backdrop {
 		inset-block-end: auto;
 		block-size: min(45svh, 23rem);
-		mask-image: linear-gradient(black 65%, transparent);
 	}
 	[data-medal='apex'] { --x: 60%; --y: 39%; --size: clamp(9rem, 42vw, 16rem); }
 	[data-medal='expert'] { --x: 25%; --y: 63%; --size: clamp(5rem, 25vw, 10rem); }
@@ -78,8 +70,17 @@ import { MEDALS } from '~/utils/medals'
 	[data-medal='silver'] { --x: 25%; --y: 20%; --size: clamp(3.5rem, 17vw, 7rem); }
 	[data-medal='bronze'] { --x: 4%; --y: 51%; --size: clamp(3.5rem, 16vw, 6rem); }
 }
+@media (max-width: 750px) and (orientation: landscape) {
+	.medal { --size: min(14vw, 48cqh); --y: 50%; }
+	[data-medal='bronze'] { --x: 10%; }
+	[data-medal='silver'] { --x: 26%; }
+	[data-medal='expert'] { --x: 42%; }
+	[data-medal='apex'] { --x: 58%; }
+	[data-medal='author'] { --x: 74%; }
+	[data-medal='gold'] { --x: 90%; }
+}
 @supports (animation-timeline: view()) {
-	@media (prefers-reduced-motion: no-preference) {
+	@scope (.unsoaped-story[data-active]) {
 		.medal {
 			animation: medal-drift linear both;
 			animation-timeline: --unsoaped-scene;
@@ -88,7 +89,7 @@ import { MEDALS } from '~/utils/medals'
 	}
 }
 @keyframes medal-drift {
-	from { transform: translateY(calc(-1 * var(--drift))) rotate(calc(var(--tilt) - 7deg)); }
-	to { transform: translateY(var(--drift)) rotate(calc(var(--tilt) + 7deg)); }
+	from { transform: translateY(calc(-1 * var(--travel))) rotate(calc(var(--tilt) - 7deg)); }
+	to { transform: translateY(var(--travel)) rotate(calc(var(--tilt) + 7deg)); }
 }
 </style>
