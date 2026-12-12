@@ -2,7 +2,6 @@ export const SITEMAP_PAGE_SIZE = 1000
 export const SITEMAP_GROUPS = [
 	'users',
 	'levels',
-	'records',
 	'tournaments',
 	'super-league-seasons',
 	'super-league-rounds',
@@ -12,7 +11,7 @@ export const SITEMAP_GROUPS = [
 export type SitemapGroup = (typeof SITEMAP_GROUPS)[number]
 
 export interface SitemapEntry {
-	lastmod: string
+	lastmod?: string
 	loc: string
 }
 
@@ -59,7 +58,7 @@ export function renderSitemapXml(
 		[
 			'\t<url>',
 			`\t\t<loc>${escapeSitemapXml(resolveUrl(entry.loc))}</loc>`,
-			`\t\t<lastmod>${escapeSitemapXml(entry.lastmod)}</lastmod>`,
+			...(entry.lastmod ? [`\t\t<lastmod>${escapeSitemapXml(entry.lastmod)}</lastmod>`] : []),
 			'\t\t<changefreq>daily</changefreq>',
 			'\t\t<priority>0.7</priority>',
 			'\t</url>',

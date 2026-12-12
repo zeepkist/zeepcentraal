@@ -1,7 +1,10 @@
+import { existsSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 
+const development = process.env.PLAYWRIGHT_HYDRATION_RUNTIME === 'development'
+const hasStaticSitemap = !development && existsSync('.output/public/sitemap_index.xml')
+
 test('SEO discovery preserves sitemap chunks and private-route exclusions', async ({ request }) => {
-	const development = process.env.PLAYWRIGHT_HYDRATION_RUNTIME === 'development'
 	const robots = await request.get('/robots.txt')
 	expect(robots.status()).toBe(200)
 	if (development) {
@@ -10,17 +13,32 @@ test('SEO discovery preserves sitemap chunks and private-route exclusions', asyn
 		expect(await robots.text()).toContain('/settings')
 		expect(await robots.text()).toContain('/records/me')
 	}
-	const sitemap = await request.get('/sitemap.xml')
-	expect(sitemap.status()).toBe(200)
-	const index = await sitemap.text()
-	expect(index).toContain('<sitemapindex')
-	expect(index).toContain('/sitemaps/records/0.xml')
-	expect(index).not.toContain('/settings')
-	expect(index).not.toContain('/records/me')
-	const chunk = await request.get('/sitemaps/records/0.xml')
-	expect(chunk.status()).toBe(200)
-	expect(chunk.headers()['cache-control']).toBe('s-maxage=600, stale-while-revalidate')
-	expect(await chunk.text()).toContain('<urlset')
+	expect(await robots.text()).not.toMatch(/^Disallow: \/record(?:\/|\s|$)/m)
+	const legacy = await request.get('/sitemaps/records/0.xml')
+	expect(legacy.status()).toBe(410)
+	if (hasStaticSitemap) {
+		const sitemap = await request.get('/sitemap.xml')
+		expect(sitemap.status()).toBe(200)
+		const index = await sitemap.text()
+		expect(index).toContain('<sitemapindex')
+		expect(index).not.toContain('/sitemaps/records/')
+		for (const group of ['users', 'levels', 'workshops', 'wiki', 'tournaments']) {
+			expect(index).toContain(`/sitemaps/${group}/0.xml`)
+		}
+		for (const match of index.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+			const path = new URL(match[1] as string).pathname
+			const child = await request.get(path)
+			expect(child.status(), path).toBe(200)
+			const xml = await child.text()
+			expect(xml).toContain('<urlset')
+			expect(xml).not.toMatch(/<loc>[^<]*\/(?:record\/|settings|records\/me)/)
+		}
+	} else {
+		expect((await request.get('/sitemap.xml')).status()).toBe(404)
+	}
+})
+
+test('AI Ready discovery excludes private routes', async ({ request }) => {
 	for (const path of ['/llms.txt', '/llms-full.txt', '/sitemap.md']) {
 		const response = await request.get(path)
 		expect(response.status(), path).toBe(200)
@@ -28,6 +46,30 @@ test('SEO discovery preserves sitemap chunks and private-route exclusions', asyn
 		expect(text, path).not.toMatch(
 			/https:\/\/zeepki\.st\/(?:settings|records\/me)(?:[/.\s"<#?]|$)/,
 		)
+	}
+})
+
+test('record detail sends crawlable noindex directives', async ({ request }) => {
+	const record = await request.get('/record/9001')
+	expect(record.status()).toBe(200)
+	expect(record.headers()['x-robots-tag']).toContain('noindex')
+	expect(await record.text()).toMatch(/<meta name="robots" content="[^"]*noindex/)
+})
+
+test('production sitemap lists routes without emitting static HTML', async ({ request }) => {
+	test.skip(!hasStaticSitemap)
+	for (const [group, path] of [
+		['users', '/user/76561198000000777'],
+		['levels', '/level/fixture-hydration-level'],
+		['workshops', '/workshop/777'],
+		['wiki', '/wiki/getting-started'],
+		['tournaments', '/totw/fixture-0'],
+		['tournaments', '/totm/fixture-1'],
+		['tournaments', '/totd/fixture-2'],
+	] as const) {
+		const sitemap = await request.get(`/sitemaps/${group}/0.xml`)
+		expect(await sitemap.text()).toContain(`https://zeepki.st${path}</loc>`)
+		expect(existsSync(`.output/public${path}/index.html`), path).toBe(false)
 	}
 })
 

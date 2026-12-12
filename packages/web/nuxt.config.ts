@@ -18,6 +18,9 @@ const ogImageUrlBuilderPath = fileURLToPath(
 
 const productionGraphqlHttpUrl = 'https://graphql.zeepki.st'
 const productionGraphqlWsUrl = 'wss://graphql.zeepki.st'
+const siteUrl = 'https://zeepki.st'
+const prerenderSitemap =
+	process.env.NUXT_PRERENDER_SITEMAP === 'true' || process.env.NUXT_PRERENDER_FIXTURES === 'true'
 const productionBackendUrl = 'https://backend.zeepki.st'
 
 export default defineNuxtConfig({
@@ -87,6 +90,33 @@ export default defineNuxtConfig({
 		include: ['LineChart', 'BarChart', 'DonutChart'],
 	},
 	hooks: {
+		'nitro:init': (nitro) => {
+			if (nitro.options.dev || !prerenderSitemap) return
+			const graphqlUrl = process.env.NUXT_PUBLIC_GRAPHQL_HTTP_URL ?? productionGraphqlHttpUrl
+			let inventory: Awaited<
+				ReturnType<typeof import('./config/prerenderSitemap').buildSitemapInventory>
+			>
+			nitro.hooks.hook('prerender:routes', async () => {
+				const { buildSitemapInventory } = await import('./config/prerenderSitemap')
+				inventory = await buildSitemapInventory(graphqlUrl, nitro.options.rootDir)
+				nitro.logger.info(`Sitemap inventory: ${inventory.shards.size} XML shards`)
+				for (const [operation, { calls, totalMs, maxMs }] of inventory.timings) {
+					nitro.logger.info(
+						`${operation}: ${calls} calls, ${Math.round(totalMs / calls)} ms mean, ${Math.round(maxMs)} ms max`,
+					)
+				}
+			})
+			nitro.hooks.hook('prerender:config', (config) => {
+				config.runtimeConfig = {
+					...config.runtimeConfig,
+					buildSitemapPaths: [...inventory.shards.keys()],
+				}
+			})
+			nitro.hooks.hook('prerender:done', async () => {
+				const { writeSitemapShards } = await import('./config/prerenderSitemap')
+				await writeSitemapShards(nitro.options.output.publicDir, siteUrl, inventory.shards)
+			})
+		},
 		ready: (nuxt) => {
 			// Register after modules so their dependency entries are already present.
 			nuxt.hook('vite:extendConfig', (config, { isClient }) => {
@@ -139,6 +169,7 @@ export default defineNuxtConfig({
 		},
 	},
 	runtimeConfig: {
+		buildSitemapPaths: [] as string[],
 		blockMeshCorpusPath: process.env.NUXT_BLOCK_MESH_CORPUS_PATH ?? '',
 		blockMeshCorpusToken: process.env.NUXT_BLOCK_MESH_CORPUS_TOKEN ?? '',
 		githubToken: process.env.NUXT_GITHUB_TOKEN ?? '',
@@ -160,13 +191,10 @@ export default defineNuxtConfig({
 	},
 	routeRules: {
 		'/auth/callback': { redirect: { to: '/?auth=callback', statusCode: 302 } },
-		'/adventure': { sitemap: false },
-		'/cosmetic/**': { sitemap: false },
-		'/cosmetics': { sitemap: false },
-		'/records/me': { robots: false, sitemap: false },
-		'/settings': { robots: false, sitemap: false },
-		'/settings/**': { robots: false, sitemap: false },
-		'/sitemaps/**': { swr: 600 },
+		'/records/me': { robots: false },
+		'/settings': { robots: false },
+		'/settings/**': { robots: false },
+		'/record/**': { headers: { 'x-robots-tag': 'noindex' } },
 	},
 	vite: {
 		resolve: { dedupe: ['vue', 'pinia'] },
@@ -272,7 +300,7 @@ export default defineNuxtConfig({
 		},
 	},
 	site: {
-		url: 'https://zeepki.st',
+		url: siteUrl,
 		name: 'ZeepCentraal',
 	},
 	seo: {
@@ -287,7 +315,7 @@ export default defineNuxtConfig({
 		identity: {
 			type: 'Organization',
 			name: 'ZeepCentraal',
-			url: 'https://zeepki.st',
+			url: siteUrl,
 		},
 	},
 	ogImage: {
@@ -308,13 +336,26 @@ export default defineNuxtConfig({
 		disallow: ['/records/me', '/settings'],
 	},
 	sitemap: {
+		enabled: prerenderSitemap,
+		zeroRuntime: prerenderSitemap,
+		excludeAppSources: ['nuxt:prerender'],
+		exclude: [
+			'/adventure',
+			'/cosmetic/**',
+			'/cosmetics',
+			'/record/**',
+			'/records/me',
+			'/settings',
+			'/settings/**',
+		],
 		defaults: {
-			changefreq: 'weekly',
-			priority: 0.7,
+			changefreq: 'monthly',
+			priority: 0.5,
 		},
 		sitemaps: {
 			pages: {
 				includeAppSources: true,
+				exclude: ['/wiki', '/wiki/**'],
 				urls: ADVENTURE_SERIES.map((series) => `/adventure/${series.slug}`),
 			},
 		},

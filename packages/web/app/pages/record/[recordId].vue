@@ -117,7 +117,7 @@ onScopeDispose(() => ghostExperienceObserver?.disconnect())
 
 useSeoMeta({
 	robots: () =>
-		record.value?.level?.publiclyVisible === false ? 'noindex, nofollow' : 'index, follow',
+		record.value?.level?.publiclyVisible === false ? 'noindex, nofollow' : 'noindex',
 	title: () =>
 		t('pages.recordDetail.seo.title', {
 			id: recordId,

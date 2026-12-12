@@ -205,7 +205,7 @@ describe('shared tournament web implementation', () => {
 		expect(event).toContain(':missing-count="missingGhostCount"')
 		const sitemapQuery = source('../graphql/documents/web/queries/sitemap.graphql')
 		expect(sitemapQuery).toContain('startAt: { lessThanOrEqualTo: $now }')
-		expect(sitemapQuery).toContain('type: { in: [0, 1] }')
+		expect(sitemapQuery).toContain('type: { in: [0, 1, 2] }')
 	})
 
 	test('downloads started tournament playlists with attachment headers', () => {

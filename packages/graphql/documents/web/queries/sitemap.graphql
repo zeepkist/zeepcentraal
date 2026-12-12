@@ -9,19 +9,10 @@ query ZC_SitemapMaxIds($now: Datetime!) {
 			id
 		}
 	}
-	records(
-		first: 1
-		orderBy: [ID_DESC]
-		filter: { level: { publiclyVisible: { equalTo: true } } }
-	) {
-		nodes {
-			id
-		}
-	}
 	trackTournaments(
 		first: 1
 		orderBy: [ID_DESC]
-		filter: { startAt: { lessThanOrEqualTo: $now }, type: { in: [0, 1] } }
+		filter: { startAt: { lessThanOrEqualTo: $now }, type: { in: [0, 1, 2] } }
 	) {
 		nodes {
 			id
@@ -78,19 +69,16 @@ query ZC_SitemapLevelsPage($startId: Int!, $endId: Int!) {
 	}
 }
 
-query ZC_SitemapRecordsPage($startId: Int!, $endId: Int!) {
-	records(
-		first: 1000
-		filter: {
-			level: { publiclyVisible: { equalTo: true } }
-			id: { greaterThanOrEqualTo: $startId, lessThan: $endId }
-		}
-		orderBy: [ID_ASC]
-	) {
+query ZC_SitemapWorkshopsPage($after: Cursor) {
+	workshopItems(first: 1000, after: $after, orderBy: [WORKSHOP_ID_ASC]) {
 		nodes {
-			id
+			workshopId
 			dateUpdated
 			dateCreated
+		}
+		pageInfo {
+			endCursor
+			hasNextPage
 		}
 	}
 }
@@ -100,7 +88,7 @@ query ZC_SitemapTrackTournamentsPage($startId: Int!, $endId: Int!, $now: Datetim
 		first: 1000
 		filter: {
 			startAt: { lessThanOrEqualTo: $now }
-			type: { in: [0, 1] }
+			type: { in: [0, 1, 2] }
 			id: { greaterThanOrEqualTo: $startId, lessThan: $endId }
 		}
 		orderBy: [ID_ASC]

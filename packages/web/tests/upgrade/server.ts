@@ -79,7 +79,7 @@ const fixtureMods = [
 ]
 
 // Local upstreams keep SSR, sitemap, and authentication checks independent of production services.
-Bun.serve({
+const server = Bun.serve({
 	hostname: '127.0.0.1',
 	port: Number(process.env.WEB_TEST_UPSTREAM_PORT ?? 4198),
 	async fetch(request, server) {
@@ -239,10 +239,29 @@ Bun.serve({
 				if (variables?.includeViewer)
 					data.viewer = rows.find((row) => row.userId === variables.viewerId) ?? null
 			}
+			const sitemapDate = { dateCreated: '2026-10-01T00:00:00Z' }
 			if (query.includes('ZC_SitemapMaxIds')) {
-				for (const key of Object.keys(data))
-					data[key] = { ...connection, nodes: [{ id: 1 }] }
+				data.users = { nodes: [{ id: 1 }] }
+				data.levels = { nodes: [{ id: 1 }] }
+				data.trackTournaments = { nodes: [{ id: 3 }] }
 			}
+			if (query.includes('ZC_SitemapUsersPage'))
+				data.users = { nodes: [{ steamId: '76561198000000777', ...sitemapDate }] }
+			if (query.includes('ZC_SitemapLevelsPage'))
+				data.levels = { nodes: [{ xxHash: fixtureLevel.xxHash, ...sitemapDate }] }
+			if (query.includes('ZC_SitemapTrackTournamentsPage'))
+				data.trackTournaments = {
+					nodes: [0, 1, 2].map((type) => ({
+						type,
+						slug: `fixture-${type}`,
+						...sitemapDate,
+					})),
+				}
+			if (query.includes('ZC_SitemapWorkshopsPage'))
+				data.workshopItems = {
+					nodes: [{ workshopId: '777', ...sitemapDate }],
+					pageInfo: { endCursor: 'fixture', hasNextPage: false },
+				}
 			if (query.includes('ZC_GlobalMetrics')) {
 				const dates: Record<string, string> = {
 					asOf: '2026-11-06T12:00:00Z',
@@ -490,3 +509,5 @@ Bun.serve({
 		},
 	},
 })
+
+if (process.env.WEB_TEST_BUILD_FIXTURE === 'true') console.log(server.url.href)

@@ -178,7 +178,7 @@ jobs:
           key: ${{ steps.kache.outputs.key }}
 
   ts-binaries:
-    needs: ts-quality
+    needs: [release-plan, ts-quality]
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -190,6 +190,8 @@ jobs:
         with:
           ref: ${{ github.sha }}
       - uses: ./.github/actions/build-package-output
+        env:
+          NUXT_PRERENDER_SITEMAP: ${{ matrix.package.name == 'web' && github.ref == 'refs/heads/develop' && contains(fromJSON(needs.release-plan.outputs.images).include.*.name, 'web') && 'true' || 'false' }}
         with:
           name: ${{ matrix.package.name }}
           build-script: ${{ matrix.package.script }}

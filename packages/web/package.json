@@ -7,7 +7,7 @@
 		"#shared/workshopId": "./shared/workshopId.ts"
 	},
 	"scripts": {
-		"build": "bun run prepare:nuxt && bun --bun nuxt build && bun scripts/build-telemetry-bootstrap.ts",
+		"build": "bun run prepare:nuxt && bun scripts/build.ts && bun scripts/build-telemetry-bootstrap.ts",
 		"dev": "NUXT_ENABLE_DEVTOOLS=false bun --bun nuxt dev --dotenv ../../.env",
 		"dev:tools": "NUXT_ENABLE_DEVTOOLS=true bun --bun nuxt dev --dotenv ../../.env",
 		"dev:profile": "NUXT_PROFILE=true bun run dev",
