@@ -73,6 +73,7 @@ async function workload(telemetry: boolean, concurrency: number) {
 	let resolveSample: ((memory: NodeJS.MemoryUsage) => void) | undefined
 	let sampleId = 0
 	let diagnostics = ''
+	let loggerOverwriteWarning: string | undefined
 	const child = Bun.spawn(
 		[process.execPath, '--no-env-file', '--preload', './tests/memory/preload.ts', entry],
 		{
@@ -106,8 +107,16 @@ async function workload(telemetry: boolean, concurrency: number) {
 	)
 	async function capture(stream: ReadableStream<Uint8Array>) {
 		const decoder = new TextDecoder()
-		for await (const chunk of stream)
-			diagnostics = (diagnostics + decoder.decode(chunk)).slice(-4_000)
+		let tail = ''
+		for await (const chunk of stream) {
+			const message = decoder.decode(chunk, { stream: true })
+			const output = tail + message
+			loggerOverwriteWarning ??= output.match(
+				/Current logger will (?:be overwritten|overwrite one already registered) from/,
+			)?.[0]
+			tail = output.slice(-100)
+			diagnostics = (diagnostics + message).slice(-4_000)
+		}
 	}
 	const output = Promise.allSettled([capture(child.stdout), capture(child.stderr)])
 	async function sample(requests: number) {
@@ -179,6 +188,7 @@ async function workload(telemetry: boolean, concurrency: number) {
 		await child.exited
 		await output
 	}
+	assert.equal(loggerOverwriteWarning, undefined, 'SSR must preserve the diagnostic logger')
 }
 
 try {

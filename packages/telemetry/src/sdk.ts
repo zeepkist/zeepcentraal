@@ -29,7 +29,9 @@ import {
 } from './logger'
 import { registerRuntimeMemoryMetrics } from './runtimeMetrics'
 
-diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.WARN)
+function registerDiagnosticLogger() {
+	diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.WARN)
+}
 
 let sdk: NodeSDK | undefined
 
@@ -108,6 +110,7 @@ export function createElysiaTelemetryOptions(input: TelemetryConfigInput) {
 }
 
 export function createElysiaTelemetryPlugin(input: TelemetryConfigInput) {
+	registerDiagnosticLogger()
 	const plugin = opentelemetry(createElysiaTelemetryOptions(input))
 	registerRuntimeMemoryMetrics()
 	return plugin
@@ -116,6 +119,7 @@ export function createElysiaTelemetryPlugin(input: TelemetryConfigInput) {
 export function startNodeTelemetry(input: NodeTelemetryOptions) {
 	if (sdk) return false
 
+	registerDiagnosticLogger()
 	const config = resolveTelemetryConfig(input)
 	sdk = new NodeSDK({
 		resource: resourceFromAttributes(createResourceAttributes(config)),
