@@ -300,9 +300,17 @@ test('playlist and published replay references remain available without sharing'
 		'Blocks placed',
 	])
 	await expect(page.locator('#you-built-it-they-raced-it')).toContainText('70,537')
+	await expect(page.locator('#explore, .playlist, #relive-your-best-runs')).toHaveCount(0)
+	await expect(page.locator('#racing #your-global-ranking strong')).toHaveText([
+		'#32',
+		'+146,890',
+		'+2,974,650',
+	])
+	await page.goto('/unsoaped')
+	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
 	const playlist = page.waitForEvent('download')
 	await page
-		.locator('#explore-your-tracks')
+		.locator('#explore-the-years-tracks')
 		.getByRole('button', { name: /Download featured playlist/ })
 		.click()
 	const file = await playlist
@@ -313,7 +321,7 @@ test('playlist and published replay references remain available without sharing'
 	expect(contents.levels).toHaveLength(6)
 
 	await expect(
-		page.locator('#relive-your-best-runs').getByRole('link', { name: 'Open replay' }).first(),
+		page.locator('#relive-the-best-runs').getByRole('link', { name: 'Open replay' }).first(),
 	).toHaveAttribute('href', /^\/record\/[1-9][0-9]*$/)
 })
 
@@ -512,7 +520,7 @@ test('level links share one thumbnail and caption across both recaps', async ({ 
 		)
 		await expect(page.locator('#building')).not.toContainText('Rarest')
 		const groups = page.locator('.ranked-tracks')
-		await expect(groups).toHaveCount(path === '/unsoaped' ? 3 : 5)
+		await expect(groups).toHaveCount(path === '/unsoaped' ? 3 : 4)
 		for (const group of await groups.all()) {
 			await expect(group.locator('.level-place')).toHaveText(['#1', '#2', '#3'])
 			const cards = await group
@@ -527,16 +535,20 @@ test('level links share one thumbnail and caption across both recaps', async ({ 
 				)
 			}
 		}
-		await expect(page.locator('.ranked-tracks a.preview-link[href^="/record/"]')).toHaveCount(3)
-		const playlist = page.locator('.playlist')
-		await expect(playlist.locator('.level-card .event-results')).toHaveCount(6)
-		await expect(playlist.locator('a[href*="steamcommunity.com"]')).toHaveCount(0)
-		await expect(
-			playlist
-				.locator('.level-card')
-				.filter({ hasText: 'Treeline Escape' })
-				.getByRole('link', { name: /Event results.*55 entries/ }),
-		).toHaveAttribute('href', '/totd/2026-11-12')
+		await expect(page.locator('.ranked-tracks a.preview-link[href^="/record/"]')).toHaveCount(
+			path === '/unsoaped' ? 3 : 0,
+		)
+		if (path === '/unsoaped') {
+			const playlist = page.locator('.playlist')
+			await expect(playlist.locator('.level-card .event-results')).toHaveCount(6)
+			await expect(playlist.locator('a[href*="steamcommunity.com"]')).toHaveCount(0)
+			await expect(
+				playlist
+					.locator('.level-card')
+					.filter({ hasText: 'Treeline Escape' })
+					.getByRole('link', { name: /Event results.*55 entries/ }),
+			).toHaveAttribute('href', '/totd/2026-11-12')
+		}
 		const links = page.locator('.unsoaped-story a[href^="/level/"]')
 		expect(await links.count()).toBeGreaterThan(0)
 		expect(

@@ -135,7 +135,7 @@ describe('Unsoaped fixture', () => {
 		const highlights = [...community.chapters, ...player.chapters]
 			.flatMap((c) => c.blocks)
 			.filter((b) => b.type === 'preview' && b.ranked)
-		expect(highlights).toHaveLength(8)
+		expect(highlights).toHaveLength(7)
 		for (const block of highlights) {
 			if (block.type !== 'preview') throw new Error('Missing preview')
 			expect(block.items).toHaveLength(3)

@@ -3,7 +3,15 @@ import { MEDALS } from '~/utils/medals'
 import { formatMetric } from './format'
 import type { UnsoapedMetric } from './story-schema'
 
-defineProps<{ metrics: UnsoapedMetric[]; medals?: boolean; featured?: boolean; grouped?: boolean }>()
+const props = defineProps<{ progress?: boolean; metrics: UnsoapedMetric[]; medals?: boolean; featured?: boolean; grouped?: boolean }>()
+
+const signed = new Intl.NumberFormat('en-GB', { signDisplay: 'exceptZero' })
+const changes = computed(() => props.metrics.flatMap((end, index) => {
+	const start = props.metrics[index - 1]
+	if (index % 2 === 0 || typeof start?.value !== 'number' || typeof end.value !== 'number') return []
+	const delta = end.value - start.value
+	return [{ start, end, change: end.unit === 'rank' ? signed.format(-delta) + ' places' : signed.format(delta) }]
+}))
 
 function medalImage(label: string) {
 	return MEDALS.find(({ key }) => label.toLowerCase() === `${key} medals`)?.src
@@ -11,7 +19,16 @@ function medalImage(label: string) {
 </script>
 
 <template>
-	<dl class="metric-grid" :style="{ '--other-metrics': Math.max(1, metrics.length - 1) }" :class="{ 'medal-totals': medals }">
+	<dl v-if="progress" class="progress-grid">
+		<div v-for="({ start, end, change }, index) in changes" :key="end.label" data-enter="stat" :style="{ '--delay': index * 60 + 'ms' }">
+			<dt>{{ end.label }}</dt>
+			<dd><strong>{{ end.unit === 'rank' ? formatMetric(end) : change }}</strong>
+				<span v-if="end.unit === 'rank'">From {{ formatMetric(start) }} ({{ change }})</span>
+				<span v-else>{{ formatMetric(start) }} to {{ formatMetric(end) }}</span>
+			</dd>
+		</div>
+	</dl>
+	<dl v-else class="metric-grid" :style="{ '--other-metrics': Math.max(1, metrics.length - 1) }" :class="{ 'medal-totals': medals }">
 		<div v-for="(metric, index) in metrics" :data-enter="grouped ? undefined : 'stat'" :data-delay="index % 4 * 60" :style="{ '--delay': index % 4 * 60 + 'ms' }" :key="metric.label">
 			<dt :class="{ 'sr-only': metric.label === 'Track' && 'image' in metric && metric.image }">{{ metric.label }}</dt>
 			<dd>
@@ -29,6 +46,10 @@ function medalImage(label: string) {
 </template>
 
 <style scoped>
+.progress-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: 1rem; }
+.progress-grid div { background: color-mix(in srgb,currentColor 8%,transparent); padding: 1.25rem; border-radius: 1rem; }
+.progress-grid dt { font-weight: 750; }
+.progress-grid strong { display: block; font-size: clamp(1.75rem,3.7vw,4rem); font-weight: 900; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .75rem 1rem; }
 .metric-grid > div { display: flex; flex-direction: column-reverse; gap: .18rem; align-self: start; }
 .metric-grid dt { font-size: .9rem; line-height: 1.25; font-weight: 650; }

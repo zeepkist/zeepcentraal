@@ -316,6 +316,8 @@ function chapters(copy: ChapterCopy[], { values, through }: UnsoapedSnapshot['co
 					? [...raw, values['block-by-block']?.[0] ?? null]
 					: raw
 			const result = presentBlock(block, source, through)
+			if (result.id === 'your-global-ranking')
+				result.description = `1 Jan – ${formatMetric({ label: '', unit: 'date', value: through })}`
 			return result.type === 'preview' && !result.items.length ? [] : [result]
 		})
 		return blocks.length ? [{ ...chapter, blocks }] : []
@@ -1270,6 +1272,20 @@ const playerCopy = [
 				metrics: ['Records', 'Personal Bests', 'World Records', 'Tracks played'],
 			},
 			{
+				id: 'your-global-ranking',
+				concept: 5,
+				title: 'Your Global Ranking',
+				type: 'comparison',
+				metrics: [
+					['Starting rank', 'rank'],
+					['Global rank', 'rank'],
+					'Starting ranked points',
+					'Ranked points',
+					'Starting total points',
+					'Total points',
+				],
+			},
+			{
 				id: 'your-first-race',
 				concept: 2,
 				title: 'Your First Race',
@@ -1322,15 +1338,11 @@ const playerCopy = [
 				metrics: [['Busiest month', 'text'], 'Records that month'],
 			},
 			{
-				id: 'your-busiest-day',
-				concept: 7,
-				title: 'Your Busiest Day',
-				description: 'Records by day of the week.',
-				type: 'chart',
-				style: 'bars',
-				unit: 'count',
-				points: weekdays,
-				metrics: [['Busiest day', 'date'], 'Records that day'],
+				id: 'your-favourite-racing-day',
+				concept: 9,
+				title: 'Your Favourite Racing Day',
+				type: 'stats',
+				metrics: [['Favourite day', 'text'], 'Records that weekday'],
 			},
 			{
 				id: 'your-racing-streak',
@@ -1340,11 +1352,15 @@ const playerCopy = [
 				metrics: ['Longest streak days', ['Longest streak dates', 'date-range']],
 			},
 			{
-				id: 'your-favourite-racing-day',
-				concept: 9,
-				title: 'Your Favourite Racing Day',
-				type: 'stats',
-				metrics: [['Favourite day', 'text'], 'Records that weekday'],
+				id: 'your-busiest-day',
+				concept: 7,
+				title: 'Your Busiest Day',
+				description: 'Records by day of the week.',
+				type: 'chart',
+				style: 'bars',
+				unit: 'count',
+				points: weekdays,
+				metrics: [['Busiest day', 'date'], 'Records that day'],
 			},
 			{
 				id: 'your-favourite-track',
@@ -2162,142 +2178,6 @@ const playerCopy = [
 					['Blocks vs average creator', 'ratio'],
 					['Unique tracks vs community median', 'ratio'],
 				],
-			},
-		],
-	},
-	{
-		id: 'explore',
-		title: 'Run it back.',
-		intro: 'Open your favourite tracks, rivals, events and replays.',
-		theme: 'ice',
-		art: 'none',
-		blocks: [
-			{
-				id: 'explore-your-tracks',
-				concept: 89,
-				title: 'Explore Your Tracks',
-				type: 'preview',
-				kind: 'tracks',
-				items: [
-					{
-						panels: [
-							{
-								label: 'Track snapshot',
-								metrics: [
-									'Your records',
-									['Your rank', 'rank'],
-									['Your best time', 'milliseconds', 'record'],
-								],
-							},
-						],
-					},
-				],
-				playlist: 6,
-			},
-			{
-				id: 'explore-your-creations',
-				concept: 90,
-				title: 'Explore Your Creations',
-				type: 'preview',
-				kind: 'tracks',
-				creatorOnly: true,
-				items: [
-					{
-						panels: [
-							{
-								label: 'Track snapshot',
-								metrics: [
-									'Publications',
-									['Approval', 'percent'],
-									'Decorative blocks',
-								],
-							},
-							{
-								label: 'Leaderboard',
-								metrics: [
-									['First place time', 'milliseconds'],
-									['Second place time', 'milliseconds'],
-									['Third place time', 'milliseconds'],
-								],
-							},
-							{
-								label: 'Record history',
-								metrics: [
-									['First personal best', 'milliseconds'],
-									['Year-end personal best', 'milliseconds'],
-								],
-							},
-						],
-					},
-				],
-				playlist: 6,
-			},
-			{
-				id: 'explore-your-rivals',
-				concept: 91,
-				title: 'Explore Your Rivals',
-				type: 'preview',
-				kind: 'players',
-				items: [
-					{
-						panels: [
-							{
-								label: 'Profile',
-								metrics: [
-									['Their rank', 'rank'],
-									['Your rank', 'rank'],
-									'Difference',
-								],
-							},
-							{
-								label: 'Comparison',
-								metrics: [
-									['Featured player rank', 'rank'],
-									['Comparison player rank', 'rank'],
-									'Skill point gap',
-								],
-							},
-						],
-					},
-				],
-			},
-			{
-				id: 'relive-your-competitions',
-				concept: 92,
-				title: 'Relive Your Competitions',
-				type: 'preview',
-				kind: 'events',
-				items: [
-					{
-						panels: [
-							{ label: 'Results', metrics: ['Entries', 'Wins', 'Podiums'] },
-							{
-								label: 'Featured tracks',
-								metrics: [
-									['Final', 'text'],
-									['Qualifier', 'text'],
-								],
-							},
-							{
-								label: 'Standings',
-								metrics: [
-									['Winner', 'text'],
-									['Second', 'text'],
-									['Third', 'text'],
-								],
-							},
-						],
-						live: '/totd',
-					},
-				],
-			},
-			{
-				id: 'relive-your-best-runs',
-				concept: 93,
-				title: 'Relive Your Best Runs',
-				description: 'Your highest-scoring replay on each level. Longer runs break ties.',
-				type: 'top-levels',
-				by: 'Level points',
 			},
 		],
 	},
