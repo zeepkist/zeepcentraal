@@ -17,6 +17,8 @@ test('medal mountain accumulates as you scroll', async ({ page }) => {
 	})
 	test.skip(!(await page.evaluate(() => CSS.supports('animation-timeline: view()'))))
 	const mountain = page.locator('.medal-mountain')
+	await expect(page.locator('.medal-intro strong')).toHaveText(['Expert', 'Apex'])
+	await expect(mountain.locator('.tier-name')).toHaveText('Medals awarded this year')
 	const medalTotals = page.locator('#adventure-awaits')
 	await expect(medalTotals).toHaveCSS('grid-column', '1 / -1')
 	await expect(medalTotals.locator('.medal-image')).toHaveCount(6)
@@ -53,6 +55,8 @@ test('medal mountain accumulates as you scroll', async ({ page }) => {
 		await page.waitForTimeout(150)
 	}
 	await scrollToProgress(0.45)
+	await expect(mountain.locator('.mountain-frame')).toHaveCSS('overflow-y', 'visible')
+	await expect(mountain.locator('.pile')).toHaveCSS('overflow-y', 'visible')
 	await expect(mountain.locator('.pile img').nth(0)).toHaveCSS('opacity', '1')
 	await expect(mountain.locator('.pile img[data-tier="Apex"]').first()).toHaveCSS('opacity', '0')
 	const counter = mountain.locator('.tier-count .animated-label')
@@ -65,6 +69,27 @@ test('medal mountain accumulates as you scroll', async ({ page }) => {
 	)
 	const finalCount = Number(((await counter.textContent()) ?? '').replaceAll(',', ''))
 	expect(finalCount).toBeGreaterThan(halfwayCount)
+	await scrollToProgress(1)
+	await expect
+		.poll(() =>
+			mountain.locator('.pile').evaluate((pile) => {
+				const frame = pile.getBoundingClientRect()
+				return (
+					Math.abs(frame.width - innerWidth) < 2 &&
+					Array.from(pile.querySelectorAll('img')).every((image) => {
+						const rect = image.getBoundingClientRect()
+						return (
+							rect.width > 0 &&
+							rect.top >= frame.top - 1 &&
+							rect.bottom <= frame.bottom + 1 &&
+							rect.left >= frame.left - 1 &&
+							rect.right <= frame.right + 1
+						)
+					})
+				)
+			}),
+		)
+		.toBe(true)
 })
 
 test('recap routes, anchors and fixture-only content', async ({ page }) => {

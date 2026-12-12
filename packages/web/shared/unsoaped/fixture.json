@@ -572,6 +572,28 @@
 			"less-is-more": ["3c54b0836be6a7bec923b627f5254dbe", 88],
 			"your-checkpoints": [676, 8.345679012345679],
 			"your-voting-fingerprint": [10, 7, 2, 8, 12],
+			"your-favourite-supported-creator": [
+				"76561198103955123",
+				1,
+				5,
+				"76561197972890120",
+				2,
+				3,
+				"76561198056113005",
+				3,
+				2
+			],
+			"spreading-the-love": [
+				"76561197972890120",
+				1,
+				7,
+				"76561198103955123",
+				2,
+				6,
+				"76561198056113005",
+				3,
+				4
+			],
 			"your-super-league-journey": [5, 5874, null, null],
 			"your-super-league-highlights": [1, 2, 2, 5],
 			"your-track-of-the-week-journey": [14, 2, 5, 1, 6, 11614, null],

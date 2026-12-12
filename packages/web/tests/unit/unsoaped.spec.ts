@@ -347,6 +347,14 @@ describe('Unsoaped fixture', () => {
 		expect(chart.points.map(({ value }) => value)).toEqual([10, 7, 2, 8, 12])
 		expect(chart.metrics?.[0]?.value).toBe(39)
 		expect(chart.metrics?.[1]?.value).toBeCloseTo(51.282051)
+		const rankings = votes?.flatMap((block) =>
+			block.type === 'ranking' ? [block.ranking] : [],
+		)
+		expect(rankings?.map((rows) => rows.map((row) => row.result.value))).toEqual([
+			[5, 3, 2],
+			[7, 6, 4],
+		])
+		expect(rankings?.[0]?.[0]?.to).toBe(rankings?.[1]?.[1]?.to)
 	})
 
 	it('attaches thumbnails to every sourced level reference', () => {
