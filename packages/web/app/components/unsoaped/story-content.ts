@@ -182,7 +182,11 @@ function chapters(copy: ChapterCopy[], { values }: UnsoapedSnapshot['community']
 	return copy.flatMap((chapter) => {
 		const blocks = chapter.blocks.flatMap((block) => {
 			const raw = values[block.id === 'adventure-awaits' ? 'a-mountain-of-medals' : block.id]
-			return raw ? [presentBlock(block, raw)] : []
+			if (!raw) return []
+			if (block.id === 'you-built-it-they-raced-it') {
+				return [presentBlock(block, [...raw, values['block-by-block']?.[0] ?? null])]
+			}
+			return [presentBlock(block, raw)]
 		})
 		return blocks.length ? [{ ...chapter, blocks }] : []
 	})
@@ -1561,6 +1565,7 @@ const playerCopy = [
 					'Publications',
 					'Personal Bests on your levels',
 					'Records on your levels',
+					'Blocks placed',
 				],
 			},
 			{
@@ -1659,14 +1664,6 @@ const playerCopy = [
 					'Your level with the highest average non-neutral vote in 2026. More votes break ties.',
 				type: 'stats',
 				metrics: [['Track', 'text'], ['Approval', 'percent'], 'Votes'],
-			},
-			{
-				id: 'block-by-block',
-				concept: 50,
-				title: 'Block by Block',
-				description: 'One level with build metadata per Workshop item.',
-				type: 'stats',
-				metrics: ['Blocks placed', ['Top builders percentile', 'percent']],
 			},
 			{
 				id: 'your-building-scale',

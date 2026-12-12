@@ -43,11 +43,13 @@ describe('Unsoaped fixture', () => {
 	it.each([
 		['community', community],
 		['player', player],
-	] as const)('maps each sourced %s concept to one unique anchor', (scope, document) => {
+	] as const)('maps each displayed %s block to one unique anchor', (scope, document) => {
 		const chapters = storyChapters(document)
 		const blocks = chapters.flatMap((chapter) => chapter.blocks)
 		expect(blocks.map((block) => block.id).sort()).toEqual(
-			Object.keys(fixture[scope].values).sort(),
+			Object.keys(fixture[scope].values)
+				.filter((id) => scope !== 'player' || id !== 'block-by-block')
+				.sort(),
 		)
 		const anchors = chapters.flatMap((chapter) => [
 			chapter.id,
@@ -55,6 +57,21 @@ describe('Unsoaped fixture', () => {
 			...chapter.blocks.map((block) => block.id),
 		])
 		expect(new Set(anchors).size).toBe(anchors.length)
+	})
+
+	it('groups player block count with level records and keeps community building totals', () => {
+		const levels = player.chapters
+			.flatMap((chapter) => chapter.blocks)
+			.find((block) => block.id === 'you-built-it-they-raced-it')
+		expect(levels?.type === 'stats' && levels.metrics.slice(-2)).toMatchObject([
+			{ label: 'Records on your levels', value: 75062 },
+			{ label: 'Blocks placed', value: fixture.player.values['block-by-block'][0] },
+		])
+		expect(
+			community.chapters
+				.flatMap((chapter) => chapter.blocks)
+				.some((block) => block.id === 'block-by-block'),
+		).toBe(true)
 	})
 
 	it('omits unsourced and removed blocks', () => {

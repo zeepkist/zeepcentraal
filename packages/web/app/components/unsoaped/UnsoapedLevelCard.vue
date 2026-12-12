@@ -22,6 +22,7 @@ defineProps<{
 			by <NuxtLink v-if="authorSteamId" :to="`/user/${authorSteamId}`">{{ author }}</NuxtLink>
 			<template v-else>{{ author }}</template>
 		</span>
+		<slot />
 	</span>
 </template>
 

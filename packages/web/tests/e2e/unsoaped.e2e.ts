@@ -4,7 +4,10 @@ import { unsoapedFixture } from '../../app/components/unsoaped/story-content'
 import { unsoapedSnapshot } from '../../shared/unsoaped/data'
 
 const sharing = /^(Share|Copy link|Save PNG)( |$)/
-const count = (scope: 'community' | 'player') => Object.keys(unsoapedSnapshot[scope].values).length
+const count = (scope: 'community' | 'player') =>
+	Object.keys(unsoapedSnapshot[scope].values).filter(
+		(id) => scope !== 'player' || id !== 'block-by-block',
+	).length
 const playerPath = `/unsoaped/${unsoapedSnapshot.player.steamId}`
 
 test('medal mountain accumulates as you scroll', async ({ page }) => {
@@ -255,6 +258,14 @@ test('playlist and published replay references remain available without sharing'
 	await expect(page.getByRole('button', { name: sharing })).toHaveCount(0)
 	await expect(page.locator('summary').filter({ hasText: 'Share' })).toHaveCount(0)
 
+	await expect(page.locator('#block-by-block')).toHaveCount(0)
+	await expect(page.locator('#you-built-it-they-raced-it dt')).toHaveText([
+		'Publications',
+		'Personal Bests on your levels',
+		'Records on your levels',
+		'Blocks placed',
+	])
+	await expect(page.locator('#you-built-it-they-raced-it')).toContainText('70,537')
 	const playlist = page.waitForEvent('download')
 	await page
 		.locator('#explore-your-tracks')
@@ -454,6 +465,15 @@ test('level links share one thumbnail and caption across both recaps', async ({ 
 	for (const path of ['/unsoaped', '/unsoaped/me']) {
 		await page.goto(path)
 		await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
+		const playlist = page.locator('.playlist')
+		await expect(playlist.locator('.level-card .event-results')).toHaveCount(6)
+		await expect(playlist.locator('a[href*="steamcommunity.com"]')).toHaveCount(0)
+		await expect(
+			playlist
+				.locator('.level-card')
+				.filter({ hasText: 'Treeline Escape' })
+				.getByRole('link', { name: /Event results.*55 entries/ }),
+		).toHaveAttribute('href', '/totd/2026-11-12')
 		const links = page.locator('.unsoaped-story a[href^="/level/"]')
 		expect(await links.count()).toBeGreaterThan(0)
 		expect(

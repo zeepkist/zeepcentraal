@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { createLocalPlaylist, downloadPlaylist } from '~/utils/playlist'
-import { steamWorkshopItemUrl } from '~/utils/steamWorkshop'
 import { featuredTracks } from './featured-tracks'
 import type { UnsoapedBlock } from './story-schema'
 
@@ -39,24 +38,35 @@ function exportPlaylist() {
 		</div>
 
 		<section v-if="preview.playlist" class="playlist">
-			<h4>Play the most-entered event tracks</h4>
-			<p>The two tracks with the most entries in each 2026 event series, available on Steam Workshop.</p>
+			<div class="playlist-heading">
+				<div>
+					<h4>Play the most-entered event tracks</h4>
+					<p>The two tracks with the most entries in each 2026 event series.</p>
+				</div>
+				<button type="button" class="download-playlist" @click="exportPlaylist">
+					<UIcon name="i-tabler-download" aria-hidden="true" />
+					Download featured playlist (.zeeplist)
+				</button>
+			</div>
 			<section v-for="[eventType, tracks] in eventGroups" :key="eventType" class="playlist-group">
 				<h5>{{ eventType }}</h5>
 				<ul class="playlist-photos">
 					<li v-for="(track, index) in tracks" data-enter="card" :style="{ '--delay': index % 3 * 60 + 'ms' }" :key="track.workshopId">
-						<UnsoapedArt art="track" photo :track="track" />
-						<div class="playlist-links">
-							<NuxtLink class="preview-link" :to="track.event">{{ track.entrants }} entries · Event results</NuxtLink>
-							<a class="preview-link" :href="steamWorkshopItemUrl(String(track.workshopId))">Steam Workshop</a>
-						</div>
+						<UnsoapedLevelCard
+							:name="track.name"
+							:to="track.to"
+							:image="track.image"
+							:author="track.author"
+							:author-steam-id="track.authorSteamId"
+						>
+							<NuxtLink class="event-results" :to="track.event" :aria-label="`Event results for ${track.name}, ${track.entrants} entries`">
+								<span><strong>{{ track.entrants }}</strong> entries</span>
+								<span>Event results <UIcon name="i-tabler-arrow-right" aria-hidden="true" /></span>
+							</NuxtLink>
+						</UnsoapedLevelCard>
 					</li>
 				</ul>
 			</section>
-			<button type="button" class="download-playlist" @click="exportPlaylist">
-				<UIcon name="i-tabler-download" aria-hidden="true" />
-				Download featured playlist (.zeeplist)
-			</button>
 		</section>
 	</div>
 </template>
@@ -76,12 +86,30 @@ function exportPlaylist() {
 .preview-item h4, .playlist h4 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 850; overflow-wrap: anywhere; }
 .preview-panels { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: 1.5rem; margin-block: 1rem; }
 .preview-panel h5 { margin-bottom: .55rem; font-size: .85rem; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
-.playlist { margin-top: 2rem; }
+.playlist { margin-top: clamp(3rem, 8vw, 7rem); border-top: 1px solid color-mix(in srgb,currentColor 34%,transparent); padding-top: 2rem; }
+.playlist-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+.playlist-heading h4 { font-size: clamp(1.75rem, 3.4vw, 3rem); line-height: 1.06; text-wrap: balance; margin-bottom: .5rem; }
 .playlist-photos { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,max(16rem,30%)),1fr)); gap: 1.5rem; margin-block: .85rem; }
-.playlist-group { margin-block: 1.25rem; }
+.playlist-group { margin-block: 2rem; }
 .playlist-group h5 { font-size: 1.15rem; font-weight: 800; }
-.playlist-links { display: flex; flex-wrap: wrap; gap: .25rem .85rem; margin-top: .75rem; padding-inline: .5rem; }
+.playlist-photos li { display: flex; min-width: 0; }
+.playlist-photos .level-card { display: flex; flex-direction: column; }
+.event-results {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: .5rem;
+	margin: auto clamp(.75rem, 4cqi, 1.4rem) 0;
+	padding-block: .85rem;
+	border-top: 1px solid #fffaf038;
+	font-size: .95rem;
+	text-decoration: none;
+}
+.event-results strong { font-size: 1.3rem; }
+.event-results > span:last-child { display: inline-flex; align-items: center; gap: .4rem; color: var(--scene-accent); font-weight: 800; }
+.event-results:is(:hover, :focus-visible) > span:last-child { text-decoration: underline; text-underline-offset: .2em; }
 .preview-link { display: inline-block; font-weight: 750; text-decoration: underline; text-underline-offset: .2em; }
-.download-playlist { display: flex; align-items: center; gap: .5rem; cursor: pointer; margin-top: 1rem; padding: .65rem .85rem; background: var(--scene-fg); color: var(--scene-bg); font-weight: 800; }
+.download-playlist { display: flex; align-items: center; gap: .5rem; cursor: pointer; border-radius: .75rem; padding: .65rem .85rem; background: var(--scene-fg); color: var(--scene-bg); font-weight: 800; }
 
 </style>
