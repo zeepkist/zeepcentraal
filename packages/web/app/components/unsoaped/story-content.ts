@@ -1233,7 +1233,7 @@ const communityCopy = [
 	},
 	{
 		id: 'recap',
-		title: 'Keep rolling.',
+		title: '2026 Unsoaped',
 		intro: 'The community results at a glance.',
 		theme: 'lime',
 		art: 'track',
@@ -1241,7 +1241,7 @@ const communityCopy = [
 			{
 				id: 'the-year-unsoaped',
 				concept: 84,
-				title: 'The Year, Unsoaped',
+				title: '2026 Unsoaped',
 				type: 'summary',
 				metrics: [
 					'Records',
@@ -2185,7 +2185,7 @@ const playerCopy = [
 	},
 	{
 		id: 'recap',
-		title: 'Your year, unsoaped.',
+		title: '2026 Unsoaped',
 		intro: 'Your snapshot at a glance.',
 		theme: 'lime',
 		art: 'track',
@@ -2193,7 +2193,7 @@ const playerCopy = [
 			{
 				id: 'your-year-unsoaped',
 				concept: 94,
-				title: 'Your Year, Unsoaped',
+				title: '2026 Unsoaped',
 				type: 'summary',
 				metrics: [
 					'Tracks played',

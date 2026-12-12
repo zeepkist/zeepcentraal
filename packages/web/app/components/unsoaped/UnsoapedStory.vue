@@ -121,7 +121,8 @@ onMounted(() => {
 				:data-texture="chapter.texture"
 				:aria-labelledby="`${chapter.id}-heading`"
 			>
-				<div class="chapter-intro" :class="{ 'is-pinned': chapter.pinned }">
+				<UnsoapedSummary v-if="chapter.blocks[0]?.type === 'summary'" :summary="chapter.blocks[0]" :chapters="chapters" :player="player" :through="through" />
+				<div v-else class="chapter-intro" :class="{ 'is-pinned': chapter.pinned }">
 					<div class="chapter-frame" :class="{ 'backdrop-frame': chapter.art === 'medals' || chapter.backdrop }">
 						<UnsoapedMedalBackdrop v-if="chapter.art === 'medals'" />
 						<UnsoapedChapterBackdrop v-else-if="chapter.backdrop" :scene="chapter.backdrop" />
@@ -139,7 +140,7 @@ onMounted(() => {
 						/>
 					</div>
 				</div>
-				<div class="chapter-blocks" :class="{ 'award-spread': chapter.blocks.every(({ type }) => type === 'award') }">
+				<div v-if="chapter.blocks[0]?.type !== 'summary'" class="chapter-blocks" :class="{ 'award-spread': chapter.blocks.every(({ type }) => type === 'award') }">
 					<template v-for="(block, position) in chapter.blocks" :key="block.id">
 						<h3 v-if="block.awardGroup && block.awardGroup !== chapter.blocks[position - 1]?.awardGroup" class="award-group" data-enter="copy">{{ block.awardGroup }}</h3>
 						<UnsoapedBlock :class="{ 'award-standing': block.awardGroup }" :style="{ '--delay': (position % 3) * 60 + 'ms' }" :block="block" :featured="block.type === 'stats' && position === 0 && !block.awardGroup" />
@@ -147,15 +148,6 @@ onMounted(() => {
 				</div>
 			</section>
 		</main>
-		<footer class="story-footer" data-theme="ink">
-			<div>
-				<p>{{ player ?? 'Zeepkist' }} Unsoaped {{ story.year }}</p>
-				<small>Snapshot through {{ through }} UTC. Racing totals use ghost checks marked pass or uncertain. Telemetry uses runs with available measurements.</small>
-			</div>
-			<div>
-				<NuxtLink to="/">Back to ZeepCentraal</NuxtLink>
-			</div>
-		</footer>
 	</div>
 </template>
 
@@ -192,7 +184,7 @@ onMounted(() => {
 	font-weight: 780;
 }
 .story-nav nav { display: flex; align-items: center; gap: clamp(.7rem, 3vw, 2rem); }
-.story-footer a:hover, .story-nav nav a:hover { text-decoration: underline; }
+.story-nav nav a:hover { text-decoration: underline; }
 .nav-brand { display: flex; align-items: center; gap: .35rem; letter-spacing: normal; font-weight: 950; }
 .sample-tag { margin-inline-end: auto; border: 1px solid currentColor; padding-inline: .33rem; font-size: .64rem; letter-spacing: .04em; }
 .nav-mark { color: #e6ff55; font-size: 1.4rem; }
@@ -200,7 +192,7 @@ onMounted(() => {
 .chapter-menu ul { position: absolute; inset-block-start: 100%; inset-inline-end: var(--rail); min-width: min(17rem, 85vw); max-height: 75dvh; overflow-y: auto; padding: .5rem; border: 1px solid #fffaf0; background: #17131d; }
 .chapter-menu a { display: block; padding: .5rem; }
 .reading-progress { display: none; }
-.story-hero, .story-chapter, .story-footer { color: var(--scene-fg); background: var(--scene-bg); }
+.story-hero, .story-chapter { color: var(--scene-fg); background: var(--scene-bg); }
 .story-hero { position: relative; display: grid; align-content: space-between; min-height: calc(100svh - var(--nav-height)); isolation: isolate; overflow: clip; }
 .hero-grid { position: relative; display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(1.5rem,5vw,7rem); min-height: calc(100svh - var(--nav-height) - 3.2rem); padding: clamp(2rem, 5vw, 6rem) var(--rail); }
 .hero-copy { position: relative; z-index: 1; }
@@ -262,9 +254,6 @@ onMounted(() => {
 }
 .chapter-blocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem,4vw,4rem) clamp(1.5rem,5vw,6rem); padding: 0 var(--rail) clamp(2rem, 8vw, 8rem); max-width: 112rem; margin-inline: auto; }
 .award-spread { color: #fff5e3; --scene-bg: #17131d; --scene-fg: #fff5e3; --scene-accent: #f5c66f; padding-block-start: clamp(1.5rem,5vw,4rem); }
-.story-footer { padding: clamp(1.35rem, 5vw, 4rem) var(--rail); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.2rem; }
-.story-footer p { font-size: 1.2rem; font-weight: 880; }
-.story-footer a { display: inline-block; margin-top: .75rem; }
 @media (max-width: 750px) {
 	.hero-grid { grid-template-columns: minmax(0,1fr); align-content: center; }
 	.hero-copy h1 { font-size: min(14vw, 6rem); }
@@ -296,8 +285,7 @@ onMounted(() => {
 }
 .scene-layer { display: none; position: fixed; inset: 0; z-index: -1; background: var(--scene-bg); pointer-events: none; }
 .unsoaped-story[data-backdrop] .scene-layer { display: block; }
-.unsoaped-story[data-backdrop] :is(.story-hero,.story-chapter,.story-footer) { background: transparent; }
-.unsoaped-story[data-backdrop] .story-footer { color: var(--active-ink); }
+.unsoaped-story[data-backdrop] :is(.story-hero,.story-chapter) { background: transparent; }
 .unsoaped-story[data-backdrop] main > section:not([data-current]):not(:has(:focus-visible)) {
 	opacity: 0;
 	pointer-events: none;

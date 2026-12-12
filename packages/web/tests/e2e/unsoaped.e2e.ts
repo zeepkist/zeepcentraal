@@ -42,6 +42,41 @@ test('chapter completion is separate for community and shared across player reca
 	await expect(page.locator('.chapter-menu')).toBeVisible()
 })
 
+test('both finish sheets fit below navigation at the end of the recap', async ({ page }) => {
+	for (const path of ['/unsoaped', '/unsoaped/me']) {
+		await page.goto(path)
+		await finishRecap(page)
+		const sheet = page.locator('.finish-sheet')
+		await expect(sheet.locator('h2')).toHaveText('2026 Unsoaped')
+		await expect(sheet.locator('.highlights dd')).toHaveCount(8)
+		await expect(sheet.locator('.medals dd')).toHaveCount(6)
+		await expect(sheet.locator('.medals dd').last()).toHaveText(
+			path === '/unsoaped' ? '7,758' : '422',
+		)
+		await expect(sheet.locator('.identity')).toHaveText(
+			path === '/unsoaped' ? 'Zeepkist Community' : 'justMaki',
+		)
+		await expect(sheet.locator('.highlights dd').first()).toHaveText(
+			path === '/unsoaped' ? '771' : '#32',
+		)
+		await page.evaluate(() =>
+			window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
+		)
+		expect(
+			await sheet.evaluate((el) => {
+				const { top, bottom } = el.getBoundingClientRect()
+				const nav = document.querySelector('.story-nav')?.getBoundingClientRect()
+				if (!nav) return false
+				return (
+					Math.abs(top - nav.bottom) < 2 &&
+					Math.abs(bottom - innerHeight) < 2 &&
+					el.scrollHeight <= el.clientHeight + 1 &&
+					el.scrollWidth <= el.clientWidth + 1
+				)
+			}),
+		).toBe(true)
+	}
+})
 test('medal mountain accumulates as you scroll', async ({ page }) => {
 	await page.goto('/unsoaped')
 	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true', {

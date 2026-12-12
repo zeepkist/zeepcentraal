@@ -63,7 +63,7 @@ const card = computed(() => {
 .story-block h3 { font-weight: 820; font-size: clamp(1.35rem, 2.7vw, 2.2rem); line-height: 1.1; overflow-wrap: anywhere; }
 .story-block:target { outline: 3px solid currentColor; outline-offset: .4rem; }
 .block-description, .award-criteria { font-size: .95rem; }
-.block-chart, .block-summary, .block-comparison, .block-preview, .featured-block, .block-gallery, #your-global-ranking, #your-world-record-collection, #adventure-awaits { grid-column: 1 / -1; }
+.block-chart, .block-comparison, .block-preview, .featured-block, .block-gallery, #your-global-ranking, #your-world-record-collection, #adventure-awaits { grid-column: 1 / -1; }
 #your-world-record-collection :deep(.metric-grid) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 #your-world-record-collection :deep(dd) { font-size: clamp(2rem, 5vw, 5rem); }
 @media (max-width: 620px) {
@@ -75,8 +75,6 @@ const card = computed(() => {
 	border-block: .2rem solid currentColor;
 }
 .featured-block h3 { font-size: clamp(1.8rem, 4vw, 3.25rem); }
-.block-summary { padding: clamp(1.6rem, 6vw, 5rem); --scene-fg: #e6ff55; --scene-bg: #17131d; background: var(--scene-bg); color: var(--scene-fg); }
-.block-summary h3 { font-size: clamp(2rem, 6vw, 5rem); }
 .block-comparison { padding-inline-start: clamp(.85rem, 3vw, 2.5rem); border-inline-start: .35rem solid currentColor; border-block-start: 0; }
 .block-award { --scene-fg: #fff5e3; --scene-bg: #17131d; color: var(--scene-fg); background: var(--scene-bg); }
 .block-award h3 { font-size: clamp(1.4rem, 2.8vw, 2.4rem); color: #f5c66f; }
