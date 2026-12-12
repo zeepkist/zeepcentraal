@@ -1,10 +1,11 @@
 export const RECORDS_OG_PAGE_PATH = '/records'
 export const RECORDS_OG_STATE_KEY = 'records-og-image-path'
-export const RECORDS_OG_COMPONENT_REVISION = 'records-card-v1'
+export const RECORDS_OG_COMPONENT_REVISION = 'records-card-v2'
 export const RECORDS_OG_OPTIONS = {
 	component: 'RecordsTakumi',
 	props: { slug: 'records' },
-	cacheKey: 'records-card',
+	cacheKey: RECORDS_OG_COMPONENT_REVISION,
+	cacheMaxAgeSeconds: 604_800,
 } as const
 
 export function useRecordsOgImage() {

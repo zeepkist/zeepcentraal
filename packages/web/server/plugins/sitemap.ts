@@ -1,12 +1,11 @@
 import { defineNitroPlugin } from 'nitropack/runtime'
+import { useRuntimeConfig } from 'nuxt/server'
+
 export default defineNitroPlugin((nitroApp) => {
-	nitroApp.hooks.hook('sitemap:index-resolved', async ({ event, sitemaps }) => {
-		const maxIds = await getSitemapMaxIds()
-		for (const group of SITEMAP_GROUPS) {
-			const pageCount = sitemapPageCount(maxIds[group])
-			for (let page = 0; page < pageCount; page++) {
-				sitemaps.push({ sitemap: resolveSitemapUrl(event, sitemapPagePath(group, page)) })
-			}
+	if (!import.meta.prerender) return
+	nitroApp.hooks.hook('sitemap:index-resolved', ({ event, sitemaps }) => {
+		for (const path of useRuntimeConfig(event).buildSitemapPaths) {
+			sitemaps.push({ sitemap: new URL(path, getSiteConfig(event).url).href })
 		}
 	})
 })

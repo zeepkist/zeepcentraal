@@ -26,7 +26,7 @@ describe('private level metadata presentation', () => {
 			dashboardViewer: 1,
 			homeStats: 0,
 			search: 1,
-			sitemap: 4,
+			sitemap: 2,
 			userLevels: 3,
 		} as const
 

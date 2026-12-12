@@ -110,10 +110,7 @@ test('early 404, canonical redirects, and sitemap routes survive production buil
 		expect(response.headers().location).toBe(target)
 	}
 	const sitemap = await request.get('/sitemaps/records/0.xml')
-	expect(sitemap.status()).toBe(200)
-	expect(sitemap.headers()['content-type']).toContain('application/xml')
-	expect(await sitemap.text()).toContain('<urlset')
-	expect(sitemap.headers()['cache-control']).toBe('s-maxage=600, stale-while-revalidate')
+	expect(sitemap.status()).toBe(410)
 })
 
 test('Pages hydrate with translated controls and working Nuxt UI events', async ({ page }) => {

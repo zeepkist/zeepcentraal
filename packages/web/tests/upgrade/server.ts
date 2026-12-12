@@ -78,8 +78,10 @@ const fixtureMods = [
 	},
 ]
 
+const ogQueries = new Map<string, Array<{ query: string; bytes: number }>>()
+
 // Local upstreams keep SSR, sitemap, and authentication checks independent of production services.
-Bun.serve({
+const server = Bun.serve({
 	hostname: '127.0.0.1',
 	port: Number(process.env.WEB_TEST_UPSTREAM_PORT ?? 4198),
 	async fetch(request, server) {
@@ -87,6 +89,8 @@ Bun.serve({
 		if (request.headers.get('upgrade') === 'websocket' && server.upgrade(request)) return
 		if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
 		if (url.pathname === '/healthz') return new Response('OK')
+		if (url.pathname === '/__test/og-queries')
+			return Response.json(ogQueries.get(url.searchParams.get('level') ?? '') ?? [])
 		if (url.pathname.startsWith('/modio/')) {
 			if (url.pathname.endsWith('/tags'))
 				return Response.json(
@@ -148,6 +152,9 @@ Bun.serve({
 					series?: string
 				}
 			}
+			const ogTestLevel = variables?.xxHash?.startsWith('fixture-og-level-')
+				? variables.xxHash
+				: undefined
 			const document = parse(query)
 			const data: Record<string, unknown> = {}
 			const fragments = new Map(
@@ -239,10 +246,29 @@ Bun.serve({
 				if (variables?.includeViewer)
 					data.viewer = rows.find((row) => row.userId === variables.viewerId) ?? null
 			}
+			const sitemapDate = { dateCreated: '2026-10-01T00:00:00Z' }
 			if (query.includes('ZC_SitemapMaxIds')) {
-				for (const key of Object.keys(data))
-					data[key] = { ...connection, nodes: [{ id: 1 }] }
+				data.users = { nodes: [{ id: 1 }] }
+				data.levels = { nodes: [{ id: 1 }] }
+				data.trackTournaments = { nodes: [{ id: 3 }] }
 			}
+			if (query.includes('ZC_SitemapUsersPage'))
+				data.users = { nodes: [{ steamId: '76561198000000777', ...sitemapDate }] }
+			if (query.includes('ZC_SitemapLevelsPage'))
+				data.levels = { nodes: [{ xxHash: fixtureLevel.xxHash, ...sitemapDate }] }
+			if (query.includes('ZC_SitemapTrackTournamentsPage'))
+				data.trackTournaments = {
+					nodes: [0, 1, 2].map((type) => ({
+						type,
+						slug: `fixture-${type}`,
+						...sitemapDate,
+					})),
+				}
+			if (query.includes('ZC_SitemapWorkshopsPage'))
+				data.workshopItems = {
+					nodes: [{ workshopId: '777', ...sitemapDate }],
+					pageInfo: { endCursor: 'fixture', hasNextPage: false },
+				}
 			if (query.includes('ZC_GlobalMetrics')) {
 				const dates: Record<string, string> = {
 					asOf: '2026-11-06T12:00:00Z',
@@ -265,8 +291,24 @@ Bun.serve({
 				data.trendingLevels = { ...connection, nodes: [fixtureLevel] }
 			if (query.includes('ZC_DashboardHotLevels'))
 				data.levels = { ...connection, nodes: [fixtureLevel] }
-			if (query.includes('ZC_LevelDetail') && variables?.xxHash === fixtureLevel.xxHash)
-				data.levelByXxHash = fixtureLevel
+			if (query.includes('query ZC_OgLevel(') && ogTestLevel) {
+				const { publiclyVisible, levelItems } = fixtureLevel
+				data.levelByXxHash = {
+					publiclyVisible,
+					levelItems: {
+						nodes: levelItems.nodes.map(({ name, imageUrl, author }) => ({
+							name,
+							imageUrl,
+							author: { steamName: author.steamName },
+						})),
+					},
+				}
+			}
+			if (
+				query.includes('ZC_LevelDetail') &&
+				(variables?.xxHash === fixtureLevel.xxHash || ogTestLevel)
+			)
+				data.levelByXxHash = { ...fixtureLevel, xxHash: variables?.xxHash }
 			if (query.includes('ZC_LevelDetail')) {
 				const previewLevel = [
 					{
@@ -387,6 +429,11 @@ Bun.serve({
 			applyDiscordFixtures(data, query, variables, fixtureLevel)
 			applyMedalFixtures(data, query, variables, fixtureLevel)
 			applyRedesignFixtures(data, query, variables ?? {}, fixtureLevel)
+			if (ogTestLevel) {
+				const queries = ogQueries.get(ogTestLevel) ?? []
+				queries.push({ query, bytes: Buffer.byteLength(JSON.stringify({ data })) })
+				ogQueries.set(ogTestLevel, queries)
+			}
 			return Response.json({ data }, { headers })
 		}
 		if (url.pathname === '/auth/web/refresh') {
@@ -490,3 +537,5 @@ Bun.serve({
 		},
 	},
 })
+
+if (process.env.WEB_TEST_BUILD_FIXTURE === 'true') console.log(server.url.href)

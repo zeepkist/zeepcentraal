@@ -1,34 +1,12 @@
 <template>
 	<OgFrame
 		style="font-family: DINish, sans-serif"
-		:eyebrow="t('pages.records.live.active')"
+		:eyebrow="t('nav.records')"
 		:title="t('pages.records.title')"
 		:description="t('pages.records.description')"
-	>
-		<OgMetrics :items="metrics" />
-	</OgFrame>
+	/>
 </template>
 
 <script setup lang="ts">
-defineProps<{ slug: string }>()
-
-const { locale, t } = useAppI18n()
-const number = getNumberFormatter(locale.value, 'compact-one-decimal')
-const data = await useOgRecordCountsData()
-const recentLabel = (label: string) =>
-	`${label} · ${t('dashboard.metrics.today')}`
-const metrics = [
-	{
-		label: recentLabel(t('pages.records.tabs.recent')),
-		value: number.format(data?.recordsToday ?? 0),
-	},
-	{
-		label: recentLabel(t('pages.records.tabs.personalBests')),
-		value: number.format(data?.personalBestsToday ?? 0),
-	},
-	{
-		label: recentLabel(t('pages.records.tabs.worldRecords')),
-		value: number.format(data?.worldRecordsToday ?? 0),
-	},
-]
+const { t } = useAppI18n()
 </script>

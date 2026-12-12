@@ -1,33 +1,16 @@
 <template>
 	<OgFrame
-		dense
-		:eyebrow="`Super League · ${data.seasonName}`"
-		:title="data.levelName"
-		:description="`Round ${data.roundNumber}: ${data.roundName}`"
-		:image-url="data.imageUrl ?? undefined"
 		style="font-family: DINish, sans-serif"
-	>
-		<OgStandings :metrics="metrics" :players="data.players" />
-	</OgFrame>
+		:eyebrow="`Super League · ${data.seasonName}`"
+		:title="item?.name ?? 'Level'"
+		:description="[roundLabel, item?.author?.steamName].filter(Boolean).join(' · ')"
+		:image-url="item?.imageUrl ?? undefined"
+	/>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { formatTournamentTime } from '~/utils/tournament'
-
 const props = defineProps<{ slug: string }>()
-
-const { data, prefetch } = useOgSuperLeagueLevelData(props.slug)
-await prefetch()
-
-const metrics = computed(() => [
-	{ label: 'Competitors', value: formatOgEventNumber(data.value.competitorCount) },
-	{
-		label: 'Fastest time',
-		value:
-			data.value.fastestTime == null
-				? 'Unavailable'
-				: formatTournamentTime(data.value.fastestTime),
-	},
-])
+const data = await useOgSuperLeagueLevelData(props.slug)
+const item = data.item
+const roundLabel = data.roundNumber === null ? data.roundName : `Round ${data.roundNumber}: ${data.roundName}`
 </script>

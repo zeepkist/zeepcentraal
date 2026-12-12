@@ -34,17 +34,19 @@ const { data: document } = documentRequest
 const isSetupPage = computed(() => path.value === '/wiki/setup-modkist')
 const releaseQuery = useFetch<ModkistReleases>('/api/modkist/releases', {
 	key: 'modkist-releases',
-	immediate: isSetupPage.value,
-	server: isSetupPage.value,
+	immediate: import.meta.server && isSetupPage.value && !import.meta.prerender,
+	server: isSetupPage.value && !import.meta.prerender,
 })
 const releases = computed(() => releaseQuery.data.value ?? null)
 provide(modkistReleasesKey, releases)
 if (import.meta.client) {
-	watch(isSetupPage, (selected) => {
-		if (selected && !releaseQuery.data.value && releaseQuery.status.value !== 'pending') {
+	function loadReleases() {
+		if (isSetupPage.value && !releaseQuery.data.value && releaseQuery.status.value !== 'pending') {
 			void releaseQuery.execute()
 		}
-	})
+	}
+	watch(isSetupPage, loadReleases)
+	onMounted(loadReleases)
 }
 useSeoMeta({ title: () => document.value?.title, description: () => document.value?.description })
 defineOgImage('WikiContent.takumi', { slug: path })

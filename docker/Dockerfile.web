@@ -1,14 +1,18 @@
+# syntax=docker/dockerfile:1.19
+
 # Takumi's native renderer requires libgcc_s.so.1, which Bun's distroless image omits.
 FROM oven/bun:1.4.5-slim
-
-ARG SERVICE_VERSION=dev
 
 LABEL org.opencontainers.image.description="ZeepCentraal Nuxt web application."
 
 WORKDIR /app
 
-COPY --chown=65532:65532 packages/web/.output .output
+# Keep dependencies and public assets reusable when only server code changes.
+COPY --link --chown=65532:65532 packages/web/.output/server/node_modules/ /app/.output/server/node_modules/
+COPY --link --chown=65532:65532 --exclude=public --exclude=server/node_modules packages/web/.output/ /app/.output/
+COPY --link --chown=65532:65532 packages/web/.output/public/ /app/.output/public/
 
+ARG SERVICE_VERSION=dev
 ENV NODE_ENV=production
 ENV NITRO_PORT=4000
 ENV OPENTELEMETRY_SERVICE_NAME=zeepcentraal-web

@@ -38,7 +38,7 @@ import { USER_SORTS } from '~/composables/usePlayers'
 import { MEDALS } from '~/utils/medals'
 
 usePageSeo('users')
-defineOgImage('UserRankings.takumi', { slug: 'users' })
+defineOgImage('UserRankings.takumi', { slug: 'users' }, { cacheMaxAgeSeconds: 604_800 })
 const { t } = useAppI18n()
 const session = useSessionStore()
 const { applyFilters, page, pagination, result, search, sort, users } = usePlayers()

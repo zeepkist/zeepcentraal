@@ -8,7 +8,7 @@
 </template>
 <script setup lang="ts">
 usePageSeo('developer')
-defineOgImage('Developer.takumi', { slug: 'developer' })
+defineOgImage('Developer.takumi', { slug: 'developer' }, { cacheMaxAgeSeconds: 604_800 })
 const { t } = useAppI18n()
 const links = computed(() => [
 	{

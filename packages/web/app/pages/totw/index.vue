@@ -6,6 +6,4 @@
 definePageMeta({ middleware: 'tournament-archive' })
 
 const { t } = useAppI18n()
-
-defineOgImage('TrackTournament.takumi', { slug: 'totw', type: 0 })
 </script>

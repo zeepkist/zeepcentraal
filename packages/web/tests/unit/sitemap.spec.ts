@@ -23,7 +23,7 @@ describe('paginated sitemaps', () => {
 				definition.name?.value === 'ZC_SitemapMaxIds',
 		)
 		if (operation?.kind !== Kind.OPERATION_DEFINITION) throw new Error('Missing sitemap query')
-		expect(operation.selectionSet.selections).toHaveLength(7)
+		expect(operation.selectionSet.selections).toHaveLength(6)
 		for (const field of operation.selectionSet.selections) {
 			if (field.kind !== Kind.FIELD) throw new Error('Unexpected selection')
 			expect(
@@ -62,9 +62,10 @@ describe('paginated sitemaps', () => {
 		expect(parseSitemapPageFilename('12.xml.xml')).toBeNull()
 	})
 
-	test('captures sitemap filename as one Nitro route parameter', () => {
+	test('retires old record sitemap routes before any upstream work', () => {
 		const route = source('server/routes/sitemaps/[group]/[page].get.ts')
-		expect(route).toContain("parseSitemapPageFilename(getRouterParam(event, 'page'))")
+		expect(route).toContain('statusCode: 410')
+		expect(route).not.toContain('fetchGraphql')
 	})
 
 	test('renders canonical escaped XML with sitemap defaults', () => {
@@ -82,9 +83,11 @@ describe('paginated sitemaps', () => {
 	test('queries every requested public dataset without nested caps', () => {
 		const query = source('../graphql/documents/web/queries/sitemap.graphql')
 		expect(query.match(/first: 1000/g)).toHaveLength(7)
+		expect(query).not.toMatch(/\brecords\(/)
+		expect(query).toContain('orderBy: [WORKSHOP_ID_ASC]')
 		expect(query).toContain('banned: { equalTo: false }')
-		expect(query.match(/publiclyVisible: \{ equalTo: true \}/g)).toHaveLength(4)
-		expect(query).toContain('type: { in: [0, 1] }')
+		expect(query.match(/publiclyVisible: \{ equalTo: true \}/g)).toHaveLength(2)
+		expect(query).toContain('type: { in: [0, 1, 2] }')
 		expect(query).toContain('query ZC_SitemapSuperLeagueSeasonsPage')
 		expect(query).toContain('query ZC_SitemapSuperLeagueRoundsPage')
 		expect(query).toContain('query ZC_SitemapSuperLeagueLevelsPage')
@@ -94,16 +97,15 @@ describe('paginated sitemaps', () => {
 
 	test('keeps private and non-canonical pages outside app sitemap', () => {
 		const config = source('nuxt.config.ts')
-		expect(config).toContain("'/records/me': { robots: false, sitemap: false }")
-		expect(config).toContain("'/settings': { robots: false, sitemap: false }")
+		expect(config).toContain("'/records/me': { robots: false }")
+		expect(config).toContain("'/settings': { robots: false }")
 		expect(config).toContain("disallow: ['/records/me', '/settings']")
-		expect(config).toContain("'/adventure': { sitemap: false }")
-		expect(config).not.toContain("'/totd': { sitemap: false }")
+		expect(config).toMatch(/exclude: \[[^\]]*'\/adventure'[^\]]*'\/record\/\*\*'/s)
 		expect(config).toContain('urls: ADVENTURE_SERIES.map')
 	})
 
 	test('maps daily, weekly and monthly tournaments route helper', () => {
-		const implementation = source('server/utils/sitemap.ts')
+		const implementation = source('config/prerenderSitemap.ts')
 		expect(implementation).toContain("case 'tournaments'")
 		expect(implementation).toContain(
 			'tournament.type !== 0 && tournament.type !== 1 && tournament.type !== 2',

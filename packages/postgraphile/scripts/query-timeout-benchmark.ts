@@ -102,9 +102,9 @@ try {
 			budget: 1000,
 		},
 		{
-			name: 'sitemap records page 2689',
-			operation: 'ZC_SitemapRecordsPage',
-			variables: { startId: 2689001, endId: 2690001 },
+			name: 'sitemap levels first page',
+			operation: 'ZC_SitemapLevelsPage',
+			variables: { startId: 1, endId: 1001 },
 			budget: 1000,
 		},
 		{

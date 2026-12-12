@@ -28,7 +28,7 @@ export async function useOgWikiContentData(slug: string): Promise<OgContentData>
 	const segments = getWikiSegments(slug)
 	const path = segments.length > 0 ? `/wiki/${segments.join('/')}` : '/wiki'
 	const { data: document } = await useAsyncData(`og-content:${path}`, () =>
-		queryCollection('wiki').path(path).first(),
+		queryCollection('wiki').path(path).select('title', 'description').first(),
 	)
 	const title = document.value?.title ?? getWikiFallbackTitle(segments)
 	const breadcrumbs =
@@ -51,7 +51,7 @@ export async function useOgLegalContentData(
 	const legalSlug = requestedSlug === fallbackSlug ? requestedSlug : fallbackSlug
 	const path = `/legal/${legalSlug}`
 	const { data: document } = await useAsyncData(`og-content:${path}`, () =>
-		queryCollection('legal').path(path).first(),
+		queryCollection('legal').path(path).select('title', 'description').first(),
 	)
 	const title = document.value?.title ?? formatBreadcrumbSegment(legalSlug)
 

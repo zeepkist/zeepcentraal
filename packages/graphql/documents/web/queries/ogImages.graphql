@@ -1,0 +1,111 @@
+fragment ZC_OgLevelCover on Level {
+	publiclyVisible
+	levelItems(
+		first: 1
+		filter: { deleted: { equalTo: false } }
+		orderBy: [UPDATED_AT_DESC, PRIMARY_KEY_DESC]
+	) {
+		nodes {
+			name
+			imageUrl
+			author {
+				steamName
+			}
+		}
+	}
+}
+
+query ZC_OgLevel($xxHash: String!) {
+	levelByXxHash(xxHash: $xxHash) {
+		...ZC_OgLevelCover
+	}
+}
+
+query ZC_OgUser($steamId: BigInt!) {
+	users(first: 1, filter: { steamId: { equalTo: $steamId }, banned: { equalTo: false } }) {
+		nodes {
+			steamName
+		}
+	}
+}
+
+query ZC_OgZslSeason($id: Int!) {
+	zslSeason(id: $id) {
+		name
+	}
+}
+
+query ZC_OgZslRound($seasonId: Int!, $round: Int!) {
+	zslRounds(first: 1, filter: { seasonId: { equalTo: $seasonId }, round: { equalTo: $round } }) {
+		nodes {
+			name
+			season {
+				name
+			}
+		}
+	}
+}
+
+query ZC_OgZslLevel($id: Int!) {
+	zslLevel(id: $id) {
+		round {
+			seasonId
+			round
+			name
+			season {
+				name
+			}
+		}
+		level {
+			...ZC_OgLevelCover
+		}
+	}
+}
+
+fragment ZC_OgTrackCover on TrackTournament {
+	slug
+	level {
+		...ZC_OgLevelCover
+	}
+}
+
+query ZC_OgTrackTournament($type: Int!, $slug: String!) {
+	trackTournamentByTypeAndSlug(type: $type, slug: $slug) {
+		...ZC_OgTrackCover
+	}
+}
+
+query ZC_OgTrackTournamentIndex($type: Int!, $now: Datetime!) {
+	active: trackTournaments(
+		first: 1
+		filter: {
+			type: { equalTo: $type }
+			startAt: { lessThanOrEqualTo: $now }
+			endAt: { greaterThan: $now }
+			finalizedAt: { isNull: true }
+		}
+		orderBy: [START_AT_DESC, ID_DESC]
+	) {
+		nodes {
+			...ZC_OgTrackCover
+		}
+	}
+	future: trackTournaments(
+		first: 1
+		filter: { type: { equalTo: $type }, startAt: { greaterThan: $now } }
+		orderBy: [START_AT_ASC, ID_ASC]
+	) {
+		nodes {
+			...ZC_OgTrackCover
+		}
+	}
+	history: trackTournaments(
+		first: 1
+		filter: { type: { equalTo: $type }, endAt: { lessThanOrEqualTo: $now } }
+		orderBy: [ID_DESC]
+	) {
+		nodes {
+			...ZC_OgTrackCover
+		}
+	}
+}

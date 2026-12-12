@@ -16,5 +16,5 @@ useSeoMeta({
 	description: () => t('pages.cosmetics.seo.description'),
 	robots: 'noindex, nofollow',
 })
-defineOgImage('Cosmetics.takumi', { slug: 'cosmetics' })
+defineOgImage('Cosmetics.takumi', { slug: 'cosmetics' }, { cacheMaxAgeSeconds: 604_800 })
 </script>
