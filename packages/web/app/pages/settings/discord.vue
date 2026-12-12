@@ -2,7 +2,7 @@
 const { t } = useAppI18n()
 
 usePageSeo('settings')
-defineOgImage('Settings.takumi', { slug: 'settings' })
+defineOgImage('Settings.takumi', { slug: 'settings' }, { cacheMaxAgeSeconds: 604_800 })
 </script>
 
 <template>

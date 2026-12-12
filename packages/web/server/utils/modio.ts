@@ -124,15 +124,21 @@ function isoDate(seconds: number | undefined): string {
 	return new Date(Math.max(0, seconds ?? 0) * 1_000).toISOString()
 }
 
+export function mapModioCover(mod: ModioMod): Pick<ModSummary, 'name' | 'authorName' | 'imageUrl'> {
+	return {
+		name: mod.name,
+		authorName: mod.submitted_by?.username?.trim() || 'mod.io',
+		imageUrl: mod.logo?.thumb_640x360 ?? mod.logo?.original ?? null,
+	}
+}
+
 export function mapModioMod(mod: ModioMod): ModSummary {
 	return {
 		id: mod.id,
 		slug: mod.name_id,
-		name: mod.name,
+		...mapModioCover(mod),
 		summary: mod.summary?.trim() ?? '',
-		authorName: mod.submitted_by?.username?.trim() || 'mod.io',
 		authorUrl: mod.submitted_by?.profile_url ?? null,
-		imageUrl: mod.logo?.thumb_640x360 ?? mod.logo?.original ?? null,
 		profileUrl: mod.profile_url ?? `https://mod.io/g/zeepkist/m/${mod.name_id}`,
 		version: mod.modfile?.version?.trim() || null,
 		fileSize: mod.modfile?.filesize ?? null,

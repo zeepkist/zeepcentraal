@@ -126,8 +126,34 @@ test('AI Ready serves public Markdown and preserves HTML responses', async ({ re
 
 test('signed OG images render and Records routes share one card', async ({ request }) => {
 	test.setTimeout(120_000)
-	const images: string[] = []
-	for (const path of ['/', '/privacy', '/records', '/record/9001']) {
+	const images = new Map<string, string>()
+	for (const path of [
+		'/',
+		'/adventure/a',
+		'/cosmetic/1',
+		'/cosmetics',
+		'/developer',
+		'/developer/graphql',
+		'/levels',
+		'/mod/zeepkist-gtr',
+		'/mods',
+		'/privacy',
+		'/records',
+		'/record/9001',
+		'/settings',
+		'/super-league',
+		'/super-league/season-777',
+		'/super-league/season-777/round-1',
+		'/super-league/season-777/round-1/level-777',
+		'/terms',
+		'/totd',
+		'/totw',
+		'/totm',
+		'/user/76561198000000777',
+		'/users',
+		'/wiki',
+		'/wiki/setup-modkist',
+	]) {
 		const html = await request.get(path)
 		expect(html.status(), path).toBe(200)
 		const image = (await html.text()).match(
@@ -136,7 +162,7 @@ test('signed OG images render and Records routes share one card', async ({ reque
 		expect(image, path).toBeTruthy()
 		if (!image) throw new Error(`Missing OG image for ${path}`)
 		const url = new URL(image.replaceAll('&amp;', '&'), 'http://127.0.0.1:4173')
-		images.push(url.pathname)
+		images.set(path, url.pathname)
 		const response = await request.get(`${url.pathname}${url.search}`)
 		expect(response.status(), path).toBe(200)
 		expect(response.headers()['content-type']).toContain('image/png')
@@ -147,11 +173,57 @@ test('signed OG images render and Records routes share one card', async ({ reque
 		await test.info().attach(`OG image ${path}`, { body: bytes, contentType: 'image/png' })
 		if (hasStaticSitemap && path === '/privacy') {
 			expect(url.pathname).toMatch(/^\/_og\/s\//)
-		} else if (!development) {
+		} else if (!development && url.pathname.startsWith('/_og/d/')) {
 			expect(decodeURIComponent(url.pathname)).toContain(',s_')
 			const tampered = url.pathname.replace(/(%2C|,)s_/i, '$1s_invalid')
 			expect((await request.get(tampered)).status()).toBe(403)
 		}
 	}
-	expect(images[2]).toBe(images[3])
+	expect(images.get('/records')).toBe(images.get('/record/9001'))
+	expect(decodeURIComponent(images.get('/totd') ?? '')).toContain('2026-12-04')
+	expect(decodeURIComponent(images.get('/totw') ?? '')).toContain('2026-w49')
+	expect(decodeURIComponent(images.get('/totm') ?? '')).toContain('2026-12')
+})
+
+test('level OG image fetches only cover data and reuses a warm PNG', async ({ request }) => {
+	const level = `fixture-og-level-${test.info().project.name}`
+	const path = `/level/${level}`
+	const html = await request.get(path)
+	expect(html.ok()).toBe(true)
+	const image = (await html.text()).match(
+		/<meta[^>]*property="og:image"[^>]*content="([^"]+)"/,
+	)?.[1]
+	if (!image) throw new Error(`Missing OG image for ${path}`)
+	const url = new URL(image.replaceAll('&amp;', '&'))
+	const imagePath = `${url.pathname}${url.search}`
+	const readQueries = async () =>
+		(await (
+			await request.get(`http://127.0.0.1:4198/__test/og-queries?level=${level}`)
+		).json()) as Array<{ query: string; bytes: number }>
+
+	const before = await readQueries()
+	const baseline = before.find(({ query }) => query.includes('query ZC_LevelDetail('))
+	if (!baseline) throw new Error('Missing full level query from page SSR')
+	const cold = await request.get(imagePath)
+	expect(cold.ok()).toBe(true)
+	expect(cold.headers()['content-type']).toContain('image/png')
+	const queries = (await readQueries()).slice(before.length)
+	expect(queries).toEqual([
+		{ query: expect.stringContaining('query ZC_OgLevel'), bytes: expect.any(Number) },
+	])
+	expect(queries[0]?.query).not.toMatch(/records|leaderboard|aggregates|totalCount/i)
+	expect(queries[0]?.bytes).toBeLessThan(baseline.bytes)
+	await test.info().attach('GraphQL response size', {
+		body: JSON.stringify({ fullLevelBytes: baseline.bytes, ogLevelBytes: queries[0]?.bytes }),
+		contentType: 'application/json',
+	})
+
+	if (!development && url.pathname.startsWith('/_og/d/')) {
+		expect(cold.headers()['x-og-cache']).toBe('MISS')
+		expect(cold.headers()['cache-control']).toContain('max-age=86400')
+		const warm = await request.get(imagePath)
+		expect(warm.headers()['x-og-cache']).toBe('HIT')
+		expect(await warm.body()).toEqual(await cold.body())
+		expect((await readQueries()).length).toBe(before.length + 1)
+	}
 })

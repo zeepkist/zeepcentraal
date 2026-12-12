@@ -52,7 +52,7 @@
 </template>
 <script setup lang="ts">
 usePageSeo('zsl')
-defineOgImage('SuperLeague.takumi', { slug: 'super-league' })
+defineOgImage('SuperLeague.takumi', { slug: 'super-league' }, { cacheMaxAgeSeconds: 604_800 })
 const { t } = useAppI18n()
 const { latest, page, pagination, result, seasons } = useZslSeasons()
 

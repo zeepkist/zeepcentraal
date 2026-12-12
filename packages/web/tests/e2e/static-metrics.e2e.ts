@@ -77,7 +77,7 @@ for (const width of [375, 1440]) {
 	})
 }
 
-test('homepage OG image renders cached metrics', async ({ page, request }) => {
+test('homepage OG image renders without fetching metrics', async ({ page, request }) => {
 	await page.goto('/')
 	const image = await page.locator('meta[property="og:image"]').getAttribute('content')
 	expect(image).toBeTruthy()
@@ -91,6 +91,8 @@ test('homepage OG image renders cached metrics', async ({ page, request }) => {
 	expect(width).toBeGreaterThan(0)
 	expect(height).toBeGreaterThan(0)
 	const url = new URL(image, 'http://127.0.0.1:4174')
+	const countsUrl = 'http://127.0.0.1:55440/__test/requests'
+	const before = await (await request.get(countsUrl)).json()
 	const response = await request.get(`http://127.0.0.1:4174${url.pathname}${url.search}`)
 	expect(response.status()).toBe(200)
 	expect(response.headers()['content-type']).toContain('image/png')
@@ -98,4 +100,6 @@ test('homepage OG image renders cached metrics', async ({ page, request }) => {
 	expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
 	expect(bytes.readUInt32BE(16)).toBe(width)
 	expect(bytes.readUInt32BE(20)).toBe(height)
+	const after = await (await request.get(countsUrl)).json()
+	expect(after.metricRequests).toBe(before.metricRequests)
 })

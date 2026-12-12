@@ -4,24 +4,16 @@
 		:eyebrow="t('pages.adventure.eyebrow')"
 		:title="title"
 		:description="t('pages.adventure.description')"
-	>
-		<OgMetrics :items="metrics" />
-	</OgFrame>
+		:image-url="cover"
+	/>
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{ slug: string }>()
+import { findAdventureSeries } from '~/utils/adventureSeries'
 
-const { locale, t } = useAppI18n()
-const number = getNumberFormatter(locale.value)
-const data = await useOgAdventureSeriesData(props.slug)
-const title = data.series
-	? t('adventure.series', { series: data.series.key })
-	: t('pages.adventure.title')
-const metrics = [
-	{
-		label: t('common.levels'),
-		value: number.format(data.count),
-	},
-]
+const props = defineProps<{ slug: string }>()
+const { t } = useAppI18n()
+const series = findAdventureSeries(props.slug)
+const title = series ? t('adventure.series', { series: series.key }) : t('pages.adventure.title')
+const cover = series ? `assets/thumbnails/1/levels/${series.key}/${series.prefix}01.avif` : undefined
 </script>

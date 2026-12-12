@@ -95,7 +95,7 @@ import {
 } from '~/utils/levelExplorer'
 
 usePageSeo('levels')
-defineOgImage('LevelExplorer.takumi', { slug: 'levels' })
+defineOgImage('LevelExplorer.takumi', { slug: 'levels' }, { cacheMaxAgeSeconds: 604_800 })
 const { t } = useAppI18n()
 const session = useSessionStore()
 const viewerId = computed(() => session.user?.id)

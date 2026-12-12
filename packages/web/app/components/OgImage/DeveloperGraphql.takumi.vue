@@ -14,7 +14,7 @@ const props = defineProps<{ slug: string }>()
 
 const { t } = useAppI18n()
 const { data: document } = await useAsyncData(`og-developer-graphql:${props.slug}`, () =>
-	queryCollection('developer').path('/developer/graphql').first(),
+	queryCollection('developer').path('/developer/graphql').select('title', 'description').first(),
 )
 const title = document.value?.title ?? t('pages.graphql.seo.title')
 const description = document.value?.description ?? t('pages.graphql.seo.description')

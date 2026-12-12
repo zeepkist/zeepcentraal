@@ -176,7 +176,7 @@ type DashboardHeroModel = {
 }
 
 usePageSeo('home')
-defineOgImage('Dashboard.takumi', { slug: 'home' })
+defineOgImage('Dashboard.takumi', { slug: 'home' }, { cacheMaxAgeSeconds: 604_800 })
 
 const { t, locale } = useAppI18n()
 const route = useRoute()

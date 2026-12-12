@@ -1,26 +1,19 @@
 <template>
 	<OgFrame
-		dense
-		:eyebrow="data.eyebrow"
-		:title="data.title"
-		:description="data.description"
-		:image-url="data.imageUrl ?? undefined"
 		style="font-family: DINish, sans-serif"
-	>
-		<OgStandings
-			v-if="data.metrics.length > 0"
-			:metrics="data.metrics"
-			:players="data.players"
-		/>
-	</OgFrame>
+		:eyebrow="label"
+		:title="item?.name ?? label"
+		:description="[period, item?.author?.steamName].filter(Boolean).join(' · ')"
+		:image-url="item?.imageUrl ?? undefined"
+	/>
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
-	slug: string
-	type: 0 | 1 | 2
-}>()
+import type { TrackTournamentType } from '~/types/tournament'
 
-const { data, prefetch } = useOgTrackTournamentData(props.type, props.slug)
-await prefetch()
+const props = defineProps<{ slug: string; type: TrackTournamentType }>()
+const label = props.type === 0 ? 'Track of the Week' : props.type === 2 ? 'Track of the Day' : 'Track of the Month'
+const event = await useOgTrackTournamentData(props.type, props.slug)
+const item = event?.level?.publiclyVisible ? event.level.levelItems.nodes[0] : undefined
+const period = event ? formatOgTournamentPeriod(props.type, event.slug) : undefined
 </script>

@@ -20,7 +20,7 @@ if (!initialSeries) {
 }
 
 const series = computed(() => findAdventureSeries(route.params.series) ?? initialSeries)
-defineOgImage('AdventureSeries.takumi', { slug: computed(() => series.value.slug) })
+defineOgImage('AdventureSeries.takumi', { slug: computed(() => series.value.slug) }, { cacheMaxAgeSeconds: 604_800 })
 watch(
 	() => route.params.series,
 	(value) => {

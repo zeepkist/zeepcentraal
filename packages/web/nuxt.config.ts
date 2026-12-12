@@ -7,7 +7,12 @@ import {
 	isUnusedNitroCookieWarning,
 	nuxtComponentsOptimizerPlugin,
 } from './config/devDiagnostics.ts'
-import { createNitroCacheStorageOptions } from './config/nitroCache.ts'
+import {
+	createNitroCacheStorageOptions,
+	NITRO_CACHE_MAX_ENTRY_SIZE,
+	NITRO_CACHE_MAX_SIZE,
+	OG_IMAGE_CACHE_TTL,
+} from './config/nitroCache.ts'
 import { NUXT_RUNTIME_INLINE } from './config/nuxtRuntime.ts'
 import { uiIconClientBundle, uiIcons } from './config/uiIcons.ts'
 
@@ -321,7 +326,13 @@ export default defineNuxtConfig({
 	},
 	ogImage: {
 		enabled: true,
+		runtimeCacheStorage: createNitroCacheStorageOptions({
+			maxSize: NITRO_CACHE_MAX_SIZE,
+			maxEntrySize: NITRO_CACHE_MAX_ENTRY_SIZE,
+			ttl: OG_IMAGE_CACHE_TTL,
+		}),
 		defaults: {
+			cacheMaxAgeSeconds: 86_400,
 			width: 1200,
 			height: 630,
 		},

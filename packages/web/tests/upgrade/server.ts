@@ -78,6 +78,8 @@ const fixtureMods = [
 	},
 ]
 
+const ogQueries = new Map<string, Array<{ query: string; bytes: number }>>()
+
 // Local upstreams keep SSR, sitemap, and authentication checks independent of production services.
 const server = Bun.serve({
 	hostname: '127.0.0.1',
@@ -87,6 +89,8 @@ const server = Bun.serve({
 		if (request.headers.get('upgrade') === 'websocket' && server.upgrade(request)) return
 		if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
 		if (url.pathname === '/healthz') return new Response('OK')
+		if (url.pathname === '/__test/og-queries')
+			return Response.json(ogQueries.get(url.searchParams.get('level') ?? '') ?? [])
 		if (url.pathname.startsWith('/modio/')) {
 			if (url.pathname.endsWith('/tags'))
 				return Response.json(
@@ -148,6 +152,9 @@ const server = Bun.serve({
 					series?: string
 				}
 			}
+			const ogTestLevel = variables?.xxHash?.startsWith('fixture-og-level-')
+				? variables.xxHash
+				: undefined
 			const document = parse(query)
 			const data: Record<string, unknown> = {}
 			const fragments = new Map(
@@ -284,8 +291,24 @@ const server = Bun.serve({
 				data.trendingLevels = { ...connection, nodes: [fixtureLevel] }
 			if (query.includes('ZC_DashboardHotLevels'))
 				data.levels = { ...connection, nodes: [fixtureLevel] }
-			if (query.includes('ZC_LevelDetail') && variables?.xxHash === fixtureLevel.xxHash)
-				data.levelByXxHash = fixtureLevel
+			if (query.includes('query ZC_OgLevel(') && ogTestLevel) {
+				const { publiclyVisible, levelItems } = fixtureLevel
+				data.levelByXxHash = {
+					publiclyVisible,
+					levelItems: {
+						nodes: levelItems.nodes.map(({ name, imageUrl, author }) => ({
+							name,
+							imageUrl,
+							author: { steamName: author.steamName },
+						})),
+					},
+				}
+			}
+			if (
+				query.includes('ZC_LevelDetail') &&
+				(variables?.xxHash === fixtureLevel.xxHash || ogTestLevel)
+			)
+				data.levelByXxHash = { ...fixtureLevel, xxHash: variables?.xxHash }
 			if (query.includes('ZC_LevelDetail')) {
 				const previewLevel = [
 					{
@@ -406,6 +429,11 @@ const server = Bun.serve({
 			applyDiscordFixtures(data, query, variables, fixtureLevel)
 			applyMedalFixtures(data, query, variables, fixtureLevel)
 			applyRedesignFixtures(data, query, variables ?? {}, fixtureLevel)
+			if (ogTestLevel) {
+				const queries = ogQueries.get(ogTestLevel) ?? []
+				queries.push({ query, bytes: Buffer.byteLength(JSON.stringify({ data })) })
+				ogQueries.set(ogTestLevel, queries)
+			}
 			return Response.json({ data }, { headers })
 		}
 		if (url.pathname === '/auth/web/refresh') {

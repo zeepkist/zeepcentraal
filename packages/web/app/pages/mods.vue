@@ -76,7 +76,7 @@ import { MOD_SORTS, type ModSort } from '~/types/mod'
 import { shouldShowModkistPromo } from '~/utils/modkistPromo'
 
 usePageSeo('mods')
-defineOgImage('ModExplorer.takumi', { slug: 'mods' })
+defineOgImage('ModExplorer.takumi', { slug: 'mods' }, { cacheMaxAgeSeconds: 604_800 })
 const { t } = useAppI18n()
 const session = useSessionStore()
 const viewerId = computed(() => session.user?.id)

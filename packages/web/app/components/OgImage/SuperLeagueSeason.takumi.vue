@@ -1,23 +1,12 @@
 <template>
 	<OgFrame
-		dense
-		eyebrow="Super League"
-		:title="data.seasonName"
-		description="Season standings"
 		style="font-family: DINish, sans-serif"
-	>
-		<OgStandings
-			:metrics="[
-				{ label: 'Competitors', value: formatOgEventNumber(data.competitorCount) },
-			]"
-			:players="data.players"
-		/>
-	</OgFrame>
+		eyebrow="Super League"
+		:title="title"
+	/>
 </template>
 
 <script setup lang="ts">
 const props = defineProps<{ slug: string }>()
-
-const { data, prefetch } = useOgSuperLeagueSeasonData(props.slug)
-await prefetch()
+const title = await useOgSuperLeagueSeasonData(props.slug)
 </script>

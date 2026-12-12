@@ -4,7 +4,7 @@ import { nextTournamentBoundary, tournamentPath } from '~/utils/tournament'
 
 const props = defineProps<{ type: TrackTournamentType; title: string }>()
 const { t } = useAppI18n()
-const { active, future, history, prefetch, result } = useTrackTournamentIndex(props.type)
+const { active, future, history, pagination, prefetch, result } = useTrackTournamentIndex(props.type)
 const now = useState(`tournament-countdown-now:${props.type}`, () => new Date().toISOString())
 const countdownStart = computed(
 	() => future.value?.startAt ?? nextTournamentBoundary(props.type, new Date(now.value)).toISOString(),
@@ -23,6 +23,15 @@ useSeoMeta({
 	robots: 'index, follow',
 })
 await prefetch()
+
+const featuredSlug = computed(() => {
+	const featured = active.value ?? future.value
+	if (featured) return featured.slug
+	if (!pagination.isFirstPage.value || result.error.value)
+		return tournamentPath(props.type).slice(1)
+	return history.value[0]?.slug ?? 'no-event'
+})
+defineOgImage('TrackTournament.takumi', { slug: featuredSlug, type: props.type })
 </script>
 
 <template>

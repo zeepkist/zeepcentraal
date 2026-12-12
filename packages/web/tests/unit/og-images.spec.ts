@@ -35,6 +35,15 @@ const expectedEntries = [
 	'WikiIndex',
 ] as const
 
+const staticComponents = new Set([
+	'Dashboard',
+	'Records',
+	'LevelExplorer',
+	'UserRankings',
+	'ModExplorer',
+	'SuperLeague',
+])
+
 const routeEntries = [
 	['pages/adventure/[series].vue', 'AdventureSeries'],
 	['pages/cosmetic/[id].vue', 'CosmeticDetail'],
@@ -55,11 +64,11 @@ const routeEntries = [
 	['pages/super-league/[seasonSlug]/index.vue', 'SuperLeagueSeason'],
 	['pages/terms.vue', 'Terms'],
 	['pages/totm/[slug].vue', 'TrackTournament', 1],
-	['pages/totm/index.vue', 'TrackTournament', 1],
+
 	['pages/totd/[slug].vue', 'TrackTournament', 2],
-	['pages/totd/index.vue', 'TrackTournament', 2],
+
 	['pages/totw/[slug].vue', 'TrackTournament', 0],
-	['pages/totw/index.vue', 'TrackTournament', 0],
+
 	['pages/user/[steamid].vue', 'UserDetail'],
 	['pages/users.vue', 'UserRankings'],
 	['pages/wiki/[...slug].vue', 'WikiContent'],
@@ -80,7 +89,7 @@ function filesUnder(path: string, extension: string): string[] {
 
 function componentPropContract(componentSource: string): string {
 	const matches = [...componentSource.matchAll(/\bdefineProps<\{([\s\S]*?)\}>\(\)/g)]
-	expect(matches).toHaveLength(1)
+	expect(matches.length).toBeLessThanOrEqual(1)
 	return (matches[0]?.[1] ?? '')
 		.replace(/\/\*[\s\S]*?\*\//g, '')
 		.replace(/\/\/.*$/gm, '')
@@ -124,7 +133,11 @@ describe('OG image component contracts', () => {
 			)
 
 			expect(componentPropContract(componentSource), component).toBe(
-				component === 'TrackTournament' ? 'slug:stringtype:0|1|2' : 'slug:string',
+				component === 'TrackTournament'
+					? 'slug:stringtype:TrackTournamentType'
+					: staticComponents.has(component)
+						? ''
+						: 'slug:string',
 			)
 			expect(componentSource, component).not.toMatch(/\buseRoute\s*\(/)
 			expect(componentSource, component).not.toMatch(/\bconst\s+slug\s*=/)
@@ -182,7 +195,7 @@ describe('OG image route wiring', () => {
 		expect(sharedImage).toContain("RECORDS_OG_PAGE_PATH = '/records'")
 		expect(sharedImage).toContain("component: 'RecordsTakumi'")
 		expect(sharedImage).toContain("props: { slug: 'records' }")
-		expect(sharedImage).toContain("cacheKey: 'records-card'")
+		expect(sharedImage).toContain('cacheKey: RECORDS_OG_COMPONENT_REVISION')
 		expect(sharedImage).not.toContain('getOgImagePath(')
 		expect(sharedImagePlugin).toContain('_path: RECORDS_OG_PAGE_PATH')
 		expect(sharedImagePlugin).toContain('buildOgImageUrl(')
@@ -269,58 +282,29 @@ describe('OG image data-source contracts', () => {
 		}
 	})
 
-	test('matches dashboard and live-record labels to their returned count fields', () => {
-		const dashboard = source('components/OgImage/Dashboard.takumi.vue')
-		const records = source('components/OgImage/Records.takumi.vue')
-
-		expect(dashboard).toContain('critical?.rankedPlayers')
-		expect(dashboard).toContain('critical?.players')
-		expect(records).toContain('data?.recordsToday')
-		expect(records).toContain('data?.personalBestsToday')
-		expect(records).toContain('data?.worldRecordsToday')
-		expect(records).toContain("t('dashboard.metrics.today')")
-	})
-
-	test('uses bounded dense standings layouts for stacked leaderboard renderers', () => {
-		for (const component of [
-			'SuperLeagueSeason',
-			'SuperLeagueRound',
-			'SuperLeagueLevel',
-			'TrackTournament',
-		]) {
-			const componentSource = source(`components/OgImage/${component}.takumi.vue`)
-			expect(componentSource, component).toContain('\n\t\tdense\n')
-			expect(componentSource, component).toContain('<OgStandings')
+	test('keeps branded overview cards independent of live data', () => {
+		for (const component of staticComponents) {
+			const implementation = source(`components/OgImage/${component}.takumi.vue`)
+			expect(implementation).not.toMatch(/\bawait\b|<Og(?:Standings|Metrics|Podium)/)
 		}
-
-		const frame = source('components/OgFrame.vue')
-		expect(frame).toContain("'h-28 shrink-0 overflow-hidden'")
-		expect(frame).toContain("'mt-3'")
 	})
 
-	test('shows only the latest three Super League seasons without aggregate counters', () => {
-		const superLeague = source('components/OgImage/SuperLeague.takumi.vue')
+	test('selects only image metadata in OG GraphQL operations', () => {
+		const queries = readFileSync(join(graphqlQueriesRoot, 'ogImages.graphql'), 'utf8')
+		expect(queries).not.toMatch(/results|standings|records|totalCount|aggregates|userPoints/i)
+		expect(queries).toContain('publiclyVisible')
+		expect(queries).toContain('banned: { equalTo: false }')
+	})
+
+	test('keys tournament index images by the featured track and keeps legacy slug selection', () => {
+		const index = source('components/tournament/TournamentIndexPage.vue')
+		expect(index).toContain('active.value ?? future.value')
+		expect(index).toContain("history.value[0]?.slug ?? 'no-event'")
+		expect(index).toContain(
+			"defineOgImage('TrackTournament.takumi', { slug: featuredSlug, type: props.type })",
+		)
 		const eventData = source('composables/useOgEventData.ts')
-		const seasonsQuery = readFileSync(join(graphqlQueriesRoot, 'zslSeasons.graphql'), 'utf8')
-
-		expect(eventData).toContain('variables: { first: 3 }')
-		expect(seasonsQuery).toContain('orderBy: [START_DATE_DESC]')
-		expect(superLeague).toContain('v-for="season in data.seasons"')
-		expect(superLeague).not.toContain('<OgMetrics')
-		expect(superLeague).not.toContain('data.totalCount')
-		expect(superLeague).not.toContain('Latest shown')
-	})
-
-	test('uses shared breadcrumbs and pinned explorer mod cards', () => {
-		const developerGraphql = source('components/OgImage/DeveloperGraphql.takumi.vue')
-		const modExplorer = source('components/OgImage/ModExplorer.takumi.vue')
-
-		expect(developerGraphql).toContain('<OgBreadcrumbs :items="breadcrumbs"')
-		expect(developerGraphql).not.toContain('const breadcrumb =')
-		expect(modExplorer).toContain('(data.value?.items ?? []).slice(0, 3)')
-		expect(modExplorer).toContain('v-for="mod in popularMods"')
-		expect(modExplorer).toContain(':src="mod.imageUrl"')
-		expect(modExplorer).not.toContain('mod.downloads')
-		expect(modExplorer).not.toContain('pin=false')
+		expect(eventData).toContain('slug === root')
+		expect(eventData).toContain('Zc_OgTrackTournamentIndexDocument')
 	})
 })

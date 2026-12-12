@@ -2,41 +2,14 @@
 	<OgFrame
 		style="font-family: DINish, sans-serif"
 		:eyebrow="t('users.profile.eyebrow')"
-		:title="user?.steamName ?? profileSlug"
-		:description="t('users.profile.seoDescription', { name: user?.steamName ?? profileSlug })"
-	>
-		<OgMetrics :items="metrics" />
-	</OgFrame>
+		:title="name"
+		:description="t('users.profile.seoDescription', { name })"
+	/>
 </template>
 
 <script setup lang="ts">
 const props = defineProps<{ slug: string }>()
-
-const { locale, t } = useAppI18n()
-const number = getNumberFormatter(locale.value)
+const { t } = useAppI18n()
 const user = await useOgUserDetailData(props.slug)
-const profileSlug = props.slug
-const metrics = [
-	{
-		label: t('users.profile.globalRank'),
-		value:
-			user?.userPoints?.rank == null || user.userPoints.rank < 0
-				? t('users.profile.unranked')
-				: `#${number.format(user.userPoints.rank)}`,
-	},
-	{
-		label: t('users.columns.rankedPoints'),
-		value: number.format(user?.userPoints?.points ?? 0),
-	},
-	{
-		label: t('users.columns.worldRecords'),
-		value: number.format(user?.userPoints?.worldRecords ?? 0),
-	},
-	{
-		label: t('dashboard.metrics.personalBests'),
-		value: number.format(user?.userPoints?.personalBests ?? 0),
-	},
-	{ label: t('common.records'), value: number.format(user?.records.totalCount ?? 0) },
-	{ label: t('common.levels'), value: number.format(user?.levelItems.totalCount ?? 0) },
-]
+const name = user?.steamName ?? props.slug
 </script>
