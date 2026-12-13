@@ -3,7 +3,9 @@ SELECT
     coalesce(sid, 0)
     OWNER, sum(distance::float8) / 1000 km, sum(horn_count) FILTER (WHERE has_input_data) horns, sum(horn_time::float8) FILTER (WHERE has_input_data) / 3600 honking, count(*) FILTER (WHERE has_input_data
         AND horn_count = 0) silent, count(*) FILTER (WHERE has_input_data) inputs, sum(brake_count) FILTER (WHERE has_input_data) brakes, sum(brake_time::float8) FILTER (WHERE has_input_data) braking, count(*) FILTER (WHERE has_input_data
-        AND brake_count = 0) free, sum(turn_left_time::float8) FILTER (WHERE has_input_data) / 3600 lft, sum(turn_right_time::float8) FILTER (WHERE has_input_data) / 3600 rgt, sum(seconds - turn_left_time - turn_right_time) FILTER (WHERE has_input_data) / 3600 straight, sum(time_in_air::float8) FILTER (WHERE has_air_data) air, sum(time_on_1_wheel::float8) FILTER (WHERE has_wheel_data) one, sum(time_on_2_wheels::float8) FILTER (WHERE has_wheel_data) two, sum(time_on_3_wheels::float8) FILTER (WHERE has_wheel_data) three, sum(time_on_4_wheels::float8) FILTER (WHERE has_wheel_data) four, sum(distance_on_tarmac::float8) FILTER (WHERE has_surface_data) / 1000 tarmac, sum(distance_on_grass::float8) FILTER (WHERE has_surface_data) / 1000 grass, sum(distance_on_sand::float8) FILTER (WHERE has_surface_data) / 1000 sand, sum(coalesce(distance_on_ice1, 0)::float8 + coalesce(distance_on_ice2, 0) + coalesce(distance_on_ice3, 0)) FILTER (WHERE has_surface_data) / 1000 ice, sum(distance_on_soap::float8) FILTER (WHERE has_surface_data) / 1000 soap, sum(distance_on_wood::float8) FILTER (WHERE has_surface_data) / 1000 wood, sum(distance_on_mud::float8) FILTER (WHERE has_surface_data) / 1000 mud, max(max_speed) peak, avg(average_speed) mean, max(average_speed) speed
+        AND brake_count = 0) free, sum(turn_left_time::float8) FILTER (WHERE has_input_data) / 3600 lft, sum(turn_right_time::float8) FILTER (WHERE has_input_data) / 3600 rgt, sum(seconds - turn_left_time - turn_right_time) FILTER (WHERE has_input_data) / 3600 straight, sum(time_in_air::float8) FILTER (WHERE has_air_data) air, sum(time_on_1_wheel::float8) FILTER (WHERE has_wheel_data) one, sum(time_on_2_wheels::float8) FILTER (WHERE has_wheel_data) two, sum(time_on_3_wheels::float8) FILTER (WHERE has_wheel_data) three, sum(time_on_4_wheels::float8) FILTER (WHERE has_wheel_data) four, sum(distance_on_tarmac::float8) FILTER (WHERE has_surface_data) / 1000 tarmac, sum(distance_on_grass::float8) FILTER (WHERE has_surface_data) / 1000 grass, sum(distance_on_sand::float8) FILTER (WHERE has_surface_data) / 1000 sand, sum(coalesce(distance_on_ice1, 0)::float8 + coalesce(distance_on_ice2, 0) + coalesce(distance_on_ice3, 0)) FILTER (WHERE has_surface_data) / 1000 ice, sum(distance_on_soap::float8) FILTER (WHERE has_surface_data) / 1000 soap, sum(distance_on_wood::float8) FILTER (WHERE has_surface_data) / 1000 wood, sum(distance_on_mud::float8) FILTER (WHERE has_surface_data) / 1000 mud, max(max_speed) FILTER (WHERE max_speed < 500) peak,
+    avg(average_speed) FILTER (WHERE max_speed < 500) mean,
+    max(average_speed) FILTER (WHERE max_speed < 500) speed
 FROM
     runs r
     JOIN public.record_statistic s ON s.id_record = r.id
@@ -77,7 +79,7 @@ FROM
 INSERT INTO cards SELECT DISTINCT ON (sid)
     sid,
     123,
-    jsonb_build_array(average_speed, round(seconds * 1000), r.id, hash)
+    jsonb_build_array(average_speed, seconds * 1000, r.id, hash)
 FROM
     runs r
     JOIN public.record_statistic ON id_record = r.id

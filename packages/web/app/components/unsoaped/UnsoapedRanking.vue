@@ -13,6 +13,7 @@ defineProps<{ label: string; rows: UnsoapedRanking; award?: boolean }>()
 				<span :class="{ 'sr-only': award && row.place === 1 }">#{{ row.place }}</span>
 			</span>
 			<UnsoapedLevelCard v-if="row.to && row.image" :to="row.to" :image="row.image" :name="row.name" />
+			<strong v-else-if="row.to?.startsWith('/user/')"><UnsoapedPlayerName :name="row.name" :to="row.to" /></strong>
 			<strong v-else><NuxtLink v-if="row.to" :to="row.to">{{ row.name }}</NuxtLink><span v-else>{{ row.name }}</span></strong>
 			<span class="ranking-value">
 				<NuxtLink v-if="'to' in row.result && row.result.to" :to="row.result.to">{{ formatMetric(row.result) }}</NuxtLink>
@@ -28,11 +29,14 @@ defineProps<{ label: string; rows: UnsoapedRanking; award?: boolean }>()
 .ranking-list .winner { font-size: 1.2rem; }
 .award-ranking .winner { color: #f5c66f; }
 a { text-decoration: underline; text-underline-offset: .16em; }
-.ranking-list:has(.level-row) { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, max(14rem, 30%)),1fr)); gap: 1rem; }
+.ranking-list:has(.level-row) { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, max(16rem, 30%)),1fr)); gap: 1.5rem; }
 .ranking-list .level-row { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: .75rem; border: 0; }
 .level-row .rank { position: absolute; z-index: 1; top: 1.2rem; left: .7rem; padding: .3rem .65rem; border-radius: 2rem; background: #17131d; color: #fffaf0; pointer-events: none; }
 .level-row.winner .rank { color: #17131d; background: #f5c66f; }
-.level-row .ranking-value { text-align: start; padding-inline: .5rem; font-size: 1.4rem; }
+.level-row .ranking-value { text-align: start; padding-inline: .5rem; font-size: clamp(1.25rem, 2.2vw, 2rem); }
+@media (max-width: 750px) {
+	.ranking-list:has(.level-row) { grid-template-columns: minmax(0, 1fr); }
+}
 .level-row .ranking-value small { font-size: .9rem; }
 .ranking-value { text-align: end; font-weight: 800; }
 .ranking-value small { display: block; font-size: .75rem; font-weight: 600; }

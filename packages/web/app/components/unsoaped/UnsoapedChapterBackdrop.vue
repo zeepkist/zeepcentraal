@@ -1,7 +1,6 @@
 <script setup lang="ts">
 const scenes = {
 	racing: [
-		{ layer: 'distant', src: '/unsoaped/soapbox-blue.png', width: 128, height: 128 },
 		{ layer: 'edge', src: '/unsoaped/finish-block.png', width: 128, height: 128 },
 		{ layer: 'main', src: '/unsoaped/soapbox-white.png', width: 512, height: 420 },
 	],
@@ -57,10 +56,6 @@ defineProps<{ scene: keyof typeof scenes }>()
 	--x: 75%; --y: 51%; --size: clamp(14rem, 48vw, 49rem);
 	--tilt: -9deg; --drift: 15%; --presence: 1;
 }
-[data-scene='racing'] [data-layer='distant'] {
-	--x: 61%; --y: 22%; --size: clamp(6rem, 18vw, 15rem);
-	--tilt: -21deg; --drift: 32%; --presence: .75;
-}
 [data-scene='racing'] [data-layer='edge'] {
 	--x: 94%; --y: 79%; --size: clamp(6rem, 18vw, 14rem);
 	--tilt: 12deg; --drift: 41%; --presence: .72;
@@ -102,7 +97,6 @@ defineProps<{ scene: keyof typeof scenes }>()
 	}
 	.chapter-backdrop::before { inset-inline-start: 8%; }
 	[data-scene='racing'] [data-layer='main'] { --x: 58%; --y: 48%; --size: min(73vw, 28rem); }
-	[data-scene='racing'] [data-layer='distant'] { --x: 23%; --y: 26%; }
 	[data-scene='racing'] [data-layer='edge'] { --x: 93%; --y: 78%; }
 	[data-scene='building'] [data-layer='main'] { --x: 53%; --y: 41%; --size: min(62vw, 22rem); }
 	[data-scene='building'] [data-layer='distant'] { --x: 19%; --y: 65%; --size: min(37vw, 12rem); }

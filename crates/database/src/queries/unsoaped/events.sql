@@ -95,7 +95,7 @@ ROWS AS (
         CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, place, n))
         WITH ORDINALITY a (item, ord)
     WHERE
-        pos <= 3
+        pos <= 6
 )
 UPDATE
     cards
@@ -111,7 +111,7 @@ INSERT INTO cards
 SELECT
     sid,
     130,
-    jsonb_build_array(sum(bad), sum(low), sum(good), sum(great), sum(n), 100 * sum(good + great) / sum(n))
+    jsonb_build_array(sum(bad), sum(low), sum(neutral), sum(good), sum(great))
 FROM
     published
     JOIN ratings USING (lid)
@@ -132,7 +132,7 @@ FROM (
     CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, bad, low, neutral, good, great))
     WITH ORDINALITY x (item, ord)
 WHERE
-    pos <= 3
+    pos <= 6
 GROUP BY
     sid;
 
@@ -243,17 +243,29 @@ WHERE
 GROUP BY
     series;
 
+-- Select seasons by overlap, then include every available result in each season.
+CREATE TEMP TABLE league_rounds ON COMMIT DROP AS
+SELECT r.id id_round, r.id_season, s.name season, r.round, r.name, r.event_date,
+    count(*) OVER (PARTITION BY s.id) scheduled
+FROM public.zsl_season s
+JOIN public.zsl_round r ON r.id_season = s.id
+CROSS JOIN period
+WHERE s.start_date < finish AND s.end_date >= start_at;
+
+CREATE TEMP TABLE league_entries ON COMMIT DROP AS
+SELECT r.*, p.sid, p.id id_user, e.position place
+FROM league_rounds r
+JOIN public.zsl_round_result e ON e.id_round = r.id_round
+JOIN people p ON p.id = e.id_user
+WHERE e.position > 0;
+
 INSERT INTO cards
-SELECT
-    0,
-    35,
-    jsonb_build_array(count(DISTINCT event_id), count(DISTINCT sid), count(*), max(entrants))
+SELECT 0, 35, jsonb_build_array(count(DISTINCT id_round), count(DISTINCT sid), count(*), max(entrants))
 FROM (
-    SELECT
-        *,
-        count(*) OVER (PARTITION BY event_id) entrants
-    FROM events
-WHERE series = 3) e;
+    SELECT id_round, sid, count(*) OVER (PARTITION BY id_round) entrants
+    FROM league_entries
+) rounds
+HAVING count(*) > 0;
 
 INSERT INTO cards
 SELECT
@@ -310,41 +322,13 @@ SELECT
         157
     WHEN 1 THEN
         158
-    ELSE
-        153
     END,
-    CASE WHEN series = 3 THEN
-        jsonb_build_array(min(place), round(avg(place), 2), count(*) FILTER (WHERE place = 1), count(*) FILTER (WHERE place <= 3))
-    ELSE
-        jsonb_build_array(count(*), count(*) FILTER (WHERE place = 1), count(*) FILTER (WHERE place <= 3), min(place), round(avg(place), 2), sum(points), (
-                SELECT
-                    max(n)
-                FROM streak s
-            WHERE
-                s.sid = events.sid
-                AND s.series = events.series))
-    END
-FROM
-    events
-GROUP BY
-    sid,
-    series;
-
-INSERT INTO cards
-SELECT
-    e.sid,
-    152,
-    jsonb_build_array(count(*), sum(e.points), (array_agg(s.position ORDER BY stamp DESC))[1])
-FROM
-    events e
-    JOIN public.zsl_round r ON r.id = e.event_id
-    JOIN people p ON p.sid = e.sid
-    LEFT JOIN public.zsl_season_result s ON s.id_user = p.id
-        AND s.id_season = r.id_season
-WHERE
-    e.series = 3
-GROUP BY
-    e.sid;
+    jsonb_build_array(count(*), count(*) FILTER (WHERE place = 1), count(*) FILTER (WHERE place <= 3),
+        min(place), round(avg(place), 2), sum(points), (
+            SELECT max(n) FROM streak s WHERE s.sid = events.sid AND s.series = events.series))
+FROM events
+WHERE series < 3
+GROUP BY sid, series;
 
 INSERT INTO scores
 SELECT
@@ -378,25 +362,50 @@ FROM
 GROUP BY
     sid;
 
+-- ZSL round points have no time. Compare the two official finishers on each played level.
+CREATE TEMP TABLE league_levels ON COMMIT DROP AS
+SELECT z.id, z.id_level lid, r.id_round, r.id_season, r.name, r.round
+FROM league_rounds r
+JOIN public.zsl_level z USING (id_round)
+WHERE EXISTS (SELECT FROM league_entries e WHERE e.id_round = r.id_round)
+    AND EXISTS (SELECT FROM public.zsl_level_result l WHERE l.id_level = z.id AND l.position > 0);
+
 CREATE TEMP TABLE margins ON COMMIT DROP AS
-SELECT
-    e.sid, e.slug, e.lid, round((r.seconds - e.seconds) * 1000) gap
-FROM
-    events e
-    JOIN events r USING (series, event_id)
-WHERE
-    e.place = 1
-    AND r.place = 2
-    AND e.seconds IS NOT NULL;
+WITH finishes AS (
+    SELECT series, event_id, lid, slug, sid, place, seconds
+    FROM events
+    WHERE series < 3 AND place IN (1, 2) AND seconds > 0
+    UNION ALL
+    SELECT 3, l.id, l.lid, l.name, p.sid, r.position, r.time::float8
+    FROM league_levels l
+    JOIN public.zsl_level_result r ON r.id_level = l.id
+    JOIN people p ON p.id = r.id_user
+    JOIN league_rounds t ON t.id_round = l.id_round
+    CROSS JOIN period
+    WHERE r.position IN (1, 2) AND r.time > 0
+        AND t.event_date >= start_at AND t.event_date < finish
+)
+SELECT DISTINCT ON (w.series, w.event_id)
+    w.series, w.event_id, w.sid, r.sid runner, w.slug, w.lid,
+    (r.seconds - w.seconds) * 1000 gap
+FROM finishes w JOIN finishes r USING (series, event_id)
+WHERE w.place = 1 AND r.place = 2 AND r.seconds >= w.seconds
+ORDER BY w.series, w.event_id, w.sid, r.sid;
 
 INSERT INTO cards
-SELECT
-    0,
-    42,
-    jsonb_build_array(min(gap), max(gap), (array_agg(hash ORDER BY gap, lid))[1])
-FROM
-    margins
-    JOIN tracks ON id = lid;
+SELECT 0, code, jsonb_agg(item ORDER BY pos, ord)
+FROM (
+    SELECT m.*, t.hash,
+        row_number() OVER (ORDER BY gap, series, event_id) closest,
+        row_number() OVER (ORDER BY gap DESC, series, event_id) largest
+    FROM margins m JOIN tracks t ON t.id = m.lid
+    WHERE t.name IS NOT NULL
+) ranked
+CROSS JOIN LATERAL (VALUES (174, closest), (175, largest)) v(code, pos)
+CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, series, slug, gap, sid::text, runner::text))
+    WITH ORDINALITY a(item, ord)
+WHERE pos <= 6
+GROUP BY code;
 
 INSERT INTO cards SELECT DISTINCT ON (sid)
     sid,
@@ -405,10 +414,11 @@ INSERT INTO cards SELECT DISTINCT ON (sid)
 FROM
     margins
     JOIN tracks ON id = lid
+WHERE series < 3
 ORDER BY
     sid,
     gap,
-    lid;
+    lid, series, event_id;
 
 INSERT INTO cards
 SELECT
@@ -428,45 +438,69 @@ FROM
 GROUP BY
     sid;
 
-WITH league AS (
-    SELECT
-        sid,
-        sum(points) points,
+-- Official points account for season scoring rules. Never sum raw round points.
+CREATE TEMP TABLE league_standings ON COMMIT DROP AS
+WITH results AS (
+    SELECT id_season, season, scheduled, sid, id_user, count(*) rounds,
+        min(place) best, round(avg(place), 2) average,
         count(*) FILTER (WHERE place = 1) wins,
-        count(*) FILTER (WHERE place <= 3) podiums,
-        rank() OVER (ORDER BY sum(points) DESC) place,
-        row_number() OVER (ORDER BY sum(points) DESC,
-            sid) pos
-    FROM events
-    WHERE series = 3
-GROUP BY sid
-),
-champions AS (
-    SELECT
-        jsonb_agg(value ORDER BY pos, ord) ranking
-    FROM
-        league
-        CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(sid::text, place, points))
-        WITH ORDINALITY x (value, ord)
-    WHERE
-        pos <= 3
+        count(*) FILTER (WHERE place <= 3) podiums
+    FROM league_entries
+    GROUP BY id_season, season, scheduled, sid, id_user
 )
+SELECT r.*, s.position place, s.points,
+    row_number() OVER (PARTITION BY r.id_season ORDER BY s.position, r.sid) pos
+FROM results r LEFT JOIN public.zsl_season_result s USING (id_season, id_user);
+
 INSERT INTO cards
-SELECT
-    0,
-    36,
-    ranking || jsonb_build_array(sid::text, wins, podiums, (
-            SELECT
-                sid::text
-            FROM events
-            WHERE
-                series = 3
-                AND place = 1 ORDER BY stamp DESC, sid LIMIT 1))
-FROM
-    champions
-    CROSS JOIN league
-WHERE
-    pos = 1;
+SELECT 0, 176, jsonb_agg(item ORDER BY id_season, pos, ord)
+FROM league_standings
+CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(id_season, sid::text, place, points, wins, podiums))
+    WITH ORDINALITY a(item, ord)
+WHERE pos <= 3 AND place > 0
+HAVING count(*) > 0;
+
+INSERT INTO cards
+SELECT 0, 177, jsonb_agg(item ORDER BY stamp, id_round, ord)
+FROM (
+    SELECT e.id_season, e.season, e.id_round, e.round, e.name, e.event_date stamp,
+        (SELECT count(*) FROM league_levels l WHERE l.id_round = e.id_round) levels,
+        count(*) entrants, min(e.sid) FILTER (WHERE e.place = 1) winner
+    FROM league_entries e
+    GROUP BY e.id_season, e.season, e.id_round, e.round, e.name, e.event_date
+) rounds
+CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(id_season, season, round, name, levels, entrants, winner::text))
+    WITH ORDINALITY a(item, ord)
+HAVING count(*) > 0;
+
+INSERT INTO cards
+SELECT 0, 180, jsonb_agg(item ORDER BY id_season, ord)
+FROM (SELECT DISTINCT id_season, scheduled FROM league_entries) seasons
+CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(id_season, scheduled))
+    WITH ORDINALITY a(item, ord)
+HAVING count(*) > 0;
+
+-- Credit all selected co-authors. Older rounds only have Workshop attribution.
+INSERT INTO cards
+WITH credits AS (
+    SELECT DISTINCT l.id_season, l.id, p.sid
+    FROM league_levels l JOIN tracks t ON t.id = l.lid
+    LEFT JOIN zc_private.level_submission_contest c ON c.id_zsl_round = l.id_round AND c.state = 'frozen'
+    LEFT JOIN zc_private.level_submissions a ON a.id_contest = c.id AND a.state = 'selected'
+        AND lower(a.level_hash) = t.hash
+    JOIN people p ON p.sid::text = ANY(CASE WHEN cardinality(a.authors) > 0 THEN a.authors ELSE ARRAY[t.author_id::text] END)
+), creators AS (
+    SELECT id_season, sid, count(*) picks,
+        rank() OVER (PARTITION BY id_season ORDER BY count(*) DESC) place,
+        row_number() OVER (PARTITION BY id_season ORDER BY count(*) DESC, sid) pos
+    FROM credits GROUP BY id_season, sid
+)
+SELECT 0, 178, jsonb_agg(item ORDER BY id_season, pos, ord)
+FROM creators
+CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(id_season, sid::text, place, picks))
+    WITH ORDINALITY a(item, ord)
+WHERE pos <= 3
+HAVING count(*) > 0;
 
 CREATE TEMP TABLE submissions ON COMMIT DROP AS
 SELECT

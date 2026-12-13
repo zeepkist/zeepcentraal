@@ -18,7 +18,7 @@ const versions = computed(() => {
 	<div class="version-chart">
 		<div class="version-bar" aria-hidden="true" data-enter="plot">
 			<span v-for="version in versions" :key="version.label" :style="{ flexGrow: version.value, backgroundColor: version.color }"
-				:title="`GTR ${version.label} · ${count.format(version.value)} records · ${version.share}`" />
+				:title="`GTR ${version.label}, ${count.format(version.value)} records, ${version.share}`" />
 		</div>
 		<dl class="version-key">
 			<div v-for="(version, index) in versions" :key="version.label" data-enter="row" :style="{ '--delay': `${index * 60}ms` }">

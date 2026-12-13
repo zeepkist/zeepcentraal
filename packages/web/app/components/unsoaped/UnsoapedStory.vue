@@ -111,7 +111,7 @@ onMounted(() => {
 					<div class="hero-copy">
 						<h1 data-enter="title" style="--delay:60ms">
 							<span>
-								<NuxtLink v-if="story.story === 'player'" :to="`/user/${story.player.steamId}`">{{ story.player.name }}</NuxtLink>
+								<UnsoapedPlayerName v-if="story.story === 'player'" :to="`/user/${story.player.steamId}`" :name="story.player.name" />
 								<template v-else>Zeepkist</template>
 							</span>
 							<span>Unsoaped<span class="hero-period">.</span></span>
@@ -208,7 +208,7 @@ onMounted(() => {
 .story-hero, .story-chapter { color: var(--scene-fg); background: var(--scene-bg); }
 .story-hero { position: relative; display: grid; align-content: space-between; min-height: calc(100svh - var(--nav-height)); isolation: isolate; overflow: clip; }
 .hero-grid { position: relative; display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(1.5rem,5vw,7rem); min-height: calc(100svh - var(--nav-height)); padding: clamp(2rem, 5vw, 6rem) var(--rail); }
-.hero-copy { position: relative; z-index: 1; }
+.hero-copy { min-width: 0; position: relative; z-index: 1; }
 .hero-copy h1, .chapter-copy h2 { font-family: var(--font-sans); font-weight: 900; line-height: 1; font-kerning: normal; letter-spacing: normal; overflow-wrap: anywhere; }
 .hero-copy h1 { font-size: clamp(2.7rem, 7.65vw, 10rem); }
 .hero-copy h1 > span { display: block; }
@@ -333,7 +333,7 @@ onMounted(() => {
 }
 @media (min-width: 751px) {
 	.unsoaped-story .chapter-blocks { align-items: start; gap: 2rem; }
-	.unsoaped-story :is(.chapter-blocks,.track-previews:not(.ranked-tracks)) > [data-enter=card]:nth-child(even) { margin-top: 3.5rem; }
+	.unsoaped-story :is(.chapter-blocks,.track-previews:not(.round-grid,.ranked-grid)) > [data-enter=card]:nth-child(even) { margin-top: 3.5rem; }
 }
 @media (min-width: 1250px) {
 	.unsoaped-story .award-spread { grid-template-columns: repeat(3,minmax(0,1fr)); }

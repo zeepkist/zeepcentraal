@@ -69,7 +69,13 @@ INSERT INTO cards
 SELECT
     0,
     27,
-    jsonb_build_array(large, biggest, small, smallest)
+    jsonb_build_array(large, biggest) || coalesce((
+        SELECT jsonb_build_array(hash, blocks)
+        FROM releases
+        WHERE blocks >= 2
+        ORDER BY blocks, lid
+        LIMIT 1
+    ), '[]'::jsonb)
 FROM
     builds
 WHERE
@@ -84,11 +90,9 @@ SELECT
         SELECT
             jsonb_agg(value ORDER BY cp DESC, lid, ord)
         FROM (
-            SELECT
-                *
+            SELECT DISTINCT lid, hash, cp
             FROM releases
-            WHERE
-                cp > 0 ORDER BY cp DESC, lid LIMIT 3) x
+            WHERE cp > 0 ORDER BY cp DESC, lid LIMIT 6) x
     CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, cp))
     WITH ORDINALITY y (value, ord)), '[]')
     FROM
@@ -156,7 +160,7 @@ SELECT
     OWNER,
     128,
     jsonb_agg(coalesce(months.n, 0)
-    ORDER BY k) || jsonb_build_array(prior.n, 100.0 * (uploads - prior.n) / nullif (prior.n, 0))
+    ORDER BY k) || jsonb_build_array(prior.n)
 FROM
     builds
     CROSS JOIN generate_series(1, 12) k
@@ -209,19 +213,17 @@ GROUP BY
     p.sid;
 
 INSERT INTO cards
-SELECT
-    0,
-    24,
-    jsonb_build_array(p.sid::text, count(DISTINCT r.sid), count(*), sum(seconds) / 3600)
-FROM
-    published p
-    JOIN runs r USING (lid)
-GROUP BY
-    p.sid
-ORDER BY
-    count(DISTINCT r.sid) DESC,
-    p.sid
-LIMIT 1;
+SELECT 0, 24, jsonb_agg(item ORDER BY racers DESC, sid, ord)
+FROM (
+    SELECT p.sid, count(DISTINCT r.sid) racers, count(*) records, sum(seconds) / 3600 hours
+    FROM published p JOIN runs r USING (lid)
+    GROUP BY p.sid
+    ORDER BY racers DESC, p.sid
+    LIMIT 6
+) creators
+CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(sid::text, racers, records, hours))
+    WITH ORDINALITY a (item, ord)
+HAVING count(*) > 0;
 
 INSERT INTO cards SELECT DISTINCT ON (r.sid)
     r.sid,
@@ -270,11 +272,11 @@ SELECT
     racers
 FROM plays
 JOIN tracks ON id = lid
-WHERE name IS NOT NULL) a) b
+WHERE name IS NOT NULL AND adventure IS NOT TRUE) a) b
     CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, score))
     WITH ORDINALITY x (value, ord)
 WHERE
-    pos <= 3
+    pos <= 6
 GROUP BY
     OWNER,
     c;

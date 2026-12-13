@@ -19,11 +19,12 @@ function medalImage(label: string) {
 </script>
 
 <template>
-	<dl v-if="progress && metrics.length === 6 && changes.every(row => row.start.value !== row.end.value)" class="progress-grid">
+	<dl v-if="progress && metrics.length === 6" class="progress-grid">
 		<div v-for="({ start, end, change }, index) in changes" :key="end.label" data-enter="stat" :style="{ '--delay': index * 60 + 'ms' }">
 			<dt>{{ end.label }}</dt>
-			<dd><strong>{{ end.unit === 'rank' ? formatMetric(end) : change }}</strong>
-				<span v-if="end.unit === 'rank'">From {{ formatMetric(start) }} ({{ change }})</span>
+			<dd><strong>{{ end.unit === 'rank' || start.value === end.value ? formatMetric(end) : change }}</strong>
+				<span v-if="start.value === end.value">Unchanged</span>
+				<span v-else-if="end.unit === 'rank'">From {{ formatMetric(start) }} ({{ change }})</span>
 				<span v-else>{{ formatMetric(start) }} to {{ formatMetric(end) }}</span>
 			</dd>
 		</div>
@@ -34,6 +35,7 @@ function medalImage(label: string) {
 			<dd>
 				<img v-if="medals && medalImage(metric.label)" :src="medalImage(metric.label)" width="72" height="72" alt="" class="medal-image">
 				<UnsoapedLevelCard v-if="'image' in metric && metric.image && metric.to" :name="formatMetric(metric)" :to="metric.to" :image="metric.image" />
+				<UnsoapedPlayerName v-else-if="'to' in metric && metric.to?.startsWith('/user/')" :name="formatMetric(metric)" :to="metric.to" />
 				<NuxtLink v-else-if="'to' in metric && metric.to" :to="metric.to">{{ formatMetric(metric) }}</NuxtLink>
 				<template v-else-if="(featured || standing) && metric.unit === 'count' && Number.isSafeInteger(metric.value)">
 					<span :class="{ 'lead-value': index === 0 }" class="count-final">{{ formatMetric(metric) }}</span>
@@ -55,9 +57,14 @@ function medalImage(label: string) {
 .metric-grid dt { font-size: .9rem; line-height: 1.25; font-weight: 650; }
 .metric-grid dd { font-size: clamp(1.2rem, 3.5vw, 2.55rem); line-height: 1.03; font-weight: 900; letter-spacing: 0; overflow-wrap: anywhere; }
 a { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .12em; }
-.medal-totals { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.5rem; }
-.medal-totals dd { display: flex; align-items: center; gap: .6rem; font-size: clamp(1.8rem, 4vw, 3.5rem); }
-.medal-image { width: clamp(3rem, 5vw, 4.5rem); height: auto; flex: none; }
+.medal-totals { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1%; text-align: center; }
+.medal-totals > div { container-type: inline-size; }
+.medal-totals dd { display: flex; flex-direction: column; align-items: center; gap: .5rem; font-size: min(23cqi, 3.5rem); white-space: nowrap; }
+.medal-totals dt { font-size: min(22cqi, 1rem); text-wrap: balance; }
+.medal-image { width: min(55cqi, 4.5rem); height: auto; }
+@media (max-width: 36rem) {
+	.medal-totals { margin-inline: calc(.5rem - var(--rail)); }
+}
 .featured-block .metric-grid dd { font-size: clamp(1.8rem, 5.4vw, 4rem); }
 .lead-counter { display: none; }
 .featured-block .metric-grid:not(:has(.level-card)) { display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; text-align: center; }

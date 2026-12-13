@@ -2,6 +2,7 @@
 import { BarChart, DonutChart, FunnelChart, LineChart } from '#components'
 import { MEDALS } from '~/utils/medals'
 import { formatMetric } from './format'
+import { rankAxis } from './rank-axis'
 import type { UnsoapedBlock } from './story-schema'
 
 const props = defineProps<{ chart: Extract<UnsoapedBlock, { type: 'chart' }> }>()
@@ -55,8 +56,11 @@ const categories = computed(() =>
 )
 const series = computed(() => ({ value: { name: props.chart.title, color: 'var(--scene-fg)' } }))
 const values = computed(() => points.value.map(({ value }) => value))
+const ranks = computed(() => props.chart.id === 'climbing-the-ranks' ? rankAxis(values.value) : undefined)
+const linePoints = computed(() => ranks.value ? points.value.map(point => ({ ...point, value: -point.value })) : points.value)
 const cartesianAxes = computed(() => ({
-	yDomain: [0, undefined] as [number, undefined],
+	yDomain: ranks.value?.domain ?? [0, undefined] as [number, undefined],
+	yExplicitTicks: ranks.value?.ticks,
 	yFormatter: formatValue,
 	xFormatter: formatAxis,
 	xNumTicks: points.value.length,
@@ -75,6 +79,7 @@ function rating(label: string) {
 	return { ...base, ...playerRatingColors[label] }
 }
 function formatValue(value: number) {
+	if (ranks.value) return formatMetric({ label: '', unit: 'rank', value: Math.abs(value) })
 	if (player && !value) return ''
 	return formatMetric({ label: '', unit: props.chart.unit, value })
 }
@@ -92,7 +97,11 @@ function medalAsset(label: string) {
 				<ClientOnly>
 					<DonutChart v-if="isDonut" :data="values" :theme="chartTheme" :categories="categories" :height="250" :duration="0" :pad-angle="3" :corner-radius="5" hide-legend :start-angle="450" :end-angle="90" />
 					<FunnelChart v-else-if="isFunnel" :data="values" :theme="chartTheme" :categories="categories" :height="320" :duration="0" :value-formatter="formatValue" :show-percentage="false" :label-size="24" hide-legend variant="layered" last-shape-type="rectangle"/>
-					<LineChart v-else-if="isLine" v-bind="cartesianAxes" :data="points" :theme="chartTheme" :categories="series" :y-axis="['value']" :tooltip-title-formatter="tooltipTitle" :height="250" :duration="0" hide-legend />
+					<LineChart v-else-if="isLine" v-bind="cartesianAxes" :data="linePoints" :line-width="ranks ? 6 : 2" :theme="chartTheme" :categories="series" :y-axis="['value']" :tooltip-title-formatter="tooltipTitle" :height="250" :duration="0" hide-legend>
+						<template v-if="ranks" #tooltip="{ values: point }">
+							<span v-if="point" class="rounded-lg bg-inverted px-3 py-2 text-inverted">{{ point.label }} {{ formatValue(point.value) }}</span>
+						</template>
+					</LineChart>
 					<BarChart v-else v-bind="cartesianAxes" :data="points" :theme="chartTheme" :categories="series" :y-axis="['value']" :tooltip-title-formatter="tooltipTitle" :height="250" :duration="0" :hide-x-axis="isRating" hide-legend />
 				</ClientOnly>
 			</div>

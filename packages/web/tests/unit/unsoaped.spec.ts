@@ -32,18 +32,14 @@ describe('Unsoaped fixture', () => {
 			'31 min',
 		)
 	})
-	it('names the player chapter after the lowest visible percentile, breaking ties in story order', () => {
-		const snapshot = fixtureSchema.parse(fixture)
-		const title = () =>
-			storyChapters(presentUnsoaped(snapshot).player).find((c) => c.id === 'personality')
-				?.title
-		expect(title()).toBe('The Untouchable.')
-		snapshot.player.values['standing-the-speed-demon'] = [228.94452, 0.129]
-		expect(title()).toBe('The Speed Demon.')
-		snapshot.player.values['standing-the-inventor'] = [1125, 0]
-		expect(title()).toBe('The Block Connoisseur.')
-		snapshot.player.eligiblePublications = 0
-		expect(title()).toBe('The Speed Demon.')
+	it('keeps the award standings heading independent of the top award', () => {
+		const chapter = storyChapters(player).find((c) => c.id === 'personality')
+		expect(chapter?.title).toBe('Your Awards.')
+		expect(
+			player.chapters
+				.flatMap((c) => c.blocks)
+				.some((b) => b.id === 'your-award-trophy-cabinet'),
+		).toBe(false)
 	})
 	it('orders each player award group by descending raw percentile without moving categories', () => {
 		const original = player.chapters.find((c) => c.id === 'personality')?.blocks ?? []
@@ -260,15 +256,15 @@ describe('Unsoaped fixture', () => {
 		expect(blocks.some((block) => block.id === 'your-racing-calendar')).toBe(false)
 	})
 
-	it('ranks three distinct levels per highlight, including replay links and checkpoint totals', () => {
+	it('ranks up to six distinct levels per highlight, including replay links and checkpoint totals', () => {
 		const highlights = [...community.chapters, ...player.chapters]
 			.flatMap((c) => c.blocks)
 			.filter((b) => b.type === 'preview' && b.ranked)
-		expect(highlights).toHaveLength(7)
+		expect(highlights).toHaveLength(8)
 		for (const block of highlights) {
 			if (block.type !== 'preview') throw new Error('Missing preview')
-			expect(block.items).toHaveLength(3)
-			expect(new Set(block.items.map((item) => item.to)).size).toBe(3)
+			expect(block.items).toHaveLength(block.id === 'your-highest-rated-creation' ? 4 : 3)
+			expect(new Set(block.items.map((item) => item.to)).size).toBe(block.items.length)
 			if (block.kind === 'ghosts')
 				for (const item of block.items) expect(item.live).toMatch(/^\/record\/\d+$/)
 			if (block.id === 'checkpoint-to-checkpoint')
@@ -518,14 +514,14 @@ describe('Unsoaped fixture', () => {
 		}
 	})
 
-	it('preserves zeroes, millisecond precision and award placements', () => {
+	it('preserves zeroes and award placements and rounds durations', () => {
 		expect(formatMetric({ label: 'Braking', unit: 'seconds', value: 0 })).toBe('0 s')
 		expect(formatMetric({ label: 'Braking', unit: 'seconds', value: 15_594.1 })).toBe('4.33 h')
 		expect(formatMetric({ label: 'Time', unit: 'seconds', value: 604_800 })).toBe('7 d')
-		expect(formatMetric({ label: 'Time', unit: 'hours', value: 0.08 })).toBe('4.8 min')
+		expect(formatMetric({ label: 'Time', unit: 'hours', value: 0.08 })).toBe('4.8 m')
 		expect(formatMetric({ label: 'Time', unit: 'seconds', value: 2_592_000 })).toBe('1 mo')
 		expect(formatMetric({ label: 'Run time', unit: 'milliseconds', value: 31482 })).toBe(
-			'31.482 s',
+			'31.48 s',
 		)
 		const awards = community.chapters
 			.flatMap((chapter) => chapter.blocks)

@@ -2,7 +2,6 @@ import type { UnsoapedMetric } from './story-schema'
 
 const number = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 })
 const speed = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 3 })
-const preciseTime = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 6 })
 const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 const suffixes = {
@@ -16,8 +15,11 @@ function formatDuration(seconds: number) {
 	if (seconds >= 2_592_000) return `${number.format(seconds / 2_592_000)} mo`
 	if (seconds >= 86_400) return `${number.format(seconds / 86_400)} d`
 	if (seconds >= 3_600) return `${number.format(seconds / 3_600)} h`
-	if (seconds >= 60) return `${number.format(seconds / 60)} min`
-	return `${preciseTime.format(seconds)} s`
+	if (seconds >= 60) return `${number.format(seconds / 60)} m`
+	if (seconds >= 1 || seconds === 0) return `${number.format(seconds)} s`
+	if (seconds >= 1e-4) return `${number.format(seconds * 1e3)} ms`
+	if (seconds >= 1e-7) return `${number.format(seconds * 1e6)} μs`
+	return `${number.format(seconds * 1e9)} ns`
 }
 
 export function formatMetric({ unit, value }: UnsoapedMetric) {

@@ -2,6 +2,8 @@
 
 Run `generateUnsoaped` at 00:01 UTC on 1 January 2027 for 2026.
 Count activity from 1 January inclusive to the next 1 January exclusive, in UTC.
+Super League season summaries include all available rounds in each overlapping season. Annual awards, race margins and player eligibility still use the calendar year.
+Show up to six levels per ranking. Use seconds for durations of at least one second. Below that, use ms, then μs below 0.1 ms and ns below 0.1 μs. Round to two decimal places after choosing the unit.
 Use current values when no dated history exists. Never record extra history.
 Count eligible runs on public levels. Exclude banned players. Count public Workshop releases by creation.
 A player can qualify through a run, release, vote, favourite or contest entry.
@@ -50,7 +52,7 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 ### Gravity was busy.
 
 - 1 `the-year-in-numbers` Count eligible records, distinct racers, distinct levels and public Workshop uploads.
-- 2 `a-growing-community` Split racers by whether they raced before January. Compare active racers with last year.
+- 2 `a-growing-community` Split racers by whether they raced before January. Compare active racers with last year. Show only positive growth.
 - 3 `every-millisecond-counts` Count PB and WR improvements. Sum the seconds saved on PBs and multiply by 1,000.
 - 4 `a-year-of-racing` Sum finish times and divide by 31,536,000. Sum recorded distances in km.
 - 5 `around-the-world` Divide total distance by the length of an Earth lap and a trip to the Moon.
@@ -66,46 +68,50 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 - 12 `putting-on-the-brakes` Count brake presses and runs without braking. Sum braking time in hours for the community and seconds for players.
 - 13 `left-or-right` Sum hours steering each way. Subtract both from the recorded driving time for straight driving.
 - 14 `gravity-had-other-plans` Sum seconds in the air and on one, two, three or four wheels.
-- 15 `built-for-speed` Take the highest peak speed and mean of reported average speeds. Link the level with the fastest average run.
+- 15 `built-for-speed` Use only runs with a recorded peak below 500 km/h. Take the highest peak speed and mean of reported average speeds. Link the level with the fastest average run.
 
 ### Beyond Author Time.
 
 - 16 `a-mountain-of-medals` Count PBs by their best medal. Add higher tiers for each step of the mountain.
-- 17 `beyond-author-time` For Expert and Apex, count distinct levels, distinct racers and medals. Show each player their counts and Apex percentile.
-- 18 `in-a-league-of-their-own` Rank players by levels where only they earned Apex this year.
-- 19 `the-elite-club` Count Apex scorers at or above each percentile cutoff.
+- 18 `in-a-league-of-their-own` Rank players by levels where they earned Apex this year and no other player earned it by year end.
 - 20 `adventure-awaits` Reuse the six medal counts from 16.
 
 ### Built by you.
 
 - 21 `a-world-built-by-you` Count releases and distinct creators. A first-time creator has no earlier public release.
-- 22 `the-communitys-favourite-tracks` Rank levels by distinct racers. Show the first three.
+- 22 `the-communitys-favourite-tracks` Exclude Adventure levels. Rank the rest by distinct racers and show the first six.
 - 23 `the-builders-felt-the-love` Count votes at each value. Rank levels by the combined number of + and ++ votes.
-- 24 `the-people-behind-the-tracks` Find the creator whose levels reached the most racers. Count their records and sum their racing hours.
+- 24 `the-people-behind-the-tracks` Rank six creators by distinct racers on their releases this year. Count runs and sum racing hours for each creator.
 
 ### Block by block.
 
 - 25 `block-by-block` Sum block counts. Calculate the mean and median per level.
 - 26 `big-and-small` Count placements by block ID. Show the six most common IDs, mean variety and total variety.
-- 27 `track-size-extremes` Find the largest and smallest levels by block count.
-- 28 `the-communitys-toolbox` Rank the top three block IDs by placements.
+- 27 `track-size-extremes` Find the largest level by block count. For the smallest level, require at least two blocks.
 - 29 `the-forgotten-blocks` Find the least used block ID. Count IDs used once.
 - 30 `a-year-in-colour` Count paint slots by paint ID. Show the seven largest shares and group the rest.
 - 31 `perfect-combinations` Rank block and paint pairs by the number of matching slots.
 - 32 `creative-diversity` Average distinct block and paint IDs per level. Find the level with the most block types.
-- 33 `checkpoint-to-checkpoint` Sum checkpoints. Show the mean and the three largest counts.
-- 34 `powered-by-logic` Use the logic IDs from the mesh export. Count placements, the share of levels with logic, their mean and the largest count.
+- 33 `checkpoint-to-checkpoint` Sum checkpoints. Show the mean and the six largest counts.
+- 34 `powered-by-logic` Use the logic IDs from the mesh export. Count logic blocks, the share of levels using logic and the mean per level that uses logic. Count each level once.
+- 172 `most-complex-levels` Show the six levels with the most logic blocks. Break ties by level ID.
 
 ### Down to the millisecond.
 
 - 35 `the-big-stage` Rounds, Unique competitors, Entries, Largest round.
-- 36 `super-league-champions` Rank players by total round points. Count wins and podiums for the leader. Find the last round winner.
+- 176 `league-standings` Include seasons that overlap the recap year. Use the first three official places and points from `zsl_season_result`. Count the leader’s wins and podiums across all completed rounds in that season.
+- 180 `league-schedule` Count scheduled rounds per season. Show standings as provisional while any round lacks results.
+- 177 `league-rounds` Show each round’s winner, distinct competitors and number of levels with results.
+- 178 `league-creators` Rank three creators per season by levels played in those rounds. Credit each selected co-author once per pick. Use the Workshop author when submission credits are missing.
 - 37 `level-contest-creations` Count frozen contests, entries, distinct authors, entries with multiple authors and published votes.
+- 173 `most-voted-contest-levels` Add published contest votes across all categories for each level. Show the six highest totals.
 - 38 `award-winning-tracks` Find the level with the most votes for layout, decoration and selection.
 - 39 `track-of-the-day` Count events, racers, entries and winners. First-time winners have no earlier win in this series.
 - 40 `track-of-the-week` Count events, racers, entries and winners. First-time winners have no earlier win in this series.
 - 41 `track-of-the-month` Count events, racers, entries and winners. First-time winners have no earlier win in this series.
-- 42 `down-to-the-millisecond` Subtract the winning time from second place. Show the smallest and largest gaps in milliseconds.
+- 174 `closest-tournament-finishes` Subtract first place time from second place time. Use each final TOTD, TOTW and TOTM result and each timed ZSL level. Show the six smallest gaps.
+- 175 `largest-tournament-margins` Show the six largest gaps from the same results. Both lists show the event, level and both racers.
+- Older editions use 36 for combined Super League standings and 42 for a single margin summary.
 
 ### Born to Race.
 
@@ -114,7 +120,7 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 - 45 `the-world-record-hunter` Most World Records claimed.
 - 46 `the-grinder` Most records submitted on a single level.
 - 47 `the-explorer` Most unique levels played.
-- 48 `the-speed-demon` Highest average speed on a run.
+- 48 `the-speed-demon` Highest average speed on a run with a recorded peak below 500 km/h.
 - 49 `the-apex-predator` Most Apex medals claimed.
 - 50 `in-a-league-of-their-own-award` So fast, nobody else could beat the Apex medal time.
 - 51 `the-marathon-racer` Most time spent racing (completed runs only).
@@ -155,16 +161,16 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 - 77 `the-weekly-champion` Most wins in TOTW.
 - 78 `the-monthly-champion` Most wins in TOTM.
 - 79 `the-league-champion` Most wins in the Zeepkist Super League.
-- 80 `the-dedicated-competitor` Most tournaments entered (ZSL and TOTD, TOTW and TOTM).
+- 80 `the-dedicated-competitor` Most tournaments entered (ZSL, TOTD, TOTW and TOTM).
 - 81 `the-community-cheerleader` Most positive votes given (+ and ++ combined).
 
 ### Take another run.
 
 - 82 `community-hall-of-fame` Rank players by how many awards they won. Count distinct awards and groups.
-- 83 `explore-the-years-tracks` Show the three levels with the most racers and their record counts. Include the two most entered levels in each tournament series.
+- 83 `explore-the-years-tracks` Show the six levels with the most racers and their record counts. Include the two most entered levels in each tournament series.
 - 84 `explore-the-years-players` Show the best ranked racer with recorded points history, levels played and WR count.
 - 85 `relive-the-competitions` Count competitors and show the final Super League round winner.
-- 86 `relive-the-best-runs` Rank winning runs by current level points. Link the top three records.
+- 86 `relive-the-best-runs` Rank winning runs by current level points. Link one replay per level for the six highest scores.
 
 ### Annual Unsoaped
 
@@ -185,28 +191,26 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 - 9 `gtr-versions` Group runs by mod version. Sum patch releases.
 - 97 `your-favourite-track` Rank levels by personal run count. Link the fastest run on each.
 - 98 `your-favourite-creator` Group runs by level author. Find the author with the most runs.
-- 99 `your-year-on-year-growth` Compare runs, km, Apex levels and competition wins with the previous year.
+- 99 `your-year-on-year-growth` Compare runs, km, Apex levels and competition wins with the previous year. Show only increases.
 
 ### Among the fastest.
 
 - 100 `climbing-the-ranks` Read the last rank at the end of January, April, July, October and December.
 - 101 `your-rival` Compare points with the next higher ranked active racer.
-- 102 `your-most-valuable-personal-bests` Rank the five highest scoring PBs by current level points.
-- 103 `among-the-fastest` Rank best times per level among racers this year. Count top 16, top 5, podiums and wins.
+- 102 `your-most-valuable-personal-bests` Show up to six PBs set this year. Sort by the player’s ranked points (player_decayed_points), highest first.
 - 104 `every-millisecond-matters` Time saved on PBs milliseconds, Improvements.
 - 105 `your-biggest-improvement` Find the largest gap between the slowest and fastest run on one level.
-- 106 `so-close` Find the smallest positive gap to the fastest run this year.
+- 106 `so-close` Compare this year’s PBs with the world record at year end. Exclude the original record holder. Keep ties and show gaps in seconds, ms, μs or ns with up to two decimal places.
 - 107 `your-greatest-comeback` Compare ranks for first runs and best runs. Show the largest gain.
-- 108 `your-world-record-collection` World Records, Podiums (Top 3), Top 6, Top 12.
+- 108 `your-world-record-collection` Rank each player’s best eligible time per level at year end, including earlier years. Count PBs set this year at places 1, 1 to 3, 1 to 6 and 1 to 12. Ties share a place. Each level counts once per cutoff.
 - 109 `your-longest-reign` Measure days between a WR and the next faster run or year end. Show the longest reign.
 
 ### Your trophy cabinet.
 
 - 110 `your-trophy-cabinet` Bronze, Silver, Gold, Author, Expert, Apex.
-- 17 `beyond-author-time` For Expert and Apex, count distinct levels, distinct racers and medals. Show each player their counts and Apex percentile.
-- 111 `in-a-league-of-your-own` Exclusive Apex medals.
-- 112 `your-apex-exclusivity-rate` Apex exclusivity percent, Exclusive, Apex earned.
-- 113 `your-longest-apex-reign` Measure days from the first Apex to the next racer earning Apex or year end.
+- 17 `beyond-author-time` Show the player’s Expert and Apex counts and Apex percentile.
+- 112 `your-apex-exclusivity-rate` Count levels where the player earned Apex this year and nobody else earned it by year end. Include earlier years when checking other players. Divide by Apex medals earned this year.
+- 113 `your-longest-apex-reign` For those exclusive levels, count days from the first Apex to year end. Show the longest run.
 - 114 `untouchable` For sole Apex holders, find the largest gap to second place.
 - 115 `your-closest-challenger` Find the runner-up closest to beating the Apex time.
 - 116 `your-adventure` Count Adventure levels, series and medals. Divide completed levels by all Adventure levels.
@@ -228,7 +232,7 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 - 125 `your-most-replayed-creation` Rank releases by record count.
 - 126 `your-highest-rated-creation` Rank releases by mean rating. Break ties by vote count.
 - 127 `your-fan-favourite` Rank releases by distinct racers.
-- 128 `your-creative-journey` Group releases by month. Compare the total with last year.
+- 128 `your-creative-journey` Group releases by month. Show last year’s total.
 - 129 `your-building-legacy` Sum runs and hours on the releases. Count km from other racers only.
 - 130 `a-little-love-goes-a-long-way` Count votes received. Divide positive votes by all votes.
 - 131 `your-competitive-creations` Count releases in tournaments. Find the level with the most appearances.
@@ -264,15 +268,13 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 ### Made for competition.
 
 - 151 `your-competitive-year` Tournament entries, Victories, Podiums, Competition levels.
-- 152 `your-super-league-journey` Super League rounds, Total points, Championship place, Participation.
-- 153 `your-super-league-highlights` Best round place, Average place, Victories, Podiums.
+- 179 `player-league-seasons` For each qualifying player, show each overlapping season they entered. Read official points and position. Count rounds entered, wins and podiums. Take the best and mean round place across the season. Older recaps use 152 and 153.
 - 154 `your-level-contest-journey` Count submissions, collaborations, levels used in rounds and votes received.
 - 155 `your-level-contest-awards` Count top four finishes in layout and decoration votes. Show the highest placed level.
 - 156 `your-track-of-the-day-journey` Count entries, wins and podiums. Show best and mean place, points and longest run of consecutive events entered.
 - 157 `your-track-of-the-week-journey` Count entries, wins and podiums. Show best and mean place, points and longest run of consecutive events entered.
 - 158 `your-track-of-the-month-journey` Count entries, wins and podiums. Show best and mean place, points and longest run of consecutive events entered.
 - 159 `your-finest-competitive-moment` Find the smallest winning gap. Link the event and level.
-- 160 `your-tournament-progression` Compare the most recent event places at five month ends.
 
 ### You left your mark.
 
@@ -280,9 +282,8 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 - 162 `your-podium-finishes` List awards with rank 2 or 3. Count each place separately.
 - 163 `your-near-misses` Show fourth and fifth places.
 - 164 `your-hall-of-fame-placements` Show up to five top ten results, best percentile first.
-- 165 `your-award-trophy-cabinet` Show the best award with its original criteria and score.
 
-### Your Award Standings.
+### Your Awards.
 
 - 166 `your-racing-personality` Use the best percentile outside building awards.
 - 167 `your-creator-personality` Use the best percentile among building awards.

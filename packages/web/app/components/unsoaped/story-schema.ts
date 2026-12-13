@@ -179,21 +179,6 @@ function orderAwardGroups(blocks: UnsoapedBlock[]) {
 	return ordered
 }
 
-function bestAwardTitle(chapter: UnsoapedChapter) {
-	let title = chapter.title
-	let best = Infinity
-	for (const block of chapter.blocks) {
-		if (!block.awardGroup || block.type !== 'stats') continue
-		const percentile = awardPercentile(block)
-		// Keep the first visible award in recap order when percentiles tie.
-		if (percentile !== undefined && percentile < best) {
-			best = percentile
-			title = `${block.title}.`
-		}
-	}
-	return title
-}
-
 export function storyChapters(story: UnsoapedStory) {
 	const creator = story.story === 'player' && story.player.eligiblePublications > 0
 	return story.chapters
@@ -205,7 +190,6 @@ export function storyChapters(story: UnsoapedStory) {
 			return visible.id === 'personality'
 				? {
 						...visible,
-						title: bestAwardTitle(visible),
 						blocks: orderAwardGroups(visible.blocks),
 					}
 				: visible

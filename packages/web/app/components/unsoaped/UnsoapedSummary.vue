@@ -9,7 +9,10 @@ const props = defineProps<{
 	player?: string
 	through: string
 }>()
-const award = computed(() => props.chapters.find(chapter => chapter.id === 'personality')?.title)
+const award = computed(() => {
+	const personality = props.summary.metrics.find(metric => metric.label === 'Personality')
+	return personality?.unit === 'text' ? personality.value : undefined
+})
 const blocks = computed(() => new Map(props.chapters.flatMap(chapter => chapter.blocks).map(block => [block.id, block])))
 const highlights = computed(() => {
 	const sources = props.player ? [
@@ -53,7 +56,8 @@ const medals = computed(() => {
 		<div class="sheet">
 			<header>
 				<div>
-					<div class="identity">{{ player ?? 'Zeepkist Community' }}</div>
+					<UnsoapedPlayerName v-if="player" class="identity" :name="player" />
+					<div v-else class="identity">Zeepkist Community</div>
 					<h2 id="recap-heading">{{ summary.title }}</h2>
 					<div v-if="player && award" class="award">{{ award }}</div>
 				</div>
@@ -99,7 +103,8 @@ const medals = computed(() => {
 	font-weight: 750;
 	line-height: 1;
 }
-header { display: grid; place-items: center; }
+header { display: grid; grid-template-columns: minmax(0,1fr); place-items: center; }
+header > div { max-width: 100%; min-width: 0; }
 .identity { color: var(--lime); font-size: min(4cqh, 5cqw); overflow-wrap: anywhere; }
 .finish-sheet h2 { font-size: min(10cqh, 8cqw); font-weight: 950; margin-block: 1cqh; line-height: .98; }
 .award { font-size: min(3.5cqh, 4.4cqw); color: #ff9a54; }

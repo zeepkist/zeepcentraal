@@ -1,18 +1,7 @@
--- Rank only public finishes. Use a single fastest run per player and level.
-INSERT INTO cards
-SELECT
-    sid,
-    103,
-    jsonb_build_array(count(*) FILTER (WHERE place <= 16), count(*) FILTER (WHERE place <= 5), count(*) FILTER (WHERE place <= 3), count(*) FILTER (WHERE place = 1))
-FROM
-    medals
-GROUP BY
-    sid;
-
 INSERT INTO cards SELECT DISTINCT ON (m.sid)
     m.sid,
     114,
-    jsonb_build_array(m.hash, round((runner.seconds - m.seconds) * 1000), runner.sid::text)
+    jsonb_build_array(m.hash, (runner.seconds - m.seconds) * 1000, runner.sid::text)
 FROM
     medals m
     JOIN medals runner USING (lid)
@@ -30,7 +19,7 @@ ORDER BY
 INSERT INTO cards SELECT DISTINCT ON (m.sid)
     m.sid,
     115,
-    jsonb_build_array(m.hash, runner.sid::text, round((runner.seconds - t.apex) * 1000))
+    jsonb_build_array(m.hash, runner.sid::text, (runner.seconds - t.apex) * 1000)
 FROM
     medals m
     JOIN medals runner USING (lid)
@@ -69,43 +58,18 @@ ORDER BY
     ended - stamp DESC,
     lid;
 
-INSERT INTO cards WITH first_apex AS (
-    SELECT
-        sid,
-        lid,
-        min(stamp) stamp
-    FROM
-        runs
-        JOIN tracks t ON t.id = lid
-    WHERE
-        seconds <= apex
-    GROUP BY
-        sid,
-        lid
-),
-duration AS (
-    SELECT
-        *,
-        row_number() OVER w pos,
-            lead(stamp, 1, finish) OVER w ended
-            FROM first_apex,
-            period
-WINDOW w AS (PARTITION BY lid ORDER BY stamp,
-    sid)
-) SELECT DISTINCT ON (sid)
-    sid,
-    113,
-    jsonb_build_array(hash, ended::date - stamp::date)
-FROM
-    duration
-    JOIN tracks ON id = lid
-WHERE
-    pos = 1
-    AND ended::date > stamp::date
-ORDER BY
-    sid,
-    ended - stamp DESC,
-    lid;
+INSERT INTO cards WITH sole_apex AS (
+    SELECT r.sid, r.lid, t.hash, min(r.stamp)::date AS earned
+    FROM runs r JOIN tracks t ON t.id = r.lid
+    WHERE r.holders = 1 AND r.seconds <= t.apex
+        AND (r.prev IS NULL OR r.prev > t.apex)
+    GROUP BY r.sid, r.lid, t.hash
+)
+SELECT DISTINCT ON (sid)
+    sid, 113, jsonb_build_array(hash, finish::date - earned)
+FROM sole_apex CROSS JOIN period
+WHERE finish::date > earned
+ORDER BY sid, earned, lid;
 
 INSERT INTO cards WITH first_runs AS (
     SELECT DISTINCT ON (sid,
@@ -144,13 +108,13 @@ ORDER BY
 INSERT INTO cards WITH valuable AS (
     SELECT
         m.*,
-        c.level_points score,
-        row_number() OVER (PARTITION BY m.sid ORDER BY c.level_points DESC,
+        c.player_decayed_points score,
+        row_number() OVER (PARTITION BY m.sid ORDER BY c.player_decayed_points DESC,
             m.lid) pos
     FROM medals m
     JOIN public.user_point_contribution c ON c.id_record = m.id
     WHERE c.record_eligible
-    AND c.level_points > 0
+    AND c.player_decayed_points > 0
 )
 SELECT
     sid,
@@ -161,7 +125,7 @@ FROM
     CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, pos, score))
     WITH ORDINALITY a (value, ord)
 WHERE
-    pos <= 5
+    pos <= 6
 GROUP BY
     sid;
 
@@ -171,19 +135,20 @@ SELECT
     86,
     jsonb_agg(value ORDER BY pos, ord)
 FROM (
-    SELECT
-        m.*,
-        c.level_points,
-        row_number() OVER (ORDER BY c.level_points DESC, m.id) pos
-    FROM medals m
-    JOIN public.user_point_contribution c ON c.id_record = m.id
-WHERE c.record_eligible
-    AND c.level_points > 0
-    AND m.place = 1) a
-    CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, round(seconds * 1000), id, level_points))
+    SELECT winners.*, row_number() OVER (ORDER BY level_points DESC, seconds DESC, id) pos
+    FROM (
+        SELECT DISTINCT ON (m.lid) m.id, m.hash, m.seconds, c.level_points
+        FROM medals m
+        JOIN public.user_point_contribution c ON c.id_record = m.id
+        JOIN tracks t ON t.id = m.lid AND t.name IS NOT NULL
+        WHERE c.record_eligible AND c.level_points > 0 AND m.place = 1
+        ORDER BY m.lid, m.id
+    ) winners
+) a
+    CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, seconds * 1000, id, level_points))
     WITH ORDINALITY b (value, ord)
 WHERE
-    pos <= 3
+    pos <= 6
 HAVING
     count(*) > 0;
 
@@ -302,7 +267,7 @@ INSERT INTO cards
 SELECT
     p.sid,
     132,
-    jsonb_build_array(count(*), (array_agg(challenger::text ORDER BY gap, p.lid))[1], round(min(gap) * 1000))
+    jsonb_build_array(count(*), (array_agg(challenger::text ORDER BY gap, p.lid))[1], min(gap) * 1000)
 FROM
     published p
     JOIN tracks t ON t.id = p.lid
@@ -383,12 +348,25 @@ INSERT INTO cards
 SELECT
     0,
     34,
-    jsonb_build_array(sum(n), 100.0 * count(n) / nullif (count(*), 0), avg(n), (array_agg(hash ORDER BY n DESC NULLS LAST, lid))[1])
+    jsonb_build_array(sum(n), 100.0 * count(n) / nullif (count(*), 0), avg(n))
 FROM
-    releases
+    (SELECT DISTINCT lid FROM releases) levels
     LEFT JOIN logic USING (lid)
 HAVING
     sum(n) > 0;
+
+INSERT INTO cards
+SELECT 0, 172, jsonb_agg(item ORDER BY n DESC, lid, ord)
+FROM (
+    SELECT lid, hash, n
+    FROM logic JOIN tracks ON tracks.id = lid
+    WHERE name IS NOT NULL
+    ORDER BY n DESC, lid
+    LIMIT 6
+) levels
+CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, n))
+    WITH ORDINALITY a (item, ord)
+HAVING count(*) > 0;
 
 INSERT INTO cards WITH tally AS (
     SELECT
@@ -435,6 +413,20 @@ FROM (
     JOIN tracks ON id = lid
 HAVING
     count(*) > 0;
+
+INSERT INTO cards
+SELECT 0, 173, jsonb_agg(item ORDER BY votes DESC, lid, ord)
+FROM (
+    SELECT lid, hash, count(*) votes
+    FROM ballots JOIN tracks ON id = lid
+    WHERE name IS NOT NULL
+    GROUP BY lid, hash
+    ORDER BY votes DESC, lid
+    LIMIT 6
+) top_votes
+CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, votes))
+    WITH ORDINALITY a(item, ord)
+HAVING count(*) > 0;
 
 CREATE TEMP TABLE featured ON COMMIT DROP AS
 SELECT
@@ -637,27 +629,6 @@ GROUP BY
 INSERT INTO cards
 SELECT
     0,
-    28,
-    jsonb_agg(item ORDER BY n DESC, block, ord)
-FROM (
-    SELECT
-        *
-    FROM
-        tools
-    WHERE
-        OWNER = 0
-    ORDER BY
-        n DESC,
-        block
-    LIMIT 3) b
-    CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(block, n))
-    WITH ORDINALITY x (item, ord)
-HAVING
-    count(*) > 0;
-
-INSERT INTO cards
-SELECT
-    0,
     31,
     jsonb_agg(item ORDER BY n DESC, block, paint, ord)
 FROM (
@@ -681,47 +652,6 @@ FROM (
     WITH ORDINALITY x (item, ord)
 HAVING
     count(*) > 0;
-
-INSERT INTO cards WITH progression AS (
-    SELECT DISTINCT ON (sid,
-        k)
-        sid,
-        k,
-        place
-    FROM
-        events
-        CROSS JOIN (
-            VALUES (1),
-                (4),
-                (7),
-                (10),
-                (12)) months (k)
-        WHERE
-            extract(month FROM stamp) <= k
-        ORDER BY
-            sid,
-            k,
-            stamp DESC,
-            series,
-            event_id
-),
-series AS (
-    SELECT
-        sid,
-        jsonb_agg(place ORDER BY k) points
-    FROM
-        progression
-    GROUP BY
-        sid
-)
-SELECT
-    sid,
-    160,
-    points || jsonb_build_array(points -> 0, points -> - 1, (points ->> 0)::int - (points ->> - 1)::int)
-FROM
-    series
-WHERE
-    jsonb_array_length(points) = 5;
 
 UPDATE
     cards
@@ -751,7 +681,9 @@ FROM (
         JOIN tracks t ON t.id = lid
         JOIN public.record_statistic s ON s.id_record = runs.id
         WHERE
-            s.average_speed > 0 ORDER BY s.average_speed DESC, runs.id LIMIT 1) fastest
+            s.average_speed > 0 AND s.max_speed < 500
+        ORDER BY s.average_speed DESC, runs.id
+        LIMIT 1) fastest
 WHERE
     OWNER = 0
     AND code = 15;

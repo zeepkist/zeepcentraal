@@ -69,16 +69,6 @@ FROM
 WHERE
     code = 53;
 
-INSERT INTO cards
-SELECT
-    0,
-    19,
-    jsonb_build_array(count(*) FILTER (WHERE percentile <= 10), count(*) FILTER (WHERE percentile <= 5), count(*) FILTER (WHERE percentile <= 1), count(*) FILTER (WHERE percentile <= 0.5), count(*) FILTER (WHERE percentile <= 0.1), count(*) FILTER (WHERE percentile <= 0.05))
-FROM
-    standings
-WHERE
-    code = 49;
-
 CREATE TEMP TABLE winners ON COMMIT DROP AS
 SELECT
     OWNER, count(*) FILTER (WHERE place = 1) wins, count(*) FILTER (WHERE place = 2) AS second, count(*) FILTER (WHERE place = 3) third, min(percentile) best
@@ -187,7 +177,7 @@ WHERE name IS NOT NULL) a
     CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, racers, records))
     WITH ORDINALITY x (item, ord)
 WHERE
-    pos <= 3
+    pos <= 6
 HAVING
     count(*) > 0;
 
@@ -232,6 +222,17 @@ WHERE
     OWNER > 0
 ON CONFLICT
     DO NOTHING;
+
+-- A result outside the recap year alone does not qualify a player.
+INSERT INTO cards
+SELECT sid, 179, jsonb_agg(item ORDER BY id_season, ord)
+FROM league_standings
+JOIN (SELECT id_season, count(DISTINCT id_round) played FROM league_entries GROUP BY id_season) seasons USING (id_season)
+CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(
+    id_season, season, played, scheduled, rounds, points, place, best, average, wins, podiums))
+    WITH ORDINALITY a(item, ord)
+WHERE EXISTS (SELECT FROM cards WHERE owner = sid AND code = 169)
+GROUP BY sid;
 
 -- Keep positional zeroes only where another slot needs them.
 CREATE TEMP TABLE documents ON COMMIT DROP AS

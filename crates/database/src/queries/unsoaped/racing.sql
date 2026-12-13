@@ -50,6 +50,7 @@ WITH history AS (
         r.time::double precision seconds,
         r.date_created stamp,
         r.mod_version,
+        t.apex AS target,
         min(r.time) OVER (PARTITION BY r.id_level,
             p.sid ORDER BY r.date_created,
             r.id ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) prev,
@@ -68,8 +69,15 @@ SELECT
     *, stamp::date AS day, prev IS NULL
     OR seconds < prev pb, best IS NULL
     OR seconds < best wr
-FROM
-    history
+FROM (
+    SELECT history.*,
+        count(*) FILTER (WHERE seconds <= target AND (prev IS NULL OR prev > target))
+            OVER (PARTITION BY lid) AS holders,
+        first_value(sid) OVER fastest_run AS leader,
+        first_value(seconds) OVER fastest_run AS fastest
+    FROM history
+    WINDOW fastest_run AS (PARTITION BY lid ORDER BY seconds, stamp, id)
+) ranked
 WHERE
     stamp >= (
         SELECT
@@ -86,7 +94,7 @@ ANALYZE runs;
 CREATE TEMP TABLE totals ON COMMIT DROP AS
 SELECT
     coalesce(sid, 0)
-    OWNER, count(*) n, count(DISTINCT sid) racers, count(DISTINCT lid) levels, count(*) FILTER (WHERE pb) pbs, count(*) FILTER (WHERE wr) wrs, round(sum((prev - seconds) * 1000) FILTER (WHERE pb)) saved, count(*) FILTER (WHERE pb
+    OWNER, count(*) n, count(DISTINCT sid) racers, count(DISTINCT lid) levels, count(*) FILTER (WHERE pb) pbs, count(*) FILTER (WHERE wr) wrs, sum((prev - seconds) * 1000) FILTER (WHERE pb) saved, count(*) FILTER (WHERE pb
         AND prev IS NOT NULL) improved, sum(seconds) / 3600 hours, count(DISTINCT day) days
 FROM
     runs
@@ -127,7 +135,7 @@ INSERT INTO cards
 SELECT
     sid,
     code,
-    jsonb_build_array(day, hash, round(seconds * 1000), id)
+    jsonb_build_array(day, hash, seconds * 1000, id)
 FROM ( SELECT DISTINCT ON (sid, code)
         sid,
         code,
@@ -261,7 +269,7 @@ GROUP BY
     OWNER;
 
 CREATE TEMP TABLE finishes ON COMMIT DROP AS SELECT DISTINCT ON (sid, lid)
-    sid, lid, seconds, id, day, pb, count(*) OVER (PARTITION BY sid, lid) n, max(seconds) OVER (PARTITION BY sid, lid) slow
+    sid, lid, seconds, id, day, pb, holders, leader, fastest, count(*) OVER (PARTITION BY sid, lid) n, max(seconds) OVER (PARTITION BY sid, lid) slow
 FROM
     runs
 ORDER BY
@@ -288,17 +296,17 @@ FROM (
         row_number() OVER (PARTITION BY sid ORDER BY n DESC, lid) pos
     FROM finishes) f
     JOIN tracks t ON t.id = f.lid
-    CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, n, round(seconds * 1000), f.id))
+    CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, n, seconds * 1000, f.id))
     WITH ORDINALITY v (value, ord)
 WHERE
-    pos <= 3
+    pos <= 6
 GROUP BY
     sid;
 
 INSERT INTO cards SELECT DISTINCT ON (f.sid)
     f.sid,
     105,
-    jsonb_build_array(hash, round((slow - f.seconds) * 1000), round(slow * 1000), r.id, round(f.seconds * 1000), f.id)
+    jsonb_build_array(hash, (slow - f.seconds) * 1000, slow * 1000, r.id, f.seconds * 1000, f.id)
 FROM
     finishes f
     JOIN tracks t ON t.id = f.lid
@@ -329,7 +337,7 @@ SELECT
         2
     WHEN seconds <= bronze THEN
         1
-    END tier, count(*) FILTER (WHERE seconds <= apex) OVER (PARTITION BY lid) holders, rank() OVER (PARTITION BY lid ORDER BY seconds) place, min(seconds) OVER (PARTITION BY lid) fastest
+    END tier, rank() OVER (PARTITION BY lid ORDER BY seconds) place
 FROM
     finishes f
     JOIN tracks t ON t.id = f.lid;
@@ -377,46 +385,42 @@ WHERE
 
 INSERT INTO cards
 SELECT
-    OWNER,
-    c,
-    d
-FROM
-    tiers
-    CROSS JOIN LATERAL (
-        VALUES (111, jsonb_build_array(exclusive)),
-            (112, jsonb_build_array(100.0 * exclusive / nullif (x, 0), exclusive, x))) v (c, d)
-WHERE
-    OWNER > 0;
+    OWNER, 112, jsonb_build_array(100.0 * exclusive / x, exclusive)
+FROM tiers
+WHERE OWNER > 0 AND exclusive > 0;
 
+-- Rank one eligible PB per racer against all history before the cutoff.
+-- Only count PBs set during the recap year, including ties at each cutoff.
 INSERT INTO cards
-SELECT
-    0,
-    17,
-    jsonb_build_array(count(DISTINCT lid) FILTER (WHERE tier = 5), count(DISTINCT lid) FILTER (WHERE tier = 6), count(DISTINCT sid) FILTER (WHERE tier = 5), count(DISTINCT sid) FILTER (WHERE tier = 6), count(*) FILTER (WHERE tier = 5), count(*) FILTER (WHERE tier = 6))
-FROM
-    medals
-WHERE
-    pb;
-
-INSERT INTO cards
-SELECT
-    sid,
-    108,
-    jsonb_build_array(max(wrs), count(*) FILTER (WHERE place <= 3), count(*) FILTER (WHERE place <= 6), count(*) FILTER (WHERE place <= 12))
-FROM
-    medals
-    JOIN totals ON OWNER = sid
-GROUP BY
-    sid;
+WITH personal_bests AS (
+    SELECT DISTINCT ON (r.id_level, r.id_user)
+        r.id_level, p.sid, r.time, r.date_created
+    FROM public.record r
+    JOIN people p ON p.id = r.id_user
+    JOIN tracks t ON t.id = r.id_level
+    WHERE r.record_eligible AND r.date_created < (SELECT finish FROM period)
+    ORDER BY r.id_level, r.id_user, r.time, r.date_created, r.id
+), placements AS (
+    SELECT sid, date_created, rank() OVER (PARTITION BY id_level ORDER BY time) AS place
+    FROM personal_bests
+)
+SELECT sid, 108, jsonb_build_array(
+    count(*) FILTER (WHERE place = 1),
+    count(*) FILTER (WHERE place <= 3),
+    count(*) FILTER (WHERE place <= 6),
+    count(*) FILTER (WHERE place <= 12))
+FROM placements
+WHERE date_created >= (SELECT start_at FROM period) AND place <= 12
+GROUP BY sid;
 
 INSERT INTO cards SELECT DISTINCT ON (sid)
     sid,
     106,
-    jsonb_build_array(hash, round((seconds - fastest) * 1000))
+    jsonb_build_array(hash, (seconds - fastest) * 1000)
 FROM
     medals
 WHERE
-    seconds > fastest
+    sid <> leader AND pb
 ORDER BY
     sid,
     seconds - fastest,

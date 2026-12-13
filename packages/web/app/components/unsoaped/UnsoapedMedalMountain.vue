@@ -93,7 +93,7 @@ onBeforeUnmount(() => {
 	<div ref="mountain" class="medal-mountain">
 		<div class="mountain-frame">
 			<div class="mountain-copy">
-				<p class="tier-name">Medals awarded this year</p>
+				<h3 class="tier-name">{{ chart.title }}</h3>
 				<p class="tier-count" aria-hidden="true">
 					<span class="static-label">{{ number.format(chart.points[0]?.value ?? 0) }}</span>
 					<span class="animated-label">{{ number.format(Math.round(total)) }}</span>

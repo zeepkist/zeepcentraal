@@ -106,6 +106,17 @@ test('medal mountain accumulates as you scroll', async ({ page }) => {
 	const medalTotals = page.locator('#adventure-awaits')
 	await expect(medalTotals).toHaveCSS('grid-column', '1 / -1')
 	await expect(medalTotals.locator('.medal-image')).toHaveCount(6)
+	await expect(
+		page.locator(
+			'#beyond-author-time, #the-elite-club, #a-mountain-of-medals > .block-description',
+		),
+	).toHaveCount(0)
+	expect(
+		await medalTotals.locator('dd').evaluateAll((cells) => {
+			const rows = new Set(cells.map((cell) => cell.getBoundingClientRect().top))
+			return rows.size === 1 && cells.every((cell) => cell.scrollWidth <= cell.clientWidth)
+		}),
+	).toBe(true)
 	await expect(medalTotals.locator('.medal-image').first()).toHaveAttribute(
 		'src',
 		'/assets/medals/MED_Bronze.png',
@@ -280,7 +291,7 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 	await page.goto(playerPath)
 	await expect(page.locator('.chapter-menu')).toHaveCount(0)
 	await expect(page.locator('[data-concept]')).toHaveCount(count('player'))
-	await expect(page.locator('#racing [data-scene="racing"] img')).toHaveCount(3)
+	await expect(page.locator('#racing [data-scene="racing"] img')).toHaveCount(2)
 	await expect(page.locator('#building [data-scene="building"] img')).toHaveCount(3)
 	await expect(page.locator('#events [data-scene="awards"] img')).toHaveCount(2)
 	await expect(
@@ -642,23 +653,28 @@ test('level links share one thumbnail and caption across both recaps', async ({ 
 			),
 		)
 		await expect(page.locator('#building')).not.toContainText('Rarest')
-		const groups = page.locator('.ranked-tracks')
-		await expect(groups).toHaveCount(path === '/unsoaped' ? 3 : 4)
+		const groups = page.locator('.ranked-grid')
+		await expect(groups).toHaveCount(4)
 		for (const group of await groups.all()) {
-			await expect(group.locator('.level-place')).toHaveText(['#1', '#2', '#3'])
-			const cards = await group
-				.locator('.level-card')
-				.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()))
-			if ((page.viewportSize()?.width ?? 0) >= 360) {
-				expect(cards[0].top).toBeLessThan(cards[1].top)
-				expect(cards[1].top).toBeCloseTo(cards[2].top, 0)
-				expect(cards[0].x + cards[0].width / 2).toBeCloseTo(
-					(cards[1].left + cards[2].right) / 2,
-					0,
-				)
-			}
+			const cards = group.locator('.level-card')
+			const count = await cards.count()
+			expect(count).toBeGreaterThan(0)
+			expect(count).toBeLessThanOrEqual(6)
+			await expect(group.locator('.level-place')).toHaveText(
+				Array.from({ length: count }, (_, i) => `#${i + 1}`),
+			)
+			const boxes = await cards.evaluateAll((items) =>
+				items.map((item) => item.getBoundingClientRect().toJSON()),
+			)
+			expect(
+				boxes.every((box, index) =>
+					boxes
+						.slice(index + 1)
+						.every((other) => box.right <= other.left || box.bottom <= other.top),
+				),
+			).toBe(true)
 		}
-		await expect(page.locator('.ranked-tracks a.preview-link[href^="/record/"]')).toHaveCount(
+		await expect(page.locator('.ranked-grid a.preview-link[href^="/record/"]')).toHaveCount(
 			path === '/unsoaped' ? 3 : 0,
 		)
 		if (path === '/unsoaped') {
@@ -776,7 +792,8 @@ test('weekday charts, busiest cards and weekly room activity', async ({ page }) 
 	await expect(page.locator('#your-favourite-track .level-card')).toHaveCount(3)
 	await expect(page.locator('#your-strongest-percentiles, #what-makes-you-unique')).toHaveCount(0)
 	await expect(page.locator('#personality .chapter-intro .level-card')).toHaveCount(0)
-	await expect(page.locator('#personality-heading')).toHaveText('The Untouchable.')
+	await expect(page.locator('#personality-heading')).toHaveText('Your Awards.')
+	await expect(page.locator('#your-award-trophy-cabinet')).toHaveCount(0)
 	await expect(page.locator('#personality .award-group')).toHaveCount(4)
 	const award = page.locator('#standing-the-record-machine')
 	await award.evaluate((el) => el.scrollIntoView({ block: 'center' }))

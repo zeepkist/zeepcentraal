@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { decodeRecap } from '../../app/components/unsoaped/decode'
+import { formatMetric } from '../../app/components/unsoaped/format'
+import { rankAxis } from '../../app/components/unsoaped/rank-axis'
 import { storyChapters } from '../../app/components/unsoaped/story-schema'
 import ids from '../../shared/unsoaped/ids.json'
 
@@ -16,6 +18,182 @@ describe('Published recaps', () => {
 		expect(new Set(Object.values(ids)).size).toBe(Object.keys(ids).length)
 		expect(() => decodeRecap({ year: 2026, stats: { v: 99, d: {} } })).toThrow()
 	})
+	it.each([-10, 0, 10])('only shows positive community growth (%s%%)', (growth) => {
+		const { story } = decodeRecap({
+			year: 2026,
+			stats: { v: 1, d: { 2: [12, 34, growth], 16: [1, 2, 3, 4, 5, 6], 17: [1], 19: [1] } },
+		})
+		const blocks = storyChapters(story).flatMap((c) => c.blocks)
+		const community = blocks.find((b) => b.id === 'a-growing-community')
+		expect(community?.type === 'stats' && community.metrics.map((m) => m.value)).toEqual(
+			growth > 0 ? [12, 34, growth] : [12, 34],
+		)
+		expect(blocks.map((b) => b.title)).toEqual([
+			'A Growing Community',
+			'Medals awarded this year',
+			'Medals Earned',
+		])
+	})
+	it('separates logic totals from six levels and shows six creators with their stats', () => {
+		const creators = Array.from({ length: 6 }, (_, i) => String(BigInt(steamId) + BigInt(i)))
+		const levels = Array.from({ length: 7 }, (_, i) => String(i).padStart(32, '0'))
+		const { story } = decodeRecap({
+			year: 2026,
+			stats: {
+				v: 1,
+				e: Object.fromEntries([...creators, ...levels].map((key) => [key, 'Name ' + key])),
+				d: {
+					24: creators.flatMap((key, i) => [key, 60 - i, 90 - i, 20 - i]),
+					28: [1, 2, 3, 4],
+					34: [120, 30, 4],
+					172: levels.flatMap((key, i) => [key, 10 + i]),
+				},
+			},
+		})
+		const blocks = storyChapters(story).flatMap((c) => c.blocks)
+		expect(blocks.map((b) => b.id)).toEqual([
+			'the-people-behind-the-tracks',
+			'powered-by-logic',
+			'most-complex-levels',
+		])
+		const [people, totals, complex] = blocks
+		expect(people?.type === 'preview' && people.items.map((i) => i.to)).toEqual(
+			creators.map((id) => '/user/' + id),
+		)
+		expect(
+			people?.type === 'preview' &&
+				people.items.at(-1)?.panels[0]?.metrics.map((m) => m.value),
+		).toEqual([55, 85, 15])
+		expect(totals?.type === 'stats' && totals.metrics.map((m) => m.value)).toEqual([120, 30, 4])
+		expect(
+			complex?.type === 'preview' && complex.items.map((i) => i.panels[0]?.metrics[0]?.value),
+		).toEqual([16, 15, 14, 13, 12, 11])
+	})
+	it('separates seasons, round results and creators using the season ID', () => {
+		const { story } = decodeRecap({
+			year: 2028,
+			stats: {
+				v: 1,
+				n: 'Test',
+				e: { [steamId]: 'Racer' },
+				d: {
+					180: [9, 1, 10, 6],
+					176: [9, steamId, 1, 500, 1, 1, 10, steamId, 1, 320, 0, 1],
+					177: [
+						9,
+						'Season 9',
+						5,
+						'Finale',
+						12,
+						100,
+						steamId,
+						10,
+						'Season 10',
+						1,
+						'Opening',
+						14,
+						80,
+						null,
+					],
+					178: [10, steamId, 1, 3],
+				},
+			},
+		})
+		const blocks = storyChapters(story).flatMap((c) => c.blocks)
+		expect(blocks.map((b) => b.title)).toEqual([
+			'Season 9 Highlights',
+			'Season 9 Rounds',
+			'Season 10 Highlights',
+			'Season 10 Creators',
+			'Season 10 Rounds',
+		])
+		const [first, rounds, second, creators] = blocks
+		expect(first?.description).toContain('Final standings')
+		expect(second?.description).toContain('1 of 6')
+		expect(rounds?.type === 'preview' && rounds.items[0]?.title).toBe('Finale')
+		expect(first?.type === 'ranking' && first.ranking[0]?.result.value).toBe(500)
+		expect(second?.type === 'ranking' && second.ranking[0]?.result.value).toBe(320)
+		expect(
+			rounds?.type === 'preview' && rounds.items[0]?.panels[0]?.metrics.map((m) => m.value),
+		).toEqual([12, 100, 'Racer'])
+		expect(creators?.type === 'ranking' && creators.ranking[0]?.result.value).toBe(3)
+	})
+	it('splits player journeys by season and hides empty victories and podiums', () => {
+		const blocks = player({
+			179: [
+				7,
+				'Season 7',
+				6,
+				6,
+				6,
+				3961,
+				1,
+				1,
+				2.33,
+				3,
+				5,
+				8,
+				'Season 8',
+				2,
+				6,
+				1,
+				400,
+				25,
+				10,
+				10,
+				0,
+				0,
+			],
+		})
+		expect(blocks.slice(0, 4).map((b) => b.title)).toEqual([
+			'Your Super League Journey in Season 7',
+			'Your Season 7 Highlights',
+			'Your Super League Journey in Season 8',
+			'Your Season 8 Highlights',
+		])
+		const [first, , second, last] = blocks
+		expect(first?.type === 'stats' && first.metrics.map((m) => m.value)).toEqual([6, 3961, 1])
+		expect(second?.description).toContain('2 of 6')
+		expect(last?.type === 'stats' && last.metrics.map((m) => m.value)).toEqual([10, 10])
+	})
+	it('shows three contest levels and keeps repeated tournament levels in both margin lists', () => {
+		const ids = ['a', 'b', 'c'].map((key) => key.repeat(32))
+		const finishes = [3, 0, 2].flatMap((series, i) => [
+			ids[0],
+			series,
+			'Event',
+			i + 0.5,
+			steamId,
+			'76561198000000002',
+		])
+		const { story } = decodeRecap({
+			year: 2028,
+			stats: {
+				v: 1,
+				e: Object.fromEntries(ids.map((key) => [key, 'Level'])),
+				d: {
+					173: ids.flatMap((key, i) => [key, 10 + i]),
+					174: finishes,
+					175: finishes,
+				},
+			},
+		})
+		const blocks = storyChapters(story).flatMap((c) => c.blocks)
+		expect(blocks.map((b) => b.id)).toEqual([
+			'most-voted-contest-levels',
+			'down-to-the-millisecond',
+			'largest-tournament-margins',
+		])
+		const [voted, closest, largest] = blocks
+		expect(
+			voted?.type === 'preview' &&
+				voted.items.map((item) => item.panels[0]?.metrics[0]?.value),
+		).toEqual([12, 11, 10])
+		expect(
+			closest?.type === 'preview' && closest.items.map((item) => item.panels[0]?.label),
+		).toEqual(['ZSL Event', 'TOTW Event', 'TOTD Event'])
+		expect(largest?.type === 'preview' && largest.items).toHaveLength(3)
+	})
 	it('reads actual versions and removes empty player values', () => {
 		const blocks = player({
 			9: ['3.42.0', 1, '3.42.1', 2],
@@ -28,8 +206,52 @@ describe('Published recaps', () => {
 		expect(chart?.type === 'chart' && chart.points).toEqual([{ label: '3.42', value: 3 }])
 		const counts = blocks.find((b) => b.id === 'your-year-in-numbers')
 		expect(counts?.type === 'stats' && counts.metrics.map((m) => m.value)).toEqual([3, 1])
-		expect(blocks.some((b) => b.id === 'your-year-on-year-growth')).toBe(true)
+		expect(blocks.some((b) => b.id === 'your-year-on-year-growth')).toBe(false)
 		expect(blocks.some((b) => b.id === 'your-biggest-creation')).toBe(false)
+	})
+	it('shows positive growth, six ranked PBs and nonzero rating buckets only', () => {
+		const blocks = player({
+			99: [5, -9, 0, null],
+			102: Array.from({ length: 6 }, (_, i) => ['track' + i, i + 1, 80 - i]).flat(),
+			103: [1],
+			111: [1],
+			112: [50, 1, 2],
+			124: [1],
+			130: [0, 2, 1, 0, 3],
+			160: [1],
+		})
+		expect(blocks.some((b) => [17, 26, 79].includes(b.concept))).toBe(false)
+		const growth = blocks.find((b) => b.id === 'your-year-on-year-growth')
+		expect(growth?.type === 'comparison' && growth.metrics.map((m) => m.value)).toEqual([5])
+		const best = blocks.find((b) => b.id === 'your-most-valuable-personal-bests')
+		expect(best?.type === 'ranking' && best.ranking).toHaveLength(6)
+		const votes = blocks.find((b) => b.id === 'a-little-love-goes-a-long-way')
+		expect(votes?.type === 'chart' && votes.style).toBe('ratings')
+		expect(votes?.type === 'chart' && votes.points.map((p) => p.label)).toEqual([
+			'-',
+			'0',
+			'++',
+		])
+		const apex = blocks.find((b) => b.id === 'your-apex-exclusivity-rate')
+		expect(apex?.type === 'stats' && apex.metrics.map((m) => m.value)).toEqual([50, 1])
+	})
+	it.each([
+		[0, 'Tied with the World Record'],
+		[1000, '1 s'],
+		[48.0004, '48 ms'],
+		[1, '1 ms'],
+		[0.080108642578125, '80.11 μs'],
+		[0.001, '1 μs'],
+		[0.99564, '1 ms'],
+		[0.1, '0.1 ms'],
+		[0.000480004, '0.48 μs'],
+		[0.0001, '0.1 μs'],
+		[0.000099, '99 ns'],
+		[0.0000026, '2.6 ns'],
+	] as const)('formats world record gaps of %s ms', (gap, label) => {
+		const close = player({ 106: ['track', gap] }).find((b) => b.id === 'so-close')
+		const metric = close?.type === 'stats' && close.metrics.at(-1)
+		expect(metric && formatMetric(metric)).toBe(label)
 	})
 	it.each([
 		[124, 'you-built-it-they-raced-it'],
@@ -42,10 +264,32 @@ describe('Published recaps', () => {
 		expect(blocks.at(-1)?.title).toBe('2028 Unsoaped')
 		expect(blocks.some((b) => b.id === 'your-year-in-numbers')).toBe(false)
 	})
-	it('uses generated award places and omits empty award cards', () => {
-		const blocks = player({ '-43': [10, 1, 1], '-47': [5, 2, 2] })
+	it('omits zero medals and keeps the correct labels', () => {
+		const cabinet = player({ 110: [0, 5, 0, 0, 4, 0] }).find(
+			(b) => b.id === 'your-trophy-cabinet',
+		)
+		expect(cabinet?.type === 'chart' && cabinet.points).toEqual([
+			{ label: 'Silver', value: 5 },
+			{ label: 'Expert', value: 4 },
+		])
+	})
+	it('bounds the inverted rank chart with the next even numbers', () => {
+		expect(rankAxis([44, 54, 41, 69, 73]).domain).toEqual([-74, -40])
+		expect(rankAxis([8, 8]).domain).toEqual([-10, -6])
+		expect(rankAxis([1, 1]).ticks).toEqual([-2, -1])
+	})
+	it('shows award standings and year comparison before award results and recap', () => {
+		const blocks = player({ '-43': [10, 1, 1], '-47': [5, 2, 2], 168: [2, 1, 1] })
+		expect(blocks.map((block) => block.id)).toEqual([
+			'standing-the-explorer',
+			'standing-the-record-machine',
+			'your-year-compared',
+			'your-community-awards',
+			'your-podium-finishes',
+			'your-hall-of-fame-placements',
+			'your-year-unsoaped',
+		])
 		const won = blocks.find((b) => b.id === 'your-community-awards')
 		expect(won?.type === 'ranking' && won.ranking[0]?.name).toBe('The Machine')
-		expect(blocks.some((b) => b.id === 'your-near-misses')).toBe(false)
 	})
 })
