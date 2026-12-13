@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { createLocalPlaylist, downloadPlaylist } from '~/utils/playlist'
-import { featuredTracks } from './featured-tracks'
+import type { FeaturedTrack } from './featured-tracks'
 import type { UnsoapedBlock } from './story-schema'
 
+const year = inject<number>('unsoapedYear')
+const featuredTracks = inject<FeaturedTrack[]>('unsoapedTracks', [])
 const props = defineProps<{ preview: Extract<UnsoapedBlock, { type: 'preview' }> }>()
 const eventGroups = computed(() => Object.entries(Object.groupBy(
 	featuredTracks.filter(({ workshopId }) => props.preview.playlist?.some((level) => level.WorkshopID === workshopId)),
@@ -12,7 +14,7 @@ const eventGroups = computed(() => Object.entries(Object.groupBy(
 function exportPlaylist() {
 	if (!props.preview.playlist) return
 	const playlist = createLocalPlaylist()
-	playlist.name = 'Zeepkist Unsoaped 2026'
+	playlist.name = `Zeepkist Unsoaped ${year}`
 	playlist.levels = props.preview.playlist
 	downloadPlaylist(playlist)
 }
@@ -42,7 +44,7 @@ function exportPlaylist() {
 			<div class="playlist-heading">
 				<div>
 					<h4>Play the most-entered event levels</h4>
-					<p>The two levels with the most entries in each 2026 event series.</p>
+					<p>The two levels with the most entries in each {{ year }} event series.</p>
 				</div>
 				<button type="button" class="download-playlist" @click="exportPlaylist">
 					<UIcon name="i-tabler-download" aria-hidden="true" />

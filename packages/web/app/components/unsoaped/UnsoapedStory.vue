@@ -1,10 +1,25 @@
 <script setup lang="ts">
-import { mostPlayedCreation } from './featured-tracks'
+import type { FeaturedTrack } from './featured-tracks'
 import { formatMetric } from './format'
 import { storyChapters, type UnsoapedStory } from './story-schema'
 import { useUnsoapedMotion } from './useUnsoapedMotion'
 
-const props = defineProps<{ story: UnsoapedStory }>()
+const props = defineProps<{ story: UnsoapedStory; tracks?: FeaturedTrack[] }>()
+provide('unsoapedTracks', props.tracks ?? [])
+provide('unsoapedYear', props.story.year)
+provide('unsoapedPlayer', props.story.story === 'player')
+
+function photo(id?: string) {
+	for (const chapter of props.story.chapters) {
+		for (const block of chapter.blocks) {
+			if (block.type !== 'preview' || (id && block.id !== id)) continue
+			const item = block.items.find(item => item.to && item.image)
+			if (item?.to && item.image) return { name: item.title, image: item.image, to: item.to }
+		}
+	}
+}
+const cover = computed(() => photo())
+const mostPlayedCreation = computed(() => photo('your-fan-favourite'))
 const through = computed(() => formatMetric({ label: '', unit: 'date', value: props.story.through }))
 const chapterBackdrops: Readonly<Partial<Record<string, 'racing' | 'building' | 'awards'>>> = {
 	racing: 'racing',
@@ -68,13 +83,13 @@ onMounted(() => {
 		<div class="scene-layer" aria-hidden="true" />
 		<a class="skip-story" href="#unsoaped-content">Skip to recap</a>
 		<header class="story-nav">
-			<NuxtLink class="nav-brand" to="/unsoaped" aria-label="Zeepkist Unsoaped community recap">
+			<NuxtLink class="nav-brand" :to="{path: '/unsoaped', query: { year: story.year }}" aria-label="Zeepkist Unsoaped community recap">
 				<UIcon name="i-tabler-flag-check" class="nav-mark" aria-hidden="true" /> Unsoaped
 			</NuxtLink>
 			<span class="sample-tag">Snapshot</span>
 			<nav aria-label="Unsoaped navigation">
-				<NuxtLink v-if="player" to="/unsoaped">Community recap</NuxtLink>
-				<NuxtLink v-else to="/unsoaped/me">Player recap</NuxtLink>
+				<NuxtLink v-if="player" :to="{path: '/unsoaped', query: { year: story.year }}">Community recap</NuxtLink>
+				<NuxtLink v-else :to="{path: '/unsoaped/me', query: { year: story.year }}">Player recap</NuxtLink>
 				<button title="Reduced Motion" class="motion-switch" type="button" :aria-pressed="reduced" aria-label="Reduced Motion" @click="toggle">
 					<span>Reduced Motion</span>
 				</button>
@@ -105,7 +120,7 @@ onMounted(() => {
 						<p v-else class="hero-description" data-enter="copy" style="--delay:120ms">Downhill racing in {{ story.year }}.</p>
 						<a v-if="firstChapter" class="begin-story" data-enter="copy" style="--delay:180ms" :href="`#${firstChapter}`">Relive {{ story.year }} <UIcon name="i-tabler-arrow-down" aria-hidden="true" /></a>
 					</div>
-					<div class="hero-graphic"><span aria-hidden="true" class="hero-car" data-enter="art" style="--delay:240ms" /><UnsoapedArt data-enter="art" style="--delay:120ms" art="track" photo eager :alternate="Boolean(player)" /></div>
+					<div class="hero-graphic"><span aria-hidden="true" class="hero-car" data-enter="art" style="--delay:240ms" /><UnsoapedArt data-enter="art" style="--delay:120ms" art="track" :track="player ? cover : undefined" photo eager :alternate="Boolean(player)" /></div>
 				</div>
 			</section>
 

@@ -19,7 +19,7 @@ function medalImage(label: string) {
 </script>
 
 <template>
-	<dl v-if="progress" class="progress-grid">
+	<dl v-if="progress && metrics.length === 6 && changes.every(row => row.start.value !== row.end.value)" class="progress-grid">
 		<div v-for="({ start, end, change }, index) in changes" :key="end.label" data-enter="stat" :style="{ '--delay': index * 60 + 'ms' }">
 			<dt>{{ end.label }}</dt>
 			<dd><strong>{{ end.unit === 'rank' ? formatMetric(end) : change }}</strong>

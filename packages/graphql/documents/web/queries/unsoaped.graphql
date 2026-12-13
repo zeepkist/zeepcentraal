@@ -1,0 +1,3 @@
+query ZC_Unsoaped($year: Int, $steamId: BigInt) {
+	unsoapedRecap(recapYear: $year, playerId: $steamId)
+}

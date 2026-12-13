@@ -1176,3 +1176,18 @@ diesel::table! {
         rank -> Int4,
     }
 }
+
+diesel::table! {
+    unsoaped (year) {
+        year -> SmallInt,
+        stats -> Jsonb,
+    }
+}
+
+diesel::table! {
+    unsoaped_player (steam_id, year) {
+        steam_id -> BigInt,
+        year -> SmallInt,
+        stats -> Jsonb,
+    }
+}

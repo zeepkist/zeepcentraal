@@ -1,0 +1,500 @@
+CREATE TEMP TABLE releases ON COMMIT DROP AS SELECT DISTINCT ON (w.workshop_id)
+    w.author_id sid, w.created_at, w.workshop_id, t.id lid, t.hash, m.amount_blocks blocks, m.amount_checkpoints cp
+FROM
+    public.workshop_item w
+    JOIN people p ON p.sid = w.author_id
+    JOIN public.level_item i USING (workshop_id)
+    JOIN tracks t ON t.id = i.id_level
+    LEFT JOIN public.level_metadata m ON m.id_level = t.id
+        AND m.publicly_visible
+    CROSS JOIN period
+WHERE
+    w.created_at >= start_at
+    AND w.created_at < finish
+    AND w.publicly_visible
+    AND i.publicly_visible
+    AND NOT i.deleted
+ORDER BY
+    w.workshop_id, i.updated_at DESC, i.id, m.id DESC;
+
+CREATE TEMP TABLE builds ON COMMIT DROP AS
+SELECT
+    coalesce(sid, 0)
+    OWNER, count(*) uploads, count(DISTINCT sid) creators, sum(blocks) blocks, avg(blocks) mean, percentile_cont(0.5) WITHIN GROUP (ORDER BY blocks) median, max(blocks) biggest, min(blocks) smallest, (array_agg(hash ORDER BY blocks DESC NULLS LAST, lid))[1] large, (array_agg(hash ORDER BY blocks, lid))[1] small, sum(cp) checkpoints, avg(cp) average
+FROM
+    releases
+GROUP BY
+    GROUPING SETS ((sid), ());
+
+INSERT INTO cards
+SELECT
+    0,
+    1,
+    jsonb_build_array(n, racers, levels, uploads)
+FROM
+    totals
+    JOIN builds USING (OWNER)
+WHERE
+    OWNER = 0;
+
+INSERT INTO cards
+SELECT
+    0,
+    21,
+    jsonb_build_array(uploads, creators, (
+            SELECT
+                count(DISTINCT sid)
+            FROM releases r, period
+            WHERE
+                NOT EXISTS (
+                    SELECT
+                    FROM public.workshop_item w
+                    WHERE
+                        w.author_id = r.sid
+                        AND w.created_at < start_at)))
+FROM
+    builds
+WHERE
+    OWNER = 0;
+
+INSERT INTO cards
+SELECT
+    OWNER,
+    25,
+    jsonb_build_array(blocks, mean, median)
+FROM
+    builds;
+
+INSERT INTO cards
+SELECT
+    0,
+    27,
+    jsonb_build_array(large, biggest, small, smallest)
+FROM
+    builds
+WHERE
+    OWNER = 0
+    AND biggest > 0;
+
+INSERT INTO cards
+SELECT
+    0,
+    33,
+    jsonb_build_array(checkpoints, average) || coalesce((
+        SELECT
+            jsonb_agg(value ORDER BY cp DESC, lid, ord)
+        FROM (
+            SELECT
+                *
+            FROM releases
+            WHERE
+                cp > 0 ORDER BY cp DESC, lid LIMIT 3) x
+    CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, cp))
+    WITH ORDINALITY y (value, ord)), '[]')
+    FROM
+        builds
+    WHERE
+        OWNER = 0;
+
+INSERT INTO cards
+SELECT
+    b.owner,
+    c,
+    d
+FROM
+    builds b
+    JOIN builds g ON g.owner = 0
+    CROSS JOIN LATERAL (
+        VALUES (134, jsonb_build_array(b.mean, b.median, g.mean, g.median)),
+            (135, jsonb_build_array(b.large, b.biggest)),
+            (136, jsonb_build_array(b.small, b.smallest)),
+            (144, jsonb_build_array(b.checkpoints, b.average))) v (c, d)
+WHERE
+    b.owner > 0
+    AND b.blocks > 0;
+
+INSERT INTO scores
+SELECT
+    OWNER,
+    c,
+    s
+FROM
+    builds
+    CROSS JOIN LATERAL (
+        VALUES (65, uploads),
+            (66, blocks),
+            (68, biggest)) v (c, s)
+WHERE
+    OWNER > 0;
+
+INSERT INTO cards WITH months AS (
+    SELECT
+        sid,
+        extract(month FROM created_at) m,
+        count(*) n
+    FROM
+        releases
+    GROUP BY
+        sid,
+        m
+),
+prior AS (
+    SELECT
+        author_id,
+        count(*) n
+    FROM
+        public.workshop_item,
+        period
+    WHERE
+        publicly_visible
+        AND created_at >= start_at - interval '1 year'
+        AND created_at < start_at
+    GROUP BY
+        author_id
+)
+SELECT
+    OWNER,
+    128,
+    jsonb_agg(coalesce(months.n, 0)
+    ORDER BY k) || jsonb_build_array(prior.n, 100.0 * (uploads - prior.n) / nullif (prior.n, 0))
+FROM
+    builds
+    CROSS JOIN generate_series(1, 12) k
+    LEFT JOIN months ON sid = OWNER
+        AND k = m
+    LEFT JOIN prior ON author_id = OWNER
+WHERE
+    OWNER > 0
+GROUP BY
+    OWNER,
+    prior.n,
+    uploads;
+
+CREATE TEMP TABLE plays ON COMMIT DROP AS
+SELECT
+    lid, count(*) records, count(DISTINCT sid) racers, count(*) FILTER (WHERE pb) pbs, sum(seconds) / 3600 hours
+FROM
+    runs
+GROUP BY
+    lid;
+
+CREATE TEMP TABLE published ON COMMIT DROP AS SELECT DISTINCT
+    sid, lid, hash
+FROM
+    releases;
+
+INSERT INTO cards
+SELECT
+    b.owner,
+    124,
+    jsonb_build_array(b.uploads, sum(pbs), sum(records))
+FROM
+    builds b
+    JOIN published ON sid = OWNER
+    LEFT JOIN plays USING (lid)
+GROUP BY
+    b.owner,
+    b.uploads;
+
+INSERT INTO cards
+SELECT
+    p.sid,
+    129,
+    jsonb_build_array(count(*), sum(seconds) / 3600, sum(distance::float8) FILTER (WHERE r.sid <> p.sid) / 1000)
+FROM
+    published p
+    JOIN runs r USING (lid)
+    LEFT JOIN public.record_statistic ON id_record = r.id
+GROUP BY
+    p.sid;
+
+INSERT INTO cards
+SELECT
+    0,
+    24,
+    jsonb_build_array(p.sid::text, count(DISTINCT r.sid), count(*), sum(seconds) / 3600)
+FROM
+    published p
+    JOIN runs r USING (lid)
+GROUP BY
+    p.sid
+ORDER BY
+    count(DISTINCT r.sid) DESC,
+    p.sid
+LIMIT 1;
+
+INSERT INTO cards SELECT DISTINCT ON (r.sid)
+    r.sid,
+    98,
+    jsonb_build_array(author_id::text, count(DISTINCT lid), count(*))
+FROM
+    runs r
+    JOIN tracks ON tracks.id = lid
+WHERE
+    author_id IS NOT NULL
+GROUP BY
+    r.sid,
+    author_id
+ORDER BY
+    r.sid,
+    count(*) DESC,
+    author_id;
+
+INSERT INTO cards
+SELECT
+    OWNER,
+    c,
+    jsonb_agg(value ORDER BY pos, ord)
+FROM (
+    SELECT
+        *,
+        row_number() OVER (PARTITION BY OWNER, c ORDER BY score DESC, lid) pos
+    FROM (
+    SELECT
+        sid OWNER,
+        c,
+        lid,
+        hash,
+        score
+    FROM published
+    JOIN plays USING (lid)
+    CROSS JOIN LATERAL (
+    VALUES (125, records),
+    (127, racers)) v (c, score)
+UNION ALL
+SELECT
+    0,
+    22,
+    lid,
+    hash,
+    racers
+FROM plays
+JOIN tracks ON id = lid
+WHERE name IS NOT NULL) a) b
+    CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, score))
+    WITH ORDINALITY x (value, ord)
+WHERE
+    pos <= 3
+GROUP BY
+    OWNER,
+    c;
+
+-- Expand each level separately inside PostgreSQL. Keep counts only.
+CREATE TEMP TABLE pieces ON COMMIT DROP AS
+SELECT
+    r.lid, part.*
+FROM ( SELECT DISTINCT
+        lid
+    FROM
+        releases) r
+    JOIN LATERAL (
+        SELECT
+            blocks
+        FROM
+            public.level_metadata
+        WHERE
+            id_level = r.lid
+            AND publicly_visible
+        ORDER BY
+            id DESC
+        LIMIT 1) m ON TRUE
+    CROSS JOIN LATERAL (
+        SELECT
+            coalesce(b ->> 'Id', b ->> 'i')::int block, paint, count(*) uses, count(*) FILTER (WHERE paint IS NULL) placements
+        FROM
+            jsonb_array_elements(m.blocks) b
+            CROSS JOIN LATERAL (
+                SELECT
+                    paint
+                FROM (
+                    SELECT
+                        value::int paint
+                    FROM
+                        jsonb_array_elements_text(b -> 'Paints')
+                    WHERE
+                        value ~ '^[0-9]+$'
+                    UNION ALL
+                    SELECT
+                        value::int
+                    FROM
+                        jsonb_each_text(b #> '{d,n}')
+                    WHERE
+                        key ~ '^p[0-9]+$'
+                        AND value ~ '^[0-9]+$'
+                    UNION ALL
+                    SELECT
+                        NULL::int) x) paints
+            WHERE
+                coalesce(b ->> 'Id', b ->> 'i') ~ '^[0-9]+$'
+            GROUP BY
+                block, paint) part;
+
+CREATE TEMP TABLE tools ON COMMIT DROP AS
+SELECT
+    coalesce(sid, 0)
+    OWNER, block, sum(placements) n
+FROM
+    published
+    JOIN pieces USING (lid)
+GROUP BY
+    GROUPING SETS ((sid, block), (block));
+
+INSERT INTO scores
+SELECT
+    OWNER,
+    69,
+    count(*)
+FROM
+    tools
+WHERE
+    OWNER <> 0
+GROUP BY
+    OWNER;
+
+INSERT INTO cards
+SELECT
+    OWNER,
+    138,
+    jsonb_build_array(count(*))
+FROM
+    tools
+WHERE
+    OWNER <> 0
+GROUP BY
+    OWNER;
+
+INSERT INTO cards
+SELECT
+    OWNER,
+    CASE WHEN OWNER = 0 THEN
+        26
+    ELSE
+        133
+    END,
+    jsonb_agg(value ORDER BY pos, ord)
+FROM (
+    SELECT
+        *,
+        row_number() OVER (PARTITION BY OWNER ORDER BY n DESC, block) pos
+    FROM tools) a
+    CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(block, pos, n))
+    WITH ORDINALITY x (value, ord)
+WHERE
+    pos <= 6
+GROUP BY
+    OWNER;
+
+INSERT INTO cards SELECT DISTINCT ON (t.owner)
+    t.owner,
+    137,
+    jsonb_build_array('b' || t.block, t.n, t.n * g.blocks / nullif (b.blocks * u.n, 0))
+FROM
+    tools t
+    JOIN builds b USING (OWNER)
+    JOIN tools u ON u.owner = 0
+        AND u.block = t.block
+    JOIN builds g ON g.owner = 0
+WHERE
+    t.owner > 0
+ORDER BY
+    t.owner,
+    t.n DESC,
+    t.block;
+
+INSERT INTO cards
+SELECT
+    0,
+    29,
+    jsonb_build_array('b' || (array_agg(block ORDER BY n, block))[1], NULL, count(*) FILTER (WHERE n = 1))
+FROM
+    tools
+WHERE
+    OWNER = 0;
+
+CREATE TEMP TABLE variety ON COMMIT DROP AS
+SELECT
+    lid, count(DISTINCT block) types, count(DISTINCT paint) paints
+FROM
+    pieces
+GROUP BY
+    lid;
+
+INSERT INTO cards SELECT DISTINCT ON (sid)
+    sid,
+    142,
+    jsonb_build_array(hash, types, paints)
+FROM
+    published
+    JOIN variety USING (lid)
+ORDER BY
+    sid,
+    types DESC,
+    paints DESC,
+    lid;
+
+INSERT INTO cards
+SELECT
+    0,
+    32,
+    jsonb_build_array(avg(types), avg(paints), NULL, (array_agg(hash ORDER BY types DESC, lid))[1])
+FROM
+    published
+    JOIN variety USING (lid);
+
+INSERT INTO scores
+SELECT
+    sid,
+    70,
+    max(paints)
+FROM
+    published
+    JOIN variety USING (lid)
+GROUP BY
+    sid;
+
+INSERT INTO scores
+SELECT
+    sid,
+    71,
+    count(DISTINCT paint)
+FROM
+    published
+    JOIN pieces USING (lid)
+GROUP BY
+    sid;
+
+INSERT INTO cards SELECT DISTINCT ON (sid)
+    sid,
+    139,
+    jsonb_build_array('p' || paint, 100 * sum(uses) / sum(sum(uses)) OVER (PARTITION BY sid))
+FROM
+    published
+    JOIN pieces USING (lid)
+WHERE
+    paint IS NOT NULL
+GROUP BY
+    sid,
+    paint
+ORDER BY
+    sid,
+    sum(uses) DESC,
+    paint;
+
+INSERT INTO cards SELECT DISTINCT ON (sid)
+    sid,
+    141,
+    jsonb_build_array('b' || block || 'p' || paint, sum(uses))
+FROM
+    published
+    JOIN pieces USING (lid)
+WHERE
+    paint IS NOT NULL
+GROUP BY
+    sid,
+    block,
+    paint
+ORDER BY
+    sid,
+    sum(uses) DESC,
+    block,
+    paint;

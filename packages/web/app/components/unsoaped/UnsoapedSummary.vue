@@ -31,11 +31,12 @@ const highlights = computed(() => {
 		['never-race-alone', 'Online rooms'],
 		['the-year-in-numbers', 'Workshop uploads'],
 	] as const
-	return sources.flatMap(([id, label]) => {
+	const rows = sources.flatMap(([id, label]) => {
 		const block = blocks.value.get(id)
 		const metric = block && 'metrics' in block && block.metrics?.find(item => item.label === label)
 		return metric ? [metric] : []
 	})
+	return rows.length ? rows : props.summary.metrics
 })
 const medals = computed(() => {
 	const cabinet = blocks.value.get('your-trophy-cabinet')
@@ -43,7 +44,7 @@ const medals = computed(() => {
 	return MEDALS.map(({ key, src, tier }) => {
 		const point = cabinet?.type === 'chart' ? cabinet.points[tier] : totals?.type === 'stats' ? totals.metrics[tier] : undefined
 		return { key, src, count: point?.value?.toLocaleString('en-GB') }
-	}).reverse()
+	}).filter(medal => medal.count && (!props.player || medal.count !== '0')).reverse()
 })
 </script>
 
@@ -63,7 +64,7 @@ const medals = computed(() => {
 					<dd>{{ formatMetric(metric) }}</dd>
 				</div>
 			</dl>
-			<dl class="medals" aria-label="Medals earned">
+			<dl v-if="medals.length" class="medals" aria-label="Medals earned">
 				<div v-for="medal in medals" :key="medal.key">
 					<dt><img :src="medal.src" alt="">{{ medal.key }}</dt>
 					<dd>{{ medal.count }}</dd>

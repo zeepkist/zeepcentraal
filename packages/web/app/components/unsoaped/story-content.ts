@@ -1,11 +1,12 @@
-import { unsoapedSnapshot } from '../../../shared/unsoaped/data'
 import type { UnsoapedSnapshot } from '../../../shared/unsoaped/schema'
-import { featuredTracks } from './featured-tracks'
+import type { FeaturedTrack } from './featured-tracks'
+
 import { formatMetric } from './format'
 import { lobbyActivity } from './lobby-activity'
-import entityNames from './snapshot-entities.json'
-import thumbnails from './snapshot-thumbnails.json'
+
 import {
+	communitySchema,
+	playerSchema,
 	storyViewSchema,
 	type UnsoapedBlock,
 	type UnsoapedChapter,
@@ -44,7 +45,6 @@ const blockPlacements: MetricCopy[] = Array.from({ length: 6 }, () => 'Placement
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const voteLabels = ['--', '-', '0', '+', '++']
 
-// Fixture counts follow the distinct record.modVersion strings in this order.
 const versionChart = {
 	id: 'gtr-versions',
 	concept: 8,
@@ -53,41 +53,7 @@ const versionChart = {
 	type: 'chart',
 	style: 'versions',
 	unit: 'count',
-	points: [
-		'0.40.1',
-		'0.40.2',
-		'0.40.3',
-		'0.41.1',
-		'0.41.2',
-		'1.0.0',
-		'1.1.0',
-		'1.1.1',
-		'1.2.0',
-		'1.2.1',
-		'1.2.2',
-		'1.3.0',
-		'1.3.1',
-		'1.3.2',
-		'1.4.0',
-		'1.5.0',
-		'1.5.1',
-		'1.5.2',
-		'1.5.3',
-		'1.6.0',
-		'1.7.0',
-		'1.7.1',
-		'1.7.2',
-		'1.8.1',
-		'1.9.0',
-		'1.9.1',
-		'1.9.2',
-		'1.9.3',
-		'1.9.4',
-		'1.9.5',
-		'1.9.6',
-		'1.9.7',
-		'1.10.0',
-	],
+	points: [] as string[],
 } satisfies BlockCopy
 
 function groupVersions(points: { label: string; value: number }[]) {
@@ -102,291 +68,408 @@ function groupVersions(points: { label: string; value: number }[]) {
 	)
 }
 
-function entity(value: Value | undefined) {
-	return typeof value === 'string' ? (entityNames as Record<string, string>)[value] : undefined
+type Context = {
+	names: Record<string, string>
+	images: Record<string, string>
+	tracks: readonly FeaturedTrack[]
+	versions: string[]
+	calendar?: typeof lobbyActivity
+	player?: boolean
+	year?: number
 }
-
-function thumbnail(id: Value | undefined) {
-	return typeof id === 'string' ? (thumbnails as Record<string, string>)[id] : undefined
-}
-
-function entityLink(id: Value | undefined) {
-	if (typeof id !== 'string') return undefined
-	if (/^[0-9a-f]{32}$/.test(id)) return `/level/${id.toUpperCase()}`
-	if (/^[0-9]{17}$/.test(id)) return `/user/${id}`
-}
-
-function recordLink(id: Value | undefined) {
-	return typeof id === 'number' && id > 0 ? `/record/${id}` : undefined
-}
-
-function playlistLevel(id: Value | undefined) {
-	const level = featuredTracks.find(({ workshopId }) => workshopId === id)
-	if (!level) throw new Error(`Unknown Unsoaped playlist item: ${id}`)
-	return { UID: level.uid, Name: level.name, Author: level.author, WorkshopID: level.workshopId }
-}
-
-function topLevels(
-	{ by, id, concept, title, description }: TopLevels,
-	values: Value[],
-): Block<'preview'> {
-	const runs = by === 'Level points'
-	const metrics: UnsoapedMetric[] = []
-	let index = 0
-	if (by === 'Checkpoints') {
-		const total = values[index++]
-		const average = values[index++]
-		if (typeof total === 'number')
-			metrics.push({ label: 'Checkpoints', unit: 'count', value: total })
-		if (typeof average === 'number')
-			metrics.push({ label: 'Average per level', unit: 'ratio', value: average })
+function presentation({
+	names: entityNames,
+	images: thumbnails,
+	tracks: featuredTracks,
+	versions,
+	calendar = lobbyActivity,
+	player,
+	year,
+}: Context) {
+	function entity(value: Value | undefined) {
+		return typeof value === 'string'
+			? (entityNames as Record<string, string>)[value]
+			: undefined
 	}
 
-	const candidates: { score: number; tie: number; item: Block<'preview'>['items'][number] }[] = []
-	while (index < values.length) {
-		const key = values[index++]
-		const name = entity(key)
-		const to = entityLink(key)
-		const stats: UnsoapedMetric[] = []
-		let live: string | undefined
-		let score: number
-		let tie = 0
-		if (by === 'Rating') {
-			// Vote counts are stored in order from -2 through +2.
-			const votes = values.slice(index, index + 5)
-			index += 5
-			if (
-				votes.length !== 5 ||
-				!votes.every(
-					(n): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0,
+	function thumbnail(id: Value | undefined) {
+		return typeof id === 'string' ? (thumbnails as Record<string, string>)[id] : undefined
+	}
+
+	function entityLink(id: Value | undefined) {
+		if (typeof id !== 'string') return undefined
+		if (/^[0-9a-f]{32}$/.test(id)) return `/level/${id.toUpperCase()}`
+		if (/^[0-9]{17}$/.test(id)) return `/user/${id}`
+	}
+
+	function recordLink(id: Value | undefined) {
+		return typeof id === 'number' && id > 0 ? `/record/${id}` : undefined
+	}
+
+	function playlistLevel(id: Value | undefined) {
+		const level = featuredTracks.find(({ workshopId }) => workshopId === id)
+		if (!level) throw new Error(`Unknown Unsoaped playlist item: ${id}`)
+		return {
+			UID: level.uid,
+			Name: level.name,
+			Author: level.author,
+			WorkshopID: level.workshopId,
+		}
+	}
+
+	function topLevels(
+		{ by, id, concept, title, description }: TopLevels,
+		values: Value[],
+	): Block<'preview'> {
+		const runs = by === 'Level points'
+		const metrics: UnsoapedMetric[] = []
+		let index = 0
+		if (by === 'Checkpoints') {
+			const total = values[index++]
+			const average = values[index++]
+			if (typeof total === 'number')
+				metrics.push({ label: 'Checkpoints', unit: 'count', value: total })
+			if (typeof average === 'number')
+				metrics.push({ label: 'Average per level', unit: 'ratio', value: average })
+		}
+
+		const candidates: {
+			score: number
+			tie: number
+			item: Block<'preview'>['items'][number]
+		}[] = []
+		while (index < values.length) {
+			const key = values[index++]
+			const name = entity(key)
+			const to = entityLink(key)
+			const stats: UnsoapedMetric[] = []
+			let live: string | undefined
+			let score: number
+			let tie = 0
+			if (by === 'Rating') {
+				// Vote counts are stored in order from -2 through +2.
+				const votes = values.slice(index, index + 5)
+				index += 5
+				if (
+					votes.length !== 5 ||
+					!votes.every(
+						(n): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0,
+					)
 				)
-			)
-				continue
-			tie = votes.reduce((sum, n) => sum + n, 0)
-			if (!tie) continue
-			score = votes.reduce((sum, n, i) => sum + n * (i - 2), 0) / tie
-			stats.push(
-				{ label: 'Rating', unit: 'percent', value: Math.round((score + 2) * 25) },
-				{ label: 'Votes', unit: 'count', value: tie },
-			)
-		} else {
-			if (runs) {
-				const time = values[index++]
-				live = recordLink(values[index++])
-				if (!live || typeof time !== 'number') {
-					index++
+					continue
+				tie = votes.reduce((sum, n) => sum + n, 0)
+				if (!tie) continue
+				score = votes.reduce((sum, n, i) => sum + n * (i - 2), 0) / tie
+				stats.push(
+					{ label: 'Rating', unit: 'percent', value: Math.round((score + 2) * 25) },
+					{ label: 'Votes', unit: 'count', value: tie },
+				)
+			} else {
+				if (runs) {
+					const time = values[index++]
+					live = recordLink(values[index++])
+					if (!live || typeof time !== 'number') {
+						index++
+						continue
+					}
+					tie = time
+					stats.push({ label: 'Run time', unit: 'milliseconds', value: time })
+				}
+				const count = values[index++]
+				if (typeof count !== 'number') {
+					if (by === 'Personal records') index += 2
 					continue
 				}
-				tie = time
-				stats.push({ label: 'Run time', unit: 'milliseconds', value: time })
+				score = count
+				stats.push({
+					label: by === 'Personal records' ? 'Records' : by,
+					unit: 'count',
+					value: score,
+				})
+				if (by === 'Personal records') {
+					const time = values[index++]
+					const record = recordLink(values[index++])
+					if (typeof time === 'number')
+						stats.push({
+							label: 'Best time',
+							unit: 'milliseconds',
+							value: time,
+							to: record,
+						})
+				}
 			}
-			const count = values[index++]
-			if (typeof count !== 'number') {
-				if (by === 'Personal records') index += 2
-				continue
-			}
-			score = count
-			stats.push({
-				label: by === 'Personal records' ? 'Records' : by,
-				unit: 'count',
-				value: score,
+			if (!name || !to?.startsWith('/level/')) continue
+			candidates.push({
+				score,
+				tie,
+				item: {
+					title: name,
+					to,
+					image: thumbnail(key),
+					live,
+					panels: [{ label: by, metrics: stats }],
+				},
 			})
-			if (by === 'Personal records') {
-				const time = values[index++]
-				const record = recordLink(values[index++])
-				if (typeof time === 'number')
-					stats.push({
-						label: 'Best time',
-						unit: 'milliseconds',
-						value: time,
-						to: record,
-					})
-			}
 		}
-		if (!name || !to?.startsWith('/level/')) continue
-		candidates.push({
-			score,
-			tie,
-			item: {
-				title: name,
-				to,
-				image: thumbnail(key),
-				live,
-				panels: [{ label: by, metrics: stats }],
-			},
-		})
+		candidates.sort((a, b) => b.score - a.score || b.tie - a.tie)
+		const items: Block<'preview'>['items'] = []
+		for (const { item } of candidates) {
+			if (!items.some((existing) => existing.to === item.to)) items.push(item)
+			if (items.length === 3) break
+		}
+		return {
+			id,
+			concept,
+			title,
+			description,
+			type: 'preview',
+			kind: runs ? 'ghosts' : 'tracks',
+			ranked: true,
+			items,
+			metrics: metrics.length ? metrics : undefined,
+		}
 	}
-	candidates.sort((a, b) => b.score - a.score || b.tie - a.tie)
-	const items: Block<'preview'>['items'] = []
-	for (const { item } of candidates) {
-		if (!items.some((existing) => existing.to === item.to)) items.push(item)
-		if (items.length === 3) break
-	}
-	return {
-		id,
-		concept,
-		title,
-		description,
-		type: 'preview',
-		kind: runs ? 'ghosts' : 'tracks',
-		ranked: true,
-		items,
-		metrics: metrics.length ? metrics : undefined,
-	}
-}
 
-function presentBlock(copy: BlockCopy, values: Value[], through: string) {
-	if (copy.type === 'top-levels') return topLevels(copy, values)
-	let index = 0
-	const read = () => values[index++]
-	const metric = (definition: MetricCopy): UnsoapedMetric[] => {
-		const [label, unit, reference] =
-			typeof definition === 'string' ? ([definition, 'count'] as const) : definition
-		const raw = read()
-		const to = reference === 'record' ? recordLink(read()) : undefined
-		if (unit === 'date-range') {
-			const end = read()
-			return typeof raw === 'string' && typeof end === 'string'
-				? [{ label, unit, value: [raw, end] }]
+	function presentBlock(copy: BlockCopy, values: Value[], through: string) {
+		if (copy.type === 'top-levels') return topLevels(copy, values)
+		let index = 0
+		const read = () => values[index++]
+		const metric = (definition: MetricCopy): UnsoapedMetric[] => {
+			const [label, unit, reference] =
+				typeof definition === 'string' ? ([definition, 'count'] as const) : definition
+			const raw = read()
+			const to = reference === 'record' ? recordLink(read()) : undefined
+			if (unit === 'date-range') {
+				const end = read()
+				return typeof raw === 'string' && typeof end === 'string'
+					? [{ label, unit, value: [raw, end] }]
+					: []
+			}
+			if (unit === 'text') {
+				const value = entity(raw)
+				return value
+					? [{ label, unit, value, to: entityLink(raw), image: thumbnail(raw) }]
+					: []
+			}
+			if (unit === 'date') return typeof raw === 'string' ? [{ label, unit, value: raw }] : []
+			return typeof raw === 'number' && (!player || raw !== 0)
+				? [{ label, unit, value: raw, to }]
 				: []
 		}
-		if (unit === 'text') {
-			const value = entity(raw)
-			return value ? [{ label, unit, value, to: entityLink(raw), image: thumbnail(raw) }] : []
+		const rankingRows = (definitions: MetricCopy[]) =>
+			definitions.flatMap((definition) => {
+				const id = read()
+				const name =
+					typeof id === 'number'
+						? formatMetric({ label: '', unit: 'block-id', value: id })
+						: entity(id)
+				const place = read()
+				const [result] = metric(definition)
+				return name && place && result
+					? [
+							{
+								name,
+								place,
+								result,
+								to: entityLink(id),
+								image: thumbnail(id),
+								blockId: typeof id === 'number' ? id : undefined,
+							},
+						]
+					: []
+			})
+
+		switch (copy.type) {
+			case 'chart': {
+				if (copy.style === 'calendar') return calendar(copy, values, through, entity)
+				const points = (copy.style === 'versions' ? versions : copy.points).flatMap(
+					(label) => {
+						const value = read()
+						return typeof value === 'number' ? [{ label, value }] : []
+					},
+				)
+				if (copy.style === 'versions')
+					return {
+						...copy,
+						points: groupVersions(points),
+						metrics: undefined,
+						ranking: undefined,
+					}
+				const metrics = copy.metrics?.flatMap(metric) ?? []
+				if (copy.style === 'ratings') {
+					const total = points.reduce((sum, { value }) => sum + value, 0)
+					const positive = points.reduce(
+						(sum, { label, value }) =>
+							label === '+' || label === '++' ? sum + value : sum,
+						0,
+					)
+					metrics.push({ label: 'Votes cast', unit: 'count', value: total })
+					if (total > 0) {
+						metrics.push({
+							label: 'Positive share of all votes',
+							unit: 'percent',
+							value: (100 * positive) / total,
+						})
+					}
+				}
+				return {
+					...copy,
+					points:
+						copy.style === 'funnel'
+							? points.map((point, index) => ({
+									...point,
+									value: points
+										.slice(index)
+										.reduce((sum, tier) => sum + tier.value, 0),
+								}))
+							: points,
+					metrics: metrics.length ? metrics : undefined,
+					ranking: copy.ranking && {
+						title: copy.ranking.title,
+						description: copy.ranking.description,
+						rows: rankingRows(copy.ranking.results),
+					},
+				}
+			}
+			case 'ranking':
+			case 'award': {
+				const definitions = [...copy.ranking]
+				if (copy.type === 'award' && values.length >= 9 && definitions.length === 2) {
+					const third = definitions[1]
+					if (third) definitions.push(third)
+				}
+				const ranking = rankingRows(definitions)
+				return copy.type === 'award'
+					? { ...copy, ranking }
+					: { ...copy, ranking, metrics: copy.metrics?.flatMap(metric) }
+			}
+			case 'preview': {
+				const items = copy.items
+					.map((item) => {
+						const id = read()
+						const panels = item.panels.flatMap((panel) => {
+							const metrics = panel.metrics.flatMap(metric)
+							return metrics.length ? [{ ...panel, metrics }] : []
+						})
+						const to = entityLink(id)
+						const replay = panels
+							.flatMap((panel) => panel.metrics)
+							.find((metric) => 'to' in metric && metric.to?.startsWith('/record/'))
+						const live =
+							copy.kind === 'ghosts' && replay && 'to' in replay
+								? replay.to
+								: copy.kind === 'tracks'
+									? to
+									: item.live
+						const image = thumbnail(id)
+						return { title: entity(id) ?? '', panels, live, to, image }
+					})
+					.filter((item) => item.title && item.panels.length)
+				const playlist =
+					copy.playlist && values.length > index
+						? Array.from(
+								{ length: Math.min(values.length - index, copy.playlist) },
+								() => playlistLevel(read()),
+							)
+						: undefined
+				return { ...copy, items, playlist }
+			}
+			default:
+				return { ...copy, metrics: copy.metrics.flatMap(metric) }
 		}
-		if (unit === 'date') return typeof raw === 'string' ? [{ label, unit, value: raw }] : []
-		return typeof raw === 'number' ? [{ label, unit, value: raw, to }] : []
 	}
-	const rankingRows = (definitions: MetricCopy[]) =>
-		definitions.flatMap((definition) => {
-			const id = read()
-			const name =
-				typeof id === 'number'
-					? formatMetric({ label: '', unit: 'block-id', value: id })
-					: entity(id)
-			const place = read()
-			const [result] = metric(definition)
-			return name && place && result
+
+	function translate(text: string) {
+		return text.replaceAll('{year}', String(year))
+	}
+	function chapters(copy: ChapterCopy[], { values, through }: UnsoapedSnapshot['community']) {
+		return copy.flatMap((chapter) => {
+			const blocks = chapter.blocks.flatMap((definition) => {
+				let block: BlockCopy = definition
+				const raw =
+					values[block.id === 'adventure-awaits' ? 'a-mountain-of-medals' : block.id]
+				if (!raw || (block.id === versionChart.id && !raw.some(Boolean))) return []
+				let source =
+					block.id === 'you-built-it-they-raced-it'
+						? [...raw, values['block-by-block']?.[0] ?? null]
+						: raw
+				if (
+					['a-year-in-colour', 'your-colour-palette', 'the-communitys-toolbox'].includes(
+						block.id,
+					) &&
+					block.type === 'chart'
+				) {
+					const labels: string[] = []
+					const counts: Value[] = []
+					const paints = block.style === 'paints'
+					for (let i = 0; i < source.length - 1; i += 2) {
+						labels.push(
+							source[i] === null
+								? 'Other'
+								: (paints ? 'Paint #' : 'Block #') + source[i],
+						)
+						counts.push(source[i + 1] ?? null)
+					}
+					if (paints) counts.push(source.at(-1) ?? null)
+					block = { ...block, points: labels }
+					source = counts
+				}
+				if (block.id === 'perfect-combinations' && block.type === 'stats') {
+					const metrics: string[] = []
+					const counts: Value[] = []
+					for (let i = 0; i < source.length; i += 3) {
+						metrics.push('Block #' + source[i] + ' + Paint #' + source[i + 1])
+						counts.push(source[i + 2] ?? null)
+					}
+					block = { ...block, metrics }
+					source = counts
+				}
+				const result = presentBlock(
+					{
+						...block,
+						title: translate(block.title),
+						description: block.description ? translate(block.description) : undefined,
+					},
+					source,
+					through,
+				)
+				if (result.type === 'chart') {
+					if (!result.points.length || (player && !result.points.some((p) => p.value)))
+						return []
+					if (!result.ranking?.rows.length) result.ranking = undefined
+					if (player && result.metrics)
+						result.metrics = result.metrics.filter((m) => m.value !== 0)
+				} else if (result.type === 'ranking' || result.type === 'award') {
+					if (!result.ranking.length) return []
+				} else if (result.type !== 'preview' && !result.metrics.length) return []
+				if ('metrics' in result && !result.metrics?.length)
+					Reflect.deleteProperty(result, 'metrics')
+				if (result.type === 'preview' && player) {
+					for (const item of result.items) {
+						for (const panel of item.panels)
+							panel.metrics = panel.metrics.filter((m) => m.value !== 0)
+						item.panels = item.panels.filter((p) => p.metrics.length)
+					}
+					result.items = result.items.filter((i) => i.panels.length)
+				}
+				if (result.id === 'your-global-ranking')
+					result.description = `1 Jan – ${formatMetric({ label: '', unit: 'date', value: through })}`
+				return result.type === 'preview' && !result.items.length ? [] : [result]
+			})
+			return blocks.length
 				? [
 						{
-							name,
-							place,
-							result,
-							to: entityLink(id),
-							image: thumbnail(id),
-							blockId: typeof id === 'number' ? id : undefined,
+							...chapter,
+							title: translate(chapter.title),
+							intro: translate(chapter.intro),
+							blocks,
 						},
 					]
 				: []
 		})
-
-	switch (copy.type) {
-		case 'chart': {
-			if (copy.style === 'calendar') return lobbyActivity(copy, values, through, entity)
-			const points = copy.points.flatMap((label) => {
-				const value = read()
-				return typeof value === 'number' ? [{ label, value }] : []
-			})
-			if (copy.style === 'versions')
-				return {
-					...copy,
-					points: groupVersions(points),
-					metrics: undefined,
-					ranking: undefined,
-				}
-			const metrics = copy.metrics?.flatMap(metric) ?? []
-			if (copy.style === 'ratings') {
-				const total = points.reduce((sum, { value }) => sum + value, 0)
-				const positive = points.reduce(
-					(sum, { label, value }) =>
-						label === '+' || label === '++' ? sum + value : sum,
-					0,
-				)
-				metrics.push({ label: 'Votes cast', unit: 'count', value: total })
-				if (total > 0) {
-					metrics.push({
-						label: 'Positive share of all votes',
-						unit: 'percent',
-						value: (100 * positive) / total,
-					})
-				}
-			}
-			return {
-				...copy,
-				points:
-					copy.style === 'funnel'
-						? points.map((point, index) => ({
-								...point,
-								value: points
-									.slice(index)
-									.reduce((sum, tier) => sum + tier.value, 0),
-							}))
-						: points,
-				metrics: metrics.length ? metrics : undefined,
-				ranking: copy.ranking && {
-					title: copy.ranking.title,
-					description: copy.ranking.description,
-					rows: rankingRows(copy.ranking.results),
-				},
-			}
-		}
-		case 'ranking':
-		case 'award': {
-			const definitions = [...copy.ranking]
-			if (copy.type === 'award' && values.length >= 9 && definitions.length === 2) {
-				const third = definitions[1]
-				if (third) definitions.push(third)
-			}
-			const ranking = rankingRows(definitions)
-			return copy.type === 'award'
-				? { ...copy, ranking }
-				: { ...copy, ranking, metrics: copy.metrics?.flatMap(metric) }
-		}
-		case 'preview': {
-			const items = copy.items.map((item) => {
-				const id = read()
-				const panels = item.panels.flatMap((panel) => {
-					const metrics = panel.metrics.flatMap(metric)
-					return metrics.length ? [{ ...panel, metrics }] : []
-				})
-				const to = entityLink(id)
-				const replay = panels
-					.flatMap((panel) => panel.metrics)
-					.find((metric) => 'to' in metric && metric.to?.startsWith('/record/'))
-				const live =
-					copy.kind === 'ghosts' && replay && 'to' in replay
-						? replay.to
-						: copy.kind === 'tracks'
-							? to
-							: item.live
-				const image = thumbnail(id)
-				return { title: entity(id), panels, live, to, image }
-			})
-			const playlist =
-				copy.playlist && Array.from({ length: copy.playlist }, () => playlistLevel(read()))
-			return { ...copy, items, playlist }
-		}
-		default:
-			return { ...copy, metrics: copy.metrics.flatMap(metric) }
 	}
-}
 
-function chapters(copy: ChapterCopy[], { values, through }: UnsoapedSnapshot['community']) {
-	return copy.flatMap((chapter) => {
-		const blocks = chapter.blocks.flatMap((block) => {
-			const raw = values[block.id === 'adventure-awaits' ? 'a-mountain-of-medals' : block.id]
-			if (!raw || (block.id === versionChart.id && !raw.some(Boolean))) return []
-			const source =
-				block.id === 'you-built-it-they-raced-it'
-					? [...raw, values['block-by-block']?.[0] ?? null]
-					: raw
-			const result = presentBlock(block, source, through)
-			if (result.id === 'your-global-ranking')
-				result.description = `1 Jan – ${formatMetric({ label: '', unit: 'date', value: through })}`
-			return result.type === 'preview' && !result.items.length ? [] : [result]
-		})
-		return blocks.length ? [{ ...chapter, blocks }] : []
-	})
+	return { chapters, entity }
 }
 
 function surfaceAward(title: string, surface: string): Extract<BlockCopy, { type: 'award' }> {
@@ -487,8 +570,7 @@ const communityCopy = [
 				id: 'never-race-alone',
 				concept: 8,
 				title: 'Never Race Alone',
-				description:
-					'Online rooms since 21 August 2026, excluding rooms hosted by ZeepCentraal.',
+				description: 'Online rooms in {year}, excluding rooms hosted by ZeepCentraal.',
 				type: 'chart',
 				style: 'calendar',
 				unit: 'count',
@@ -575,7 +657,7 @@ const communityCopy = [
 				id: 'a-mountain-of-medals',
 				concept: 15,
 				title: 'A Mountain of Medals',
-				description: 'Medals earned on Personal Bests set in 2026.',
+				description: 'Medals earned on Personal Bests set in {year}.',
 				type: 'chart',
 				style: 'funnel',
 				unit: 'count',
@@ -648,7 +730,7 @@ const communityCopy = [
 				id: 'the-communitys-favourite-tracks',
 				concept: 21,
 				title: "The Community's Favourite Levels",
-				description: 'The levels raced by the most players in 2026.',
+				description: 'The levels raced by the most players in {year}.',
 				type: 'top-levels',
 				by: 'Unique racers',
 			},
@@ -722,7 +804,7 @@ const communityCopy = [
 				type: 'chart',
 				style: 'bars',
 				unit: 'count',
-				points: ['Straight road', 'Curved road', 'Support beam'],
+				points: [],
 				metrics: [
 					['Most placed', 'text'],
 					['Appears in most levels', 'text'],
@@ -742,16 +824,7 @@ const communityCopy = [
 				type: 'chart',
 				style: 'paints',
 				unit: 'percent',
-				points: [
-					'Concrete',
-					'Grass',
-					'Asphalt',
-					'Ice',
-					'Orange',
-					'Yellow',
-					'Purple',
-					'Other',
-				],
+				points: [],
 				metrics: ['Unique paints'],
 			},
 			{
@@ -759,11 +832,7 @@ const communityCopy = [
 				concept: 29,
 				title: 'Perfect Combinations',
 				type: 'stats',
-				metrics: [
-					'Straight road + concrete',
-					'Curved road + asphalt',
-					'Support beam + purple',
-				],
+				metrics: [],
 			},
 			{
 				id: 'creative-diversity',
@@ -1231,7 +1300,7 @@ const communityCopy = [
 				id: 'explore-the-years-tracks',
 				concept: 80,
 				title: "Explore the Year's Levels",
-				description: 'The three levels with the most unique racers in 2026.',
+				description: 'The three levels with the most unique racers in {year}.',
 				type: 'preview',
 				kind: 'tracks',
 				items: Array.from({ length: 3 }, () => ({
@@ -1306,7 +1375,7 @@ const communityCopy = [
 	},
 	{
 		id: 'recap',
-		title: '2026 Unsoaped',
+		title: '{year} Unsoaped',
 		intro: 'The community results at a glance.',
 		theme: 'ink',
 		art: 'none',
@@ -1314,7 +1383,7 @@ const communityCopy = [
 			{
 				id: 'the-year-unsoaped',
 				concept: 84,
-				title: '2026 Unsoaped',
+				title: '{year} Unsoaped',
 				type: 'summary',
 				metrics: [
 					'Records',
@@ -1548,7 +1617,7 @@ const playerCopy = [
 				concept: 19,
 				title: 'Your Best Improvement',
 				description:
-					'Your biggest gap between the slowest and fastest runs submitted on the same level in 2026.',
+					'Your biggest gap between the slowest and fastest runs submitted on the same level in {year}.',
 				type: 'stats',
 				metrics: [
 					['Level', 'text'],
@@ -1608,7 +1677,7 @@ const playerCopy = [
 				id: 'your-trophy-cabinet',
 				concept: 24,
 				title: 'Your Trophy Cabinet',
-				description: 'Medals earned on Personal Bests set in 2026.',
+				description: 'Medals earned on Personal Bests set in {year}.',
 				type: 'chart',
 				style: 'bars',
 				unit: 'count',
@@ -1786,7 +1855,7 @@ const playerCopy = [
 				id: 'your-most-replayed-creation',
 				concept: 45,
 				title: 'Your Most Replayed Levels',
-				description: 'Your levels with the most records in 2026.',
+				description: 'Your levels with the most records in {year}.',
 				type: 'top-levels',
 				by: 'Records',
 			},
@@ -1802,7 +1871,7 @@ const playerCopy = [
 				id: 'your-fan-favourite',
 				concept: 44,
 				title: 'Your Most Played Levels',
-				description: 'Your levels with the most unique racers in 2026.',
+				description: 'Your levels with the most unique racers in {year}.',
 				type: 'top-levels',
 				by: 'Unique racers',
 			},
@@ -1942,7 +2011,7 @@ const playerCopy = [
 				type: 'chart',
 				style: 'paints',
 				unit: 'percent',
-				points: ['Purple', 'Concrete', 'Ice', 'Orange', 'Yellow', 'Other'],
+				points: [],
 				metrics: ['Distinct paints'],
 			},
 			{
@@ -2010,6 +2079,20 @@ const playerCopy = [
 		theme: 'lime',
 		art: 'none',
 		blocks: [
+			{
+				id: 'your-favourites',
+				concept: 71,
+				title: 'Your favourites',
+				type: 'stats',
+				metrics: ['Levels favourited'],
+			},
+			{
+				id: 'your-contest-votes',
+				concept: 71,
+				title: 'Your contest votes',
+				type: 'stats',
+				metrics: ['Votes cast'],
+			},
 			{
 				id: 'your-voting-fingerprint',
 				concept: 67,
@@ -2172,13 +2255,7 @@ const playerCopy = [
 				concept: 80,
 				title: 'Your Community Awards',
 				type: 'ranking',
-				ranking: [
-					'Decorative blocks',
-					'Unique levels',
-					'Positive votes',
-					'Strong positive votes',
-					['Level', 'text'],
-				],
+				ranking: [],
 				metrics: ['Awards won'],
 			},
 			{
@@ -2186,7 +2263,7 @@ const playerCopy = [
 				concept: 81,
 				title: 'Your Podium Finishes',
 				type: 'ranking',
-				ranking: ['Distinct paints', ['Usage multiple', 'ratio'], 'Exclusive medals'],
+				ranking: [],
 				metrics: ['Second places', 'Third places'],
 			},
 			{
@@ -2194,7 +2271,7 @@ const playerCopy = [
 				concept: 82,
 				title: 'Your Near Misses',
 				type: 'ranking',
-				ranking: ['Blocks placed'],
+				ranking: [],
 				metrics: [['Master Builder place', 'rank'], 'Blocks short of podium'],
 			},
 			{
@@ -2202,7 +2279,7 @@ const playerCopy = [
 				concept: 83,
 				title: 'Your Hall of Fame Placements',
 				type: 'ranking',
-				ranking: ['Blocks placed', 'Logic blocks'],
+				ranking: [],
 				metrics: [
 					['Master Builder place', 'rank'],
 					['The Engineer place', 'rank'],
@@ -2214,10 +2291,9 @@ const playerCopy = [
 				concept: 84,
 				title: 'Your Award Trophy Cabinet',
 				type: 'award',
-				criteria:
-					'Recognises the most decorative blocks used across Workshop publications.',
+				criteria: 'Your best award standing.',
 				description: 'Your award snapshot, with the original community criteria.',
-				ranking: ['Decorative blocks', 'Decorative blocks'],
+				ranking: [],
 			},
 		],
 	},
@@ -2259,7 +2335,7 @@ const playerCopy = [
 	},
 	{
 		id: 'recap',
-		title: '2026 Unsoaped',
+		title: '{year} Unsoaped',
 		intro: 'Your snapshot at a glance.',
 		theme: 'ink',
 		art: 'none',
@@ -2267,7 +2343,7 @@ const playerCopy = [
 			{
 				id: 'your-year-unsoaped',
 				concept: 94,
-				title: '2026 Unsoaped',
+				title: '{year} Unsoaped',
 				type: 'summary',
 				metrics: [
 					'Levels played',
@@ -2282,29 +2358,182 @@ const playerCopy = [
 	},
 ] satisfies ChapterCopy[]
 
-export function presentUnsoaped(snapshot: UnsoapedSnapshot) {
-	const { community, player } = snapshot
-	return storyViewSchema.parse({
-		community: {
-			schemaVersion: community.schemaVersion,
-			year: community.year,
-			through: community.through,
-			story: 'community',
-			chapters: chapters(communityCopy, community),
-		},
-		player: {
-			schemaVersion: player.schemaVersion,
-			year: player.year,
-			through: player.through,
-			story: 'player',
-			chapters: chapters(playerCopy, player),
-			player: {
-				name: entity(player.steamId),
-				steamId: player.steamId,
-				eligiblePublications: player.eligiblePublications,
+export function presenter(context: Context) {
+	return function presentUnsoaped(snapshot: UnsoapedSnapshot) {
+		const { chapters, entity } = presentation({ ...context, year: snapshot.community.year })
+		const { community, player } = snapshot
+		return storyViewSchema.parse({
+			community: {
+				schemaVersion: community.schemaVersion,
+				year: community.year,
+				through: community.through,
+				story: 'community',
+				chapters: chapters(communityCopy, community),
 			},
-		},
-	})
+			player: {
+				schemaVersion: player.schemaVersion,
+				year: player.year,
+				through: player.through,
+				story: 'player',
+				chapters: chapters(playerCopy, player),
+				player: {
+					name: entity(player.steamId),
+					steamId: player.steamId,
+					eligiblePublications: player.eligiblePublications,
+				},
+			},
+		})
+	}
 }
 
-export const unsoapedFixture = presentUnsoaped(unsoapedSnapshot)
+export function renderRecap(
+	context: Context,
+	document: UnsoapedSnapshot['community'],
+	steamId?: string,
+) {
+	const { chapters } = presentation({ ...context, year: document.year, player: !!steamId })
+	const { schemaVersion, year, through, values } = document
+	const common = { schemaVersion, year, through }
+	if (!steamId)
+		return communitySchema.parse({
+			...common,
+			story: 'community',
+			chapters: chapters(communityCopy, document),
+		})
+	const namesForAwards = context.names
+	const awards = playerAwards
+		.flatMap((award) => {
+			const data = values[award.id]
+			if (
+				!data ||
+				award.type !== 'stats' ||
+				typeof data[2] !== 'number' ||
+				typeof data[0] !== 'number' ||
+				typeof data[1] !== 'number'
+			)
+				return []
+			const metric = award.metrics[0]
+			if (!metric) return []
+			namesForAwards[award.id] = award.title
+			return [{ award, metric, place: data[2], score: data[0], percentile: data[1] }]
+		})
+		.sort((a, b) => a.percentile - b.percentile)
+	const custom = new Map<string, BlockCopy>()
+	function awardRows(
+		id: string,
+		concept: number,
+		title: string,
+		selected: typeof awards,
+		metrics: string[] = [],
+		counts: number[] = [],
+	) {
+		if (!selected.length) return
+		custom.set(id, {
+			id,
+			concept,
+			title,
+			type: 'ranking',
+			ranking: selected.map((a) => a.metric),
+			metrics,
+		})
+		values[id] = [...selected.flatMap((a) => [a.award.id, a.place, a.score]), ...counts]
+	}
+	const wins = awards.filter((a) => a.place === 1)
+	const podiums = awards.filter((a) => a.place === 2 || a.place === 3)
+	awardRows(
+		'your-community-awards',
+		80,
+		'Your Community Awards',
+		wins,
+		['Awards won'],
+		[wins.length],
+	)
+	awardRows(
+		'your-podium-finishes',
+		81,
+		'Your Podium Finishes',
+		podiums,
+		['Second places', 'Third places'],
+		[podiums.filter((a) => a.place === 2).length, podiums.filter((a) => a.place === 3).length],
+	)
+	awardRows(
+		'your-near-misses',
+		82,
+		'Your Near Misses',
+		awards.filter((a) => a.place > 3 && a.place <= 5),
+	)
+	awardRows(
+		'your-hall-of-fame-placements',
+		83,
+		'Your Hall of Fame Placements',
+		awards.filter((a) => a.place <= 10).slice(0, 5),
+	)
+	const best = awards[0]
+	if (best) {
+		custom.set('your-award-trophy-cabinet', {
+			id: 'your-award-trophy-cabinet',
+			type: 'award',
+			concept: 84,
+			title: best.award.title,
+			criteria: best.award.description ?? best.award.title,
+			ranking: [best.metric],
+		})
+		values['your-award-trophy-cabinet'] = [steamId, best.place, best.score]
+	}
+	const racing = awards.find((a) => !a.award.creatorOnly)
+	const creator = awards.find((a) => a.award.creatorOnly)
+	if (racing)
+		values['your-racing-personality'] = [
+			racing.award.id,
+			values['your-year-in-numbers']?.[3] ?? null,
+		]
+	if (creator) values['your-creator-personality'] = [creator.award.id]
+	const recap = values['your-year-unsoaped']
+	if (recap && best) recap[5] = best.award.id
+	if (recap && !recap.some(Boolean)) {
+		const options = [
+			['you-built-it-they-raced-it', 'Publications'],
+			['your-voting-fingerprint', 'Votes cast'],
+			['your-favourites', 'Levels favourited'],
+			['your-contest-votes', 'Contest votes'],
+			['your-competitive-year', 'Tournament entries'],
+			['your-level-contest-journey', 'Submissions'],
+		] as const
+		const metrics: string[] = []
+		const counts: number[] = []
+		for (const [id, label] of options) {
+			const data = values[id]
+			if (!data) continue
+			const n =
+				id === 'your-voting-fingerprint'
+					? data.reduce<number>((sum, x) => sum + Number(x), 0)
+					: Number(data[0])
+			if (n) {
+				metrics.push(label)
+				counts.push(n)
+			}
+		}
+		values['your-year-unsoaped'] = counts
+		custom.set('your-year-unsoaped', {
+			id: 'your-year-unsoaped',
+			type: 'summary',
+			concept: 94,
+			title: '{year} Unsoaped',
+			metrics,
+		})
+	}
+	const copy = playerCopy.map((c) => ({
+		...c,
+		blocks: c.blocks.map((b) => custom.get(b.id) ?? b),
+	}))
+	return playerSchema.parse({
+		...common,
+		story: 'player',
+		player: {
+			steamId,
+			name: context.names[steamId] || steamId,
+			eligiblePublications: values['you-built-it-they-raced-it']?.[0] ?? 0,
+		},
+		chapters: chapters(copy, document),
+	})
+}

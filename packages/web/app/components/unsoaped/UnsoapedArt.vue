@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { featuredTracks, type TrackPhoto } from './featured-tracks'
+import type { FeaturedTrack, TrackPhoto } from './featured-tracks'
 import type { UnsoapedChapter } from './story-schema'
 
+const featuredTracks = inject<FeaturedTrack[]>('unsoapedTracks', [])
 const props = defineProps<{ art: Exclude<UnsoapedChapter['art'], 'medals' | 'none'>; photo?: boolean; alternate?: boolean; eager?: boolean; track?: TrackPhoto }>()
 const track = computed(() => props.track ?? featuredTracks[props.alternate ? 1 : 0])
 </script>
 
 <template>
 	<UnsoapedLevelCard
-		v-if="photo"
+		v-if="photo && track"
 		:name="track.name"
 		:to="track.to"
 		:image="track.image"

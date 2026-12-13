@@ -1,10 +1,7 @@
 <script setup lang="ts">
-import { unsoapedFixture } from '~/components/unsoaped/story-content'
-
-definePageMeta({ layout: 'unsoaped' })
-useSeoMeta({ title: 'Zeepkist Unsoaped 2026', description: 'Explore the 2026 Zeepkist community snapshot.', robots: 'noindex' })
+definePageMeta({ layout: 'unsoaped', key: (route) => route.path + String(route.query.year ?? '') })
 </script>
 
 <template>
-	<UnsoapedStory :story="unsoapedFixture.community" />
+	<UnsoapedPage />
 </template>

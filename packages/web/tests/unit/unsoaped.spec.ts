@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { formatAwardMetric, formatMetric } from '../../app/components/unsoaped/format'
-import { summarizeRooms } from '../../app/components/unsoaped/lobby-activity'
-import { presentUnsoaped } from '../../app/components/unsoaped/story-content'
 import { storyChapters } from '../../app/components/unsoaped/story-schema'
 import fixture from '../../shared/unsoaped/fixture.json'
 import jsonSchema from '../../shared/unsoaped/fixture.schema.json'
 import { fixtureSchema } from '../../shared/unsoaped/schema'
+import { presentUnsoaped } from '../unsoaped/fixture'
+import { summarizeRooms } from '../unsoaped/lobby'
 
 const { community, player } = presentUnsoaped(fixtureSchema.parse(fixture))
 

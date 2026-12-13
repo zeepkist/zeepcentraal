@@ -1463,6 +1463,18 @@ impl JobHandler for ServiceJobHandler {
             };
         }
         let result = match task {
+            TaskIdentifier::GenerateUnsoaped => {
+                ensure!(
+                    lane == JobLane::Bulk && task.validate_payload(&payload),
+                    "Invalid Unsoaped job"
+                );
+                let year = payload["year"]
+                    .as_i64()
+                    .ok_or_else(|| anyhow::anyhow!("Missing year"))?;
+                self.database
+                    .generate_unsoaped(i16::try_from(year)?, payload["regenerate"] == true)
+                    .await
+            }
             TaskIdentifier::RefreshGlobalMetrics => {
                 ensure!(lane == JobLane::Fast, "global metrics require fast lane");
                 self.database.refresh_global_metrics().await

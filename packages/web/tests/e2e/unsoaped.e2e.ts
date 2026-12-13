@@ -1,13 +1,25 @@
 import { readFile } from 'node:fs/promises'
 import { expect, type Page, test } from '@playwright/test'
-import { unsoapedFixture } from '../../app/components/unsoaped/story-content'
 import { unsoapedSnapshot } from '../../shared/unsoaped/data'
+import { unsoapedFixture } from '../unsoaped/fixture'
 
+test('archived recap and missing year', async ({ page }) => {
+	await page.goto('/unsoaped?year=2026')
+	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true', {
+		timeout: 60000,
+	})
+	await expect(page.getByRole('link', { name: 'Player recap' })).toHaveAttribute(
+		'href',
+		'/unsoaped/me?year=2026',
+	)
+	expect((await page.goto('/unsoaped?year=2025'))?.status()).toBe(404)
+})
 const sharing = /^(Share|Copy link|Save PNG)( |$)/
 const count = (scope: 'community' | 'player') =>
-	Object.keys(unsoapedSnapshot[scope].values).filter(
-		(id) => scope !== 'player' || id !== 'block-by-block',
-	).length
+	unsoapedFixture[scope].chapters
+		.flatMap((c) => c.blocks)
+		.filter((block) => !block.awardGroup || unsoapedSnapshot[scope].values[block.id]?.[0])
+		.length
 const playerPath = `/unsoaped/${unsoapedSnapshot.player.steamId}`
 
 async function finishRecap(page: Page) {
@@ -27,7 +39,7 @@ test('chapter completion is separate for community and shared across player reca
 	page,
 }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' })
-	await page.goto('/unsoaped/me#your-year-unsoaped')
+	await page.goto(`${playerPath}#your-year-unsoaped`)
 	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
 	await page.locator('.story-footer').scrollIntoViewIfNeeded()
 	await expect(page.locator('.chapter-menu')).toHaveCount(0)
@@ -43,7 +55,7 @@ test('chapter completion is separate for community and shared across player reca
 })
 
 test('both finish sheets fit below navigation at the end of the recap', async ({ page }) => {
-	for (const path of ['/unsoaped', '/unsoaped/me']) {
+	for (const path of ['/unsoaped', playerPath]) {
 		await page.goto(path)
 		await finishRecap(page)
 		const sheet = page.locator('.finish-sheet')
@@ -178,7 +190,7 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 	})
 	page.on('request', (request) => {
 		const { pathname } = new URL(request.url())
-		if (pathname === '/api/session') return
+		if (pathname === '/api/session' || pathname === '/api/unsoaped') return
 		if (pathname.endsWith('/graphql') || pathname.startsWith('/api/'))
 			statsRequests.push(request.url())
 	})
@@ -263,7 +275,9 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 	await expect(page).toHaveURL(/#racing-awards$/)
 	await expect(page.locator('#the-record-machine')).toContainText(/most records submitted/i)
 	await page.getByRole('link', { name: 'Player recap' }).click()
-	await expect(page).toHaveURL(/\/unsoaped\/me$/)
+	await expect(page).toHaveURL(/\/unsoaped\/me\?year=2026$/)
+	await expect(page.getByRole('button', { name: 'Sign in with Steam' })).toBeVisible()
+	await page.goto(playerPath)
 	await expect(page.locator('.chapter-menu')).toHaveCount(0)
 	await expect(page.locator('[data-concept]')).toHaveCount(count('player'))
 	await expect(page.locator('#racing [data-scene="racing"] img')).toHaveCount(3)
@@ -357,7 +371,7 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 test('playlist and published replay references remain available without sharing', async ({
 	page,
 }) => {
-	await page.goto('/unsoaped/me#your-year-unsoaped')
+	await page.goto(`${playerPath}#your-year-unsoaped`)
 	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true', {
 		timeout: 45_000,
 	})
@@ -530,7 +544,7 @@ test('chapter entrances finish, reset offscreen and replay in both directions', 
 })
 
 test('motion preference persists across player and community anchors', async ({ page }) => {
-	await page.goto('/unsoaped/me#your-year-unsoaped')
+	await page.goto(`${playerPath}#your-year-unsoaped`)
 	const toggle = page.getByRole('button', { name: 'Reduced Motion' })
 	await expect(toggle).toHaveAttribute('aria-pressed', 'false', { timeout: 30000 })
 	await toggle.click()
@@ -579,7 +593,7 @@ test('cover artwork stays inside its frame throughout parallax', async ({ page }
 })
 
 test('level links share one thumbnail and caption across both recaps', async ({ page }) => {
-	for (const path of ['/unsoaped', '/unsoaped/me']) {
+	for (const path of ['/unsoaped', playerPath]) {
 		await page.goto(path)
 		await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
 		await expect(page.locator('.unsoaped-story')).not.toContainText(
@@ -690,7 +704,7 @@ test('level links share one thumbnail and caption across both recaps', async ({ 
 test('GTR versions share one proportional bar in each racing chapter', async ({ page }) => {
 	for (const [path, selector, parts] of [
 		['/unsoaped', '#never-race-alone + #gtr-versions', 13],
-		['/unsoaped/me', '#gtr-versions:has(+ #your-favourite-track)', 12],
+		[playerPath, '#gtr-versions:has(+ #your-favourite-track)', 12],
 	] as const) {
 		await page.goto(path)
 		const chart = page.locator(selector)
@@ -708,7 +722,7 @@ test('GTR versions share one proportional bar in each racing chapter', async ({ 
 	}
 })
 test('month keys fill complete rows on both recaps', async ({ page }) => {
-	for (const path of ['/unsoaped', '/unsoaped/me']) {
+	for (const path of ['/unsoaped', playerPath]) {
 		await page.goto(path)
 		await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
 		const keys = page.locator('.month-viewport + .chart-legend')
@@ -749,7 +763,7 @@ test('weekday charts, busiest cards and weekly room activity', async ({ page }) 
 	await expect(lobby.locator('a[href="/user/76561198679467221"]')).toHaveCount(0)
 	await lobby.locator('.calendar button').last().click()
 	await expect(lobby.locator('.week-total')).toContainText('6 Dec')
-	await page.goto('/unsoaped/me')
+	await page.goto(playerPath)
 	await expect(page.locator('#your-busiest-month .activity-card dd')).toHaveText([
 		'March',
 		'1,233',

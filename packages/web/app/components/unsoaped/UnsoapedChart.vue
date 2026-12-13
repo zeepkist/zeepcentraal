@@ -5,6 +5,7 @@ import { formatMetric } from './format'
 import type { UnsoapedBlock } from './story-schema'
 
 const props = defineProps<{ chart: Extract<UnsoapedBlock, { type: 'chart' }> }>()
+const player = inject('unsoapedPlayer', false)
 const points = computed(() => {
 	const ordered = props.chart.style === 'ratings' ? [...props.chart.points].reverse() : props.chart.points
 	return ordered.map((point) => ({ ...point, rating: rating(point.label) }))
@@ -74,6 +75,7 @@ function rating(label: string) {
 	return { ...base, ...playerRatingColors[label] }
 }
 function formatValue(value: number) {
+	if (player && !value) return ''
 	return formatMetric({ label: '', unit: props.chart.unit, value })
 }
 function medalAsset(label: string) {
@@ -96,7 +98,7 @@ function medalAsset(label: string) {
 			</div>
 		</div>
 		<dl class="chart-legend" :class="{ 'ratings-legend': isRatingDonut, 'player-ratings': chart.id === 'your-voting-fingerprint' }">
-			<div v-for="(point, index) in points" :key="point.label" class="chart-stat" data-enter="row" :style="{ '--delay': index % 6 * 60 + 'ms' }">
+			<div v-for="(point, index) in points.filter(p => !player || p.value !== 0)" :key="point.label" class="chart-stat" data-enter="row" :style="{ '--delay': `${index % 6 * 60}ms` }">
 				<dt>
 					<img v-if="medalAsset(point.label)" :src="medalAsset(point.label)" width="30" height="30" alt="">
 					<span v-else-if="point.rating" class="rating-icon" :style="{ '--rating-fill': point.rating.fill, color: point.rating.ink }" aria-hidden="true">

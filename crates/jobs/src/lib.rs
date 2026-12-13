@@ -24,6 +24,7 @@ pub enum TaskIdentifier {
     RefreshMedals,
     ReconcileRecordEligibility,
     FanOutRecordEligibility,
+    GenerateUnsoaped,
     RefreshGlobalMetrics,
     BackfillRecordEligibility,
     ValidateRecordGhost,
@@ -55,10 +56,11 @@ pub enum TaskIdentifier {
 }
 
 impl TaskIdentifier {
-    pub const ALL: [Self; 31] = [
+    pub const ALL: [Self; 32] = [
         Self::RefreshMedals,
         Self::ReconcileRecordEligibility,
         Self::FanOutRecordEligibility,
+        Self::GenerateUnsoaped,
         Self::RefreshGlobalMetrics,
         Self::BackfillRecordEligibility,
         Self::ValidateRecordGhost,
@@ -94,6 +96,7 @@ impl TaskIdentifier {
             Self::RefreshMedals => "refreshMedals",
             Self::ReconcileRecordEligibility => "reconcileRecordEligibility",
             Self::FanOutRecordEligibility => "fanOutRecordEligibility",
+            Self::GenerateUnsoaped => "generateUnsoaped",
             Self::RefreshGlobalMetrics => "refreshGlobalMetrics",
             Self::BackfillRecordEligibility => "backfillRecordEligibility",
             Self::ValidateRecordGhost => "validateRecordGhost",
@@ -134,6 +137,7 @@ impl TaskIdentifier {
             self,
             Self::FanOutRecordEligibility
                 | Self::RefreshMedals
+                | Self::GenerateUnsoaped
                 | Self::RefreshGlobalMetrics
                 | Self::PrepareZslPlaylistRevision
                 | Self::RecoverLevelRequests
@@ -162,6 +166,7 @@ impl TaskIdentifier {
             Self::UpdateLevelRecordCounts
                 | Self::RefreshMedals
                 | Self::FanOutRecordEligibility
+                | Self::GenerateUnsoaped
                 | Self::RefreshGlobalMetrics
                 | Self::PrepareZslPlaylistRevision
         ) {
@@ -228,6 +233,15 @@ impl TaskIdentifier {
                 .is_none_or(|value| value.as_u64().is_some_and(|count| count <= 4))
         };
         match self {
+            Self::GenerateUnsoaped => {
+                object
+                    .get("year")
+                    .and_then(serde_json::Value::as_i64)
+                    .is_some_and(|year| (2000..9999).contains(&year))
+                    && object
+                        .keys()
+                        .all(|k| k == "year" || (k == "regenerate" && object[k].is_boolean()))
+            }
             Self::RefreshGlobalMetrics => object.is_empty(),
             Self::RefreshMedals => {
                 object.keys().all(|key| key == "idLevel")
@@ -680,8 +694,25 @@ mod tests {
     }
 
     #[test]
+    fn unsoaped_is_internal_and_requires_an_explicit_year() {
+        let task = super::TaskIdentifier::GenerateUnsoaped;
+        let payload = serde_json::json!({"year":2026});
+        assert!(task.validate_payload(&payload));
+        assert!(!task.validate_external_payload(&payload));
+        assert!(!task.compatible());
+        assert!(task.validate_payload(&serde_json::json!({"year":2026,"regenerate":true})));
+        for invalid in [
+            serde_json::json!({}),
+            serde_json::json!({"year":1}),
+            serde_json::json!({"year":2026,"regenerate":1}),
+        ] {
+            assert!(!task.validate_payload(&invalid));
+        }
+    }
+
+    #[test]
     fn task_registry_round_trips_all_identifiers() {
-        assert_eq!(super::TaskIdentifier::ALL.len(), 31);
+        assert_eq!(super::TaskIdentifier::ALL.len(), 32);
         for task in super::TaskIdentifier::ALL {
             assert_eq!(super::TaskIdentifier::parse(task.as_str()), Some(task));
         }
