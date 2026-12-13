@@ -48,8 +48,7 @@ function exportPlaylist() {
 		<section v-if="preview.playlist" class="playlist">
 			<div class="playlist-heading">
 				<div>
-					<h4>Play the most-entered event levels</h4>
-					<p>The two levels with the most entries in each {{ year }} event series.</p>
+					<h4>Play the most-entered events</h4>
 				</div>
 				<button type="button" class="download-playlist" @click="exportPlaylist">
 					<UIcon name="i-tabler-download" aria-hidden="true" />
@@ -59,7 +58,7 @@ function exportPlaylist() {
 			<section v-for="[eventType, tracks] in eventGroups" :key="eventType" class="playlist-group">
 				<h5>{{ eventType }}</h5>
 				<ul class="playlist-photos">
-					<li v-for="(track, index) in tracks" data-enter="card" :style="{ '--delay': index % 3 * 60 + 'ms' }" :key="track.workshopId">
+					<li v-for="(track, index) in tracks" data-enter="card" :style="{ '--delay': `${index % 3 * 60}ms` }" :key="track.workshopId">
 						<UnsoapedLevelCard
 							:name="track.name"
 							:to="track.to"
