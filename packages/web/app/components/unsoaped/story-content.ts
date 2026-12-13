@@ -381,7 +381,10 @@ function presentation({
 					.map((item) => {
 						const id = read()
 						const panels = item.panels.flatMap((panel) => {
-							const metrics = panel.metrics.flatMap(metric)
+							const metrics: UnsoapedMetric[] =
+								copy.id === 'award-winning-tracks'
+									? [{ label: 'Award', unit: 'text', value: panel.label }]
+									: panel.metrics.flatMap(metric)
 							return metrics.length ? [{ ...panel, metrics }] : []
 						})
 						const to = entityLink(id)
@@ -936,12 +939,12 @@ const communityCopy = [
 				id: 'award-winning-tracks',
 				concept: 36,
 				title: 'Award-Winning Levels',
-				type: 'stats',
-				metrics: [
-					['Level Layout', 'text'],
-					['Decoration', 'text'],
-					['Overall', 'text'],
-				],
+				type: 'preview',
+				kind: 'tracks',
+				ranked: true,
+				items: ['Level Layout', 'Decoration', 'Overall'].map((category) => ({
+					panels: [{ label: category, metrics: [] }],
+				})),
 			},
 			{
 				id: 'track-of-the-day',
@@ -1207,7 +1210,7 @@ const communityCopy = [
 				title: 'The Rainbow Architect',
 				type: 'award',
 				criteria: 'Most unique number of paints used in a single level',
-				ranking: ['Distinct paints on one level', 'Distinct paints on one level'],
+				ranking: ['Distinct paints', 'Distinct paints'],
 			},
 			{
 				id: 'the-colourist',
@@ -1309,15 +1312,6 @@ const communityCopy = [
 				criteria: 'Most positive votes given (+ and ++ combined)',
 				ranking: ['Votes', 'Votes'],
 			},
-		],
-	},
-	{
-		id: 'explore',
-		title: 'Take another run.',
-		intro: 'Open the rankings, levels and runs behind the year.',
-		theme: 'ice',
-		art: 'none',
-		blocks: [
 			{
 				id: 'community-hall-of-fame',
 				concept: 79,
@@ -1326,6 +1320,15 @@ const communityCopy = [
 				ranking: ['Awards won', 'Awards won', 'Awards won'],
 				metrics: ['Award groups', 'Individual awards'],
 			},
+		],
+	},
+	{
+		id: 'explore',
+		title: 'Take another run.',
+		intro: 'Explore the levels and runs behind the year.',
+		theme: 'ice',
+		art: 'none',
+		blocks: [
 			{
 				id: 'explore-the-years-tracks',
 				concept: 80,
@@ -1338,61 +1341,6 @@ const communityCopy = [
 					panels: [{ label: 'Level snapshot', metrics: ['Unique racers', 'Records'] }],
 				})),
 				playlist: 6,
-			},
-			{
-				id: 'explore-the-years-players',
-				concept: 81,
-				title: "Explore the Year's Players",
-				type: 'preview',
-				kind: 'players',
-				items: [
-					{
-						panels: [
-							{
-								label: 'Profile',
-								metrics: [['Skill rank', 'rank'], 'Levels played', 'World Records'],
-							},
-							{
-								label: 'Comparison',
-								metrics: [
-									['Featured player rank', 'rank'],
-									['Comparison player rank', 'rank'],
-									'Skill point gap',
-								],
-							},
-						],
-					},
-				],
-			},
-			{
-				id: 'relive-the-competitions',
-				concept: 82,
-				title: 'Relive the Competitions',
-				type: 'preview',
-				kind: 'events',
-				items: [
-					{
-						panels: [
-							{ label: 'Results', metrics: ['Competitors', ['Winner', 'text']] },
-							{
-								label: 'Featured levels',
-								metrics: [
-									['Final', 'text'],
-									['Qualifier', 'text'],
-								],
-							},
-							{
-								label: 'Standings',
-								metrics: [
-									['Winner', 'text'],
-									['Second', 'text'],
-									['Third', 'text'],
-								],
-							},
-						],
-						live: '/super-league',
-					},
-				],
 			},
 			{
 				id: 'relive-the-best-runs',

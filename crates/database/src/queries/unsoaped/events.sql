@@ -253,7 +253,7 @@ CROSS JOIN period
 WHERE s.start_date < finish AND s.end_date >= start_at;
 
 CREATE TEMP TABLE league_entries ON COMMIT DROP AS
-SELECT r.*, p.sid, p.id id_user, e.position place
+SELECT r.*, p.sid, p.id id_user, e.position place, e.points AS round_points
 FROM league_rounds r
 JOIN public.zsl_round_result e ON e.id_round = r.id_round
 JOIN people p ON p.id = e.id_user

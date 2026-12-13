@@ -23,16 +23,15 @@ function exportPlaylist() {
 
 <template>
 	<div class="preview-content">
-		<UnsoapedMetrics v-if="preview.metrics" :metrics="preview.metrics" />
 		<div class="preview-items" :class="{ 'round-grid': roundCards, 'track-previews': preview.items.length > 1 && (preview.kind === 'tracks' || preview.kind === 'events' && !preview.playlist || preview.ranked), 'ranked-grid': preview.ranked }">
-			<section v-for="(item, index) in preview.items" data-enter="card" :style="{ '--delay': index % 3 * 60 + 'ms' }" :key="`${item.to ?? item.title}-${index}`" class="preview-item" :class="{ 'single-track': item.image && preview.items.length === 1 }">
+			<section v-for="(item, index) in preview.items" data-enter="card" :style="{ '--delay': index % 3 * 60 + 'ms' }" :key="`${item.to ?? item.title}-${index}`" class="preview-item" :class="{ 'creator-card': preview.kind === 'players' && preview.ranked, 'single-track': item.image && preview.items.length === 1 }">
 				<p v-if="roundCards" class="round-number">{{ item.panels[0]?.label }}</p>
 				<h4>
 					<span v-if="preview.ranked && preview.kind === 'players'" class="creator-name">
 						<span>#{{ index + 1 }}</span>
 						<UnsoapedPlayerName :name="item.title" :to="item.to" />
 					</span>
-					<UnsoapedLevelCard v-else-if="item.to && item.image" :place="preview.ranked ? index + 1 : undefined" :name="item.title" :to="item.to" :image="item.image" />
+					<UnsoapedLevelCard v-else-if="item.to && item.image" :place="preview.id === 'award-winning-tracks' ? 1 : preview.ranked ? index + 1 : undefined" :name="item.title" :to="item.to" :image="item.image" />
 					<NuxtLink v-else-if="item.to" class="preview-link" :to="item.to">{{ item.title }}</NuxtLink>
 					<span v-else>{{ item.title }}</span>
 				</h4>

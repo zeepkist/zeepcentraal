@@ -3,7 +3,7 @@
 Run `generateUnsoaped` at 00:01 UTC on 1 January 2027 for 2026.
 Count activity from 1 January inclusive to the next 1 January exclusive, in UTC.
 Super League season summaries include all available rounds in each overlapping season. Annual awards, race margins and player eligibility still use the calendar year.
-Show up to six levels per ranking. Use seconds for durations of at least one second. Below that, use ms, then μs below 0.1 ms and ns below 0.1 μs. Round to two decimal places after choosing the unit.
+Show up to six levels per ranking. For short durations, use ns, μs, ms or seconds. Switch to the next larger unit above 99.99 ns, μs or ms. Round to two decimal places after choosing the unit.
 Use current values when no dated history exists. Never record extra history.
 Count eligible runs on public levels. Exclude banned players. Count public Workshop releases by creation.
 A player can qualify through a run, release, vote, favourite or contest entry.
@@ -163,13 +163,11 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 - 79 `the-league-champion` Most wins in the Zeepkist Super League.
 - 80 `the-dedicated-competitor` Most tournaments entered (ZSL, TOTD, TOTW and TOTM).
 - 81 `the-community-cheerleader` Most positive votes given (+ and ++ combined).
+- 82 `community-hall-of-fame` Rank players by how many awards they won. Count distinct awards and groups.
 
 ### Take another run.
 
-- 82 `community-hall-of-fame` Rank players by how many awards they won. Count distinct awards and groups.
-- 83 `explore-the-years-tracks` Show the six levels with the most racers and their record counts. Include the two most entered levels in each tournament series.
-- 84 `explore-the-years-players` Show the best ranked racer with recorded points history, levels played and WR count.
-- 85 `relive-the-competitions` Count competitors and show the final Super League round winner.
+- 83 `explore-the-years-tracks` Exclude Adventure levels from both lists. Show the six levels with the most racers and their record counts. Include the two most entered levels in each tournament series.
 - 86 `relive-the-best-runs` Rank winning runs by current level points. Link one replay per level for the six highest scores.
 
 ### Annual Unsoaped
@@ -269,6 +267,7 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 
 - 151 `your-competitive-year` Tournament entries, Victories, Podiums, Competition levels.
 - 179 `player-league-seasons` For each qualifying player, show each overlapping season they entered. Read official points and position. Count rounds entered, wins and podiums. Take the best and mean round place across the season. Older recaps use 152 and 153.
+- 181 `player-league-rounds` Show official position and points for each round entered in those seasons. Count levels where the player has a positive finishing position.
 - 154 `your-level-contest-journey` Count submissions, collaborations, levels used in rounds and votes received.
 - 155 `your-level-contest-awards` Count top four finishes in layout and decoration votes. Show the highest placed level.
 - 156 `your-track-of-the-day-journey` Count entries, wins and podiums. Show best and mean place, points and longest run of consecutive events entered.

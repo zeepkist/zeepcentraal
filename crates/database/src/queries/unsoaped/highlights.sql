@@ -221,22 +221,6 @@ FROM
 WHERE
     rival IS NOT NULL;
 
-INSERT INTO cards
-SELECT
-    0,
-    84,
-    jsonb_build_array(OWNER::text, data -> 1, levels, wrs)
-FROM
-    cards
-    JOIN totals USING (OWNER)
-WHERE
-    code = 89
-    AND (data ->> 1)::int > 0
-ORDER BY
-    (data ->> 1)::int,
-    OWNER
-LIMIT 1;
-
 INSERT INTO cards WITH before_year AS (
     SELECT
         p.sid,
@@ -438,45 +422,13 @@ FROM (
         series, event_id, slug, count(*) entrants, workshop_id, file_uid, file_author, author_id, hash, name, image_url
     FROM events
     JOIN tracks ON id = lid
-WHERE series < 3
+WHERE series < 3 AND adventure IS NOT TRUE
     AND workshop_id > 0
     AND file_uid <> '' AND file_author<>''
     AND name <> '' AND image_url<>''
 GROUP BY series, event_id, slug, workshop_id, file_uid, file_author, author_id, hash, name, image_url ORDER BY series, workshop_id, count(*) DESC, event_id) x) y
 WHERE
     pos <= 2;
-
-INSERT INTO cards
-SELECT
-    0,
-    85,
-    jsonb_build_array('events', count(DISTINCT sid), (
-            SELECT
-                sid::text
-            FROM events
-            WHERE
-                series = 3
-                AND place = 1 ORDER BY stamp DESC, sid LIMIT 1), NULL, NULL, NULL, NULL, NULL)
-FROM
-    events
-HAVING
-    count(*) > 0;
-
-UPDATE
-    cards
-SET
-    data = data || (
-        SELECT
-            jsonb_agg(workshop_id ORDER BY series, pos)
-        FROM
-            featured)
-    WHERE
-        OWNER = 0
-        AND code = 83
-        AND EXISTS (
-            SELECT
-            FROM
-                featured);
 
 -- Compare like-for-like finishes against last year.
 WITH previous AS (

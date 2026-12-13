@@ -16,9 +16,9 @@ function formatDuration(seconds: number) {
 	if (seconds >= 86_400) return `${number.format(seconds / 86_400)} d`
 	if (seconds >= 3_600) return `${number.format(seconds / 3_600)} h`
 	if (seconds >= 60) return `${number.format(seconds / 60)} m`
-	if (seconds >= 1 || seconds === 0) return `${number.format(seconds)} s`
-	if (seconds >= 1e-4) return `${number.format(seconds * 1e3)} ms`
-	if (seconds >= 1e-7) return `${number.format(seconds * 1e6)} μs`
+	if (seconds > 0.09999 || seconds === 0) return `${number.format(seconds)} s`
+	if (seconds > 9.999e-5) return `${number.format(seconds * 1e3)} ms`
+	if (seconds > 9.999e-8) return `${number.format(seconds * 1e6)} μs`
 	return `${number.format(seconds * 1e9)} ns`
 }
 

@@ -156,6 +156,50 @@ describe('Published recaps', () => {
 		expect(second?.description).toContain('2 of 6')
 		expect(last?.type === 'stats' && last.metrics.map((m) => m.value)).toEqual([10, 10])
 	})
+	it('shows only entered rounds per season and omits missing or zero results', () => {
+		const blocks = player({
+			179: [
+				7,
+				'Season 7',
+				6,
+				6,
+				1,
+				300,
+				10,
+				3,
+				3,
+				0,
+				1,
+				8,
+				'Season 8',
+				2,
+				6,
+				1,
+				0,
+				80,
+				80,
+				80,
+				0,
+				0,
+			],
+			181: [7, 6, 'Final', 3, 300, 9, 8, 1, 'Opener', 80, 0, null],
+		})
+		expect(
+			blocks.flatMap((b) =>
+				b.type === 'preview'
+					? b.items.map((item) => [
+							b.title,
+							item.title,
+							item.panels[0]?.label,
+							item.panels[0]?.metrics.map((m) => m.value),
+						])
+					: [],
+			),
+		).toEqual([
+			['Your Season 7 Rounds', 'Final', 'Round 6', [3, 300, 9]],
+			['Your Season 8 Rounds', 'Opener', 'Round 1', [80]],
+		])
+	})
 	it('shows three contest levels and keeps repeated tournament levels in both margin lists', () => {
 		const ids = ['a', 'b', 'c'].map((key) => key.repeat(32))
 		const finishes = [3, 0, 2].flatMap((series, i) => [
@@ -173,6 +217,7 @@ describe('Published recaps', () => {
 				e: Object.fromEntries(ids.map((key) => [key, 'Level'])),
 				d: {
 					173: ids.flatMap((key, i) => [key, 10 + i]),
+					38: ids,
 					174: finishes,
 					175: finishes,
 				},
@@ -181,10 +226,16 @@ describe('Published recaps', () => {
 		const blocks = storyChapters(story).flatMap((c) => c.blocks)
 		expect(blocks.map((b) => b.id)).toEqual([
 			'most-voted-contest-levels',
+			'award-winning-tracks',
 			'down-to-the-millisecond',
 			'largest-tournament-margins',
 		])
-		const [voted, closest, largest] = blocks
+		const [voted, winners, closest, largest] = blocks
+		expect(
+			winners?.type === 'preview' &&
+				winners.ranked &&
+				winners.items.map((item) => item.panels[0]?.metrics[0]?.value),
+		).toEqual(['Level Layout', 'Decoration', 'Overall'])
 		expect(
 			voted?.type === 'preview' &&
 				voted.items.map((item) => item.panels[0]?.metrics[0]?.value),
@@ -238,6 +289,12 @@ describe('Published recaps', () => {
 	it.each([
 		[0, 'Tied with the World Record'],
 		[1000, '1 s'],
+		[662.16, '0.66 s'],
+		[100, '0.1 s'],
+		[99.991, '0.1 s'],
+		[99.99, '99.99 ms'],
+		[0.09999, '99.99 μs'],
+		[0.00009999, '99.99 ns'],
 		[48.0004, '48 ms'],
 		[1, '1 ms'],
 		[0.080108642578125, '80.11 μs'],

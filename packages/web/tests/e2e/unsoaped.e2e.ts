@@ -54,6 +54,14 @@ test('chapter completion is separate for community and shared across player reca
 	await expect(page.locator('.chapter-menu')).toBeVisible()
 })
 
+test('community and player covers show the track without the hero car', async ({ page }) => {
+	for (const path of ['/unsoaped', playerPath]) {
+		await page.goto(path)
+		await expect(page.locator('.hero-graphic img')).toBeVisible()
+		await expect(page.locator('.hero-car')).toHaveCount(0)
+	}
+})
+
 test('both finish sheets fit below navigation at the end of the recap', async ({ page }) => {
 	for (const path of ['/unsoaped', playerPath]) {
 		await page.goto(path)

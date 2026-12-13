@@ -8,6 +8,7 @@ const n = z.number()
 const text = z.string()
 const standing = z.tuple([n, text, n, n, n, n])
 const schedule = z.tuple([n, n])
+const result = z.tuple([n, n, text, n, n.nullable(), n.nullable()])
 const journey = z.tuple([n, text, n, n, n, n.nullable(), n.nullable(), n, n, n, n])
 const creator = z.tuple([n, text, n, n])
 const round = z.tuple([n, text, n, text, n, n, text.nullable()])
@@ -38,6 +39,7 @@ function seasonStatus(played: number, scheduled: number) {
 
 export function playerSeasons(values: Values): UnsoapedBlock[] {
 	const blocks: UnsoapedBlock[] = []
+	const results = rows(values['player-league-rounds'], result)
 	for (const [
 		id,
 		season,
@@ -82,6 +84,24 @@ export function playerSeasons(values: Values): UnsoapedBlock[] {
 			title: `Your ${season} Highlights`,
 			metrics: highlights,
 		})
+		const entered = results.filter(([seasonId]) => seasonId === id)
+		if (entered.length)
+			blocks.push({
+				id: `super-league-${id}-rounds`,
+				concept: 72,
+				title: `Your ${season} Rounds`,
+				type: 'preview',
+				kind: 'events',
+				items: entered.map(([, number, name, position, score, levels]) => {
+					const metrics: UnsoapedMetric[] = [
+						{ label: 'Position', unit: 'rank', value: position },
+					]
+					if (score) metrics.push({ label: 'Points earned', unit: 'count', value: score })
+					if (levels)
+						metrics.push({ label: 'Levels played', unit: 'count', value: levels })
+					return { title: name, panels: [{ label: `Round ${number}`, metrics }] }
+				}),
+			})
 	}
 	return blocks
 }

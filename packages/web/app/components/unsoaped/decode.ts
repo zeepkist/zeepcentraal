@@ -34,7 +34,6 @@ export function decodeRecap(input: unknown, steamId?: string) {
 	const { year, stats } = stored.parse(input)
 	const values: Record<string, z.infer<typeof series>> = {}
 	const names = stats.e
-	names.events = 'Track Tournaments'
 	const images: Record<string, string> = {}
 	for (const [id, value] of Object.entries(stats.i)) {
 		const image = normaliseOgImageUrl(value)

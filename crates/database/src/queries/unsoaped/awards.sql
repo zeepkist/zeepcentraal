@@ -166,14 +166,15 @@ INSERT INTO cards
 SELECT
     0,
     83,
-    jsonb_agg(item ORDER BY pos, ord)
+    jsonb_agg(item ORDER BY pos, ord) ||
+        coalesce((SELECT jsonb_agg(workshop_id ORDER BY series, pos) FROM featured), '[]'::jsonb)
 FROM (
     SELECT
         *,
         row_number() OVER (ORDER BY racers DESC, lid) pos
     FROM plays
     JOIN tracks ON id = lid
-WHERE name IS NOT NULL) a
+WHERE name IS NOT NULL AND adventure IS NOT TRUE) a
     CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, racers, records))
     WITH ORDINALITY x (item, ord)
 WHERE
@@ -233,6 +234,22 @@ CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(
     WITH ORDINALITY a(item, ord)
 WHERE EXISTS (SELECT FROM cards WHERE owner = sid AND code = 169)
 GROUP BY sid;
+
+INSERT INTO cards
+SELECT e.sid, 181, jsonb_agg(item ORDER BY e.event_date, e.id_round, ord)
+FROM league_entries e
+JOIN cards c ON c.owner = e.sid AND c.code = 179
+LEFT JOIN (
+    SELECT l.id_round, lr.id_user, count(*) AS played
+    FROM league_levels l
+    JOIN public.zsl_level_result lr ON lr.id_level = l.id
+    WHERE lr.position > 0
+    GROUP BY l.id_round, lr.id_user
+) results USING (id_round, id_user)
+CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(
+    e.id_season, e.round, e.name, e.place, e.round_points, results.played))
+    WITH ORDINALITY a(item, ord)
+GROUP BY e.sid;
 
 -- Keep positional zeroes only where another slot needs them.
 CREATE TEMP TABLE documents ON COMMIT DROP AS

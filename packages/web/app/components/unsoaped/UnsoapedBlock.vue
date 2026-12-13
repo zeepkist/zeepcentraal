@@ -25,7 +25,11 @@ const card = computed(() => {
 			</div>
 			<NuxtLink to="/wiki/zeepcentraal-gtr/medals">How medal times work</NuxtLink>
 		</section>
-		<h3 v-if="block.id !== 'a-mountain-of-medals'" data-enter="copy">{{ block.title }}</h3>
+		<div v-if="block.type === 'preview' && block.metrics?.length" class="preview-summary" data-enter="card">
+			<h3>{{ block.title }}</h3>
+			<UnsoapedMetrics :metrics="block.metrics" />
+		</div>
+		<h3 v-else-if="block.id !== 'a-mountain-of-medals'" data-enter="copy">{{ block.title }}</h3>
 		<p v-if="block.description" class="block-description">{{ block.description }}</p>
 		<UnsoapedMedalMountain v-if="block.type === 'chart' && block.id === 'a-mountain-of-medals'" :chart="block" />
 		<UnsoapedChart v-else-if="block.type === 'chart'" :chart="block" />
@@ -43,6 +47,7 @@ const card = computed(() => {
 </template>
 
 <style scoped>
+.preview-summary { display: grid; gap: .85rem; }
 .medal-intro { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; align-content: center; min-height: 85svh; padding-block: 3rem; width: 100%; max-width: 65rem; margin-inline: auto; font-size: clamp(1rem,1.6vw,1.4rem); }
 @media (max-width: 44rem) {
 	.medal-intro { grid-template-columns: minmax(0, 1fr); }
@@ -66,9 +71,6 @@ const card = computed(() => {
 .story-block h3 { font-weight: 820; font-size: clamp(1.35rem, 2.7vw, 2.2rem); line-height: 1.1; overflow-wrap: anywhere; }
 .story-block:target { outline: 3px solid currentColor; outline-offset: .4rem; }
 .block-description, .award-criteria { font-size: .95rem; }
-#award-winning-tracks { grid-column: 1 / -1; }
-#award-winning-tracks :deep(.metric-grid) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
-#award-winning-tracks :deep(.metric-grid > div) { grid-area: auto; align-self: start; }
 #every-millisecond-matters:has(+ #your-most-valuable-personal-bests) { grid-column: 1; }
 .block-chart, .block-comparison, .block-preview, .featured-block, .block-gallery, #your-global-ranking, #your-world-record-collection, #adventure-awaits { grid-column: 1 / -1; }
 #your-world-record-collection :deep(.metric-grid) { grid-template-columns: repeat(4, minmax(0, 1fr)); }

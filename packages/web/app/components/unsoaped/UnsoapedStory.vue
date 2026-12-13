@@ -120,7 +120,7 @@ onMounted(() => {
 						<p v-else class="hero-description" data-enter="copy" style="--delay:120ms">Downhill racing in {{ story.year }}.</p>
 						<a v-if="firstChapter" class="begin-story" data-enter="copy" style="--delay:180ms" :href="`#${firstChapter}`">Relive {{ story.year }} <UIcon name="i-tabler-arrow-down" aria-hidden="true" /></a>
 					</div>
-					<div class="hero-graphic"><span aria-hidden="true" class="hero-car" data-enter="art" style="--delay:240ms" /><UnsoapedArt data-enter="art" style="--delay:120ms" art="track" :track="player ? cover : undefined" photo eager :alternate="Boolean(player)" /></div>
+					<div class="hero-graphic"><UnsoapedArt data-enter="art" style="--delay:120ms" art="track" :track="player ? cover : undefined" photo eager :alternate="Boolean(player)" /></div>
 				</div>
 			</section>
 
@@ -153,7 +153,7 @@ onMounted(() => {
 						/>
 					</div>
 				</div>
-				<div v-if="chapter.blocks[0]?.type !== 'summary'" class="chapter-blocks" :class="{ 'award-spread': chapter.blocks.every(({ type }) => type === 'award') }">
+				<div v-if="chapter.blocks[0]?.type !== 'summary'" class="chapter-blocks" :class="{ 'award-spread': chapter.blocks.every(({ type, id }) => type === 'award' || id === 'community-hall-of-fame') }">
 					<template v-for="(block, position) in chapter.blocks" :key="block.id">
 						<h3 v-if="block.awardGroup && block.awardGroup !== chapter.blocks[position - 1]?.awardGroup" class="award-group" data-enter="copy">{{ block.awardGroup }}</h3>
 						<UnsoapedBlock :class="{ 'award-standing': block.awardGroup }" :style="{ '--delay': (position % 3) * 60 + 'ms' }" :block="block" :featured="block.type === 'stats' && position === 0 && !block.awardGroup" />
@@ -215,7 +215,6 @@ onMounted(() => {
 .hero-period { color: inherit; }
 .hero-description { margin-top: clamp(1.2rem, 3vw, 2.8rem); font-weight: 650; font-size: clamp(1.1rem, 2.5vw, 1.65rem); }
 .begin-story { display: inline-flex; gap: 1.2rem; text-decoration: none; align-items: center; margin-top: 1.25rem; padding: .65rem .95rem; color: var(--scene-bg); background: var(--scene-fg); font-weight: 850; }
-.hero-car { background: url('/unsoaped/soapbox-blue.png') center / contain no-repeat; aspect-ratio: 1; position: absolute; z-index: 1; width: 26%; top: -5%; right: -4%; pointer-events: none; }
 .hero-graphic { position: relative; width: 100%; transform: rotate(2deg); transform-origin: center; }
 .story-chapter { scroll-margin-block-start: var(--nav-height); }
 [data-texture='wall'] {
@@ -312,7 +311,7 @@ onMounted(() => {
 	gap: 2rem;
 }
 .unsoaped-story .featured-block h3 { font-size: clamp(2rem, 5vw, 5rem); text-wrap: balance; }
-.unsoaped-story :is(.block-ranking:not(.block-gallery),.block-award,.block-stats:not(.featured-block)) {
+.unsoaped-story :is(.block-ranking:not(.block-gallery),.block-award,.preview-summary,.creator-card,.block-stats:not(.featured-block)) {
 	--scene-fg: var(--card-ink, #fff5e3);
 	padding: clamp(1rem, 2vw, 2rem);
 	background-color: color-mix(in srgb, var(--scene-fg) 7%, var(--scene-bg));
