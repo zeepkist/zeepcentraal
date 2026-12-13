@@ -38,6 +38,7 @@ impl Database {
                     .get_result::<Claim>(conn)
                     .await?;
                 if !claim.acquired {
+                    ensure!(!regenerate, "Recap generation already running for {year}");
                     return Ok(None);
                 }
                 if regenerate {

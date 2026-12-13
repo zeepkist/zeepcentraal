@@ -150,7 +150,7 @@ FROM (
         min(blocks) FILTER (WHERE n >= 25
             AND rating >= 90) tiny
     FROM
-        releases
+        published
         JOIN ratings USING (lid)
     GROUP BY
         sid) a
@@ -267,15 +267,25 @@ FROM (
 ) rounds
 HAVING count(*) > 0;
 
-INSERT INTO cards
+INSERT INTO cards WITH played AS (
+    SELECT sid, lid FROM events WHERE lid IS NOT NULL
+    UNION
+    SELECT e.sid, l.id_level
+    FROM events e
+    JOIN people p USING (sid)
+    JOIN public.zsl_level l ON e.series = 3 AND l.id_round = e.event_id
+    JOIN public.zsl_level_result r ON r.id_level = l.id AND r.id_user = p.id
+    WHERE r.position > 0
+)
 SELECT
     sid,
     151,
-    jsonb_build_array(count(*), count(*) FILTER (WHERE place = 1), count(*) FILTER (WHERE place <= 3), count(DISTINCT lid))
+    jsonb_build_array(count(*), count(*) FILTER (WHERE place = 1), count(*) FILTER (WHERE place <= 3), coalesce(levels, 0))
 FROM
     events
+    LEFT JOIN (SELECT sid, count(lid) levels FROM played GROUP BY sid) counts USING (sid)
 GROUP BY
-    sid;
+    sid, levels;
 
 WITH calendar AS (
     SELECT

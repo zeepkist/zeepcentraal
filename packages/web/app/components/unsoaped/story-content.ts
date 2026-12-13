@@ -363,7 +363,10 @@ function presentation({
 			}
 			case 'ranking':
 			case 'award': {
-				const definitions = [...copy.ranking]
+				const definitions =
+					copy.id === 'community-hall-of-fame'
+						? copy.ranking.slice(0, Math.max(0, values.length - 2) / 3)
+						: [...copy.ranking]
 				if (copy.type === 'award' && values.length >= 9 && definitions.length === 2) {
 					const third = definitions[1]
 					if (third) definitions.push(third)
@@ -503,7 +506,9 @@ function presentation({
 				if (result.type === 'preview' && player) {
 					for (const item of result.items) {
 						for (const panel of item.panels)
-							panel.metrics = panel.metrics.filter((m) => m.value !== 0)
+							panel.metrics = panel.metrics.filter(
+								(m) => m.unit !== 'count' || m.value !== 0,
+							)
 						item.panels = item.panels.filter((p) => p.metrics.length)
 					}
 					result.items = result.items.filter((i) => i.panels.length)
@@ -2280,6 +2285,7 @@ export function presenter(context: Context) {
 	return function presentUnsoaped(snapshot: UnsoapedSnapshot) {
 		const { chapters, entity } = presentation({ ...context, year: snapshot.community.year })
 		const { community, player } = snapshot
+		const personal = presentation({ ...context, year: player.year, player: true })
 		return storyViewSchema.parse({
 			community: {
 				schemaVersion: community.schemaVersion,
@@ -2293,7 +2299,7 @@ export function presenter(context: Context) {
 				year: player.year,
 				through: player.through,
 				story: 'player',
-				chapters: chapters(playerCopy, player),
+				chapters: personal.chapters(playerCopy, player),
 				player: {
 					name: entity(player.steamId),
 					steamId: player.steamId,
@@ -2309,8 +2315,9 @@ export function renderRecap(
 	document: UnsoapedSnapshot['community'],
 	steamId?: string,
 ) {
-	const { chapters } = presentation({ ...context, year: document.year, player: !!steamId })
-	const { schemaVersion, year, through, values } = document
+	const names = steamId ? { ...context.names } : context.names
+	const { chapters } = presentation({ ...context, names, year: document.year, player: !!steamId })
+	const { schemaVersion, year, through } = document
 	const common = { schemaVersion, year, through }
 	if (!steamId)
 		return communitySchema.parse({
@@ -2318,7 +2325,7 @@ export function renderRecap(
 			story: 'community',
 			chapters: chapters(communityCopy, document),
 		})
-	const namesForAwards = context.names
+	const values = { ...document.values }
 	const awards = playerAwards
 		.flatMap((award) => {
 			const data = values[award.id]
@@ -2332,7 +2339,7 @@ export function renderRecap(
 				return []
 			const metric = award.metrics[0]
 			if (!metric) return []
-			namesForAwards[award.id] = award.title
+			names[award.id] = award.title
 			return [{ award, metric, place: data[2], score: data[0], percentile: data[1] }]
 		})
 		.sort((a, b) => a.percentile - b.percentile)
@@ -2386,18 +2393,12 @@ export function renderRecap(
 		'Your Hall of Fame Placements',
 		awards.filter((a) => a.place <= 10).slice(0, 5),
 	)
-	const racing = awards.find((a) => !a.award.creatorOnly)
-	const creator = awards.find((a) => a.award.creatorOnly)
-	if (racing)
-		values['your-racing-personality'] = [
-			racing.award.id,
-			values['your-year-in-numbers']?.[3] ?? null,
-		]
-	if (creator) values['your-creator-personality'] = [creator.award.id]
 	const recap = values['your-year-unsoaped']
-	const personality = racing ?? creator
-	if (recap && personality) recap[5] = personality.award.id
-	if (recap && !recap.some(Boolean)) {
+	const personality = awards.find((a) => !a.award.creatorOnly) ?? awards[0]
+	const raced = Number(recap?.[1] ?? values['your-year-in-numbers']?.[0]) > 0
+	if (recap && raced && personality)
+		values['your-year-unsoaped'] = [...recap.slice(0, 5), personality.award.id]
+	if (recap && !raced) {
 		const options = [
 			['you-built-it-they-raced-it', 'Publications'],
 			['your-voting-fingerprint', 'Votes cast'],
@@ -2406,8 +2407,8 @@ export function renderRecap(
 			['your-competitive-year', 'Tournament entries'],
 			['your-level-contest-journey', 'Submissions'],
 		] as const
-		const metrics: string[] = []
-		const counts: number[] = []
+		const metrics: MetricCopy[] = []
+		const counts: Value[] = []
 		for (const [id, label] of options) {
 			const data = values[id]
 			if (!data) continue
@@ -2420,6 +2421,8 @@ export function renderRecap(
 				counts.push(n)
 			}
 		}
+		metrics.push('Awards', ['Top percentile', 'percent'], ['Personality', 'text'])
+		counts.push(recap[3] ?? null, recap[4] ?? null, personality?.award.id ?? null)
 		values['your-year-unsoaped'] = counts
 		custom.set('your-year-unsoaped', {
 			id: 'your-year-unsoaped',
@@ -2441,6 +2444,6 @@ export function renderRecap(
 			name: context.names[steamId] || steamId,
 			eligiblePublications: values['you-built-it-they-raced-it']?.[0] ?? 0,
 		},
-		chapters: chapters(copy, document),
+		chapters: chapters(copy, { ...document, values }),
 	})
 }

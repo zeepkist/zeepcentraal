@@ -1,7 +1,16 @@
-CREATE TEMP TABLE releases ON COMMIT DROP AS SELECT DISTINCT ON (w.workshop_id)
+-- Keep mixed uploads in the monthly and historical totals only when they
+-- contain at least one original level.
+CREATE TEMP TABLE creator_uploads ON COMMIT DROP AS
+SELECT workshop_id, author_id, created_at
+FROM public.workshop_item
+WHERE publicly_visible AND (author_id <> 76561198031919228 OR workshop_id IN (
+    SELECT workshop_id FROM akane_items WHERE original
+));
+
+CREATE TEMP TABLE releases ON COMMIT DROP AS SELECT DISTINCT ON (w.workshop_id, t.id)
     w.author_id sid, w.created_at, w.workshop_id, t.id lid, t.hash, m.amount_blocks blocks, m.amount_checkpoints cp
 FROM
-    public.workshop_item w
+    creator_uploads w
     JOIN people p ON p.sid = w.author_id
     JOIN public.level_item i USING (workshop_id)
     JOIN tracks t ON t.id = i.id_level
@@ -11,16 +20,19 @@ FROM
 WHERE
     w.created_at >= start_at
     AND w.created_at < finish
-    AND w.publicly_visible
+    AND NOT EXISTS (
+        SELECT FROM akane_items a
+        WHERE a.workshop_id = w.workshop_id AND a.id_level = t.id AND NOT a.original
+    )
     AND i.publicly_visible
     AND NOT i.deleted
 ORDER BY
-    w.workshop_id, i.updated_at DESC, i.id, m.id DESC;
+    w.workshop_id, t.id, i.updated_at DESC, i.id, m.id DESC;
 
 CREATE TEMP TABLE builds ON COMMIT DROP AS
 SELECT
     coalesce(sid, 0)
-    OWNER, count(*) uploads, count(DISTINCT sid) creators, sum(blocks) blocks, avg(blocks) mean, percentile_cont(0.5) WITHIN GROUP (ORDER BY blocks) median, max(blocks) biggest, min(blocks) smallest, (array_agg(hash ORDER BY blocks DESC NULLS LAST, lid))[1] large, (array_agg(hash ORDER BY blocks, lid))[1] small, sum(cp) checkpoints, avg(cp) average
+    OWNER, count(DISTINCT workshop_id) uploads, count(DISTINCT sid) creators, sum(blocks) blocks, avg(blocks) mean, percentile_cont(0.5) WITHIN GROUP (ORDER BY blocks) median, max(blocks) biggest, min(blocks) smallest, (array_agg(hash ORDER BY blocks DESC NULLS LAST, lid))[1] large, (array_agg(hash ORDER BY blocks, lid))[1] small, sum(cp) checkpoints, avg(cp) average
 FROM
     releases
 GROUP BY
@@ -48,7 +60,7 @@ SELECT
             WHERE
                 NOT EXISTS (
                     SELECT
-                    FROM public.workshop_item w
+                    FROM creator_uploads w
                     WHERE
                         w.author_id = r.sid
                         AND w.created_at < start_at)))
@@ -131,48 +143,41 @@ FROM
 WHERE
     OWNER > 0;
 
+-- A pack can publish several levels. Re-uploads never reset a level's publication date.
+CREATE TEMP TABLE first_publications ON COMMIT DROP AS
+SELECT w.author_id sid, i.id_level lid, min(w.created_at) published_at
+FROM creator_uploads w
+JOIN public.level_item i USING (workshop_id)
+JOIN tracks t ON t.id = i.id_level
+JOIN builds b ON b.owner = w.author_id
+CROSS JOIN period
+WHERE w.created_at < finish AND i.publicly_visible AND NOT i.deleted
+    AND NOT EXISTS (
+        SELECT FROM akane_items a
+        WHERE a.workshop_id = w.workshop_id AND a.id_level = i.id_level AND NOT a.original
+    )
+GROUP BY w.author_id, i.id_level;
+
 INSERT INTO cards WITH months AS (
-    SELECT
-        sid,
-        extract(month FROM created_at) m,
-        count(*) n
-    FROM
-        releases
-    GROUP BY
-        sid,
-        m
+    SELECT sid, extract(month FROM published_at) m, count(*) n
+    FROM first_publications, period
+    WHERE published_at >= start_at
+    GROUP BY sid, m
 ),
 prior AS (
-    SELECT
-        author_id,
-        count(*) n
-    FROM
-        public.workshop_item,
-        period
-    WHERE
-        publicly_visible
-        AND created_at >= start_at - interval '1 year'
-        AND created_at < start_at
-    GROUP BY
-        author_id
+    SELECT sid, count(*) n
+    FROM first_publications, period
+    WHERE published_at >= start_at - interval '1 year' AND published_at < start_at
+    GROUP BY sid
 )
-SELECT
-    OWNER,
-    128,
-    jsonb_agg(coalesce(months.n, 0)
-    ORDER BY k) || jsonb_build_array(prior.n)
-FROM
-    builds
-    CROSS JOIN generate_series(1, 12) k
-    LEFT JOIN months ON sid = OWNER
-        AND k = m
-    LEFT JOIN prior ON author_id = OWNER
-WHERE
-    OWNER > 0
-GROUP BY
-    OWNER,
-    prior.n,
-    uploads;
+SELECT b.owner, 128,
+    jsonb_agg(coalesce(months.n, 0) ORDER BY k) || jsonb_build_array(prior.n)
+FROM builds b
+CROSS JOIN generate_series(1, 12) k
+LEFT JOIN months ON months.sid = b.owner AND k = months.m
+LEFT JOIN prior ON prior.sid = b.owner
+WHERE b.owner > 0
+GROUP BY b.owner, prior.n;
 
 CREATE TEMP TABLE plays ON COMMIT DROP AS
 SELECT
@@ -182,23 +187,23 @@ FROM
 GROUP BY
     lid;
 
-CREATE TEMP TABLE published ON COMMIT DROP AS SELECT DISTINCT
-    sid, lid, hash
-FROM
-    releases;
+CREATE TEMP TABLE published ON COMMIT DROP AS
+SELECT sid, lid, hash, min(blocks) blocks
+FROM releases
+GROUP BY sid, lid, hash;
 
 INSERT INTO cards
 SELECT
-    b.owner,
+    sid,
     124,
-    jsonb_build_array(b.uploads, sum(pbs), sum(records))
+    jsonb_build_array(count(*) FILTER (WHERE published_at >= start_at), sum(pbs), sum(records))
 FROM
-    builds b
-    JOIN published ON sid = OWNER
+    published
+    JOIN first_publications USING (sid, lid)
     LEFT JOIN plays USING (lid)
+    CROSS JOIN period
 GROUP BY
-    b.owner,
-    b.uploads;
+    sid;
 
 INSERT INTO cards
 SELECT
@@ -312,22 +317,23 @@ FROM ( SELECT DISTINCT
                     SELECT
                         value::int paint
                     FROM
-                        jsonb_array_elements_text(b -> 'Paints')
+                        jsonb_array_elements_text(CASE WHEN jsonb_typeof(b -> 'Paints') = 'array' THEN b -> 'Paints' ELSE '[]' END)
                     WHERE
-                        value ~ '^[0-9]+$'
+                        value ~ '^[0-9]+$' AND pg_input_is_valid(value, 'integer')
                     UNION ALL
                     SELECT
                         value::int
                     FROM
-                        jsonb_each_text(b #> '{d,n}')
+                        jsonb_each_text(CASE WHEN jsonb_typeof(b #> '{d,n}') = 'object' THEN b #> '{d,n}' ELSE '{}' END)
                     WHERE
                         key ~ '^p[0-9]+$'
-                        AND value ~ '^[0-9]+$'
+                        AND value ~ '^[0-9]+$' AND pg_input_is_valid(value, 'integer')
                     UNION ALL
                     SELECT
                         NULL::int) x) paints
             WHERE
                 coalesce(b ->> 'Id', b ->> 'i') ~ '^[0-9]+$'
+                AND pg_input_is_valid(coalesce(b ->> 'Id', b ->> 'i'), 'integer')
             GROUP BY
                 block, paint) part;
 
@@ -440,8 +446,8 @@ SELECT
     32,
     jsonb_build_array(avg(types), avg(paints), NULL, (array_agg(hash ORDER BY types DESC, lid))[1])
 FROM
-    published
-    JOIN variety USING (lid);
+    variety
+    JOIN tracks ON tracks.id = variety.lid;
 
 INSERT INTO scores
 SELECT

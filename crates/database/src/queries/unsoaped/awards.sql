@@ -128,10 +128,10 @@ INSERT INTO cards
 SELECT
     t.owner,
     169,
-    jsonb_build_array(levels, n, x, wins, best)
+    jsonb_build_array(levels, n, coalesce(x, 0), wins, best)
 FROM
     totals t
-    JOIN tiers USING (OWNER)
+    LEFT JOIN tiers USING (OWNER)
     LEFT JOIN winners USING (OWNER)
 WHERE
     t.owner > 0;

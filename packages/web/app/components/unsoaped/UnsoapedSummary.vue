@@ -15,6 +15,8 @@ const award = computed(() => {
 })
 const blocks = computed(() => new Map(props.chapters.flatMap(chapter => chapter.blocks).map(block => [block.id, block])))
 const highlights = computed(() => {
+	if (props.player && !blocks.value.has('your-year-in-numbers'))
+		return props.summary.metrics.filter(metric => metric.label !== 'Personality')
 	const sources = props.player ? [
 		['your-global-ranking', 'Global rank'],
 		['your-year-in-numbers', 'Records'],
@@ -45,7 +47,7 @@ const medals = computed(() => {
 	const cabinet = blocks.value.get('your-trophy-cabinet')
 	const totals = blocks.value.get('adventure-awaits')
 	return MEDALS.map(({ key, src, tier }) => {
-		const point = cabinet?.type === 'chart' ? cabinet.points[tier] : totals?.type === 'stats' ? totals.metrics[tier] : undefined
+		const point = cabinet?.type === 'chart' ? cabinet.points.find(point => point.label.toLowerCase() === key) : totals?.type === 'stats' ? totals.metrics[tier] : undefined
 		return { key, src, count: point?.value?.toLocaleString('en-GB') }
 	}).filter(medal => medal.count && (!props.player || medal.count !== '0')).reverse()
 })

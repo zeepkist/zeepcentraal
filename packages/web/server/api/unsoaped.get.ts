@@ -1,5 +1,6 @@
 import { Zc_UnsoapedDocument } from '@zeepkist/graphql/generated'
 import { createError, defineEventHandler, getQuery } from 'nuxt/server'
+import { storedRecap } from '../../shared/unsoaped/stored'
 import { fetchGraphql } from '../utils/graphql'
 
 export default defineEventHandler(async (event) => {
@@ -15,13 +16,15 @@ export default defineEventHandler(async (event) => {
 		steamId,
 	})
 	// PostGraphile serializes JSONB as text when dynamic JSON is disabled.
-	const unsoapedRecap: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw
-	if (
-		!unsoapedRecap ||
-		typeof unsoapedRecap !== 'object' ||
-		!('stats' in unsoapedRecap) ||
-		!unsoapedRecap.stats
-	)
+	let recap: unknown = raw
+	try {
+		if (typeof raw === 'string') recap = JSON.parse(raw)
+	} catch {
+		throw createError({ status: 502, statusText: 'Invalid recap payload' })
+	}
+	if (recap == null || (typeof recap === 'object' && 'stats' in recap && recap.stats === null))
 		throw createError({ status: 404, statusText: 'Recap unavailable' })
-	return unsoapedRecap
+	const result = storedRecap.safeParse(recap)
+	if (!result.success) throw createError({ status: 502, statusText: 'Invalid recap payload' })
+	return result.data
 })

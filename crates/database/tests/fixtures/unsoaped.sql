@@ -27,4 +27,47 @@ FROM
     generate_series(2, 22) i;
 INSERT INTO public.favourite (id_user, id_level, date_created)
     VALUES (23, 1, '2026-06-01 00:00:00+00');
+INSERT INTO public.level (id, hash, xx_hash, publicly_visible) OVERRIDING SYSTEM VALUE
+    VALUES (2, repeat('c', 40), repeat('d', 32), TRUE),
+    (5, repeat('3', 40), repeat('4', 32), TRUE),
+    (6, repeat('5', 40), repeat('6', 32), TRUE),
+    (7, repeat('7', 40), repeat('8', 32), TRUE);
+INSERT INTO public.workshop_item (workshop_id, author_id, name, image_url, created_at, publicly_visible)
+SELECT i, 76561198000000002, 'Upload', '', CASE WHEN i = 3 THEN '2025-01-01' ELSE '2026-01-01' END::date, i <> 3
+FROM generate_series(1, 3) i;
+-- January pack, later re-uploads, and two levels in one previous-year pack.
+UPDATE public.workshop_item SET created_at = '2026-07-01' WHERE workshop_id = 2;
+INSERT INTO public.workshop_item (workshop_id, author_id, name, image_url, created_at, publicly_visible)
+VALUES (6, 76561198000000002, 'Prior pack', '', '2025-02-01', TRUE);
+INSERT INTO public.level_item (id_level, workshop_id, author_id, name, image_url, file_author, file_uid,
+    validation_time_author, validation_time_gold, validation_time_silver, validation_time_bronze,
+    validation_time_expert, validation_time_apex, deleted, publicly_visible, created_at, updated_at)
+SELECT lid, wid, 76561198000000002, 'Track', '', 'Author', lid::text, 16, 20, 25, 30, 14, 12, FALSE, TRUE, '2026-01-01', '2026-01-01'
+FROM (VALUES (1, 1), (2, 1), (5, 1), (1, 2), (6, 2), (6, 6), (7, 6)) items(lid, wid);
+INSERT INTO public.level_metadata (id_level, amount_blocks, amount_checkpoints, amount_finishes, type_ground, type_skybox, publicly_visible, blocks)
+VALUES (1, 1, 0, 1, 0, 0, TRUE, '[{"Id":1,"Paints":[1,2147483648],"d":{"n":[]}}]'),
+    (2, 3, 0, 1, 0, 0, TRUE, '[{"i":2,"Paints":{},"d":{"n":{"p0":2,"p1":2147483648}}},{"i":2147483648},{"i":3,"d":{"n":null}}]');
+INSERT INTO public.user_points (id_user, rank, points, total_points) VALUES (1, 5, 20, 30);
+INSERT INTO public.record_statistic (id_record, time, has_input_data, turn_left_time, turn_right_time)
+SELECT id, 9, TRUE, 2, 1 FROM public.record WHERE time = 12;
+INSERT INTO public.zsl_round (id, id_season, name, event_date, workshop_id, round) OVERRIDING SYSTEM VALUE
+VALUES (1, 1, 'Round', '2026-04-01', 1, 1);
+INSERT INTO public.zsl_round_result (id_round, id_user, position, points) VALUES (1, 2, 1, 10);
+INSERT INTO public.zsl_level (id, id_round, id_level) OVERRIDING SYSTEM VALUE VALUES (1, 1, 1), (2, 1, 2);
+INSERT INTO public.zsl_level_result (id_level, id_user, position, points, time)
+VALUES (1, 2, 1, 5, 10), (2, 2, 1, 5, 10);
+-- A newer re-upload, a solo round item and an original in a mixed upload.
+INSERT INTO public."user" (id, steam_id, steam_name) OVERRIDING SYSTEM VALUE
+VALUES (24, 76561198031919228, 'Round publisher');
+INSERT INTO public.level (id, hash, xx_hash, publicly_visible) OVERRIDING SYSTEM VALUE
+VALUES (3, repeat('e', 40), repeat('f', 32), TRUE), (4, repeat('1', 40), repeat('2', 32), TRUE);
+INSERT INTO public.workshop_item (workshop_id, author_id, name, image_url, created_at, publicly_visible)
+SELECT i, 76561198031919228, 'Upload', '', '2026-04-01', TRUE FROM generate_series(4, 5) i;
+UPDATE public.zsl_round SET workshop_id = 4 WHERE id = 1;
+INSERT INTO public.level_item (id_level, workshop_id, author_id, name, image_url, file_author, file_uid,
+    validation_time_author, validation_time_gold, validation_time_silver, validation_time_bronze,
+    deleted, publicly_visible, created_at, updated_at)
+SELECT lid, wid, 76561198031919228, 'Track', '', 'Publisher', lid::text, 16, 20, 25, 30,
+    FALSE, TRUE, '2026-04-01', '2026-04-01'
+FROM (VALUES (1, 5), (3, 4), (4, 5)) items(lid, wid);
 COMMIT;

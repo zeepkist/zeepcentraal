@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { decodeRecap } from '../../app/components/unsoaped/decode'
 import { formatMetric } from '../../app/components/unsoaped/format'
 import { rankAxis } from '../../app/components/unsoaped/rank-axis'
+import { renderRecap } from '../../app/components/unsoaped/story-content'
 import { storyChapters } from '../../app/components/unsoaped/story-schema'
 import ids from '../../shared/unsoaped/ids.json'
 
@@ -14,6 +15,65 @@ function player(d: Record<string, unknown>) {
 	return storyChapters(story).flatMap((c) => c.blocks)
 }
 describe('Published recaps', () => {
+	it.each([1, 2, 3])('keeps both Hall of Fame counts with %i winners', (count) => {
+		const rows = Array.from({ length: count }, (_, i) => [steamId, i + 1, 5 - i]).flat()
+		const { story } = decodeRecap({
+			year: 2026,
+			stats: { v: 1, e: { [steamId]: 'Test' }, d: { 82: [...rows, 4, 30] } },
+		})
+		const block = storyChapters(story)[0]?.blocks[0]
+		expect(block?.type === 'ranking' && block.ranking).toHaveLength(count)
+		expect(block?.type === 'ranking' && block.metrics?.map((m) => m.value)).toEqual([4, 30])
+	})
+	it('keeps activity and awards across repeated renders without runs', () => {
+		const values = {
+			'your-year-unsoaped': [null, null, null, 1, 2],
+			'your-favourites': [7],
+			'your-voting-fingerprint': [1, 2, 0, 0, 1],
+			'standing-the-record-machine': [3, 2, 1],
+			'standing-the-architect': [2, 3, 2],
+			'you-built-it-they-raced-it': [2],
+		}
+		const original = structuredClone(values)
+		const render = () =>
+			storyChapters(
+				renderRecap(
+					{ names: {}, images: {}, tracks: [], versions: [] },
+					{ year: 2028, schemaVersion: 2, through: '2028-12-31', values },
+					steamId,
+				),
+			).flatMap((chapter) => chapter.blocks)
+		const blocks = render()
+		expect(render()).toEqual(blocks)
+		expect(values).toEqual(original)
+		expect(
+			blocks.filter(
+				(b) => b.type === 'stats' && b.metrics.some((m) => m.label === 'Personality'),
+			),
+		).toEqual([])
+		const sheet = blocks.at(-1)
+		expect(sheet?.type === 'summary' && sheet.metrics.map((m) => m.value)).toEqual([
+			2,
+			4,
+			7,
+			1,
+			2,
+			'The Machine',
+		])
+	})
+	it('shows one personality on the finish sheet when both award groups qualify', () => {
+		const blocks = player({
+			124: [2],
+			169: [3, 4, 1, 2, 1],
+			'-43': [4, 2, 1],
+			'-65': [2, 1, 1],
+		})
+		const sheet = blocks.at(-1)
+		expect(
+			sheet?.type === 'summary' &&
+				sheet.metrics.filter((m) => m.label === 'Personality').map((m) => m.value),
+		).toEqual(['The Machine'])
+	})
 	it('keeps IDs unique and rejects unknown formats', () => {
 		expect(new Set(Object.values(ids)).size).toBe(Object.keys(ids).length)
 		expect(() => decodeRecap({ year: 2026, stats: { v: 99, d: {} } })).toThrow()

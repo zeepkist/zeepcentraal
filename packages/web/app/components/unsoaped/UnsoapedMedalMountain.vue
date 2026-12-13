@@ -71,12 +71,15 @@ function scheduleProgress() {
 	if (!frame) frame = requestAnimationFrame(updateProgress)
 }
 onMounted(() => {
-	observer = new ResizeObserver(([entry]) => {
+	observer = new ResizeObserver((entries) => {
+		if (entries.some(entry => entry.target === mountain.value)) scheduleProgress()
+		const entry = entries.find(entry => entry.target === pile.value)
 		if (entry?.contentRect.height && entry.contentRect.width)
 			aspect.value = entry.contentRect.width / entry.contentRect.height
 	})
 	if (pile.value) observer.observe(pile.value)
 	if (!CSS.supports('animation-timeline: view()')) return
+	if (mountain.value) observer.observe(mountain.value)
 	window.addEventListener('scroll', scheduleProgress, { passive: true })
 	window.addEventListener('resize', scheduleProgress)
 	scheduleProgress()

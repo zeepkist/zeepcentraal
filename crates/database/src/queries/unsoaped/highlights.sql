@@ -152,6 +152,7 @@ WHERE
 HAVING
     count(*) > 0;
 
+-- Weekly pruning keeps the best rank. Present these surviving samples as approximate.
 INSERT INTO cards WITH snapshots AS (
     SELECT DISTINCT ON (sid,
         k)
@@ -229,6 +230,7 @@ INSERT INTO cards WITH before_year AS (
     FROM
         public.record r
         JOIN people p ON p.id = r.id_user
+        JOIN tracks t ON t.id = r.id_level
         LEFT JOIN public.record_statistic ON id_record = r.id,
         period
     WHERE
@@ -423,7 +425,7 @@ FROM (
     FROM events
     JOIN tracks ON id = lid
 WHERE series < 3 AND adventure IS NOT TRUE
-    AND workshop_id > 0
+    AND workshop_id > 0 AND author_id IS NOT NULL
     AND file_uid <> '' AND file_author<>''
     AND name <> '' AND image_url<>''
 GROUP BY series, event_id, slug, workshop_id, file_uid, file_author, author_id, hash, name, image_url ORDER BY series, workshop_id, count(*) DESC, event_id) x) y
@@ -492,11 +494,12 @@ apex AS (
 UPDATE
     cards c
 SET
-    data = c.data || jsonb_build_array(100.0 * (t.x - a.n) / a.n, 100.0 * (coalesce(w.n, 0) - v.n) / v.n)
+    data = c.data || jsonb_build_array(100.0 * (coalesce(t.x, 0) - a.n) / a.n, 100.0 * (coalesce(w.n, 0) - v.n) / v.n)
 FROM
-    tiers t
-    LEFT JOIN apex a ON t.owner = a.sid
-    LEFT JOIN wins v ON t.owner = v.sid
+    cards base
+    LEFT JOIN tiers t ON t.owner = base.owner
+    LEFT JOIN apex a ON base.owner = a.sid
+    LEFT JOIN wins v ON base.owner = v.sid
     LEFT JOIN (
         SELECT
             sid,
@@ -506,10 +509,10 @@ FROM
         WHERE
             place = 1
         GROUP BY
-            sid) w ON t.owner = w.sid
+            sid) w ON base.owner = w.sid
 WHERE
-    c.code = 99
-    AND c.owner = t.owner;
+    base.code = 99 AND c.code = 99
+    AND c.owner = base.owner;
 
 -- Use actual block and paint IDs. Labels belong to the web app.
 WITH grouped AS (

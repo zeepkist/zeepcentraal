@@ -22,7 +22,7 @@ function formatDuration(seconds: number) {
 	return `${number.format(seconds * 1e9)} ns`
 }
 
-export function formatMetric({ unit, value }: UnsoapedMetric) {
+export function formatMetric({ unit, value }: UnsoapedMetric): string {
 	if (unit === 'date-range') return value.map((iso) => day.format(new Date(iso))).join(' – ')
 	if (unit === 'years') return `${number.format(value)} ${value === 1 ? 'year' : 'years'}`
 	if (unit === 'seconds') return formatDuration(value)
@@ -42,7 +42,7 @@ const smallPercentile = new Intl.NumberFormat('en-GB', {
 	roundingMode: 'ceil',
 })
 
-export function formatAwardMetric(metric: UnsoapedMetric, isStanding: boolean) {
+export function formatAwardMetric(metric: UnsoapedMetric, isStanding: boolean): string {
 	if (isStanding && metric.unit === 'percent') {
 		const formatter = metric.value < 0.1 ? smallPercentile : percentile
 		return `Top ${formatter.format(metric.value)}%`

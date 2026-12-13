@@ -24,18 +24,36 @@ WHERE
 
 CREATE UNIQUE INDEX ON people (sid);
 
+-- Akane publishes ZSL round packs. Credit original uploads across all years,
+-- and never credit the round pack itself, even if the original is missing.
+CREATE TEMP TABLE akane_items ON COMMIT DROP AS
+SELECT DISTINCT w.workshop_id, i.id_level,
+    NOT EXISTS (SELECT FROM public.zsl_round r WHERE r.workshop_id = w.workshop_id)
+    AND NOT EXISTS (
+        SELECT FROM public.level_item other
+        JOIN public.workshop_item publisher USING (workshop_id)
+        WHERE other.id_level = i.id_level AND publisher.author_id <> w.author_id
+    ) AS original
+FROM public.workshop_item w
+JOIN public.level_item i USING (workshop_id)
+WHERE w.author_id = 76561198031919228
+    AND i.publicly_visible AND NOT i.deleted;
+
 CREATE TEMP TABLE tracks ON COMMIT DROP AS SELECT DISTINCT ON (l.id)
     l.id, lower(l.xx_hash)
-    hash, l.adventure, i.name, i.image_url, i.author_id, i.validation_time_bronze bronze, i.validation_time_silver silver, i.validation_time_gold gold, i.validation_time_author author, i.validation_time_expert expert, i.validation_time_apex apex, i.workshop_id, i.file_uid, i.file_author
+    hash, l.adventure, i.name, i.image_url,
+    CASE WHEN a.original IS FALSE AND i.author_id = 76561198031919228 THEN NULL ELSE i.author_id END author_id,
+    i.validation_time_bronze bronze, i.validation_time_silver silver, i.validation_time_gold gold, i.validation_time_author author, i.validation_time_expert expert, i.validation_time_apex apex, i.workshop_id, i.file_uid, i.file_author
 FROM
     public.level l
     LEFT JOIN public.level_item i ON i.id_level = l.id
         AND i.publicly_visible
         AND NOT i.deleted
+    LEFT JOIN akane_items a ON a.workshop_id = i.workshop_id AND a.id_level = l.id
 WHERE
     l.publicly_visible
 ORDER BY
-    l.id, i.updated_at DESC, i.id;
+    l.id, (a.original IS FALSE), i.updated_at DESC, i.id;
 
 CREATE UNIQUE INDEX ON tracks (id);
 
@@ -269,7 +287,9 @@ GROUP BY
     OWNER;
 
 CREATE TEMP TABLE finishes ON COMMIT DROP AS SELECT DISTINCT ON (sid, lid)
-    sid, lid, seconds, id, day, pb, holders, leader, fastest, count(*) OVER (PARTITION BY sid, lid) n, max(seconds) OVER (PARTITION BY sid, lid) slow
+    sid, lid, seconds, id, day, pb, holders, leader, fastest,
+    bool_or(seconds <= target AND (prev IS NULL OR prev > target)) OVER (PARTITION BY sid, lid) earned_apex,
+    count(*) OVER (PARTITION BY sid, lid) n, max(seconds) OVER (PARTITION BY sid, lid) slow
 FROM
     runs
 ORDER BY
@@ -350,7 +370,7 @@ CREATE TEMP TABLE tiers ON COMMIT DROP AS
 SELECT
     coalesce(sid, 0)
     OWNER, count(*) FILTER (WHERE tier = 1) b, count(*) FILTER (WHERE tier = 2) s, count(*) FILTER (WHERE tier = 3) g, count(*) FILTER (WHERE tier = 4) a, count(*) FILTER (WHERE tier = 5) e, count(*) FILTER (WHERE tier = 6) x, count(*) FILTER (WHERE tier = 6
-        AND holders = 1) exclusive
+        AND holders = 1 AND earned_apex) exclusive
 FROM
     medals
 WHERE
@@ -444,7 +464,7 @@ INSERT INTO cards
 SELECT
     p.sid,
     89,
-    jsonb_build_array(nullif (b.rank, -1), nullif (h.rank, -1), nullif (b.points, -1), nullif (h.points, -1), nullif (b.total_points, -1), nullif (h.total_points, -1))
+    jsonb_build_array(nullif (b.rank, -1), nullif (coalesce(h.rank, u.rank), -1), nullif (b.points, -1), nullif (coalesce(h.points, u.points), -1), nullif (b.total_points, -1), nullif (coalesce(h.total_points, u.total_points), -1))
 FROM
     people p
     JOIN totals ON OWNER = sid
@@ -461,7 +481,8 @@ FROM
             date_created DESC,
             id DESC
         LIMIT 1) b ON TRUE
-    JOIN LATERAL (
+    LEFT JOIN public.user_points u ON u.id_user = p.id
+    LEFT JOIN LATERAL (
         SELECT
             *
         FROM
@@ -472,28 +493,21 @@ FROM
         ORDER BY
             date_created DESC,
             id DESC
-        LIMIT 1) h ON TRUE;
+        LIMIT 1) h ON TRUE
+WHERE h.id IS NOT NULL OR u.id_user IS NOT NULL;
 
 INSERT INTO cards WITH prior AS (
-    SELECT DISTINCT
-        id_user
-    FROM
-        public.record,
-        period
-    WHERE
-        record_eligible
-        AND date_created < start_at
+    SELECT r.id_user, max(r.date_created) last_run
+    FROM public.record r
+    JOIN people p ON p.id = r.id_user
+    JOIN tracks t ON t.id = r.id_level
+    CROSS JOIN period
+    WHERE r.record_eligible AND r.date_created < start_at
+    GROUP BY r.id_user
 ),
 previous AS (
-    SELECT
-        count(DISTINCT id_user) n
-    FROM
-        public.record,
-        period
-    WHERE
-        record_eligible
-        AND date_created >= start_at - interval '1 year'
-        AND date_created < start_at
+    SELECT count(*) n FROM prior, period
+    WHERE last_run >= start_at - interval '1 year'
 )
 SELECT
     0,

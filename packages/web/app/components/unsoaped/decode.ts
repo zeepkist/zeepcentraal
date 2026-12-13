@@ -1,38 +1,13 @@
 import { z } from 'zod'
 import ids from '../../../shared/unsoaped/ids.json'
+import { storedRecap } from '../../../shared/unsoaped/stored'
 import { normaliseOgImageUrl } from '../../utils/ogImage'
 import { renderRecap } from './story-content'
 
-const dictionary = z.record(z.string(), z.string())
-const series = z.array(z.union([z.string(), z.number(), z.null()]))
-const track = z.object({
-	name: z.string(),
-	author: z.string(),
-	authorSteamId: z.string(),
-	image: z.string(),
-	event: z.string(),
-	eventType: z.string(),
-	entrants: z.number(),
-	workshopId: z.number(),
-	uid: z.string(),
-	to: z.string(),
-})
-const stored = z.object({
-	year: z.number().int(),
-	stats: z.object({
-		v: z.literal(1),
-		through: z.iso.date().optional(),
-		d: z.record(z.string(), series),
-		n: z.string().optional(),
-		e: dictionary.default({}),
-		i: dictionary.default({}),
-		t: z.array(track).default([]),
-	}),
-})
 const keys = new Map(Object.entries(ids).map(([key, id]) => [id, key]))
 export function decodeRecap(input: unknown, steamId?: string) {
-	const { year, stats } = stored.parse(input)
-	const values: Record<string, z.infer<typeof series>> = {}
+	const { year, stats } = storedRecap.parse(input)
+	const values: Record<string, (typeof stats.d)[string]> = {}
 	const names = stats.e
 	const images: Record<string, string> = {}
 	for (const [id, value] of Object.entries(stats.i)) {

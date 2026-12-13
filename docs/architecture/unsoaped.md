@@ -226,11 +226,11 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 
 ### You built it. They raced it.
 
-- 124 `you-built-it-they-raced-it` Count releases, PBs and runs on those levels. Reuse the block total.
+- 124 `you-built-it-they-raced-it` Count distinct levels first published by this creator this year. Count PBs and runs on released levels. Reuse the block total.
 - 125 `your-most-replayed-creation` Rank releases by record count.
 - 126 `your-highest-rated-creation` Rank releases by mean rating. Break ties by vote count.
 - 127 `your-fan-favourite` Rank releases by distinct racers.
-- 128 `your-creative-journey` Group releases by month. Show last year’s total.
+- 128 `your-creative-journey` Group distinct levels by month of first public Workshop release per creator. Show last year’s distinct level total.
 - 129 `your-building-legacy` Sum runs and hours on the releases. Count km from other racers only.
 - 130 `a-little-love-goes-a-long-way` Count votes received. Divide positive votes by all votes.
 - 131 `your-competitive-creations` Count releases in tournaments. Find the level with the most appearances.
@@ -284,13 +284,11 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 
 ### Your Awards.
 
-- 166 `your-racing-personality` Use the best percentile outside building awards.
-- 167 `your-creator-personality` Use the best percentile among building awards.
 - 168 `your-year-compared` Divide hours and levels by the community medians. Divide blocks by the creator mean.
 
 ### Annual Unsoaped
 
-- 169 `your-year-unsoaped` Reuse player highlights. For players without runs, show their other activity.
+- 169 `your-year-unsoaped` Show one personality from the best non-building award, falling back to the best building award. For players without runs, show their other activity.
 
 ## Sources
 
