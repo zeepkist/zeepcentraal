@@ -10,10 +10,12 @@ export default defineEventHandler(async (event) => {
 	) {
 		throw createError({ status: 404, statusText: 'Recap unavailable' })
 	}
-	const { unsoapedRecap } = await fetchGraphql(Zc_UnsoapedDocument, {
+	const { unsoapedRecap: raw } = await fetchGraphql(Zc_UnsoapedDocument, {
 		year: year ? Number(year) : undefined,
 		steamId,
 	})
+	// PostGraphile serializes JSONB as text when dynamic JSON is disabled.
+	const unsoapedRecap: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw
 	if (
 		!unsoapedRecap ||
 		typeof unsoapedRecap !== 'object' ||

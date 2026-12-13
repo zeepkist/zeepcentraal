@@ -61,6 +61,6 @@ Bun.serve({
 					: variables.steamId === unsoapedSnapshot.player.steamId
 						? player
 						: null
-		return Response.json({ data: { unsoapedRecap: result } })
+		return Response.json({ data: { unsoapedRecap: result ? JSON.stringify(result) : null } })
 	},
 })

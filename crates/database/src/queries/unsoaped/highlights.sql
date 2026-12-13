@@ -743,14 +743,15 @@ WHERE
 UPDATE
     cards
 SET
-    data = data || jsonb_build_array(
+    data = data || jsonb_build_array(fastest.hash)
+FROM (
         SELECT
-            hash
+            t.hash
         FROM runs
         JOIN tracks t ON t.id = lid
         JOIN public.record_statistic s ON s.id_record = runs.id
         WHERE
-            s.average_speed > 0 ORDER BY s.average_speed DESC, runs.id LIMIT 1)
+            s.average_speed > 0 ORDER BY s.average_speed DESC, runs.id LIMIT 1) fastest
 WHERE
     OWNER = 0
     AND code = 15;

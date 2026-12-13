@@ -14,7 +14,7 @@ const card = computed(() => {
 		<img v-if="featured && !block.awardGroup" data-enter="art" class="stat-art" src="/unsoaped/finish-block.png" loading="lazy" width="128" height="128" alt="" />
 		<section v-if="block.id === 'a-mountain-of-medals'" class="medal-intro">
 			<h3 data-enter="copy">Beat Author Time. What’s next?</h3>
-			<p data-enter="copy">In 2026, ZeepCentraal added two new medals to Zeepkist. After Bronze, Silver, Gold and Author, you have two more times to chase.</p>
+			<p data-enter="copy">In 2026, ZeepCentraal added two new medals to Zeepkist.</p>
 			<div data-enter="card">
 				<img src="/assets/medals/MED_Expert.png" alt="" />
 				<p><strong>Expert</strong>Go faster than the level creator’s validation run and hit Expert Time.</p>
