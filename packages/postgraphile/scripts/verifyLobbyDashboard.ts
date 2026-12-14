@@ -12,7 +12,7 @@ import { SQL } from 'bun'
 import { Elysia } from 'elysia'
 import { websocket } from 'elysia/websocket'
 import { postgraphile } from 'postgraphile'
-import { getNamedType, isObjectType, parse, print, printType } from 'postgraphile/graphql'
+import { getNamedType, isObjectType, parse, print, printType, validate } from 'postgraphile/graphql'
 import { elysiaGrafserv } from '../src/elysiaGrafserv'
 import { createPostGraphileCors } from '../src/middleware/cors'
 import { createPostGraphilePreset } from '../src/postgraphileOptions'
@@ -36,6 +36,7 @@ try {
 			'20261127000000_lobby_levels',
 			'20261128000000_lobby_levels_played',
 			'20261128010000_lobby_played_level_listing',
+			'20261214000000_omit_lobby_from_graphql',
 		]) {
 			const path = new URL(
 				`../../../crates/database/migrations/${migration}/up.sql`,
@@ -197,6 +198,14 @@ try {
 			return result.data
 		}
 		if (process.argv.includes('--verify')) {
+			const subscriptions = await readFile(
+				new URL(
+					'../../graphql/documents/web/subscriptions/lobbyLive.graphql',
+					import.meta.url,
+				),
+				'utf8',
+			)
+			assert.deepEqual(validate(schema, parse(`${documents}\n${subscriptions}`)), [])
 			const period = {
 				dateCreated: {
 					greaterThanOrEqualTo: '2001-01-01T00:00:00Z',
@@ -298,9 +307,14 @@ try {
 			})
 			assert.equal(occupancy.lobbyListings?.nodes.at(-1)?.id, '1003')
 			assert.equal(schema.getQueryType()?.getFields().lobbyByMasterId, undefined)
-			const lobbyType = schema.getType('Lobby')
-			assert.ok(lobbyType)
-			assert.ok(!printType(lobbyType).includes('masterId'))
+			assert.equal(schema.getType('Lobby'), undefined)
+			for (const root of [schema.getQueryType(), schema.getSubscriptionType()]) {
+				assert.ok(root)
+				const fields = root.getFields()
+				assert.equal(fields.lobby, undefined)
+				assert.equal(fields.lobbies, undefined)
+				assert.ok(fields.lobbyListing && fields.lobbyListings)
+			}
 			for (const group of [
 				'DATE_CREATED_TRUNCATED_TO_FIVE_MINUTES',
 				'DATE_CREATED_TRUNCATED_TO_SIX_HOURS',
