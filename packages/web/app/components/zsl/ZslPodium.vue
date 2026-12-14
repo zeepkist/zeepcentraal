@@ -17,7 +17,7 @@ const medals = [MedalTier.Gold, MedalTier.Silver, MedalTier.Bronze]
 			:is="entry.steamId ? NuxtLink : 'div'"
 			v-for="entry in standings"
 			:key="entry.userId"
-			:to="entry.steamId ? '/user/' + entry.steamId : undefined"
+			:to="entry.steamId ? `/user/${entry.steamId}` : undefined"
 			class="flex min-w-0 items-center gap-3 rounded-xl border bg-card px-3.5 py-3"
 			:class="[entry.position === 1 ? 'border-primary/60' : 'border-border', entry.steamId && 'hover:border-primary']"
 		>
@@ -34,7 +34,7 @@ const medals = [MedalTier.Gold, MedalTier.Silver, MedalTier.Bronze]
 				</p>
 			</div>
 			<span v-if="entry.time !== undefined || entry.levelsPlayed !== undefined" class="text-right text-xs font-semibold text-muted-foreground tabular-nums">
-				{{ entry.time !== undefined ? t('tournaments.pointsValue', { points: number.format(entry.points) }) : t('zsl.levelsPlayed') + ': ' + number.format(entry.levelsPlayed ?? 0) }}
+				{{ entry.time !== undefined ? t('tournaments.pointsValue', { points: number.format(entry.points) }) : `${t('zsl.levelsPlayed')}: ${number.format(entry.levelsPlayed ?? 0)}` }}
 			</span>
 		</component>
 	</StandingsPodium>

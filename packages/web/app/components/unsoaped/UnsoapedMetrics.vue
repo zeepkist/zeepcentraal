@@ -23,7 +23,7 @@ const changes = computed(() => {
 		}
 		if (typeof start.value !== 'number' || typeof end.value !== 'number') return []
 		const delta = end.value - start.value
-		return [{ metric: end, start, change: end.unit === 'rank' ? signed.format(-delta) + ' places' : signed.format(delta) }]
+		return [{ metric: end, start, change: end.unit === 'rank' ? `${signed.format(-delta)} places` : signed.format(delta) }]
 	})
 })
 
@@ -34,7 +34,7 @@ function medalImage(label: string) {
 
 <template>
 	<dl v-if="progress" class="progress-grid">
-		<div v-for="({ start, metric: end, change }, index) in changes" :key="end.label" data-enter="stat" :style="{ '--delay': index * 60 + 'ms' }">
+		<div v-for="({ start, metric: end, change }, index) in changes" :key="end.label" data-enter="stat" :style="{ '--delay': `${index * 60}ms` }">
 			<dt>{{ end.label }}</dt>
 			<dd v-if="start"><strong>{{ end.unit === 'rank' || start.value === end.value ? formatMetric(end) : change }}</strong>
 				<span v-if="start.value === end.value">Unchanged</span>
@@ -45,7 +45,7 @@ function medalImage(label: string) {
 		</div>
 	</dl>
 	<dl v-else class="metric-grid" :style="{ '--other-metrics': Math.max(1, metrics.length - 1) }" :class="{ 'medal-totals': medals }">
-		<div v-for="(metric, index) in metrics" :data-enter="grouped ? undefined : 'stat'" :data-delay="index % 4 * 60" :style="{ '--delay': index % 4 * 60 + 'ms' }" :key="metric.label">
+		<div v-for="(metric, index) in metrics" :data-enter="grouped ? undefined : 'stat'" :data-delay="index % 4 * 60" :style="{ '--delay': `${index % 4 * 60}ms` }" :key="metric.label">
 			<dt :class="{ 'sr-only': metric.label === 'Level' && 'image' in metric && metric.image }">{{ standing && index === 1 ? 'of players' : splitGameName(metric.label).name }}<small v-if="splitGameName(metric.label).ids" class="game-id">{{ splitGameName(metric.label).ids }}</small></dt>
 			<dd>
 				<img v-if="medals && medalImage(metric.label)" :src="medalImage(metric.label)" width="72" height="72" alt="" class="medal-image">

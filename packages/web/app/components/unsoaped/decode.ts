@@ -17,7 +17,7 @@ export function decodeRecap(input: unknown, steamId?: string): DecodedRecap {
 	const images: Record<string, string> = {}
 	for (const [id, value] of Object.entries(stats.i)) {
 		const image = normaliseOgImageUrl(value)
-		if (image) images[id] = image.startsWith('/') ? 'https://zeepki.st' + image : image
+		if (image) images[id] = image.startsWith('/') ? `https://zeepki.st${image}` : image
 	}
 	for (const t of stats.t) t.image = normaliseOgImageUrl(t.image) ?? ''
 	const versions: string[] = []
@@ -51,17 +51,17 @@ export function decodeRecap(input: unknown, steamId?: string): DecodedRecap {
 				const [block, paint] = entry.slice(1).split('p')
 				names[entry] =
 					gameName('block', Number(block)) +
-					(paint === undefined ? '' : ' + ' + gameName('paint', Number(paint)))
+					(paint === undefined ? '' : ` + ${gameName('paint', Number(paint))}`)
 			} else if (/^p\d+$/.test(entry))
 				names[entry] = gameName('paint', Number(entry.slice(1)))
 			else if (!/^\d{17}$|^[a-f0-9]{32}$/.test(entry))
 				names[entry] = entry.charAt(0).toUpperCase() + entry.slice(1)
 		}
-		values[id < 0 ? 'standing-' + key : key] = data
+		values[id < 0 ? `standing-${key}` : key] = data
 	}
 	const story = renderRecap(
 		{ names, images, versions, tracks: stats.t },
-		{ year, schemaVersion: 2, through: stats.through ?? year + '-12-31', values },
+		{ year, schemaVersion: 2, through: stats.through ?? `${year}-12-31`, values },
 		steamId,
 	)
 	return { story, tracks: stats.t }

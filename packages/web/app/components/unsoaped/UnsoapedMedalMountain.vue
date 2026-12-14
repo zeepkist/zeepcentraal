@@ -24,7 +24,7 @@ const medals = computed(() => {
 	function center(index: number, count: number, margin: number, jitter: number) {
 		if (count <= 1) return '50%'
 		const offset = index === 0 || index === count - 1 ? 0 : jitter
-		return (margin + (index + offset) * (100 - 2 * margin) / (count - 1)) + '%'
+		return `${margin + (index + offset) * (100 - 2 * margin) / (count - 1)}%`
 	}
 	let position = 0
 	return tiers.value.flatMap((tier, tierIndex) => {
@@ -43,7 +43,7 @@ const medals = computed(() => {
 				style: {
 					'--x': center(column, columns, inset, (seed % 9 - 4) * .035),
 					'--y': center(row, rows, inset * aspect.value, (seed % 5 - 2) * .05),
-					'--width': width + '%',
+					'--width': `${width}%`,
 					'--angle': `${seed % 95 - 47}deg`,
 					'--start': `${(tierIndex + index / amount * .75) * (100 / tiers.value.length)}%`,
 					'--end': `${(tierIndex + index / amount * .75 + .25) * (100 / tiers.value.length)}%`,

@@ -159,7 +159,7 @@ onMounted(() => {
 				<div v-if="chapter.blocks[0]?.type !== 'summary'" class="chapter-blocks" :class="{ 'award-spread': chapter.blocks.every(({ type, id }) => type === 'award' || id === 'community-hall-of-fame') }">
 					<template v-for="(block, position) in chapter.blocks" :key="block.id">
 						<h3 v-if="block.awardGroup && block.awardGroup !== chapter.blocks[position - 1]?.awardGroup" class="award-group" data-enter="copy">{{ block.awardGroup }}</h3>
-						<UnsoapedBlock :class="{ 'award-standing': block.awardGroup }" :style="{ '--delay': (position % 3) * 60 + 'ms' }" :block="block" :featured="block.type === 'stats' && position === 0 && !block.awardGroup" />
+						<UnsoapedBlock :class="{ 'award-standing': block.awardGroup }" :style="{ '--delay': `${(position % 3) * 60}ms` }" :block="block" :featured="block.type === 'stats' && position === 0 && !block.awardGroup" />
 					</template>
 				</div>
 			</section>

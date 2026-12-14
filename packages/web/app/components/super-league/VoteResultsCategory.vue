@@ -101,7 +101,7 @@ const tooltipName = (levelId: number) => levels.value.find((level) => level.leve
 							<ol class="max-h-128 space-y-2 overflow-y-auto" :aria-label="t('zsl.voting.chartDescription')">
 								<li v-for="level in levels" :key="level.levelId" class="grid grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm">
 									<span class="truncate" :title="level.levelName">{{ level.levelName }}</span>
-									<span class="h-2 rounded-full bg-chart-1" :class="{ 'bg-chart-3': level.voted }" :style="{ width: (100 * level.votes / maxVotes) + '%' }" aria-hidden="true" />
+									<span class="h-2 rounded-full bg-chart-1" :class="{ 'bg-chart-3': level.voted }" :style="{ width: `${100 * level.votes / maxVotes}%` }" aria-hidden="true" />
 									<strong class="text-right tabular-nums">{{ formatNumber(level.votes) }}</strong>
 								</li>
 							</ol>
@@ -113,7 +113,7 @@ const tooltipName = (levelId: number) => levels.value.find((level) => level.leve
 					<li v-for="(level, index) in levels" :key="level.levelId" :data-result-level="level.levelId"
 						class="flex min-w-0 flex-col overflow-hidden rounded-xl border" :class="level.voted ? 'border-info bg-info/10' : 'border-border bg-card'">
 						<div class="relative aspect-[2.15] shrink-0 bg-muted">
-							<NuxtLink :to="'/level/' + level.xxHash" tabindex="-1" aria-hidden="true" class="absolute inset-0">
+							<NuxtLink :to="`/level/${level.xxHash}`" tabindex="-1" aria-hidden="true" class="absolute inset-0">
 								<NuxtImg v-if="level.imageUrl" :src="level.imageUrl" alt="" width="192" height="108" loading="lazy"
 									class="size-full object-cover" @error="imageFailed(level.levelId)" />
 								<ShowcaseMedia v-else />
@@ -123,10 +123,10 @@ const tooltipName = (levelId: number) => levels.value.find((level) => level.leve
 						<div class="flex min-w-0 flex-1 items-center gap-2 p-2.5">
 							<div class="min-w-0 flex-1 space-y-1">
 								<h3 class="wrap-anywhere text-sm leading-tight font-black text-highlighted">
-									<NuxtLink :to="'/level/' + level.xxHash" class="hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{{ level.levelName }}</NuxtLink>
+									<NuxtLink :to="`/level/${level.xxHash}`" class="hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{{ level.levelName }}</NuxtLink>
 								</h3>
 								<p v-if="level.authors.length" class="wrap-anywhere text-xs text-muted-foreground">
-									<template v-for="(author, authorIndex) in level.authors" :key="author.steamId">{{ authorIndex ? ', ' : '' }}<NuxtLink :to="'/user/' + author.steamId" class="hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{{ author.name }}</NuxtLink></template>
+									<template v-for="(author, authorIndex) in level.authors" :key="author.steamId">{{ authorIndex ? ', ' : '' }}<NuxtLink :to="`/user/${author.steamId}`" class="hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{{ author.name }}</NuxtLink></template>
 								</p>
 								<div v-if="level.voted || level.own" class="flex flex-wrap gap-1">
 									<UBadge v-if="level.voted" color="info" variant="soft" size="sm">{{ t('zsl.voting.youVoted') }}</UBadge>

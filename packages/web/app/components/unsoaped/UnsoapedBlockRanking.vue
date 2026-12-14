@@ -13,7 +13,7 @@ function imageFailed(id: number) {
 
 <template>
 	<ol class="block-grid" :aria-label="label">
-		<li v-for="(row, index) in rows" :key="row.blockId" data-enter="card" :style="{ '--delay': index * 60 + 'ms' }">
+		<li v-for="(row, index) in rows" :key="row.blockId" data-enter="card" :style="{ '--delay': `${index * 60}ms` }">
 			<span class="place">#{{ row.place }}</span>
 			<div class="block-art">
 				<img v-if="row.blockId !== undefined && !failedImages.has(row.blockId)" :src="`https://cdn.zeepki.st/assets/blocks/${row.blockId}.avif`" alt="" width="128" height="128" loading="lazy" @error="imageFailed(row.blockId)">

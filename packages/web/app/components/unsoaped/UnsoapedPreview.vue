@@ -24,7 +24,7 @@ function exportPlaylist() {
 <template>
 	<div class="preview-content">
 		<div class="preview-items" :class="{ 'round-grid': roundCards, 'track-previews': preview.items.length > 1 && (preview.kind === 'tracks' || preview.kind === 'events' && !preview.playlist || preview.ranked), 'ranked-grid': preview.ranked }">
-			<section v-for="(item, index) in preview.items" data-enter="card" :style="{ '--delay': index % 3 * 60 + 'ms' }" :key="`${item.to ?? item.title}-${index}`" class="preview-item" :class="{ 'creator-card': preview.kind === 'players' && preview.ranked, 'single-track': item.image && preview.items.length === 1 }">
+			<section v-for="(item, index) in preview.items" data-enter="card" :style="{ '--delay': `${index % 3 * 60}ms` }" :key="`${item.to ?? item.title}-${index}`" class="preview-item" :class="{ 'creator-card': preview.kind === 'players' && preview.ranked, 'single-track': item.image && preview.items.length === 1 }">
 				<p v-if="roundCards" class="round-number">{{ item.panels[0]?.label }}</p>
 				<h4>
 					<span v-if="preview.ranked && preview.kind === 'players'" class="creator-name">
