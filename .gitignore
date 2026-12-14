@@ -19,6 +19,7 @@ packages/web/.output/
 packages/web/test-results/
 packages/web/.data/block-meshes/
 zeepcentraal-web/
+vendor/steam-client-rs/target/
 
 # Python caches at any depth.
 __pycache__/

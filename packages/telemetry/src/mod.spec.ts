@@ -13,7 +13,10 @@ const provider = new BasicTracerProvider({
 	spanProcessors: [new SimpleSpanProcessor(exporter)],
 })
 trace.setGlobalTracerProvider(provider)
-afterAll(() => provider.shutdown())
+afterAll(() => {
+	trace.disable()
+	return provider.shutdown()
+})
 
 test('maps headers to string attributes without losing Steam ID precision', () => {
 	const headers = {
@@ -40,6 +43,22 @@ test('maps headers to string attributes without losing Steam ID precision', () =
 	expect(
 		Object.keys(attributes ?? {}).filter((key) => key.startsWith('graphql.header.')),
 	).toEqual([])
+})
+
+test('exports only decimal u64 Steam IDs as strings', () => {
+	for (const id of [
+		'76561198000000000',
+		'76561198000000001',
+		'76561198000000002',
+		'18446744073709551615',
+	]) {
+		expect(getModTraceAttributes({ 'x-steam-id': `0${id}` })).toEqual({ 'mod.steamId': id })
+	}
+	for (const value of ['', '-1', '+1', '1.5', '0xff', '1e3', '18446744073709551616']) {
+		expect(getModTraceAttributes({ 'x-steam-id': value, 'x-gtr-version': '2' })).toEqual({
+			'mod.version': '2',
+		})
+	}
 })
 
 test('omits missing, empty, invalid and ambiguous values', () => {

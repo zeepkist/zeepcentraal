@@ -1,4 +1,5 @@
 import { afterAll, expect, test } from 'bun:test'
+import { trace } from '@opentelemetry/api'
 import { NodeSDK } from '@opentelemetry/sdk-node'
 import { InMemorySpanExporter, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base'
 import { buildPostGraphileServer } from '../../postgraphile/src/server'
@@ -11,7 +12,10 @@ const sdk = new NodeSDK({
 	spanProcessors: [new SimpleSpanProcessor(exporter)],
 })
 sdk.start()
-afterAll(() => sdk.shutdown())
+afterAll(() => {
+	trace.disable()
+	return sdk.shutdown()
+})
 
 test('PostGraphile exports one compact server span for each GraphQL request and skips probes', async () => {
 	const fixture = {
