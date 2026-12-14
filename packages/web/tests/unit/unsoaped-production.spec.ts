@@ -15,6 +15,14 @@ function player(d: Record<string, unknown>): UnsoapedBlock[] {
 	return storyChapters(story).flatMap((c) => c.blocks)
 }
 describe('Published recaps', () => {
+	it('keeps zero points and omits missing ranks', () => {
+		const ranking = player({ 89: [0, 32, 0, 20, 10, 0] }).find(
+			(b) => b.id === 'your-global-ranking',
+		)
+		expect(ranking?.type === 'comparison' && ranking.metrics.map((m) => m.value)).toEqual([
+			32, 0, 20, 10, 0,
+		])
+	})
 	it.each([1, 6])('reads variety totals after %i rows and accepts legacy rows', (count) => {
 		const rows = Array.from({ length: count }, (_, i) => [i + 1, i + 1, 10]).flat()
 		for (const totals of [[], [1.5, 7]]) {

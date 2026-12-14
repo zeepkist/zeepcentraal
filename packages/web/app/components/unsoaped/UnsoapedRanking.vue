@@ -8,7 +8,7 @@ defineProps<{ label: string; rows: UnsoapedRanking; award?: boolean }>()
 
 <template>
 	<ol class="ranking-list" :class="{ 'award-ranking': award }" :aria-label="label">
-		<li v-for="(row, index) in rows" data-enter="row" :style="{ '--delay': index % 6 * 60 + 'ms' }" :key="row.name" :class="{ winner: row.place === 1, 'level-row': row.image }">
+		<li v-for="(row, index) in rows" data-enter="row" :style="{ '--delay': index % 6 * 60 + 'ms' }" :key="`${row.to ?? row.name}:${index}`" :class="{ winner: row.place === 1, 'level-row': row.image }">
 			<span class="rank">
 				<UIcon v-if="award && row.place === 1" name="i-tabler-trophy" class="size-6" aria-hidden="true" />
 				<span :class="{ 'sr-only': award && row.place === 1 }">#{{ row.place }}</span>

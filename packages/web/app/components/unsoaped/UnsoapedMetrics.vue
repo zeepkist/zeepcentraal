@@ -7,12 +7,25 @@ import type { UnsoapedMetric } from './story-schema'
 const props = defineProps<{ standing?: boolean; progress?: boolean; metrics: UnsoapedMetric[]; medals?: boolean; featured?: boolean; grouped?: boolean }>()
 
 const signed = new Intl.NumberFormat('en-GB', { signDisplay: 'exceptZero' })
-const changes = computed(() => props.metrics.flatMap((end, index) => {
-	const start = props.metrics[index - 1]
-	if (index % 2 === 0 || typeof start?.value !== 'number' || typeof end.value !== 'number') return []
-	const delta = end.value - start.value
-	return [{ start, end, change: end.unit === 'rank' ? signed.format(-delta) + ' places' : signed.format(delta) }]
-}))
+const progressPairs = [
+	['Starting rank', 'Global rank'],
+	['Starting ranked points', 'Ranked points'],
+	['Starting total points', 'Total points'],
+] as const
+const changes = computed(() => {
+	const metrics = new Map(props.metrics.map(metric => [metric.label, metric]))
+	return progressPairs.flatMap<{ metric: UnsoapedMetric; start?: UnsoapedMetric; change?: string }>(([from, to]) => {
+		const start = metrics.get(from)
+		const end = metrics.get(to)
+		if (!start || !end) {
+			const metric = start ?? end
+			return metric ? [{ metric }] : []
+		}
+		if (typeof start.value !== 'number' || typeof end.value !== 'number') return []
+		const delta = end.value - start.value
+		return [{ metric: end, start, change: end.unit === 'rank' ? signed.format(-delta) + ' places' : signed.format(delta) }]
+	})
+})
 
 function medalImage(label: string) {
 	return MEDALS.find(({ key }) => label.toLowerCase() === `${key} medals`)?.src
@@ -20,14 +33,15 @@ function medalImage(label: string) {
 </script>
 
 <template>
-	<dl v-if="progress && metrics.length === 6" class="progress-grid">
-		<div v-for="({ start, end, change }, index) in changes" :key="end.label" data-enter="stat" :style="{ '--delay': index * 60 + 'ms' }">
+	<dl v-if="progress" class="progress-grid">
+		<div v-for="({ start, metric: end, change }, index) in changes" :key="end.label" data-enter="stat" :style="{ '--delay': index * 60 + 'ms' }">
 			<dt>{{ end.label }}</dt>
-			<dd><strong>{{ end.unit === 'rank' || start.value === end.value ? formatMetric(end) : change }}</strong>
+			<dd v-if="start"><strong>{{ end.unit === 'rank' || start.value === end.value ? formatMetric(end) : change }}</strong>
 				<span v-if="start.value === end.value">Unchanged</span>
 				<span v-else-if="end.unit === 'rank'">From {{ formatMetric(start) }} ({{ change }})</span>
 				<span v-else>{{ formatMetric(start) }} to {{ formatMetric(end) }}</span>
 			</dd>
+			<dd v-else><strong>{{ formatMetric(end) }}</strong></dd>
 		</div>
 	</dl>
 	<dl v-else class="metric-grid" :style="{ '--other-metrics': Math.max(1, metrics.length - 1) }" :class="{ 'medal-totals': medals }">

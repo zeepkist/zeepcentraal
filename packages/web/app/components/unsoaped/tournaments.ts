@@ -194,7 +194,7 @@ export function seasonHighlights(values: Values, names: Names, year: number): Un
 
 export function tournamentMargins(values: Values, names: Names, images: Names): UnsoapedBlock[] {
 	const blocks: UnsoapedBlock[] = []
-	const labels = ['TOTW', 'TOTM', 'TOTD', 'ZSL']
+	const labels = ['Track of the Week', 'Track of the Month', 'Track of the Day', 'Zeepkist Super League']
 	for (const [key, id, title] of [
 		['closest-tournament-finishes', 'down-to-the-millisecond', 'Down to the Millisecond'],
 		['largest-tournament-margins', 'largest-tournament-margins', 'Largest Winning Margins'],
@@ -210,7 +210,7 @@ export function tournamentMargins(values: Values, names: Names, images: Names): 
 			ranked: true,
 			description:
 				key === 'closest-tournament-finishes'
-					? 'The closest finishes across ZSL, TOTD, TOTW and TOTM.'
+					? 'The closest finishes across ZSL, TotD, TotW and TotM.'
 					: 'The biggest gaps between first and second place.',
 			items: finishes.map(([hash, series, event, gap, winner, runner]) => ({
 				title: names[hash] ?? hash,

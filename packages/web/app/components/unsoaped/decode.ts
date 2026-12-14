@@ -2,11 +2,15 @@ import { z } from 'zod'
 import ids from '../../../shared/unsoaped/ids.json'
 import { storedRecap } from '../../../shared/unsoaped/stored'
 import { normaliseOgImageUrl } from '../../utils/ogImage'
+import type { FeaturedTrack } from './featured-tracks'
 import { gameName } from './game-names'
 import { renderRecap } from './story-content'
+import type { UnsoapedStory } from './story-schema'
+
+type DecodedRecap = { story: UnsoapedStory; tracks: FeaturedTrack[] }
 
 const keys = new Map(Object.entries(ids).map(([key, id]) => [id, key]))
-export function decodeRecap(input: unknown, steamId?: string) {
+export function decodeRecap(input: unknown, steamId?: string): DecodedRecap {
 	const { year, stats } = storedRecap.parse(input)
 	const values: Record<string, (typeof stats.d)[string]> = {}
 	const names = stats.e

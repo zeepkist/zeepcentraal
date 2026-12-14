@@ -45,6 +45,14 @@ function documentFor(player: boolean) {
 }
 const community = documentFor(false)
 const player = documentFor(true)
+const secondPlayer = {
+	...player,
+	stats: {
+		...player.stats,
+		n: 'Second player',
+		d: { ...player.stats.d, 89: [null, 32, 0, 20, 10, 40] },
+	},
+}
 Bun.serve({
 	hostname: '127.0.0.1',
 	port: 4174,
@@ -60,7 +68,9 @@ Bun.serve({
 					? community
 					: variables.steamId === unsoapedSnapshot.player.steamId
 						? player
-						: null
+						: variables.steamId === '76561198000000002'
+							? secondPlayer
+							: null
 		return Response.json({ data: { unsoapedRecap: result ? JSON.stringify(result) : null } })
 	},
 })

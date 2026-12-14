@@ -33,13 +33,18 @@ ORDER BY
     w.workshop_id, t.id, i.updated_at DESC, i.id, m.id DESC;
 
 CREATE TEMP TABLE builds ON COMMIT DROP AS
-SELECT
-    coalesce(sid, 0)
-    OWNER, count(DISTINCT workshop_id) uploads, count(DISTINCT sid) creators, sum(blocks) blocks, avg(blocks) mean, percentile_cont(0.5) WITHIN GROUP (ORDER BY blocks) median, max(blocks) biggest, min(blocks) smallest, (array_agg(hash ORDER BY blocks DESC NULLS LAST, lid))[1] large, (array_agg(hash ORDER BY blocks, lid))[1] small, sum(cp) checkpoints, avg(cp) average
-FROM
-    releases
-GROUP BY
-    GROUPING SETS ((sid), ());
+WITH uploads AS (
+    SELECT coalesce(sid, 0) owner, count(DISTINCT workshop_id) uploads, count(DISTINCT sid) creators
+    FROM releases
+    GROUP BY GROUPING SETS ((sid), ())
+), levels AS (
+    SELECT coalesce(sid, 0) owner, lid, hash, blocks, cp
+    FROM releases
+    GROUP BY GROUPING SETS ((sid, lid, hash, blocks, cp), (lid, hash, blocks, cp))
+)
+SELECT owner, uploads, creators, sum(blocks) blocks, avg(blocks) mean, percentile_cont(0.5) WITHIN GROUP (ORDER BY blocks) median, max(blocks) biggest, min(blocks) smallest, (array_agg(hash ORDER BY blocks DESC NULLS LAST, lid))[1] large, (array_agg(hash ORDER BY blocks, lid))[1] small, sum(cp) checkpoints, avg(cp) average
+FROM uploads LEFT JOIN levels USING (owner)
+GROUP BY owner, uploads, creators;
 
 INSERT INTO cards
 SELECT
@@ -149,14 +154,14 @@ WHERE
 -- A pack can publish several levels. Re-uploads never reset a level's publication date.
 CREATE TEMP TABLE first_publications ON COMMIT DROP AS
 SELECT w.author_id sid, i.id_level lid,
-    -- Bound first observation by Steam's last edit for late imports.
+    -- First observation dates additions to existing packs independently of later edits.
     min(first_seen) published_at,
     bool_or(i.publicly_visible AND NOT i.deleted AND t.id IS NOT NULL) active
 FROM public.workshop_item w
 JOIN public.level_item i USING (workshop_id)
 LEFT JOIN tracks t ON t.id = i.id_level
 JOIN people p ON p.sid = w.author_id
-CROSS JOIN LATERAL (SELECT greatest(w.created_at, i.created_at, least(i.date_created, i.updated_at)) first_seen) dates
+CROSS JOIN LATERAL (SELECT greatest(w.created_at, i.created_at, i.date_created) first_seen) dates
 CROSS JOIN period
 -- Deletion clears item visibility. Retain dates from public Workshop uploads only.
 WHERE first_seen < finish AND w.publicly_visible AND (i.publicly_visible OR i.deleted)

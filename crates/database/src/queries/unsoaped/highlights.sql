@@ -116,7 +116,7 @@ INSERT INTO cards WITH valuable AS (
     -- No dated player contribution history. Use current score only, never its PB ID.
     JOIN people p ON p.sid = m.sid
     JOIN public.user_point_contribution c ON c.id_user = p.id AND c.id_level = m.lid
-    WHERE c.record_eligible
+    WHERE m.pb AND c.record_eligible
     AND c.player_decayed_points > 0
 )
 SELECT

@@ -3,6 +3,13 @@ import { expect, type Page, test } from '@playwright/test'
 import { unsoapedSnapshot } from '../../shared/unsoaped/data'
 import { unsoapedFixture } from '../unsoaped/fixture'
 
+test.beforeEach(async ({ page }) => {
+	await page.route(
+		/^https:\/\/cdn\.zeepki\.st\/assets\/(?:blocks\/\d+|cosmetics\/(?:1|0\.5)\/(?:Hats\/Hat|Zeepkists\/Zeepkists)_\d+)\.avif$/,
+		(route) => route.fulfill({ path: 'public/assets/medals/MED_Expert.png' }),
+	)
+})
+
 test('archived recap and missing year', async ({ page }) => {
 	await page.goto('/unsoaped?year=2026')
 	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true', {
@@ -15,14 +22,14 @@ test('archived recap and missing year', async ({ page }) => {
 	expect((await page.goto('/unsoaped?year=2025'))?.status()).toBe(404)
 })
 const sharing = /^(Share|Copy link|Save PNG)( |$)/
-const count = (scope: 'community' | 'player') =>
+const count = (scope: 'community' | 'player'): number =>
 	unsoapedFixture[scope].chapters
 		.flatMap((c) => c.blocks)
 		.filter((block) => !block.awardGroup || unsoapedSnapshot[scope].values[block.id]?.[0])
 		.length
 const playerPath = `/unsoaped/${unsoapedSnapshot.player.steamId}`
 
-async function finishRecap(page: Page) {
+async function finishRecap(page: Page): Promise<void> {
 	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
 	await page.locator('.story-chapter, .story-footer').evaluateAll(async (sections) => {
 		for (const section of sections) {
@@ -44,8 +51,9 @@ test('chapter completion is separate for community and shared across player reca
 	await page.locator('.story-footer').scrollIntoViewIfNeeded()
 	await expect(page.locator('.chapter-menu')).toHaveCount(0)
 	await finishRecap(page)
-	await page.goto(playerPath)
+	await page.goto('/unsoaped/76561198000000002')
 	await expect(page.locator('.chapter-menu')).toBeVisible()
+	await expect(page.locator('#your-global-ranking strong')).toHaveText(['#32', '+20', '+30'])
 	await page.goto('/unsoaped')
 	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
 	await expect(page.locator('.chapter-menu')).toHaveCount(0)
@@ -147,7 +155,7 @@ test('medal mountain accumulates as you scroll', async ({ page }) => {
 	])
 	await expect(mountain.locator('.pile img[data-tier="Bronze"]')).toHaveCount(14)
 	await expect(mountain.locator('.pile img[data-tier="Gold"]')).toHaveCount(157)
-	const scrollToProgress = async (progress: number) => {
+	const scrollToProgress = async (progress: number): Promise<void> => {
 		await mountain.evaluate((element, fraction) => {
 			const top = element.getBoundingClientRect().top + window.scrollY
 			window.scrollTo(
@@ -484,7 +492,7 @@ test('native scroll, reduced motion and keyboard access', async ({ page, browser
 			const intro = image.closest('.chapter-intro')
 			if (!intro) throw new Error('Missing medal chapter')
 			const top = intro.getBoundingClientRect().top + window.scrollY
-			const sample = async (position: number) => {
+			const sample = async (position: number): Promise<string> => {
 				window.scrollTo({ top: position, behavior: 'instant' })
 				await new Promise((resolve) =>
 					requestAnimationFrame(() => requestAnimationFrame(resolve)),
@@ -522,7 +530,7 @@ test('chapter entrances finish, reset offscreen and replay in both directions', 
 	const root = page.locator('.unsoaped-story')
 	await expect(root).toHaveAttribute('data-active', 'lime', { timeout: 30000 })
 	const heading = page.locator('#racing-heading')
-	const move = (fraction: number) =>
+	const move = (fraction: number): Promise<void> =>
 		heading.evaluate((el, y) => {
 			window.scrollBy({
 				top: el.getBoundingClientRect().top - innerHeight * y,
@@ -588,7 +596,7 @@ test('cover artwork can extend past its intro and keeps moving after it', async 
 			const top = element.getBoundingClientRect().top + scrollY
 			const image = element.querySelector('img')
 			if (!image) throw new Error('Missing cover artwork')
-			const sample = async (offset: number) => {
+			const sample = async (offset: number): Promise<string> => {
 				scrollTo({
 					top: top + element.clientHeight + innerHeight * offset,
 					behavior: 'instant',
@@ -614,9 +622,11 @@ test('level links share one thumbnail and caption across both recaps', async ({ 
 	for (const path of ['/unsoaped', playerPath]) {
 		await page.goto(path)
 		await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
-		await expect(page.locator('.unsoaped-story')).not.toContainText(
-			/\b(?:maps?|tracks?|mappers?)\b/i,
-		)
+		const copy = await page.locator('.unsoaped-story').allInnerTexts()
+		const withoutEventNames = copy
+			.join(' ')
+			.replace(/\bTrack of the (?:Day|Week|Month)\b/g, ' ')
+		expect(withoutEventNames).not.toMatch(/\b(?:maps?|tracks?|mappers?)\b/i)
 		const metrics = page.locator('.featured-block .metric-grid:not(:has(.level-card))')
 		expect(
 			await metrics.evaluateAll(

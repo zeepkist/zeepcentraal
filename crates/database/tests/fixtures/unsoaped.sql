@@ -51,7 +51,6 @@ INSERT INTO public.level_item (id_level, workshop_id, author_id, name, image_url
 SELECT lid, wid, 76561198041027402, 'Track', '', 'Author', lid::text, 16, 20, 25, 30, 14, 12, FALSE, TRUE, '2026-01-01', '2026-01-01'
 FROM (VALUES (1, 1), (2, 1), (5, 1), (5, 3), (1, 2), (6, 2), (6, 6), (7, 6), (8, 0), (8, 1)) items(lid, wid);
 UPDATE public.level_item SET created_at = '2025-02-01', updated_at = '2025-02-01' WHERE workshop_id = 6;
-UPDATE public.level_item SET updated_at = '2026-03-01' WHERE workshop_id = 1 AND id_level = 2;
 -- Removed association still dates level 6. Private upload cannot backdate level 5.
 UPDATE public.level_item SET deleted = TRUE, publicly_visible = FALSE WHERE workshop_id = 6;
 INSERT INTO public.level_metadata (id_level, amount_blocks, amount_checkpoints, amount_finishes, type_ground, type_skybox, publicly_visible, blocks)
@@ -86,4 +85,7 @@ INSERT INTO public.level_item (id_level, workshop_id, author_id, name, image_url
 SELECT lid, wid, 76561198031919228, 'Track', '', 'Publisher', lid::text, 16, 20, 25, 30,
     FALSE, TRUE, '2026-04-01', '2026-04-01'
 FROM (VALUES (1, 5), (3, 4), (4, 5)) items(lid, wid);
+UPDATE public.level_item SET date_created = created_at;
+-- First observed in March, despite the pack's January timestamps.
+UPDATE public.level_item SET date_created = '2026-03-01' WHERE workshop_id = 1 AND id_level = 2;
 COMMIT;

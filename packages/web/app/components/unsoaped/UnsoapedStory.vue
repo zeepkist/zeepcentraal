@@ -10,7 +10,7 @@ provide('unsoapedYear', props.story.year)
 provide('unsoapedPlayer', props.story.story === 'player')
 
 function photo(id?: string) {
-	for (const chapter of props.story.chapters) {
+	for (const chapter of chapters.value) {
 		for (const block of chapter.blocks) {
 			if (block.type !== 'preview' || (id && block.id !== id)) continue
 			const item = block.items.find(item => item.to && item.image)

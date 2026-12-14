@@ -161,12 +161,12 @@ export type UnsoapedRanking = z.infer<typeof ranking>
 export type UnsoapedMetric = z.infer<typeof metric>
 export type UnsoapedChapter = z.infer<typeof chapter>
 
-function awardPercentile(block: UnsoapedBlock) {
+function awardPercentile(block: UnsoapedBlock): number | undefined {
 	const metric = block.type === 'stats' ? block.metrics[1] : undefined
 	return metric?.unit === 'percent' ? metric.value : undefined
 }
 
-function orderAwardGroups(blocks: UnsoapedBlock[]) {
+function orderAwardGroups(blocks: UnsoapedBlock[]): UnsoapedBlock[] {
 	const ordered: UnsoapedBlock[] = []
 	for (let start = 0; start < blocks.length; ) {
 		const group = blocks[start]?.awardGroup
@@ -180,7 +180,7 @@ function orderAwardGroups(blocks: UnsoapedBlock[]) {
 	return ordered
 }
 
-export function storyChapters(story: UnsoapedStory) {
+export function storyChapters(story: UnsoapedStory): UnsoapedChapter[] {
 	const creator = story.story === 'player' && story.player.eligiblePublications > 0
 	return story.chapters
 		.filter((chapter) => creator || !chapter.creatorOnly)

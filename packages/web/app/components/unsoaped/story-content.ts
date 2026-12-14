@@ -36,25 +36,27 @@ type ChartRanking = { title: string; description?: string; results: MetricCopy[]
 type PreviewPanel = { label: string; metrics: MetricCopy[] }
 type PreviewItem = { panels: PreviewPanel[]; live?: string }
 type LevelCandidate = { score: number; tie: number; item: Block<'preview'>['items'][number] }
+type ChartCopy = Omit<Block<'chart'>, 'points' | 'metrics' | 'ranking'> & {
+	points: string[]
+	metrics?: MetricCopy[]
+	ranking?: ChartRanking
+}
+type PreviewCopy = Omit<Block<'preview'>, 'items' | 'playlist' | 'replay'> & {
+	items: PreviewItem[]
+	playlist?: number
+}
 type BlockCopy =
 	| TopLevels
 	| (Omit<Block<'stats'> | Block<'comparison'> | Block<'summary'>, 'metrics'> & {
 			metrics: MetricCopy[]
 	  })
-	| (Omit<Block<'chart'>, 'points' | 'metrics' | 'ranking'> & {
-			points: string[]
-			metrics?: MetricCopy[]
-			ranking?: ChartRanking
-	  })
+	| ChartCopy
 	| (Omit<Block<'ranking'>, 'ranking' | 'metrics'> & {
 			ranking: MetricCopy[]
 			metrics?: MetricCopy[]
 	  })
 	| (Omit<Block<'award'>, 'ranking'> & { ranking: MetricCopy[] })
-	| (Omit<Block<'preview'>, 'items' | 'playlist' | 'replay'> & {
-			items: PreviewItem[]
-			playlist?: number
-	  })
+	| PreviewCopy
 type ChapterCopy = Omit<UnsoapedChapter, 'blocks'> & { blocks: BlockCopy[] }
 
 const blockPlacements: MetricCopy[] = Array.from({ length: 6 }, () => 'Placements' as const)
@@ -280,7 +282,11 @@ function presentation({
 			}
 			if (unit === 'date') return typeof raw === 'string' ? [{ label, unit, value: raw }] : []
 			return typeof raw === 'number' &&
-				(!player || raw !== 0 || keepZero || copy.id.startsWith('standing-'))
+				(!player ||
+					raw !== 0 ||
+					keepZero ||
+					(copy.id === 'your-global-ranking' && unit === 'count') ||
+					copy.id.startsWith('standing-'))
 				? [{ label, unit, value: raw, to }]
 				: []
 		}
@@ -980,21 +986,21 @@ const communityCopy = [
 			{
 				id: 'track-of-the-day',
 				concept: 37,
-				title: 'TOTD',
+				title: 'Track of the Day',
 				type: 'stats',
 				metrics: ['Events', 'Racers', 'Entries', 'Winners', 'First-time winners'],
 			},
 			{
 				id: 'track-of-the-week',
 				concept: 38,
-				title: 'TOTW',
+				title: 'Track of the Week',
 				type: 'stats',
 				metrics: ['Events', 'Racers', 'Entries', 'Winners', 'First-time winners'],
 			},
 			{
 				id: 'track-of-the-month',
 				concept: 39,
-				title: 'TOTM',
+				title: 'Track of the Month',
 				type: 'stats',
 				metrics: ['Events', 'Racers', 'Entries', 'Winners', 'First-time winners'],
 			},
@@ -1300,7 +1306,7 @@ const communityCopy = [
 				concept: 73,
 				title: 'The Daily Dominator',
 				type: 'award',
-				criteria: 'Most wins in TOTD',
+				criteria: 'Most wins in Track of the Day',
 				ranking: ['Wins', 'Wins'],
 			},
 			{
@@ -1308,7 +1314,7 @@ const communityCopy = [
 				concept: 74,
 				title: 'The Weekly Warrior',
 				type: 'award',
-				criteria: 'Most wins in TOTW',
+				criteria: 'Most wins in Track of the Week',
 				ranking: ['Wins', 'Wins'],
 			},
 			{
@@ -1316,7 +1322,7 @@ const communityCopy = [
 				concept: 75,
 				title: 'The Monthly Monarch',
 				type: 'award',
-				criteria: 'Most wins in TOTM',
+				criteria: 'Most wins in Track of the Month',
 				ranking: ['Wins', 'Wins'],
 			},
 			{
@@ -1332,7 +1338,7 @@ const communityCopy = [
 				concept: 78,
 				title: 'The Grid Regular',
 				type: 'award',
-				criteria: 'Most tournaments entered (ZSL, TOTD, TOTW and TOTM)',
+				criteria: 'Most tournaments entered (ZSL, Track of the Day/Week/Month)',
 				ranking: ['Entries', 'Entries'],
 			},
 			{

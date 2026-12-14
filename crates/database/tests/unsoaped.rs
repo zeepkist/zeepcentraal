@@ -94,6 +94,7 @@ async fn generate_unsoaped() -> Result<()> {
     let checks = client
         .query_one(
             "SELECT c->'21' = '[3,2,1]'
+            AND c->'25' = '[4,2,2]' AND creator->'134' = '[2,2,2,2]'
             AND racer->'98'->>0 = '76561198041027402'
             AND public.unsoaped_recap(2026,76561198031919228)->'stats'->'d'->'124' = '[1,null,null]' AND (c->'32'->>0)::numeric = 1.5
             AND abs((c->'13'->>2)::float8 * 3600 - 6) < 0.001
@@ -164,10 +165,10 @@ async fn generate_unsoaped() -> Result<()> {
                  VALUES (7, 76561198000000001, 'Shared level', '', '2026-01-01', TRUE);
              INSERT INTO public.level_item (id_level, workshop_id, author_id, name, image_url, file_author, file_uid,
                  validation_time_author, validation_time_gold, validation_time_silver, validation_time_bronze,
-                 validation_time_expert, validation_time_apex, deleted, publicly_visible, created_at, updated_at)
+                 validation_time_expert, validation_time_apex, deleted, publicly_visible, created_at, updated_at, date_created)
              SELECT id_level, 7, 76561198000000001, name, image_url, file_author, file_uid,
                  validation_time_author, validation_time_gold, validation_time_silver, validation_time_bronze,
-                 validation_time_expert, validation_time_apex, FALSE, TRUE, created_at, updated_at
+                 validation_time_expert, validation_time_apex, FALSE, TRUE, created_at, updated_at, date_created
              FROM public.level_item WHERE id_level = 1 AND workshop_id = 1",
         )
         .await?;
