@@ -19,7 +19,13 @@ export function getModTraceAttributes(headers: TelemetryHttpServerSpanInput['hea
 			value.length <= 64 &&
 			/^[\x20-\x7e]+$/.test(value)
 		) {
-			attributes[attribute] = value
+			if (attribute === 'mod.steamId') {
+				if (!/^[0-9]+$/.test(value)) continue
+				const steamId = BigInt(value)
+				if (steamId <= 18_446_744_073_709_551_615n) attributes[attribute] = String(steamId)
+			} else {
+				attributes[attribute] = value
+			}
 		}
 	}
 	return attributes

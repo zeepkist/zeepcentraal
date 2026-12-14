@@ -3183,112 +3183,6 @@ export type LevelsOrderBy =
   | 'ZSL_LEVELS_VARIANCE_SAMPLE_ROUND_ID_ASC'
   | 'ZSL_LEVELS_VARIANCE_SAMPLE_ROUND_ID_DESC';
 
-/** A filter to be used against aggregates of `Lobby` object types. */
-export type LobbyAggregatesFilter = {
-  /** Mean average aggregate over matching `Lobby` objects. */
-  average?: LobbyAverageAggregateFilter | null | undefined;
-  /** Distinct count aggregate over matching `Lobby` objects. */
-  distinctCount?: LobbyDistinctCountAggregateFilter | null | undefined;
-  /** A filter that must pass for the relevant `Lobby` object to be included within the aggregate. */
-  filter?: LobbyFilter | null | undefined;
-  /** Maximum aggregate over matching `Lobby` objects. */
-  max?: LobbyMaxAggregateFilter | null | undefined;
-  /** Minimum aggregate over matching `Lobby` objects. */
-  min?: LobbyMinAggregateFilter | null | undefined;
-  /** Population standard deviation aggregate over matching `Lobby` objects. */
-  stddevPopulation?: LobbyStddevPopulationAggregateFilter | null | undefined;
-  /** Sample standard deviation aggregate over matching `Lobby` objects. */
-  stddevSample?: LobbyStddevSampleAggregateFilter | null | undefined;
-  /** Sum aggregate over matching `Lobby` objects. */
-  sum?: LobbySumAggregateFilter | null | undefined;
-  /** Population variance aggregate over matching `Lobby` objects. */
-  variancePopulation?: LobbyVariancePopulationAggregateFilter | null | undefined;
-  /** Sample variance aggregate over matching `Lobby` objects. */
-  varianceSample?: LobbyVarianceSampleAggregateFilter | null | undefined;
-};
-
-export type LobbyAverageAggregateFilter = {
-  gameState?: BigFloatFilter | null | undefined;
-  hostId?: BigFloatFilter | null | undefined;
-  id?: BigFloatFilter | null | undefined;
-  levelAuthorSteamId?: BigFloatFilter | null | undefined;
-  levelWorkshopId?: BigFloatFilter | null | undefined;
-  peakPlayers?: BigFloatFilter | null | undefined;
-  playerLimit?: BigFloatFilter | null | undefined;
-  players?: BigFloatFilter | null | undefined;
-  roundTime?: FloatFilter | null | undefined;
-};
-
-export type LobbyDistinctCountAggregateFilter = {
-  closedAt?: BigIntFilter | null | undefined;
-  dateCreated?: BigIntFilter | null | undefined;
-  dateUpdated?: BigIntFilter | null | undefined;
-  firstSeen?: BigIntFilter | null | undefined;
-  gameState?: BigIntFilter | null | undefined;
-  hostId?: BigIntFilter | null | undefined;
-  id?: BigIntFilter | null | undefined;
-  isPublic?: BigIntFilter | null | undefined;
-  lastSeen?: BigIntFilter | null | undefined;
-  levelAuthor?: BigIntFilter | null | undefined;
-  levelAuthorSteamId?: BigIntFilter | null | undefined;
-  levelName?: BigIntFilter | null | undefined;
-  levelWorkshopId?: BigIntFilter | null | undefined;
-  peakPlayers?: BigIntFilter | null | undefined;
-  peakTime?: BigIntFilter | null | undefined;
-  playerLimit?: BigIntFilter | null | undefined;
-  players?: BigIntFilter | null | undefined;
-  roomName?: BigIntFilter | null | undefined;
-  roundTime?: BigIntFilter | null | undefined;
-};
-
-/** A filter to be used against `Lobby` object types. All fields are combined with a logical ‘and.’ */
-export type LobbyFilter = {
-  /** Checks for all expressions in this list. */
-  and?: Array<LobbyFilter> | null | undefined;
-  /** Filter by the object’s `closedAt` field. */
-  closedAt?: DatetimeFilter | null | undefined;
-  /** Filter by the object’s `dateCreated` field. */
-  dateCreated?: DatetimeFilter | null | undefined;
-  /** Filter by the object’s `dateUpdated` field. */
-  dateUpdated?: DatetimeFilter | null | undefined;
-  /** Filter by the object’s `firstSeen` field. */
-  firstSeen?: DatetimeFilter | null | undefined;
-  gameState?: IntFilter | null | undefined;
-  /** Filter by the object’s `history` relation. */
-  history?: LobbyToManyLobbyHistoryFilter | null | undefined;
-  /** Some related `history` exist. */
-  historyExist?: boolean | null | undefined;
-  /** Filter by the object’s `host` relation. */
-  host?: UserFilter | null | undefined;
-  /** Filter by the object’s `hostId` field. */
-  hostId?: BigIntFilter | null | undefined;
-  /** Filter by the object’s `id` field. */
-  id?: BigIntFilter | null | undefined;
-  /** Filter by the object’s `isPublic` field. */
-  isPublic?: BooleanFilter | null | undefined;
-  /** Filter by the object’s `lastSeen` field. */
-  lastSeen?: DatetimeFilter | null | undefined;
-  levelAuthor?: StringFilter | null | undefined;
-  levelAuthorSteamId?: BigIntFilter | null | undefined;
-  levelName?: StringFilter | null | undefined;
-  levelWorkshopId?: BigIntFilter | null | undefined;
-  /** Negates the expression. */
-  not?: LobbyFilter | null | undefined;
-  /** Checks for any expressions in this list. */
-  or?: Array<LobbyFilter> | null | undefined;
-  /** Filter by the object’s `peakPlayers` field. */
-  peakPlayers?: IntFilter | null | undefined;
-  /** Filter by the object’s `peakTime` field. */
-  peakTime?: DatetimeFilter | null | undefined;
-  /** Filter by the object’s `playerLimit` field. */
-  playerLimit?: IntFilter | null | undefined;
-  /** Filter by the object’s `players` field. */
-  players?: IntFilter | null | undefined;
-  /** Filter by the object’s `roomName` field. */
-  roomName?: StringFilter | null | undefined;
-  roundTime?: FloatFilter | null | undefined;
-};
-
 /** A filter to be used against aggregates of `LobbyHistory` object types. */
 export type LobbyHistoryAggregatesFilter = {
   /** Mean average aggregate over matching `LobbyHistory` objects. */
@@ -3350,8 +3244,6 @@ export type LobbyHistoryFilter = {
   id?: BigIntFilter | null | undefined;
   /** Filter by the object’s `isPublic` field. */
   isPublic?: BooleanFilter | null | undefined;
-  /** Filter by the object’s `lobby` relation. */
-  lobby?: LobbyFilter | null | undefined;
   /** Filter by the object’s `lobbyId` field. */
   lobbyId?: BigIntFilter | null | undefined;
   /** Negates the expression. */
@@ -3689,30 +3581,6 @@ export type LobbyListingsOrderBy =
   | 'ROUND_TIME_ASC'
   | 'ROUND_TIME_DESC';
 
-export type LobbyMaxAggregateFilter = {
-  gameState?: IntFilter | null | undefined;
-  hostId?: BigIntFilter | null | undefined;
-  id?: BigIntFilter | null | undefined;
-  levelAuthorSteamId?: BigIntFilter | null | undefined;
-  levelWorkshopId?: BigIntFilter | null | undefined;
-  peakPlayers?: IntFilter | null | undefined;
-  playerLimit?: IntFilter | null | undefined;
-  players?: IntFilter | null | undefined;
-  roundTime?: FloatFilter | null | undefined;
-};
-
-export type LobbyMinAggregateFilter = {
-  gameState?: IntFilter | null | undefined;
-  hostId?: BigIntFilter | null | undefined;
-  id?: BigIntFilter | null | undefined;
-  levelAuthorSteamId?: BigIntFilter | null | undefined;
-  levelWorkshopId?: BigIntFilter | null | undefined;
-  peakPlayers?: IntFilter | null | undefined;
-  playerLimit?: IntFilter | null | undefined;
-  players?: IntFilter | null | undefined;
-  roundTime?: FloatFilter | null | undefined;
-};
-
 /** A filter to be used against `LobbyStat` object types. All fields are combined with a logical ‘and.’ */
 export type LobbyStatFilter = {
   /** Checks for all expressions in this list. */
@@ -3751,78 +3619,6 @@ export type LobbyStatGroupBy =
   | 'PLAYERS'
   | 'PLAYERS_IN_ROOMS'
   | 'ROOMS';
-
-export type LobbyStddevPopulationAggregateFilter = {
-  gameState?: BigFloatFilter | null | undefined;
-  hostId?: BigFloatFilter | null | undefined;
-  id?: BigFloatFilter | null | undefined;
-  levelAuthorSteamId?: BigFloatFilter | null | undefined;
-  levelWorkshopId?: BigFloatFilter | null | undefined;
-  peakPlayers?: BigFloatFilter | null | undefined;
-  playerLimit?: BigFloatFilter | null | undefined;
-  players?: BigFloatFilter | null | undefined;
-  roundTime?: FloatFilter | null | undefined;
-};
-
-export type LobbyStddevSampleAggregateFilter = {
-  gameState?: BigFloatFilter | null | undefined;
-  hostId?: BigFloatFilter | null | undefined;
-  id?: BigFloatFilter | null | undefined;
-  levelAuthorSteamId?: BigFloatFilter | null | undefined;
-  levelWorkshopId?: BigFloatFilter | null | undefined;
-  peakPlayers?: BigFloatFilter | null | undefined;
-  playerLimit?: BigFloatFilter | null | undefined;
-  players?: BigFloatFilter | null | undefined;
-  roundTime?: FloatFilter | null | undefined;
-};
-
-export type LobbySumAggregateFilter = {
-  gameState?: BigIntFilter | null | undefined;
-  hostId?: BigFloatFilter | null | undefined;
-  id?: BigFloatFilter | null | undefined;
-  levelAuthorSteamId?: BigFloatFilter | null | undefined;
-  levelWorkshopId?: BigFloatFilter | null | undefined;
-  peakPlayers?: BigIntFilter | null | undefined;
-  playerLimit?: BigIntFilter | null | undefined;
-  players?: BigIntFilter | null | undefined;
-  roundTime?: FloatFilter | null | undefined;
-};
-
-/** A filter to be used against many `LobbyHistory` object types. All fields are combined with a logical ‘and.’ */
-export type LobbyToManyLobbyHistoryFilter = {
-  /** Aggregates across related `LobbyHistory` match the filter criteria. */
-  aggregates?: LobbyHistoryAggregatesFilter | null | undefined;
-  /** Every related `LobbyHistory` matches the filter criteria. All fields are combined with a logical ‘and.’ */
-  every?: LobbyHistoryFilter | null | undefined;
-  /** No related `LobbyHistory` matches the filter criteria. All fields are combined with a logical ‘and.’ */
-  none?: LobbyHistoryFilter | null | undefined;
-  /** Some related `LobbyHistory` matches the filter criteria. All fields are combined with a logical ‘and.’ */
-  some?: LobbyHistoryFilter | null | undefined;
-};
-
-export type LobbyVariancePopulationAggregateFilter = {
-  gameState?: BigFloatFilter | null | undefined;
-  hostId?: BigFloatFilter | null | undefined;
-  id?: BigFloatFilter | null | undefined;
-  levelAuthorSteamId?: BigFloatFilter | null | undefined;
-  levelWorkshopId?: BigFloatFilter | null | undefined;
-  peakPlayers?: BigFloatFilter | null | undefined;
-  playerLimit?: BigFloatFilter | null | undefined;
-  players?: BigFloatFilter | null | undefined;
-  roundTime?: FloatFilter | null | undefined;
-};
-
-export type LobbyVarianceSampleAggregateFilter = {
-  gameState?: BigFloatFilter | null | undefined;
-  hostId?: BigFloatFilter | null | undefined;
-  id?: BigFloatFilter | null | undefined;
-  levelAuthorSteamId?: BigFloatFilter | null | undefined;
-  levelWorkshopId?: BigFloatFilter | null | undefined;
-  peakPlayers?: BigFloatFilter | null | undefined;
-  playerLimit?: BigFloatFilter | null | undefined;
-  players?: BigFloatFilter | null | undefined;
-  roundTime?: FloatFilter | null | undefined;
-};
 
 /** A filter to be used against aggregates of `PersonalBestGlobal` object types. */
 export type PersonalBestGlobalAggregatesFilter = {
@@ -5854,10 +5650,6 @@ export type UserFilter = {
   favourites?: UserToManyFavouriteFilter | null | undefined;
   /** Some related `favourites` exist. */
   favouritesExist?: boolean | null | undefined;
-  /** Filter by the object’s `hostedLobbies` relation. */
-  hostedLobbies?: UserToManyLobbyFilter | null | undefined;
-  /** Some related `hostedLobbies` exist. */
-  hostedLobbiesExist?: boolean | null | undefined;
   /** Filter by the object’s `id` field. */
   id?: IntFilter | null | undefined;
   /** Filter by the object’s `levelItems` relation. */
@@ -6381,18 +6173,6 @@ export type UserToManyLevelItemFilter = {
   none?: LevelItemFilter | null | undefined;
   /** Some related `LevelItem` matches the filter criteria. All fields are combined with a logical ‘and.’ */
   some?: LevelItemFilter | null | undefined;
-};
-
-/** A filter to be used against many `Lobby` object types. All fields are combined with a logical ‘and.’ */
-export type UserToManyLobbyFilter = {
-  /** Aggregates across related `Lobby` match the filter criteria. */
-  aggregates?: LobbyAggregatesFilter | null | undefined;
-  /** Every related `Lobby` matches the filter criteria. All fields are combined with a logical ‘and.’ */
-  every?: LobbyFilter | null | undefined;
-  /** No related `Lobby` matches the filter criteria. All fields are combined with a logical ‘and.’ */
-  none?: LobbyFilter | null | undefined;
-  /** Some related `Lobby` matches the filter criteria. All fields are combined with a logical ‘and.’ */
-  some?: LobbyFilter | null | undefined;
 };
 
 /** A filter to be used against many `LobbyHistory` object types. All fields are combined with a logical ‘and.’ */

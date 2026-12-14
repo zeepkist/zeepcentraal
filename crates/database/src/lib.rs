@@ -1,3 +1,6 @@
+// Enable bundled libpq for Diesel through Cargo feature unification.
+use pq_sys as _;
+
 pub mod adoption;
 pub mod catalog;
 mod diesel_adapter;

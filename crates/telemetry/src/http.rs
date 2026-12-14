@@ -31,6 +31,15 @@ pub fn mod_trace_attributes(headers: &HeaderMap) -> Vec<KeyValue> {
     .into_iter()
     .filter_map(|(header, attribute)| {
         let value = headers.get(header)?.to_str().ok()?;
+        if header == "x-steam-id" {
+            if value.len() > 64 || !value.bytes().all(|byte| byte.is_ascii_digit()) {
+                return None;
+            }
+            return Some(KeyValue::new(
+                attribute,
+                value.parse::<u64>().ok()?.to_string(),
+            ));
+        }
         (!value.trim().is_empty()
             && value.len() <= 64
             && value.bytes().all(|byte| (0x20..=0x7e).contains(&byte)))
@@ -184,6 +193,31 @@ mod tests {
     fn reports_protocol_versions() {
         assert_eq!(protocol_version(Version::HTTP_11), "1.1");
         assert_eq!(protocol_version(Version::HTTP_2), "2");
+    }
+
+    #[test]
+    fn exports_only_decimal_u64_steam_ids_as_strings() {
+        let mut headers = HeaderMap::new();
+        for id in [
+            76561198000000000,
+            76561198000000001,
+            76561198000000002,
+            u64::MAX,
+        ] {
+            headers.insert("x-steam-id", format!("0{id}").parse().unwrap());
+            assert_eq!(
+                mod_trace_attributes(&headers),
+                vec![KeyValue::new("mod.steamId", id.to_string())]
+            );
+        }
+        headers.insert("x-gtr-version", "2".parse().unwrap());
+        for value in ["", "-1", "+1", "1.5", "0xff", "1e3", "18446744073709551616"] {
+            headers.insert("x-steam-id", value.parse().unwrap());
+            assert_eq!(
+                mod_trace_attributes(&headers),
+                vec![KeyValue::new("mod.version", "2")]
+            );
+        }
     }
 
     #[test]
