@@ -270,20 +270,21 @@ HAVING count(*) > 0;
 INSERT INTO cards WITH played AS (
     SELECT sid, lid FROM events WHERE lid IS NOT NULL
     UNION
-    SELECT e.sid, l.id_level
-    FROM events e
-    JOIN people p USING (sid)
-    JOIN public.zsl_level l ON e.series = 3 AND l.id_round = e.event_id
-    JOIN public.zsl_level_result r ON r.id_level = l.id AND r.id_user = p.id
-    WHERE r.position > 0
+    SELECT p.sid, l.id_level
+    FROM public.zsl_level l
+    JOIN public.zsl_round z ON z.id = l.id_round
+    JOIN public.zsl_level_result r ON r.id_level = l.id
+    JOIN people p ON p.id = r.id_user
+    CROSS JOIN period
+    WHERE r.position > 0 AND z.event_date >= start_at AND z.event_date < finish
 )
 SELECT
     sid,
     151,
-    jsonb_build_array(count(*), count(*) FILTER (WHERE place = 1), count(*) FILTER (WHERE place <= 3), coalesce(levels, 0))
+    jsonb_build_array(count(place), count(*) FILTER (WHERE place = 1), count(*) FILTER (WHERE place <= 3), coalesce(levels, 0))
 FROM
     events
-    LEFT JOIN (SELECT sid, count(lid) levels FROM played GROUP BY sid) counts USING (sid)
+    FULL JOIN (SELECT sid, count(lid) levels FROM played WHERE lid IS NOT NULL GROUP BY sid) counts USING (sid)
 GROUP BY
     sid, levels;
 

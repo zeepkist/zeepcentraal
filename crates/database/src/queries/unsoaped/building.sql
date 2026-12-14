@@ -4,7 +4,7 @@ CREATE TEMP TABLE creator_uploads ON COMMIT DROP AS
 SELECT workshop_id, author_id, created_at
 FROM public.workshop_item
 WHERE publicly_visible AND (author_id <> 76561198031919228 OR workshop_id IN (
-    SELECT workshop_id FROM akane_items WHERE original
+    SELECT workshop_id FROM akane_items WHERE original AND active
 ));
 
 CREATE TEMP TABLE releases ON COMMIT DROP AS SELECT DISTINCT ON (w.workshop_id, t.id)
@@ -146,17 +146,19 @@ WHERE
 -- A pack can publish several levels. Re-uploads never reset a level's publication date.
 CREATE TEMP TABLE first_publications ON COMMIT DROP AS
 SELECT w.author_id sid, i.id_level lid, min(w.created_at) published_at
-FROM creator_uploads w
+FROM public.workshop_item w
 JOIN public.level_item i USING (workshop_id)
 JOIN tracks t ON t.id = i.id_level
 JOIN builds b ON b.owner = w.author_id
 CROSS JOIN period
-WHERE w.created_at < finish AND i.publicly_visible AND NOT i.deleted
+-- Deletion clears item visibility. Retain dates from public Workshop uploads only.
+WHERE w.created_at < finish AND w.publicly_visible AND (i.publicly_visible OR i.deleted)
     AND NOT EXISTS (
         SELECT FROM akane_items a
         WHERE a.workshop_id = w.workshop_id AND a.id_level = i.id_level AND NOT a.original
     )
-GROUP BY w.author_id, i.id_level;
+GROUP BY w.author_id, i.id_level
+HAVING bool_or(i.publicly_visible AND NOT i.deleted);
 
 INSERT INTO cards WITH months AS (
     SELECT sid, extract(month FROM published_at) m, count(*) n

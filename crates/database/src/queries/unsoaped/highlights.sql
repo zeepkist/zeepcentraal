@@ -314,7 +314,7 @@ SELECT
     72,
     sum(n)
 FROM
-    releases
+    published
     JOIN logic USING (lid)
 GROUP BY
     sid;
@@ -325,7 +325,7 @@ SELECT
     145,
     jsonb_build_array(sum(n), count(*), (array_agg(hash ORDER BY n DESC, lid))[1])
 FROM
-    releases
+    published
     JOIN logic USING (lid)
 GROUP BY
     sid;
@@ -477,7 +477,8 @@ wins AS (
 apex AS (
     SELECT
         p.sid,
-        count(DISTINCT t.id) n
+        count(DISTINCT t.id) FILTER (WHERE r.date_created < start_at) n,
+        count(DISTINCT t.id) FILTER (WHERE r.date_created >= start_at) current_n
     FROM
         public.record r
         JOIN tracks t ON r.id_level = t.id
@@ -487,17 +488,16 @@ apex AS (
         r.record_eligible
         AND r.time <= t.apex
         AND r.date_created >= start_at - interval '1 year'
-        AND r.date_created < start_at
+        AND r.date_created < finish
     GROUP BY
         p.sid
 )
 UPDATE
     cards c
 SET
-    data = c.data || jsonb_build_array(100.0 * (coalesce(t.x, 0) - a.n) / a.n, 100.0 * (coalesce(w.n, 0) - v.n) / v.n)
+    data = c.data || jsonb_build_array(100.0 * (a.current_n - a.n) / nullif(a.n, 0), 100.0 * (coalesce(w.n, 0) - v.n) / v.n)
 FROM
     cards base
-    LEFT JOIN tiers t ON t.owner = base.owner
     LEFT JOIN apex a ON base.owner = a.sid
     LEFT JOIN wins v ON base.owner = v.sid
     LEFT JOIN (

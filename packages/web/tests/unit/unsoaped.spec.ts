@@ -97,10 +97,6 @@ describe('Unsoaped fixture', () => {
 		for (const award of awards) {
 			const result = results.find((block) => block.id === `standing-${award.id}`)
 			if (result?.type !== 'stats' || award.type !== 'award') throw new Error(award.id)
-			if (award.id === 'the-monthly-champion') {
-				expect(result.metrics.map((m) => m.value)).toEqual([100])
-				continue
-			}
 			expect(result.metrics).toHaveLength(2)
 			expect(result.metrics[0]?.unit).toBe(award.ranking[0]?.result.unit)
 			const podium = award.ranking.find((row) => row.to === `/user/${player.player.steamId}`)

@@ -395,6 +395,12 @@ describe('Published recaps', () => {
 		expect(rankAxis([8, 8]).domain).toEqual([-10, -6])
 		expect(rankAxis([1, 1]).ticks).toEqual([-2, -1])
 	})
+	it('keeps zero award scores before percentiles', () => {
+		const blocks = player({ '-43': [0, 2, 2] })
+		expect(blocks.find((block) => block.id === 'standing-the-record-machine')).toMatchObject({
+			metrics: [{ value: 0 }, { unit: 'percent' }],
+		})
+	})
 	it('shows award standings and year comparison before award results and recap', () => {
 		const blocks = player({ '-43': [10, 1, 1], '-47': [5, 2, 2], 168: [2, 1, 1] })
 		expect(blocks.map((block) => block.id)).toEqual([

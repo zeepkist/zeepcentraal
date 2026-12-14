@@ -13,7 +13,7 @@ async fn generate_unsoaped() -> Result<()> {
         parsed.host_str() == Some("127.0.0.1") && parsed.path() == "/unsoaped_test",
         "Dedicated local recap test database required"
     );
-    let (client, connection) = tokio_postgres::connect(&url, tokio_postgres::NoTls).await?;
+    let (mut client, connection) = tokio_postgres::connect(&url, tokio_postgres::NoTls).await?;
     tokio::spawn(async move { connection.await.expect("test connection") });
     let empty: bool = client
         .query_one("SELECT NOT EXISTS(SELECT FROM public.\"user\") ", &[])
@@ -36,6 +36,25 @@ async fn generate_unsoaped() -> Result<()> {
     client
         .batch_execute(include_str!("fixtures/unsoaped.sql"))
         .await?;
+    client
+        .batch_execute(include_str!(
+            "../migrations/20261214000000_invalidation_insert_time/up.sql"
+        ))
+        .await?;
+    let transaction = client.transaction().await?;
+    transaction
+        .batch_execute("SELECT pg_sleep(0.01); DELETE FROM public.unsoaped WHERE FALSE")
+        .await?;
+    let fresh: bool = transaction
+        .query_one(
+            "SELECT EXISTS (SELECT FROM public.live_query_invalidations
+             WHERE table_name = 'unsoaped' AND operation = 'DELETE' AND created_at > now())",
+            &[],
+        )
+        .await?
+        .get(0);
+    assert!(fresh);
+    transaction.rollback().await?;
     let db = Database::connect(&url, 2).await?;
     db.generate_unsoaped(2026, false).await?;
     let invalidations = client
@@ -78,7 +97,7 @@ async fn generate_unsoaped() -> Result<()> {
             AND racer->'98'->>0 = '76561198000000002'
             AND public.unsoaped_recap(2026,76561198031919228)->'stats'->'d'->'124' = '[1,null,null]' AND (c->'32'->>0)::numeric = 1.5
             AND abs((c->'13'->>2)::float8 * 3600 - 6) < 0.001
-            AND racer->'89' = '[null,5,null,20,null,30]' AND NOT (racer ? '112')
+            AND racer->'151' = '[0,0,0,1]' AND NOT (racer ? '89') AND NOT (racer ? '112')
             AND creator->'124' = '[3,1,2]'
             AND creator->'128' = '[3,0,0,0,0,0,0,0,0,0,0,0,2]'
             AND creator->'138' = '[3]'
@@ -102,6 +121,11 @@ async fn generate_unsoaped() -> Result<()> {
     client
         .batch_execute(include_str!(
             "../migrations/20261213010000_unsoaped_invalidation/down.sql"
+        ))
+        .await?;
+    client
+        .batch_execute(include_str!(
+            "../migrations/20261214000000_invalidation_insert_time/down.sql"
         ))
         .await?;
     client.batch_execute(DOWN).await?;

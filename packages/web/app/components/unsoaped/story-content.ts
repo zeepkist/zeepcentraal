@@ -270,7 +270,8 @@ function presentation({
 					: []
 			}
 			if (unit === 'date') return typeof raw === 'string' ? [{ label, unit, value: raw }] : []
-			return typeof raw === 'number' && (!player || raw !== 0)
+			return typeof raw === 'number' &&
+				(!player || raw !== 0 || copy.id.startsWith('standing-'))
 				? [{ label, unit, value: raw, to }]
 				: []
 		}

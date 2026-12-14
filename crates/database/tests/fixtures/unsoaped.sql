@@ -43,7 +43,9 @@ INSERT INTO public.level_item (id_level, workshop_id, author_id, name, image_url
     validation_time_author, validation_time_gold, validation_time_silver, validation_time_bronze,
     validation_time_expert, validation_time_apex, deleted, publicly_visible, created_at, updated_at)
 SELECT lid, wid, 76561198000000002, 'Track', '', 'Author', lid::text, 16, 20, 25, 30, 14, 12, FALSE, TRUE, '2026-01-01', '2026-01-01'
-FROM (VALUES (1, 1), (2, 1), (5, 1), (1, 2), (6, 2), (6, 6), (7, 6)) items(lid, wid);
+FROM (VALUES (1, 1), (2, 1), (5, 1), (5, 3), (1, 2), (6, 2), (6, 6), (7, 6)) items(lid, wid);
+-- Removed association still dates level 6. Private upload cannot backdate level 5.
+UPDATE public.level_item SET deleted = TRUE, publicly_visible = FALSE WHERE workshop_id = 6 AND id_level = 6;
 INSERT INTO public.level_metadata (id_level, amount_blocks, amount_checkpoints, amount_finishes, type_ground, type_skybox, publicly_visible, blocks)
 VALUES (1, 1, 0, 1, 0, 0, TRUE, '[{"Id":1,"Paints":[1,2147483648],"d":{"n":[]}}]'),
     (2, 3, 0, 1, 0, 0, TRUE, '[{"i":2,"Paints":{},"d":{"n":{"p0":2,"p1":2147483648}}},{"i":2147483648},{"i":3,"d":{"n":null}}]');
@@ -55,7 +57,7 @@ VALUES (1, 1, 'Round', '2026-04-01', 1, 1);
 INSERT INTO public.zsl_round_result (id_round, id_user, position, points) VALUES (1, 2, 1, 10);
 INSERT INTO public.zsl_level (id, id_round, id_level) OVERRIDING SYSTEM VALUE VALUES (1, 1, 1), (2, 1, 2);
 INSERT INTO public.zsl_level_result (id_level, id_user, position, points, time)
-VALUES (1, 2, 1, 5, 10), (2, 2, 1, 5, 10);
+VALUES (1, 2, 1, 5, 10), (2, 2, 1, 5, 10), (1, 1, 2, 3, 11);
 -- A newer re-upload, a solo round item and an original in a mixed upload.
 INSERT INTO public."user" (id, steam_id, steam_name) OVERRIDING SYSTEM VALUE
 VALUES (24, 76561198031919228, 'Round publisher');

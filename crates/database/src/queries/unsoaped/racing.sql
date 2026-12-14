@@ -27,17 +27,19 @@ CREATE UNIQUE INDEX ON people (sid);
 -- Akane publishes ZSL round packs. Credit original uploads across all years,
 -- and never credit the round pack itself, even if the original is missing.
 CREATE TEMP TABLE akane_items ON COMMIT DROP AS
-SELECT DISTINCT w.workshop_id, i.id_level,
+SELECT DISTINCT w.workshop_id, i.id_level, i.publicly_visible AND NOT i.deleted AS active,
     NOT EXISTS (SELECT FROM public.zsl_round r WHERE r.workshop_id = w.workshop_id)
     AND NOT EXISTS (
         SELECT FROM public.level_item other
         JOIN public.workshop_item publisher USING (workshop_id)
         WHERE other.id_level = i.id_level AND publisher.author_id <> w.author_id
+            AND publisher.publicly_visible
+            AND (publisher.created_at, publisher.workshop_id) < (w.created_at, w.workshop_id)
     ) AS original
 FROM public.workshop_item w
 JOIN public.level_item i USING (workshop_id)
 WHERE w.author_id = 76561198031919228
-    AND i.publicly_visible AND NOT i.deleted;
+    AND (i.publicly_visible OR i.deleted);
 
 CREATE TEMP TABLE tracks ON COMMIT DROP AS SELECT DISTINCT ON (l.id)
     l.id, lower(l.xx_hash)
@@ -49,11 +51,11 @@ FROM
     LEFT JOIN public.level_item i ON i.id_level = l.id
         AND i.publicly_visible
         AND NOT i.deleted
-    LEFT JOIN akane_items a ON a.workshop_id = i.workshop_id AND a.id_level = l.id
+    LEFT JOIN akane_items a ON a.workshop_id = i.workshop_id AND a.id_level = l.id AND a.active
 WHERE
     l.publicly_visible
 ORDER BY
-    l.id, (a.original IS FALSE), i.updated_at DESC, i.id;
+    l.id, (a.original IS FALSE), a.original DESC NULLS LAST, i.updated_at DESC, i.id;
 
 CREATE UNIQUE INDEX ON tracks (id);
 
@@ -369,7 +371,8 @@ ANALYZE medals;
 CREATE TEMP TABLE tiers ON COMMIT DROP AS
 SELECT
     coalesce(sid, 0)
-    OWNER, count(*) FILTER (WHERE tier = 1) b, count(*) FILTER (WHERE tier = 2) s, count(*) FILTER (WHERE tier = 3) g, count(*) FILTER (WHERE tier = 4) a, count(*) FILTER (WHERE tier = 5) e, count(*) FILTER (WHERE tier = 6) x, count(*) FILTER (WHERE tier = 6
+    OWNER, count(*) FILTER (WHERE tier = 1) b, count(*) FILTER (WHERE tier = 2) s, count(*) FILTER (WHERE tier = 3) g, count(*) FILTER (WHERE tier = 4) a, count(*) FILTER (WHERE tier = 5) e, count(*) FILTER (WHERE tier = 6) x,
+    count(*) FILTER (WHERE tier = 6 AND earned_apex) crossings, count(*) FILTER (WHERE tier = 6
         AND holders = 1 AND earned_apex) exclusive
 FROM
     medals
@@ -405,7 +408,7 @@ WHERE
 
 INSERT INTO cards
 SELECT
-    OWNER, 112, jsonb_build_array(100.0 * exclusive / x, exclusive)
+    OWNER, 112, jsonb_build_array(100.0 * exclusive / crossings, exclusive)
 FROM tiers
 WHERE OWNER > 0 AND exclusive > 0;
 
@@ -464,7 +467,7 @@ INSERT INTO cards
 SELECT
     p.sid,
     89,
-    jsonb_build_array(nullif (b.rank, -1), nullif (coalesce(h.rank, u.rank), -1), nullif (b.points, -1), nullif (coalesce(h.points, u.points), -1), nullif (b.total_points, -1), nullif (coalesce(h.total_points, u.total_points), -1))
+    jsonb_build_array(nullif (b.rank, -1), nullif (h.rank, -1), nullif (b.points, -1), nullif (h.points, -1), nullif (b.total_points, -1), nullif (h.total_points, -1))
 FROM
     people p
     JOIN totals ON OWNER = sid
@@ -481,7 +484,6 @@ FROM
             date_created DESC,
             id DESC
         LIMIT 1) b ON TRUE
-    LEFT JOIN public.user_points u ON u.id_user = p.id
     LEFT JOIN LATERAL (
         SELECT
             *
@@ -494,7 +496,7 @@ FROM
             date_created DESC,
             id DESC
         LIMIT 1) h ON TRUE
-WHERE h.id IS NOT NULL OR u.id_user IS NOT NULL;
+WHERE h.id IS NOT NULL;
 
 INSERT INTO cards WITH prior AS (
     SELECT r.id_user, max(r.date_created) last_run
