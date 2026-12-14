@@ -2,6 +2,7 @@
 name = "zc-migrate"
 version = "3.0.0"
 edition.workspace = true
+rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]

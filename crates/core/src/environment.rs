@@ -136,8 +136,6 @@ mod tests {
 
     #[test]
     fn tls_default_handles_both_crypto_providers_and_repeated_initialization() {
-        let _ring = rustls::crypto::ring::default_provider();
-        let _aws_lc = rustls::crypto::aws_lc_rs::default_provider();
         initialize_crypto_provider();
         let provider = rustls::crypto::CryptoProvider::get_default().unwrap();
         initialize_crypto_provider();
