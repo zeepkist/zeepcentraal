@@ -358,4 +358,5 @@ pub mod submissions;
 
 pub mod playlist_notifications;
 
+pub mod unsoaped;
 pub mod workshop_queue;

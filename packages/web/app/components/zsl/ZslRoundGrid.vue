@@ -10,7 +10,7 @@
 			:start-date="round.eventDate ? String(round.eventDate) : undefined"
 			:count-label="round.cover ? t('zsl.levelCount', { count: round.cover.levelCount }, round.cover.levelCount) : undefined"
 			:competitors-label="round.cover ? t('zsl.competitorCount', { count: round.cover.competitorCount }) : undefined"
-			:entity-id="seasonId + ':' + round.round"
+			:entity-id="`${seasonId}:${round.round}`"
 			:transition-scope="transitionScope"
 			heading="h3"
 			entity="zsl-round"

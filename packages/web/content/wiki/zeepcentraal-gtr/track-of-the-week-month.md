@@ -12,7 +12,7 @@ Each format excludes levels it has already featured before calculating its score
 
 ## Track of the Day
 
-[Play TOTD](/totd) or view [Overall standings](/totd/overall)
+[Play TotD](/totd) or view [Overall standings](/totd/overall)
 
 A new track **every day**, picked from the **top 5%** of eligible levels:
 
@@ -23,7 +23,7 @@ Overall standings cover the last **30 completed events**.
 
 ## Track of the Week
 
-[Play TOTW](/totw) or view [Overall standings](/totw/overall)
+[Play TotW](/totw) or view [Overall standings](/totw/overall)
 
 A new track **every Monday**, picked from the **top 1%** of eligible levels discovered in the past **12 weeks**.
 
@@ -31,7 +31,7 @@ Overall standings cover the last **12 completed events**.
 
 ## Track of the Month
 
-[Play TOTM](/totm) or view [Overall standings](/totm/overall)
+[Play TotM](/totm) or view [Overall standings](/totm/overall)
 
 A new track on the **first day of each month**, picked from the **top 0.1%** of eligible levels discovered in the past **six months**.
 

@@ -8,11 +8,11 @@
 				<col class="w-20" />
 				<col />
 				<col v-if="showTime" class="w-10" />
-				<col v-if="showTime" class="w-[9rem]" />
-				<col v-if="showDeltaColumn" class="w-[7rem]" />
-				<col v-if="showLevelsPlayed" class="w-[9rem]" />
-				<col v-for="label in roundLabels" :key="label" class="w-[5.5rem]" />
-				<col class="w-[8rem]" />
+				<col v-if="showTime" class="w-36" />
+				<col v-if="showDeltaColumn" class="w-28" />
+				<col v-if="showLevelsPlayed" class="w-36" />
+				<col v-for="label in roundLabels" :key="label" class="w-22" />
+				<col class="w-32" />
 			</colgroup>
 			<thead class="bg-muted/70 text-muted-foreground">
 				<tr>
@@ -68,7 +68,7 @@
 					</td>
 					<td v-if="showTime" class="px-2 py-3"><MedalBadge :tier="row.medal" compact /></td>
 					<td v-if="showTime" class="p-0 font-semibold tabular-nums">
-						<DataTableCellLink :to="row.recordId ? '/record/' + row.recordId : userPath(row.steamId)" :aria-label="row.recordId ? undefined : labels.openPlayer" :focusable="!!row.recordId" class="px-2 py-3">
+						<DataTableCellLink :to="row.recordId ? `/record/${row.recordId}` : userPath(row.steamId)" :aria-label="row.recordId ? undefined : labels.openPlayer" :focusable="!!row.recordId" class="px-2 py-3">
 							{{ row.time == null ? labels.emptyValue : formatTime(row.time) }}
 						</DataTableCellLink>
 					</td>

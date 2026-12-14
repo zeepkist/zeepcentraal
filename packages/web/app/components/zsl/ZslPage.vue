@@ -7,7 +7,7 @@ const links = computed(() => {
 	const roundPath = [route.path, ...entries.map(item => item.to)]
 		.map(path => path.match(/^\/super-league\/season-\d+\/round-\d+/)?.[0])
 		.find(Boolean)
-	const voteResultsPath = roundPath && roundPath + '/votes'
+	const voteResultsPath = roundPath && `${roundPath}/votes`
 	const related = [
 		{ label: t('zsl.voting.vote'), to: '/super-league/vote' },
 		...(voteResultsPath ? [{ label: t('zsl.voting.resultsTitle'), to: voteResultsPath }] : []),

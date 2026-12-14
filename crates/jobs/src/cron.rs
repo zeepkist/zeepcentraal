@@ -155,6 +155,23 @@ async fn run_leader(
             last_metrics_slot = schedule.metrics_slot.clone();
         }
         if schedule.minute_key != last_minute {
+            if unsoaped_due(&schedule.minute_key)
+                && sql_query(
+                    "SELECT NOT EXISTS(SELECT FROM public.unsoaped WHERE year=2026) AS acquired",
+                )
+                .get_result::<LockRow>(&mut **connection)
+                .await?
+                .acquired
+            {
+                enqueue(
+                    queue,
+                    TaskIdentifier::GenerateUnsoaped,
+                    serde_json::json!({"year":2026}),
+                    JobLane::Bulk,
+                    "unsoaped:2026",
+                )
+                .await?;
+            }
             for revision in zc_database::Database::pending_zsl_playlists(connection).await? {
                 enqueue(
                     queue,
@@ -296,4 +313,15 @@ async fn enqueue(
 ) -> Result<()> {
     queue.enqueue(task, payload, lane, Some(key)).await?;
     Ok(())
+}
+
+fn unsoaped_due(utc_minute: &str) -> bool {
+    utc_minute >= "2027-01-01 00:01"
+}
+
+#[test]
+fn unsoaped_catches_up_after_the_scheduled_utc_minute() {
+    assert!(!unsoaped_due("2027-01-01 00:00"));
+    assert!(unsoaped_due("2027-01-01 00:01"));
+    assert!(unsoaped_due("2027-01-04 12:30"));
 }

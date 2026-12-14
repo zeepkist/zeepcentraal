@@ -33,7 +33,7 @@ const contestOptions = computed(() => [...(contests.value ?? [])]
 	.sort((a, b) => b.seasonId - a.seasonId || b.round - a.round)
 	.map(entry => ({
 		label: t('zsl.voting.tournament', { season: entry.seasonId, round: entry.round, name: entry.name }),
-		to: '/super-league/vote?roundId=' + entry.roundId,
+		to: `/super-league/vote?roundId=${entry.roundId}`,
 		'aria-current': entry.roundId === contest.value?.roundId ? 'page' as const : undefined,
 	})))
 const voteEnd = computed(() => contest.value?.cosmeticVoteEnd ?? contest.value?.zslVoteEnd)

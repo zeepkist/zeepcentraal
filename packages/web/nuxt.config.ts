@@ -92,7 +92,7 @@ export default defineNuxtConfig({
 	],
 	nuxtCharts: {
 		global: false,
-		include: ['LineChart', 'BarChart', 'DonutChart'],
+		include: ['LineChart', 'BarChart', 'DonutChart', 'FunnelChart'],
 	},
 	hooks: {
 		'nitro:init': (nitro) => {

@@ -3002,3 +3002,19 @@ export const queueJob = zcJobs.table(
 	},
 	(table) => [primaryKey({ columns: [table.lane, table.id] })],
 )
+
+export const unsoaped = pgTable('unsoaped', {
+	year: smallint().primaryKey(),
+	stats: jsonb().notNull(),
+})
+export const unsoapedPlayer = pgTable(
+	'unsoaped_player',
+	{
+		steamId: bigint('steam_id', { mode: 'bigint' }).notNull(),
+		year: smallint()
+			.notNull()
+			.references(() => unsoaped.year),
+		stats: jsonb().notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.steamId, table.year] })],
+)
