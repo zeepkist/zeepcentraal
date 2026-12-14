@@ -1338,7 +1338,7 @@ const communityCopy = [
 				concept: 78,
 				title: 'The Grid Regular',
 				type: 'award',
-				criteria: 'Most tournaments entered (ZSL, Track of the Day/Week/Month)',
+				criteria: 'Most tournaments entered (ZSL and Track of the Day/Week/Month)',
 				ranking: ['Entries', 'Entries'],
 			},
 			{
