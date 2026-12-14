@@ -325,7 +325,7 @@ describe('Published recaps', () => {
 		).toEqual([12, 11, 10])
 		expect(
 			closest?.type === 'preview' && closest.items.map((item) => item.panels[0]?.label),
-		).toEqual(['ZSL Event', 'TOTW Event', 'TOTD Event'])
+		).toEqual(['ZSL Event', 'Track of the Week Event', 'Track of the Day Event'])
 		expect(largest?.type === 'preview' && largest.items).toHaveLength(3)
 	})
 	it('reads actual versions and removes empty player values', () => {

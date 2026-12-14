@@ -780,7 +780,7 @@ const communityCopy = [
 				id: 'a-world-built-by-you',
 				concept: 20,
 				title: 'A World Built by You',
-				description: 'Workshop releases with an available level.',
+				description: 'Public or unlisted levels published to the Steam Workshop.',
 				type: 'stats',
 				metrics: ['Workshop releases', 'Creators', 'First-time creators', 'Collaborations'],
 			},
@@ -840,7 +840,6 @@ const communityCopy = [
 				id: 'block-by-block',
 				concept: 24,
 				title: 'Block by Block',
-				description: 'One level with build metadata per Workshop item.',
 				image: 'https://cdn.zeepki.st/assets/blocks/128.avif',
 				type: 'stats',
 				metrics: ['Blocks placed', 'Average per level', 'Median per level'],
@@ -932,7 +931,7 @@ const communityCopy = [
 	{
 		id: 'competitions',
 		title: 'Down to the millisecond.',
-		intro: 'Zeepkist Super League, tight finishes and winning levels.',
+		intro: 'Zeepkist Super League and ZeepCentraal Tournaments',
 		theme: 'orange',
 		art: 'podium',
 		blocks: [
