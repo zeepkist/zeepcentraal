@@ -3,7 +3,9 @@
 CREATE TEMP TABLE creator_uploads ON COMMIT DROP AS
 SELECT workshop_id, author_id, created_at
 FROM public.workshop_item
-WHERE publicly_visible AND (author_id <> 76561198031919228 OR workshop_id IN (
+WHERE publicly_visible AND (author_id <> 76561198041027402 OR workshop_id IN (
+    SELECT workshop_id FROM workshop_levels
+)) AND (author_id <> 76561198031919228 OR workshop_id IN (
     SELECT workshop_id FROM akane_items WHERE original AND active
 ));
 
@@ -20,6 +22,7 @@ FROM
 WHERE
     w.created_at >= start_at
     AND w.created_at < finish
+    AND (w.author_id <> 76561198041027402 OR (w.workshop_id, t.id) IN (SELECT * FROM workshop_levels))
     AND NOT EXISTS (
         SELECT FROM akane_items a
         WHERE a.workshop_id = w.workshop_id AND a.id_level = t.id AND NOT a.original
@@ -145,25 +148,29 @@ WHERE
 
 -- A pack can publish several levels. Re-uploads never reset a level's publication date.
 CREATE TEMP TABLE first_publications ON COMMIT DROP AS
-SELECT w.author_id sid, i.id_level lid, min(w.created_at) published_at
+SELECT w.author_id sid, i.id_level lid,
+    -- Bound first observation by Steam's last edit for late imports.
+    min(first_seen) published_at,
+    bool_or(i.publicly_visible AND NOT i.deleted AND t.id IS NOT NULL) active
 FROM public.workshop_item w
 JOIN public.level_item i USING (workshop_id)
-JOIN tracks t ON t.id = i.id_level
-JOIN builds b ON b.owner = w.author_id
+LEFT JOIN tracks t ON t.id = i.id_level
+JOIN people p ON p.sid = w.author_id
+CROSS JOIN LATERAL (SELECT greatest(w.created_at, i.created_at, least(i.date_created, i.updated_at)) first_seen) dates
 CROSS JOIN period
 -- Deletion clears item visibility. Retain dates from public Workshop uploads only.
-WHERE w.created_at < finish AND w.publicly_visible AND (i.publicly_visible OR i.deleted)
+WHERE first_seen < finish AND w.publicly_visible AND (i.publicly_visible OR i.deleted)
+    AND (w.author_id <> 76561198041027402 OR (w.workshop_id, i.id_level) IN (SELECT * FROM workshop_levels))
     AND NOT EXISTS (
         SELECT FROM akane_items a
         WHERE a.workshop_id = w.workshop_id AND a.id_level = i.id_level AND NOT a.original
     )
-GROUP BY w.author_id, i.id_level
-HAVING bool_or(i.publicly_visible AND NOT i.deleted);
+GROUP BY w.author_id, i.id_level;
 
 INSERT INTO cards WITH months AS (
     SELECT sid, extract(month FROM published_at) m, count(*) n
     FROM first_publications, period
-    WHERE published_at >= start_at
+    WHERE active AND published_at >= start_at
     GROUP BY sid, m
 ),
 prior AS (
@@ -174,7 +181,7 @@ prior AS (
 )
 SELECT b.owner, 128,
     jsonb_agg(coalesce(months.n, 0) ORDER BY k) || jsonb_build_array(prior.n)
-FROM builds b
+FROM (SELECT owner FROM builds UNION SELECT sid FROM months) b
 CROSS JOIN generate_series(1, 12) k
 LEFT JOIN months ON months.sid = b.owner AND k = months.m
 LEFT JOIN prior ON prior.sid = b.owner
@@ -200,10 +207,11 @@ SELECT
     124,
     jsonb_build_array(count(*) FILTER (WHERE published_at >= start_at), sum(pbs), sum(records))
 FROM
-    published
-    JOIN first_publications USING (sid, lid)
+    first_publications
+    LEFT JOIN published USING (sid, lid)
     LEFT JOIN plays USING (lid)
     CROSS JOIN period
+WHERE active AND (published_at >= start_at OR published.hash IS NOT NULL)
 GROUP BY
     sid;
 
@@ -313,7 +321,7 @@ FROM ( SELECT DISTINCT
         FROM
             jsonb_array_elements(m.blocks) b
             CROSS JOIN LATERAL (
-                SELECT
+                SELECT DISTINCT
                     paint
                 FROM (
                     SELECT
@@ -339,15 +347,20 @@ FROM ( SELECT DISTINCT
             GROUP BY
                 block, paint) part;
 
+-- Community counts each level once; each creator counts their own levels once.
+CREATE TEMP TABLE piece_owners ON COMMIT DROP AS
+SELECT 0::bigint AS owner, lid FROM (SELECT DISTINCT lid FROM published) levels
+UNION ALL
+SELECT sid AS owner, lid FROM published;
+
 CREATE TEMP TABLE tools ON COMMIT DROP AS
 SELECT
-    coalesce(sid, 0)
-    OWNER, block, sum(placements) n
+    owner, block, sum(placements) n
 FROM
-    published
+    piece_owners
     JOIN pieces USING (lid)
 GROUP BY
-    GROUPING SETS ((sid, block), (block));
+    owner, block;
 
 INSERT INTO scores
 SELECT
@@ -394,16 +407,18 @@ WHERE
 GROUP BY
     OWNER;
 
-INSERT INTO cards SELECT DISTINCT ON (t.owner)
+INSERT INTO cards WITH totals AS (
+    SELECT owner, sum(n) blocks FROM tools GROUP BY owner
+) SELECT DISTINCT ON (t.owner)
     t.owner,
     137,
     jsonb_build_array('b' || t.block, t.n, t.n * g.blocks / nullif (b.blocks * u.n, 0))
 FROM
     tools t
-    JOIN builds b USING (OWNER)
+    JOIN totals b USING (OWNER)
     JOIN tools u ON u.owner = 0
         AND u.block = t.block
-    JOIN builds g ON g.owner = 0
+    JOIN totals g ON g.owner = 0
 WHERE
     t.owner > 0
 ORDER BY

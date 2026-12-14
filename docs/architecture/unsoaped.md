@@ -89,8 +89,8 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 - 26 `big-and-small` Count placements by block ID. Show the six most common IDs, mean variety and total variety.
 - 27 `track-size-extremes` Find the largest level by block count. For the smallest level, require at least two blocks.
 - 29 `the-forgotten-blocks` Find the least used block ID. Count IDs used once.
-- 30 `a-year-in-colour` Count paint slots by paint ID. Show the seven largest shares and group the rest.
-- 31 `perfect-combinations` Rank block and paint pairs by the number of matching slots.
+- 30 `a-year-in-colour` Count block placements using each paint ID. Show the seven largest shares and group the rest.
+- 31 `perfect-combinations` Rank block and paint pairs by block placements using each paint.
 - 32 `creative-diversity` Average distinct block and paint IDs per level. Find the level with the most block types.
 - 33 `checkpoint-to-checkpoint` Sum checkpoints. Show the mean and the six largest counts.
 - 34 `powered-by-logic` Use the logic IDs from the mesh export. Count logic blocks, the share of levels using logic and the mean per level that uses logic. Count each level once.
@@ -244,7 +244,7 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 - 136 `less-is-more` Level, Blocks.
 - 137 `your-signature-block` Find the most used block. Divide its share by its community share.
 - 138 `your-toolbox` Count distinct block IDs.
-- 139 `your-signature-paint` Find the most frequent paint ID and its share of all slots.
+- 139 `your-signature-paint` Find the most frequent paint ID and its share of block–paint uses.
 - 140 `your-colour-palette` Show the five largest paint shares. Group other paints and count distinct IDs.
 - 141 `your-favourite-combination` Find the most frequent block and paint pair.
 - 142 `your-most-diverse-creation` Sort by distinct blocks, then paints. Show the first level.
@@ -282,7 +282,7 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 - 163 `your-near-misses` Show fourth and fifth places.
 - 164 `your-hall-of-fame-placements` Show up to five top ten results, best percentile first.
 
-### Your Awards.
+### Hall of Fame.
 
 - 168 `your-year-compared` Divide hours and levels by the community medians. Divide blocks by the creator mean.
 
@@ -296,7 +296,7 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 - Sum seconds and metres from record statistics. Divide by 3,600 for hours and 1,000 for km. Skip unsupported telemetry.
 - Use the last user points history row before each boundary. Compare ranks and points.
 - Count votes and favourites by creation. Use their current values. Count distinct racers for each creator.
-- Count blocks from level metadata. Read CSV Id and Paints or JSON i and d.n paint slots. Count distinct IDs for variety.
+- Count blocks from level metadata. Read CSV Id and Paints or JSON i and d.n paint slots. Count each paint once per block placement, even if multiple slots use it. Community block and paint totals count each level once; player totals count each level once per creator. Count distinct IDs for variety.
 - Group tournament results by start date and series. Count first places as wins and places 1 to 3 as podiums.
 - Group Super League results by round. Credit contest submissions to each listed author.
 - For each community award, store player score, top percentage and place under the negative card ID.

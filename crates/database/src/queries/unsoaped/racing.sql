@@ -41,10 +41,20 @@ JOIN public.level_item i USING (workshop_id)
 WHERE w.author_id = 76561198031919228
     AND (i.publicly_visible OR i.deleted);
 
+-- The Adventure publisher also creates Workshop levels. Only credit those uploads.
+CREATE TEMP TABLE workshop_levels ON COMMIT DROP AS
+SELECT DISTINCT w.workshop_id, i.id_level
+FROM public.workshop_item w
+JOIN public.level_item i USING (workshop_id)
+JOIN public.level l ON l.id = i.id_level
+WHERE w.author_id = 76561198041027402 AND w.workshop_id > 0 AND l.adventure IS NOT TRUE;
+
 CREATE TEMP TABLE tracks ON COMMIT DROP AS SELECT DISTINCT ON (l.id)
     l.id, lower(l.xx_hash)
     hash, l.adventure, i.name, i.image_url,
-    CASE WHEN a.original IS FALSE AND i.author_id = 76561198031919228 THEN NULL ELSE i.author_id END author_id,
+    CASE WHEN a.original IS FALSE AND i.author_id = 76561198031919228 THEN NULL
+        WHEN i.author_id = 76561198041027402 AND (i.workshop_id, l.id) NOT IN (SELECT * FROM workshop_levels) THEN NULL
+        ELSE i.author_id END author_id,
     i.validation_time_bronze bronze, i.validation_time_silver silver, i.validation_time_gold gold, i.validation_time_author author, i.validation_time_expert expert, i.validation_time_apex apex, i.workshop_id, i.file_uid, i.file_author
 FROM
     public.level l

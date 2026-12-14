@@ -55,6 +55,7 @@ WHERE
     ended::date > stamp::date
 ORDER BY
     sid,
+    ended::date - stamp::date DESC,
     ended - stamp DESC,
     lid;
 
@@ -112,7 +113,9 @@ INSERT INTO cards WITH valuable AS (
         row_number() OVER (PARTITION BY m.sid ORDER BY c.player_decayed_points DESC,
             m.lid) pos
     FROM medals m
-    JOIN public.user_point_contribution c ON c.id_record = m.id
+    -- No dated player contribution history. Use current score only, never its PB ID.
+    JOIN people p ON p.sid = m.sid
+    JOIN public.user_point_contribution c ON c.id_user = p.id AND c.id_level = m.lid
     WHERE c.record_eligible
     AND c.player_decayed_points > 0
 )
@@ -137,11 +140,19 @@ SELECT
 FROM (
     SELECT winners.*, row_number() OVER (ORDER BY level_points DESC, seconds DESC, id) pos
     FROM (
-        SELECT DISTINCT ON (m.lid) m.id, m.hash, m.seconds, c.level_points
+        SELECT DISTINCT ON (m.lid) m.id, m.hash, m.seconds, coalesce(h.points, l.points, c.level_points) level_points
         FROM medals m
-        JOIN public.user_point_contribution c ON c.id_record = m.id
+        JOIN people p ON p.sid = m.sid
+        CROSS JOIN period
+        LEFT JOIN LATERAL (
+            SELECT points FROM public.level_points_history
+            WHERE id_level = m.lid AND date_created < finish
+            ORDER BY date_created DESC, id DESC LIMIT 1
+        ) h ON TRUE
+        LEFT JOIN public.level_points l ON l.id_level = m.lid
+        LEFT JOIN public.user_point_contribution c ON c.id_user = p.id AND c.id_level = m.lid AND c.record_eligible
         JOIN tracks t ON t.id = m.lid AND t.name IS NOT NULL
-        WHERE c.record_eligible AND c.level_points > 0 AND m.place = 1
+        WHERE coalesce(h.points, l.points, c.level_points) > 0 AND m.place = 1
         ORDER BY m.lid, m.id
     ) winners
 ) a
@@ -517,17 +528,16 @@ WHERE
 -- Use actual block and paint IDs. Labels belong to the web app.
 WITH grouped AS (
     SELECT
-        coalesce(sid, 0)
-        OWNER,
+        owner,
         paint,
         sum(uses) n
     FROM
         pieces
-        JOIN published USING (lid)
+        JOIN piece_owners USING (lid)
     WHERE
         paint IS NOT NULL
     GROUP BY
-        GROUPING SETS ((sid, paint), (paint))
+        owner, paint
 ),
 ranked AS (
     SELECT
@@ -622,8 +632,7 @@ SET
             OWNER = 0))
 WHERE
     OWNER = 0
-    AND code = 26
-    AND jsonb_array_length(data) = 18;
+    AND code = 26;
 
 UPDATE
     cards

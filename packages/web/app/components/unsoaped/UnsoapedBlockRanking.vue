@@ -1,35 +1,27 @@
 <script setup lang="ts">
 import { formatMetric } from './format'
+import { splitGameName } from './game-names'
 import type { UnsoapedRanking } from './story-schema'
 
-const props = defineProps<{ rows: UnsoapedRanking; label: string }>()
+defineProps<{ rows: UnsoapedRanking; label: string }>()
 
-const blocks: Partial<Record<number, { name: string; image: string }>> = {
-	44: { name: 'Pine Tree', image: 'block-pine' },
-	47: { name: 'Tree', image: 'block-tree' },
-	98: { name: 'Grass Square', image: 'block-grass' },
-	100: { name: 'Wedge', image: 'block-wedge' },
-	101: { name: 'Inside Corner', image: 'block-corner' },
-	106: { name: 'Square', image: 'block-square' },
-	107: { name: 'Rectangle', image: 'block-rectangle' },
+const failedImages = shallowRef(new Set<number>())
+function imageFailed(id: number) {
+	failedImages.value = new Set([...failedImages.value, id])
 }
-const cards = computed(() => props.rows.map(row => ({
-	...row,
-	block: row.blockId === undefined ? undefined : blocks[row.blockId],
-})))
 </script>
 
 <template>
 	<ol class="block-grid" :aria-label="label">
-		<li v-for="(row, index) in cards" :key="row.blockId" data-enter="card" :style="{ '--delay': index * 60 + 'ms' }">
+		<li v-for="(row, index) in rows" :key="row.blockId" data-enter="card" :style="{ '--delay': index * 60 + 'ms' }">
 			<span class="place">#{{ row.place }}</span>
 			<div class="block-art">
-				<img v-if="row.block" :src="`/unsoaped/${row.block.image}.png`" alt="" width="128" height="128" loading="lazy">
+				<img v-if="row.blockId !== undefined && !failedImages.has(row.blockId)" :src="`https://cdn.zeepki.st/assets/blocks/${row.blockId}.avif`" alt="" width="128" height="128" loading="lazy" @error="imageFailed(row.blockId)">
 				<UIcon v-else name="i-tabler-cube" aria-hidden="true" />
 			</div>
 			<div class="block-name">
-				<strong v-if="row.block">{{ row.block.name }}</strong>
-				<span>{{ row.name }}</span>
+				<strong>{{ splitGameName(row.name).name }}</strong>
+				<span>{{ splitGameName(row.name).ids }}</span>
 			</div>
 			<p><strong>{{ formatMetric(row.result) }}</strong> placements</p>
 		</li>

@@ -2,6 +2,7 @@
 import { BarChart, DonutChart, FunnelChart, LineChart } from '#components'
 import { MEDALS } from '~/utils/medals'
 import { formatMetric } from './format'
+import { splitGameName } from './game-names'
 import { rankAxis } from './rank-axis'
 import type { UnsoapedBlock } from './story-schema'
 
@@ -114,7 +115,7 @@ function medalAsset(label: string) {
 						<TablerIcon :name="point.rating.icon" />
 					</span>
 					<span v-else-if="isDonut" class="swatch" :style="{ backgroundColor: categories[String(index)]?.color }" aria-hidden="true" />
-					<span :class="{ 'sr-only': point.rating && !isRatingDonut }">{{ point.rating?.label ?? point.label }}<template v-if="isFunnel && index < points.length - 1"> or better</template></span>
+					<span :class="{ 'sr-only': point.rating && !isRatingDonut }">{{ point.rating?.label ?? splitGameName(point.label).name }}<small v-if="splitGameName(point.label).ids" class="game-id">{{ splitGameName(point.label).ids }}</small><template v-if="isFunnel && index < points.length - 1"> or better</template></span>
 				</dt>
 				<dd>{{ formatValue(point.value) }}</dd>
 			</div>
@@ -129,6 +130,7 @@ function medalAsset(label: string) {
 </template>
 
 <style scoped>
+.game-id { display: block; font-size: .75em; font-weight: 600; }
 .activity-card {
 	background: color-mix(in srgb, var(--scene-fg) 7%, var(--scene-bg));
 	padding: clamp(1rem, 2vw, 2rem);

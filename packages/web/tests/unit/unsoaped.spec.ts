@@ -11,8 +11,17 @@ import { summarizeRooms } from '../unsoaped/lobby'
 const { community, player } = presentUnsoaped(fixtureSchema.parse(fixture))
 
 describe('Unsoaped fixture', () => {
+	it('keeps optional artwork on its declared blocks', () => {
+		for (const story of [community, player]) {
+			const blocks = story.chapters.flatMap((chapter) => chapter.blocks)
+			expect(blocks.find((block) => block.id.endsWith('year-in-numbers'))?.image).toBe(
+				'https://cdn.zeepki.st/assets/blocks/1362.avif',
+			)
+			expect(blocks.some((block) => block.image === undefined)).toBe(true)
+		}
+	})
 	it('rounds award values separately from player percentiles', () => {
-		const display = (value: number) =>
+		const display = (value: number): string =>
 			formatAwardMetric({ label: 'Top players', unit: 'percent', value }, true)
 		expect([0.52, 0.04, 0.008, 0.083, 3.37, 100].map(display)).toEqual([
 			'Top 0.5%',
@@ -34,7 +43,7 @@ describe('Unsoaped fixture', () => {
 	})
 	it('keeps the award standings heading independent of the top award', () => {
 		const chapter = storyChapters(player).find((c) => c.id === 'personality')
-		expect(chapter?.title).toBe('Your Awards.')
+		expect(chapter?.title).toBe('Hall of Fame.')
 		expect(
 			player.chapters
 				.flatMap((c) => c.blocks)
@@ -346,10 +355,14 @@ describe('Unsoaped fixture', () => {
 		])
 	})
 	it('omits creator content for a player without publications', () => {
+		const hasArchitect = (chapters: typeof player.chapters): boolean =>
+			chapters.some((c) => c.blocks.some((b) => b.id === 'standing-the-architect'))
+		expect(hasArchitect(storyChapters(player))).toBe(true)
 		const chapters = storyChapters({
 			...player,
 			player: { ...player.player, eligiblePublications: 0 },
 		})
+		expect(hasArchitect(chapters)).toBe(false)
 		expect(chapters.some((chapter) => chapter.creatorOnly)).toBe(false)
 		expect(
 			chapters.flatMap((chapter) => chapter.blocks).map((block) => block.concept),
@@ -422,12 +435,12 @@ describe('Unsoaped fixture', () => {
 			usage?.type === 'ranking' &&
 				usage.ranking.map(({ name, result }) => [name, result.value]),
 		).toEqual([
-			['Block #106', 93411],
-			['Block #44', 90213],
-			['Block #47', 89297],
-			['Block #98', 76654],
-			['Block #100', 66128],
-			['Block #107', 52740],
+			['Block Squares (Block #106)', 93411],
+			['Pine Tree 2 (Block #44)', 90213],
+			['Normal Tree (Block #47)', 89297],
+			['Grass Squares (Block #98)', 76654],
+			['Block Wedge (Block #100)', 66128],
+			['Block Rectangles (Block #107)', 52740],
 		])
 		expect(usage?.type === 'ranking' && usage.metrics?.map(({ value }) => value)).toEqual([
 			47.85, 2211,

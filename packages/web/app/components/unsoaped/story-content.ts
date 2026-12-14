@@ -2,6 +2,7 @@ import type { UnsoapedSnapshot } from '../../../shared/unsoaped/schema'
 import type { FeaturedTrack } from './featured-tracks'
 
 import { formatMetric } from './format'
+import { gameName } from './game-names'
 import { lobbyActivity } from './lobby-activity'
 
 import {
@@ -11,13 +12,15 @@ import {
 	type UnsoapedBlock,
 	type UnsoapedChapter,
 	type UnsoapedMetric,
+	type UnsoapedRanking,
+	type UnsoapedStory,
 } from './story-schema'
 import { playerSeasons, seasonHighlights, tournamentMargins } from './tournaments'
 
 type Value = number | string | null
 type MetricCopy = string | [label: string, unit: UnsoapedMetric['unit'], reference?: 'record']
 type Block<T extends UnsoapedBlock['type']> = Extract<UnsoapedBlock, { type: T }>
-type TopLevels = Pick<Block<'preview'>, 'id' | 'concept' | 'title' | 'description'> & {
+type TopLevels = Pick<Block<'preview'>, 'id' | 'concept' | 'title' | 'description' | 'image'> & {
 	type: 'top-levels'
 	by:
 		| 'Personal records'
@@ -29,6 +32,10 @@ type TopLevels = Pick<Block<'preview'>, 'id' | 'concept' | 'title' | 'descriptio
 		| 'Rating'
 		| 'Level points'
 }
+type ChartRanking = { title: string; description?: string; results: MetricCopy[] }
+type PreviewPanel = { label: string; metrics: MetricCopy[] }
+type PreviewItem = { panels: PreviewPanel[]; live?: string }
+type LevelCandidate = { score: number; tie: number; item: Block<'preview'>['items'][number] }
 type BlockCopy =
 	| TopLevels
 	| (Omit<Block<'stats'> | Block<'comparison'> | Block<'summary'>, 'metrics'> & {
@@ -37,7 +44,7 @@ type BlockCopy =
 	| (Omit<Block<'chart'>, 'points' | 'metrics' | 'ranking'> & {
 			points: string[]
 			metrics?: MetricCopy[]
-			ranking?: { title: string; description?: string; results: MetricCopy[] }
+			ranking?: ChartRanking
 	  })
 	| (Omit<Block<'ranking'>, 'ranking' | 'metrics'> & {
 			ranking: MetricCopy[]
@@ -45,7 +52,7 @@ type BlockCopy =
 	  })
 	| (Omit<Block<'award'>, 'ranking'> & { ranking: MetricCopy[] })
 	| (Omit<Block<'preview'>, 'items' | 'playlist' | 'replay'> & {
-			items: { panels: { label: string; metrics: MetricCopy[] }[]; live?: string }[]
+			items: PreviewItem[]
 			playlist?: number
 	  })
 type ChapterCopy = Omit<UnsoapedChapter, 'blocks'> & { blocks: BlockCopy[] }
@@ -65,7 +72,7 @@ const versionChart = {
 	points: [] as string[],
 } satisfies BlockCopy
 
-function groupVersions(points: { label: string; value: number }[]) {
+function groupVersions(points: { label: string; value: number }[]): typeof points {
 	const counts = new Map<string, number>()
 	for (const { label, value } of points) {
 		if (!value) continue
@@ -94,28 +101,33 @@ function presentation({
 	calendar = lobbyActivity,
 	player,
 	year,
-}: Context) {
-	function entity(value: Value | undefined) {
+}: Context): {
+	entity: (value: Value | undefined) => string | undefined
+	chapters: (copy: ChapterCopy[], document: UnsoapedSnapshot['community']) => UnsoapedChapter[]
+} {
+	function entity(value: Value | undefined): string | undefined {
 		return typeof value === 'string'
 			? (entityNames as Record<string, string>)[value]
 			: undefined
 	}
 
-	function thumbnail(id: Value | undefined) {
+	function thumbnail(id: Value | undefined): string | undefined {
 		return typeof id === 'string' ? (thumbnails as Record<string, string>)[id] : undefined
 	}
 
-	function entityLink(id: Value | undefined) {
+	function entityLink(id: Value | undefined): string | undefined {
 		if (typeof id !== 'string') return undefined
 		if (/^[0-9a-f]{32}$/.test(id)) return `/level/${id.toUpperCase()}`
 		if (/^[0-9]{17}$/.test(id)) return `/user/${id}`
 	}
 
-	function recordLink(id: Value | undefined) {
+	function recordLink(id: Value | undefined): string | undefined {
 		return typeof id === 'number' && id > 0 ? `/record/${id}` : undefined
 	}
 
-	function playlistLevel(id: Value | undefined) {
+	function playlistLevel(
+		id: Value | undefined,
+	): NonNullable<Block<'preview'>['playlist']>[number] {
 		const level = featuredTracks.find(({ workshopId }) => workshopId === id)
 		if (!level) throw new Error(`Unknown Unsoaped playlist item: ${id}`)
 		return {
@@ -127,7 +139,7 @@ function presentation({
 	}
 
 	function topLevels(
-		{ by, id, concept, title, description }: TopLevels,
+		{ by, id, concept, title, description, image }: TopLevels,
 		values: Value[],
 	): Block<'preview'> {
 		const runs = by === 'Level points'
@@ -142,11 +154,7 @@ function presentation({
 				metrics.push({ label: 'Average per level', unit: 'ratio', value: average })
 		}
 
-		const candidates: {
-			score: number
-			tie: number
-			item: Block<'preview'>['items'][number]
-		}[] = []
+		const candidates: LevelCandidate[] = []
 		while (index < values.length) {
 			const key = values[index++]
 			const name = entity(key)
@@ -231,6 +239,7 @@ function presentation({
 			concept,
 			title,
 			description,
+			image,
 			type: 'preview',
 			kind: runs ? 'ghosts' : 'tracks',
 			ranked: true,
@@ -239,11 +248,11 @@ function presentation({
 		}
 	}
 
-	function presentBlock(copy: BlockCopy, values: Value[], through: string) {
+	function presentBlock(copy: BlockCopy, values: Value[], through: string): UnsoapedBlock {
 		if (copy.type === 'top-levels') return topLevels(copy, values)
 		let index = 0
-		const read = () => values[index++]
-		const metric = (definition: MetricCopy): UnsoapedMetric[] => {
+		const read = (): Value | undefined => values[index++]
+		const metric = (definition: MetricCopy, keepZero = false): UnsoapedMetric[] => {
 			const [label, unit, reference] =
 				typeof definition === 'string' ? ([definition, 'count'] as const) : definition
 			const raw = read()
@@ -271,19 +280,19 @@ function presentation({
 			}
 			if (unit === 'date') return typeof raw === 'string' ? [{ label, unit, value: raw }] : []
 			return typeof raw === 'number' &&
-				(!player || raw !== 0 || copy.id.startsWith('standing-'))
+				(!player || raw !== 0 || keepZero || copy.id.startsWith('standing-'))
 				? [{ label, unit, value: raw, to }]
 				: []
 		}
-		const rankingRows = (definitions: MetricCopy[]) =>
+		const rankingRows = (definitions: MetricCopy[]): UnsoapedRanking =>
 			definitions.flatMap((definition) => {
 				const id = read()
-				const name =
-					typeof id === 'number'
-						? formatMetric({ label: '', unit: 'block-id', value: id })
-						: entity(id)
+				const name = typeof id === 'number' ? gameName('block', id) : entity(id)
 				const place = read()
-				const [result] = metric(definition)
+				const [result] = metric(
+					definition,
+					typeof id === 'string' && id.startsWith('standing-'),
+				)
 				return name && typeof place === 'number' && place > 0 && result
 					? [
 							{
@@ -321,7 +330,7 @@ function presentation({
 						metrics: undefined,
 						ranking: undefined,
 					}
-				const metrics = copy.metrics?.flatMap(metric) ?? []
+				const metrics = copy.metrics?.flatMap((definition) => metric(definition)) ?? []
 				if (copy.style === 'ratings') {
 					const total = points.reduce((sum, { value }) => sum + value, 0)
 					const positive = points.reduce(
@@ -365,9 +374,11 @@ function presentation({
 			case 'ranking':
 			case 'award': {
 				const definitions =
-					copy.id === 'community-hall-of-fame'
-						? copy.ranking.slice(0, Math.max(0, values.length - 2) / 3)
-						: [...copy.ranking]
+					copy.id === 'big-and-small'
+						? copy.ranking.slice(0, Math.floor(values.length / 3))
+						: copy.id === 'community-hall-of-fame'
+							? copy.ranking.slice(0, Math.max(0, values.length - 2) / 3)
+							: [...copy.ranking]
 				if (copy.type === 'award' && values.length >= 9 && definitions.length === 2) {
 					const third = definitions[1]
 					if (third) definitions.push(third)
@@ -375,7 +386,11 @@ function presentation({
 				const ranking = rankingRows(definitions)
 				return copy.type === 'award'
 					? { ...copy, ranking }
-					: { ...copy, ranking, metrics: copy.metrics?.flatMap(metric) }
+					: {
+							...copy,
+							ranking,
+							metrics: copy.metrics?.flatMap((definition) => metric(definition)),
+						}
 			}
 			case 'preview': {
 				const definitions = copy.playlist
@@ -388,7 +403,7 @@ function presentation({
 							const metrics: UnsoapedMetric[] =
 								copy.id === 'award-winning-tracks'
 									? [{ label: 'Award', unit: 'text', value: panel.label }]
-									: panel.metrics.flatMap(metric)
+									: panel.metrics.flatMap((definition) => metric(definition))
 							return metrics.length ? [{ ...panel, metrics }] : []
 						})
 						const to = entityLink(id)
@@ -415,17 +430,20 @@ function presentation({
 				return { ...copy, items, playlist }
 			}
 			default:
-				return { ...copy, metrics: copy.metrics.flatMap(metric) }
+				return {
+					...copy,
+					metrics: copy.metrics.flatMap((definition) => metric(definition)),
+				}
 		}
 	}
 
-	function translate(text: string) {
+	function translate(text: string): string {
 		return text.replaceAll('{year}', String(year))
 	}
 	function chapters(
 		copy: ChapterCopy[],
 		{ values, through, year: recapYear }: UnsoapedSnapshot['community'],
-	) {
+	): UnsoapedChapter[] {
 		return copy.flatMap((chapter) => {
 			const blocks = chapter.blocks.flatMap((definition): UnsoapedBlock[] => {
 				if (values['player-league-seasons']) {
@@ -459,7 +477,7 @@ function presentation({
 						labels.push(
 							source[i] === null
 								? 'Other'
-								: (paints ? 'Paint #' : 'Block #') + source[i],
+								: gameName(paints ? 'paint' : 'block', Number(source[i])),
 						)
 						counts.push(source[i + 1] ?? null)
 					}
@@ -478,7 +496,11 @@ function presentation({
 					const metrics: string[] = []
 					const counts: Value[] = []
 					for (let i = 0; i < source.length; i += 3) {
-						metrics.push('Block #' + source[i] + ' + Paint #' + source[i + 1])
+						metrics.push(
+							gameName('block', Number(source[i])) +
+								' + ' +
+								gameName('paint', Number(source[i + 1])),
+						)
 						counts.push(source[i + 2] ?? null)
 					}
 					block = { ...block, metrics }
@@ -559,6 +581,7 @@ const communityCopy = [
 				id: 'the-year-in-numbers',
 				concept: 1,
 				title: 'The Year in Numbers',
+				image: 'https://cdn.zeepki.st/assets/blocks/1362.avif',
 				type: 'stats',
 				metrics: ['Records', 'Active players', 'Levels played', 'Workshop uploads'],
 			},
@@ -812,6 +835,7 @@ const communityCopy = [
 				concept: 24,
 				title: 'Block by Block',
 				description: 'One level with build metadata per Workshop item.',
+				image: 'https://cdn.zeepki.st/assets/blocks/128.avif',
 				type: 'stats',
 				metrics: ['Blocks placed', 'Average per level', 'Median per level'],
 			},
@@ -910,6 +934,7 @@ const communityCopy = [
 				id: 'the-big-stage',
 				concept: 33,
 				title: 'Zeepkist Super League',
+				image: 'https://cdn.zeepki.st/assets/blocks/2397.avif',
 				type: 'stats',
 				metrics: ['Rounds', 'Unique competitors', 'Entries', 'Largest round'],
 			},
@@ -1411,6 +1436,7 @@ const playerCopy = [
 				id: 'your-year-in-numbers',
 				concept: 1,
 				title: 'Your Year in Numbers',
+				image: 'https://cdn.zeepki.st/assets/blocks/1362.avif',
 				type: 'stats',
 				metrics: ['Records', 'Personal Bests', 'World Records', 'Levels played'],
 			},
@@ -2192,7 +2218,7 @@ const playerCopy = [
 	},
 	{
 		id: 'personality',
-		title: 'Your Awards.',
+		title: 'Hall of Fame.',
 		intro: 'See how you ranked among players in each community award.',
 		theme: 'orange',
 		art: 'none',
@@ -2282,8 +2308,10 @@ const playerCopy = [
 	},
 ] satisfies ChapterCopy[]
 
-export function presenter(context: Context) {
-	return function presentUnsoaped(snapshot: UnsoapedSnapshot) {
+type StoryView = ReturnType<typeof storyViewSchema.parse>
+type Presenter = (snapshot: UnsoapedSnapshot) => StoryView
+export function presenter(context: Context): Presenter {
+	return function presentUnsoaped(snapshot: UnsoapedSnapshot): StoryView {
 		const { chapters, entity } = presentation({ ...context, year: snapshot.community.year })
 		const { community, player } = snapshot
 		const personal = presentation({ ...context, year: player.year, player: true })
@@ -2315,7 +2343,7 @@ export function renderRecap(
 	context: Context,
 	document: UnsoapedSnapshot['community'],
 	steamId?: string,
-) {
+): UnsoapedStory {
 	const names = steamId ? { ...context.names } : context.names
 	const { chapters } = presentation({ ...context, names, year: document.year, player: !!steamId })
 	const { schemaVersion, year, through } = document
@@ -2352,7 +2380,7 @@ export function renderRecap(
 		selected: typeof awards,
 		metrics: string[] = [],
 		counts: number[] = [],
-	) {
+	): void {
 		if (!selected.length) return
 		custom.set(id, {
 			id,

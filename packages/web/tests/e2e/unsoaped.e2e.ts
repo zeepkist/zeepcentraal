@@ -577,37 +577,36 @@ test('motion preference persists across player and community anchors', async ({ 
 	await expect(page.locator('#medals-heading')).toHaveAttribute('data-shown', 'true')
 })
 
-test('cover artwork stays inside its frame throughout parallax', async ({ page }) => {
+test('cover artwork can extend past its intro and keeps moving after it', async ({ page }) => {
 	await page.goto('/unsoaped')
 	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true', {
 		timeout: 45000,
 	})
 	for (const id of ['racing', 'building', 'medals', 'racing-awards']) {
 		const intro = page.locator(`#${id} .chapter-intro`)
-		const clipped = await intro.evaluate(async (element) => {
+		const result = await intro.evaluate(async (element) => {
 			const top = element.getBoundingClientRect().top + scrollY
-			const images = element.querySelectorAll('img')
-			for (const offset of [-0.9, 0, 0.9]) {
-				scrollTo({ top: top + innerHeight * offset, behavior: 'instant' })
+			const image = element.querySelector('img')
+			if (!image) throw new Error('Missing cover artwork')
+			const sample = async (offset: number) => {
+				scrollTo({
+					top: top + element.clientHeight + innerHeight * offset,
+					behavior: 'instant',
+				})
 				await new Promise((resolve) =>
 					requestAnimationFrame(() => requestAnimationFrame(resolve)),
 				)
-				for (const image of images) {
-					const frame = image.parentElement?.getBoundingClientRect()
-					const bounds = image.getBoundingClientRect()
-					if (
-						!frame ||
-						bounds.top < frame.top - 1 ||
-						bounds.bottom > frame.bottom + 1 ||
-						bounds.left < frame.left - 1 ||
-						bounds.right > frame.right + 1
-					)
-						return image.src
-				}
+				return getComputedStyle(image).transform
 			}
-			return null
+			return {
+				overflow: getComputedStyle(element).overflow,
+				before: await sample(-0.4),
+				after: await sample(0.1),
+				supported: CSS.supports('animation-timeline: view()'),
+			}
 		})
-		expect(clipped).toBeNull()
+		expect(result.overflow).toBe('visible')
+		if (result.supported) expect(result.before).not.toBe(result.after)
 	}
 })
 
@@ -800,7 +799,7 @@ test('weekday charts, busiest cards and weekly room activity', async ({ page }) 
 	await expect(page.locator('#your-favourite-track .level-card')).toHaveCount(3)
 	await expect(page.locator('#your-strongest-percentiles, #what-makes-you-unique')).toHaveCount(0)
 	await expect(page.locator('#personality .chapter-intro .level-card')).toHaveCount(0)
-	await expect(page.locator('#personality-heading')).toHaveText('Your Awards.')
+	await expect(page.locator('#personality-heading')).toHaveText('Hall of Fame.')
 	await expect(page.locator('#your-award-trophy-cabinet')).toHaveCount(0)
 	await expect(page.locator('#personality .award-group')).toHaveCount(4)
 	const award = page.locator('#standing-the-record-machine')

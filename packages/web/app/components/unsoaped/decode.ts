@@ -2,6 +2,7 @@ import { z } from 'zod'
 import ids from '../../../shared/unsoaped/ids.json'
 import { storedRecap } from '../../../shared/unsoaped/stored'
 import { normaliseOgImageUrl } from '../../utils/ogImage'
+import { gameName } from './game-names'
 import { renderRecap } from './story-content'
 
 const keys = new Map(Object.entries(ids).map(([key, id]) => [id, key]))
@@ -42,9 +43,13 @@ export function decodeRecap(input: unknown, steamId?: string) {
 					['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][
 						Number(entry.slice(1)) - 1
 					] ?? entry
-			else if (/^b\d+(p\d+)?$/.test(entry))
-				names[entry] = entry.replace('b', 'Block #').replace('p', ' + Paint #')
-			else if (/^p\d+$/.test(entry)) names[entry] = 'Paint #' + entry.slice(1)
+			else if (/^b\d+(p\d+)?$/.test(entry)) {
+				const [block, paint] = entry.slice(1).split('p')
+				names[entry] =
+					gameName('block', Number(block)) +
+					(paint === undefined ? '' : ' + ' + gameName('paint', Number(paint)))
+			} else if (/^p\d+$/.test(entry))
+				names[entry] = gameName('paint', Number(entry.slice(1)))
 			else if (!/^\d{17}$|^[a-f0-9]{32}$/.test(entry))
 				names[entry] = entry.charAt(0).toUpperCase() + entry.slice(1)
 		}

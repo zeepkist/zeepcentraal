@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatMetric } from './format'
+import { splitGameName } from './game-names'
 import type { UnsoapedRanking } from './story-schema'
 
 defineProps<{ label: string; rows: UnsoapedRanking; award?: boolean }>()
@@ -14,7 +15,7 @@ defineProps<{ label: string; rows: UnsoapedRanking; award?: boolean }>()
 			</span>
 			<UnsoapedLevelCard v-if="row.to && row.image" :to="row.to" :image="row.image" :name="row.name" />
 			<strong v-else-if="row.to?.startsWith('/user/')"><UnsoapedPlayerName :name="row.name" :to="row.to" /></strong>
-			<strong v-else><NuxtLink v-if="row.to" :to="row.to">{{ row.name }}</NuxtLink><span v-else>{{ row.name }}</span></strong>
+			<strong v-else><NuxtLink v-if="row.to" :to="row.to">{{ row.name }}</NuxtLink><span v-else>{{ splitGameName(row.name).name }}<small v-if="splitGameName(row.name).ids" class="game-id">{{ splitGameName(row.name).ids }}</small></span></strong>
 			<span class="ranking-value">
 				<NuxtLink v-if="'to' in row.result && row.result.to" :to="row.result.to">{{ formatMetric(row.result) }}</NuxtLink>
 				<span v-else>{{ formatMetric(row.result) }}</span>
@@ -24,6 +25,7 @@ defineProps<{ label: string; rows: UnsoapedRanking; award?: boolean }>()
 </template>
 
 <style scoped>
+.game-id { display: block; font-size: .75em; font-weight: 600; }
 .ranking-list { margin-block: .15rem .5rem; }
 .ranking-list li { display: grid; align-items: center; grid-template-columns: 2rem minmax(0,1fr) minmax(0,.8fr); gap: .5rem; border-top: 1px solid color-mix(in srgb,currentColor 28%,transparent); padding-block: .52rem; overflow-wrap: anywhere; }
 .ranking-list .winner { font-size: 1.2rem; }

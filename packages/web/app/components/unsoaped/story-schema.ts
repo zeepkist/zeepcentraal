@@ -67,6 +67,7 @@ const blockFields = {
 	awardGroup: label.optional(),
 	title: label,
 	description: label.optional(),
+	image: label.optional(),
 	creatorOnly: z.boolean().optional(),
 }
 const block = z.discriminatedUnion('type', [

@@ -21,9 +21,10 @@ function photo(id?: string) {
 const cover = computed(() => photo())
 const mostPlayedCreation = computed(() => photo('your-fan-favourite'))
 const through = computed(() => formatMetric({ label: '', unit: 'date', value: props.story.through }))
-const chapterBackdrops: Readonly<Partial<Record<string, 'racing' | 'building' | 'awards'>>> = {
+const chapterBackdrops: Readonly<Partial<Record<string, 'racing' | 'building' | 'competitions' | 'awards'>>> = {
 	racing: 'racing',
 	building: 'building',
+	competitions: 'competitions',
 	'racing-awards': 'awards',
 	events: 'awards',
 	awards: 'awards',
@@ -32,7 +33,9 @@ const wallChapters = new Set(['racing-awards', 'events', 'awards'])
 const chapters = computed(() =>
 	storyChapters(props.story).map((chapter) => ({
 		...chapter,
-		backdrop: chapterBackdrops[chapter.id],
+		backdrop: props.story.story === 'community' && chapter.id === 'telemetry'
+			? 'cosmetics' as const
+			: chapterBackdrops[chapter.id],
 		texture: wallChapters.has(chapter.id) ? 'wall' : undefined,
 	})),
 )
@@ -222,9 +225,11 @@ onMounted(() => {
 	background-image: linear-gradient(var(--texture-wash), var(--texture-wash)), url('/unsoaped/found-footage-wall.png');
 	background-size: auto, 19rem;
 }
-.chapter-intro { overflow: clip; }
+.chapter-intro { position: relative; z-index: 1; }
 .chapter-frame { position: relative; display: grid; place-items: center; align-content: center; min-height: calc(100svh - var(--nav-height)); padding: 4rem var(--rail); isolation: isolate; gap: 2rem; }
 .chapter-copy { position: relative; text-align: center; max-width: 100%; }
+#racing .chapter-frame, #competitions .chapter-frame { padding-block: 30svh; }
+#competitions .chapter-copy h2 { font-size: min(10vw, 16svh); }
 .chapter-copy h2 { font-size: clamp(3rem, 10vw, 11rem); text-wrap: balance; }
 .chapter-copy p { margin: 1.5rem auto 0; max-width: 36rem; font-size: clamp(1.06rem, 2.25vw, 1.48rem); font-weight: 650; text-wrap: balance; }
 .chapter-graphic { width: min(70%, 25rem); }
@@ -243,14 +248,11 @@ onMounted(() => {
 	translate: -50% -50%;
 }
 @media (min-width: 751px) {
-	.backdrop-frame :deep(.chapter-backdrop), .backdrop-frame :deep(.medal-backdrop) {
-		mask-image: linear-gradient(to bottom, black 27%, transparent 43%, transparent 58%, black 76%);
-	}
-	.backdrop-frame :deep(.chapter-backdrop [data-layer="main"]) {
+	.backdrop-frame :deep(.chapter-backdrop:where(:not([data-scene="competitions"], [data-scene="racing"])) [data-layer="main"]) {
 		--x: 78%; --y: 20%; --size: min(30vw, 26cqh);
 	}
-	.backdrop-frame :deep(.chapter-backdrop [data-layer="distant"]) { --x: 16%; --y: 20%; --size: min(17vw, 18cqh); }
-	.backdrop-frame :deep(.chapter-backdrop [data-layer="edge"]) { --x: 26%; --y: 81%; --size: min(19vw, 19cqh); }
+	.backdrop-frame :deep(.chapter-backdrop:where(:not([data-scene="competitions"], [data-scene="racing"])) [data-layer="distant"]) { --x: 16%; --y: 20%; --size: min(17vw, 18cqh); }
+	.backdrop-frame :deep(.chapter-backdrop:where(:not([data-scene="competitions"], [data-scene="racing"])) [data-layer="edge"]) { --x: 26%; --y: 81%; --size: min(19vw, 19cqh); }
 	.backdrop-frame :deep(.medal) { --size: min(14vw, 17cqh); }
 	.backdrop-frame :deep([data-medal="apex"]) { --x: 69%; --y: 20%; --size: min(24vw, 26cqh); }
 	.backdrop-frame :deep([data-medal="expert"]) { --y: 80%; }
@@ -261,6 +263,8 @@ onMounted(() => {
 	.backdrop-frame .chapter-copy h2 { font-size: min(9vw, 17svh); }
 }
 .chapter-blocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem,4vw,4rem) clamp(1.5rem,5vw,6rem); padding: 0 var(--rail) clamp(2rem, 8vw, 8rem); max-width: 112rem; margin-inline: auto; }
+/* Summary starts fading awards at 85vh. Let the last card reach 30vh first. */
+#awards .chapter-blocks { padding-block-end: 55dvh; }
 .award-spread { color: #fff5e3; --scene-bg: #17131d; --scene-fg: #fff5e3; --scene-accent: #f5c66f; padding-block-start: clamp(1.5rem,5vw,4rem); }
 @media (max-width: 750px) {
 	.hero-grid { grid-template-columns: minmax(0,1fr); align-content: center; }
@@ -277,8 +281,9 @@ onMounted(() => {
 	@scope (.unsoaped-story[data-active]) {
 		.reading-progress { display: block; position: absolute; inset: auto 0 0; height: .19rem; background: #e6ff55; transform-origin: left; animation: progress linear both; animation-timeline: scroll(root block); }
 		.story-hero, .chapter-intro { view-timeline: --unsoaped-scene block; }
+		.story-chapter { view-timeline: --unsoaped-art block; }
 		.hero-graphic { animation: hero-drift linear both; animation-timeline: scroll(root block); animation-range: 0 100svh; }
-		.is-pinned { min-height: 111svh; overflow: clip; }
+		.is-pinned { min-height: 111svh; }
 		.is-pinned .chapter-frame { position: sticky; inset-block-start: var(--nav-height); min-height: calc(100svh - var(--nav-height)); }
 	}
 }
@@ -289,6 +294,7 @@ onMounted(() => {
 <style>
 .unsoaped-story {
 	isolation: isolate;
+	overflow-x: clip;
 	--snap: cubic-bezier(.23, 1, .32, 1);
 }
 .scene-layer { display: none; position: fixed; inset: 0; z-index: -1; background: var(--scene-bg); pointer-events: none; }

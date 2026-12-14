@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { MEDALS } from '~/utils/medals'
 import { formatAwardMetric, formatMetric } from './format'
+import { splitGameName } from './game-names'
 import type { UnsoapedMetric } from './story-schema'
 
 const props = defineProps<{ standing?: boolean; progress?: boolean; metrics: UnsoapedMetric[]; medals?: boolean; featured?: boolean; grouped?: boolean }>()
@@ -31,7 +32,7 @@ function medalImage(label: string) {
 	</dl>
 	<dl v-else class="metric-grid" :style="{ '--other-metrics': Math.max(1, metrics.length - 1) }" :class="{ 'medal-totals': medals }">
 		<div v-for="(metric, index) in metrics" :data-enter="grouped ? undefined : 'stat'" :data-delay="index % 4 * 60" :style="{ '--delay': index % 4 * 60 + 'ms' }" :key="metric.label">
-			<dt :class="{ 'sr-only': metric.label === 'Level' && 'image' in metric && metric.image }">{{ standing && index === 1 ? 'of players' : metric.label }}</dt>
+			<dt :class="{ 'sr-only': metric.label === 'Level' && 'image' in metric && metric.image }">{{ standing && index === 1 ? 'of players' : splitGameName(metric.label).name }}<small v-if="splitGameName(metric.label).ids" class="game-id">{{ splitGameName(metric.label).ids }}</small></dt>
 			<dd>
 				<img v-if="medals && medalImage(metric.label)" :src="medalImage(metric.label)" width="72" height="72" alt="" class="medal-image">
 				<UnsoapedLevelCard v-if="'image' in metric && metric.image && metric.to" :name="formatMetric(metric)" :to="metric.to" :image="metric.image" />
@@ -48,6 +49,7 @@ function medalImage(label: string) {
 </template>
 
 <style scoped>
+.game-id { display: block; font-size: .8em; }
 .progress-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: 1rem; }
 .progress-grid div { background: color-mix(in srgb,currentColor 8%,transparent); padding: 1.25rem; border-radius: 1rem; }
 .progress-grid dt { font-weight: 750; }

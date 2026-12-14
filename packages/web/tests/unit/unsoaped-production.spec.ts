@@ -3,11 +3,11 @@ import { decodeRecap } from '../../app/components/unsoaped/decode'
 import { formatMetric } from '../../app/components/unsoaped/format'
 import { rankAxis } from '../../app/components/unsoaped/rank-axis'
 import { renderRecap } from '../../app/components/unsoaped/story-content'
-import { storyChapters } from '../../app/components/unsoaped/story-schema'
+import { storyChapters, type UnsoapedBlock } from '../../app/components/unsoaped/story-schema'
 import ids from '../../shared/unsoaped/ids.json'
 
 const steamId = '76561198000000001'
-function player(d: Record<string, unknown>) {
+function player(d: Record<string, unknown>): UnsoapedBlock[] {
 	const { story } = decodeRecap(
 		{ year: 2028, stats: { v: 1, n: 'Test', d: { 169: [], ...d } } },
 		steamId,
@@ -15,6 +15,21 @@ function player(d: Record<string, unknown>) {
 	return storyChapters(story).flatMap((c) => c.blocks)
 }
 describe('Published recaps', () => {
+	it.each([1, 6])('reads variety totals after %i rows and accepts legacy rows', (count) => {
+		const rows = Array.from({ length: count }, (_, i) => [i + 1, i + 1, 10]).flat()
+		for (const totals of [[], [1.5, 7]]) {
+			const { story } = decodeRecap({
+				year: 2026,
+				stats: { v: 1, d: { 26: [...rows, ...totals] } },
+			})
+			const block = storyChapters(story)
+				.flatMap((c) => c.blocks)
+				.find((b) => b.id === 'big-and-small')
+			if (block?.type !== 'ranking') throw new Error('Missing blocks')
+			expect(block.ranking).toHaveLength(count)
+			expect(block.metrics?.map((m) => m.value) ?? []).toEqual(totals)
+		}
+	})
 	it.each([1, 2, 3])('keeps both Hall of Fame counts with %i winners', (count) => {
 		const rows = Array.from({ length: count }, (_, i) => [steamId, i + 1, 5 - i]).flat()
 		const { story } = decodeRecap({
@@ -35,7 +50,7 @@ describe('Published recaps', () => {
 			'you-built-it-they-raced-it': [2],
 		}
 		const original = structuredClone(values)
-		const render = () =>
+		const render = (): UnsoapedBlock[] =>
 			storyChapters(
 				renderRecap(
 					{ names: {}, images: {}, tracks: [], versions: [] },
@@ -397,6 +412,9 @@ describe('Published recaps', () => {
 	})
 	it('keeps zero award scores before percentiles', () => {
 		const blocks = player({ '-43': [0, 2, 2] })
+		expect(blocks.find((b) => b.id === 'your-podium-finishes')).toMatchObject({
+			ranking: [{ result: { value: 0 } }],
+		})
 		expect(blocks.find((block) => block.id === 'standing-the-record-machine')).toMatchObject({
 			metrics: [{ value: 0 }, { unit: 'percent' }],
 		})
