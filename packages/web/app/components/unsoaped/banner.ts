@@ -1,7 +1,7 @@
 import { launchTime, launchYear } from './countdown'
 
 const start = Date.UTC(launchYear, 11, 18)
-const end = Date.UTC(launchYear + 1, 1, 1)
+const end = Date.UTC(launchYear + 1, 0, 18)
 
 export function bannerState(now: number) {
 	if (now < start) return { next: start, label: null }

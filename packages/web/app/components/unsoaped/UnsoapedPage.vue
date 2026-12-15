@@ -11,7 +11,8 @@ const { data, error, refresh } = await useFetch('/api/unsoaped', {
 const recap = computed(() => data.value ? decodeRecap(data.value, props.steamId) : undefined)
 const waiting = computed(() => !props.steamId && error.value?.statusCode === 404 &&
 	(route.query.year === undefined || route.query.year === String(launchYear)))
-if (import.meta.server && error.value && error.value.statusCode !== 404) {
+if (import.meta.server && error.value) {
+	useResponseHeader('cache-control').value = 'no-store'
 	setResponseStatus(error.value.statusCode ?? 502)
 }
 useSeoMeta({

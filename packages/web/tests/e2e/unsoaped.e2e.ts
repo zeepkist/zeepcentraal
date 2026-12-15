@@ -19,7 +19,10 @@ test('archived recap and missing year', async ({ page }) => {
 		'href',
 		'/unsoaped/me?year=2026',
 	)
-	expect((await page.goto('/unsoaped?year=2025'))?.status()).toBe(404)
+	const missing = await page.goto('/unsoaped?year=2025')
+	expect(missing?.status()).toBe(404)
+	expect(missing?.headers()['cache-control']).toContain('no-store')
+	await expect(page.getByRole('heading', { name: 'We skipped a lap!' })).toBeVisible()
 })
 const sharing = /^(Share|Copy link|Save PNG)( |$)/
 const count = (scope: 'community' | 'player'): number =>
@@ -384,11 +387,15 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 	expect((await page.goto(playerPath))?.status()).toBe(200)
 	await expect(page.locator('[data-concept]')).toHaveCount(count('player'))
 	for (const id of ['bad-id', '00000000000000000']) {
-		expect((await page.goto(`/unsoaped/${id}`, { waitUntil: 'commit' }))?.status()).toBe(404)
-		await expect(page.getByRole('heading', { name: 'Recap unavailable.' })).toBeVisible()
-		await expect(page.getByRole('link', { name: 'Player recap' })).toHaveAttribute(
+		const missing = await page.goto(`/unsoaped/${id}`, { waitUntil: 'commit' })
+		expect(missing?.status()).toBe(404)
+		expect(missing?.headers()['cache-control']).toContain('no-store')
+		await expect(
+			page.getByRole('heading', { name: 'Room for one more on the grid!' }),
+		).toBeVisible()
+		await expect(page.getByRole('link', { name: 'See the community recap' })).toHaveAttribute(
 			'href',
-			'/unsoaped/me',
+			'/unsoaped',
 		)
 	}
 	expect(statsRequests).toEqual([])

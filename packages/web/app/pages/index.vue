@@ -1,6 +1,4 @@
 <template>
-	<div>
-	<UnsoapedBanner />
 	<ShowcasePage>
 		<UAlert
 			v-if="authVerificationFailed"
@@ -146,7 +144,6 @@
 			</DataState>
 		</section>
 	</ShowcasePage>
-	</div>
 </template>
 
 <script setup lang="ts">

@@ -21,7 +21,7 @@ onUnmounted(() => clearTimeout(timer))
 	<NuxtLink
 		v-if="banner.label"
 		to="/unsoaped"
-		class="group sticky top-(--ui-header-height) z-40 -mx-4 -mt-5 mb-5 block bg-[#e6ff55] px-4 py-5 text-[#1b1322] focus-visible:-outline-offset-4"
+		class="group sticky top-(--ui-header-height) z-40 -mt-5 mb-5 block bg-[#e6ff55] px-4 py-5 text-[#1b1322] focus-visible:-outline-offset-4"
 	>
 		<PageContainer class="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-center sm:justify-between">
 			<span class="banner-title text-3xl font-black tracking-tighter sm:text-4xl">
