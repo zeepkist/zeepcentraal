@@ -30,9 +30,11 @@ describe('dashboard critical SSR', () => {
 		expect(page.indexOf('trending-levels-heading')).toBeLessThan(
 			page.indexOf('popular-levels-heading'),
 		)
-		expect(page.indexOf('<DashboardHero')).toBeLessThan(page.indexOf('live-stats-heading'))
-		expect(page.indexOf('live-stats-heading')).toBeLessThan(
+		expect(page.indexOf('<DashboardHero')).toBeLessThan(
 			page.indexOf('active-tournaments-heading'),
+		)
+		expect(page.indexOf('active-tournaments-heading')).toBeLessThan(
+			page.indexOf('live-stats-heading'),
 		)
 		expect(page.indexOf('popular-levels-heading')).toBeLessThan(
 			page.indexOf('hot-levels-heading'),

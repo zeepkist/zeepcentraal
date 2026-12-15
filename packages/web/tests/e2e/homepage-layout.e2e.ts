@@ -18,6 +18,25 @@ for (const [path, classes] of [
 	})
 }
 
+test('dashboard stacks full-width sections below active tournaments', async ({ page }) => {
+	await page.goto('/')
+	const stats = page.getByTestId('homepage-metrics')
+	const trending = page.locator('section[aria-labelledby="trending-levels-heading"]')
+	const tournaments = page.locator('section[aria-labelledby="active-tournaments-heading"]')
+	await expect(stats).toBeVisible()
+	await expect(trending).toBeVisible()
+	const metrics = await stats.boundingBox()
+	const levels = await trending.boundingBox()
+	if (!metrics || !levels) throw new Error('Missing dashboard sections')
+	expect(metrics.y + metrics.height).toBeLessThanOrEqual(levels.y)
+	expect(metrics.width).toBe(levels.width)
+	const events = await tournaments.boundingBox()
+	if (events) {
+		expect(events.y + events.height).toBeLessThanOrEqual(metrics.y)
+		expect(events.width).toBe(metrics.width)
+	}
+})
+
 test('homepage announcements fit within the main padding', async ({ page }) => {
 	const longText = 'Announcement'.repeat(40)
 	await page.route('**/api/steam-news', (route) =>
@@ -44,7 +63,7 @@ test('homepage announcements fit within the main padding', async ({ page }) => {
 	})
 	const news = page.locator('section[aria-labelledby="steam-news-heading"]')
 	await expect(news.locator('..')).toHaveClass(
-		'w-full max-w-(--ui-container) mx-auto space-y-8 py-2',
+		'w-full max-w-(--ui-container) mx-auto space-y-6 py-2',
 	)
 	await news.getByRole('heading', { level: 2 }).scrollIntoViewIfNeeded()
 	const card = news.getByRole('heading', { name: longText, exact: true }).locator('..')

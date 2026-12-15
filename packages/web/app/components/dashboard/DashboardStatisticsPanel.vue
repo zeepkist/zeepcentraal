@@ -1,10 +1,10 @@
 <template>
-	<div class="space-y-6" :inert="pending || undefined">
+	<div class="space-y-4" :inert="pending || undefined">
 		<div class="grid gap-4 md:grid-cols-3">
 			<div
 				v-for="metric in model.distanceMetrics"
 				:key="metric.key"
-				class="rounded-2xl border border-border/80 bg-gradient-to-br from-card to-primary/5 p-5 shadow-sm"
+				class="rounded-2xl border border-border bg-card p-5"
 			>
 				<div class="flex items-start justify-between gap-3">
 					<div>
@@ -21,7 +21,7 @@
 			</div>
 		</div>
 
-		<div class="flex flex-col gap-3 rounded-2xl border border-border/70 bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between">
+		<div class="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
 			<div>
 				<div class="flex flex-wrap items-center gap-2">
 					<p class="font-semibold text-highlighted">{{ model.periodSelectorLabel }}</p>
@@ -47,11 +47,11 @@
 			</div>
 		</div>
 
-		<div class="grid gap-5 xl:grid-cols-2">
+		<div class="grid gap-4 xl:grid-cols-2">
 			<UCard
 				v-for="chart in model.charts"
 				:key="chart.key"
-				class="h-full overflow-hidden rounded-2xl border-border/80 bg-gradient-to-br from-card via-card to-primary/5 shadow-sm"
+				class="h-full overflow-hidden rounded-2xl border border-border bg-card ring-0 shadow-none"
 			>
 				<template #header>
 					<div class="flex items-start justify-between gap-4">
@@ -90,10 +90,10 @@
 			/>
 		</div>
 
-		<div class="grid gap-5 lg:grid-cols-[1.3fr_0.7fr]">
+		<div class="grid gap-4 lg:grid-cols-2">
 
 			<UCard
-				class="overflow-hidden rounded-2xl border-primary/20 bg-gradient-to-br from-primary/15 to-card shadow-sm"
+				class="overflow-hidden rounded-2xl border border-border bg-card ring-0 shadow-none"
 			>
 				<div class="flex h-full flex-col justify-between gap-6">
 					<div class="flex items-start justify-between gap-4">
@@ -106,14 +106,14 @@
 						<TablerIcon name="gauge" class="size-7 text-primary" />
 					</div>
 					<USkeleton v-if="pending" class="h-12 w-36" />
-					<p v-else class="text-5xl font-black tabular-nums tracking-tight text-highlighted">
+					<p v-else class="text-3xl sm:text-5xl font-black tabular-nums tracking-tight text-highlighted">
 						{{ model.averageSpeed.data[period] }}
 					</p>
 				</div>
 			</UCard>
 
 			<UCard
-				class="overflow-hidden rounded-2xl border-primary/20 bg-gradient-to-br from-card to-primary/5 shadow-sm"
+				class="overflow-hidden rounded-2xl border border-border bg-card ring-0 shadow-none"
 			>
 				<div class="flex h-full flex-col justify-between gap-6">
 					<div class="flex items-start justify-between gap-4">
@@ -126,7 +126,7 @@
 						<TablerIcon name="arrow-narrow-down-dashed" class="size-7 text-primary" />
 					</div>
 					<USkeleton v-if="pending" class="h-12 w-36" />
-					<p v-else class="text-5xl font-black tabular-nums tracking-tight text-highlighted">
+					<p v-else class="text-3xl sm:text-5xl font-black tabular-nums tracking-tight text-highlighted">
 						{{ model.averageGforce.data[period] }}
 					</p>
 				</div>

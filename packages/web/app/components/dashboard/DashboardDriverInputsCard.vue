@@ -1,6 +1,7 @@
 <template>
 	<UCard
-		class="h-full overflow-hidden rounded-2xl border-border/80 bg-gradient-to-br from-card via-card to-primary/5 shadow-sm"
+		class="h-full overflow-hidden rounded-2xl"
+		:class="compact ? 'border-border/80 bg-linear-to-br from-card via-card to-primary/5 shadow-sm' : 'border border-border bg-card ring-0 shadow-none'"
 		:ui="compact ? compactCardUi : undefined"
 	>
 		<template #header>

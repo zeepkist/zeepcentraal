@@ -1,7 +1,7 @@
 <template>
 	<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 		<template v-if="pending">
-			<div v-for="index in 6" :key="index" class="flex min-h-48 flex-col rounded-xl border border-border bg-linear-to-br from-card to-primary/5 p-5" aria-hidden="true">
+			<div v-for="index in 6" :key="index" class="flex min-h-48 flex-col rounded-2xl border border-border bg-card p-5" aria-hidden="true">
 				<div class="flex h-5 items-center justify-between gap-3">
 					<USkeleton class="h-3 w-1/4" />
 					<USkeleton class="size-5" />
@@ -22,7 +22,7 @@
 			external
 			target="_blank"
 			rel="noopener"
-			class="group flex min-h-48 flex-col rounded-xl border border-border bg-linear-to-br from-card to-primary/5 p-5 transition motion-hover motion-feedback hover:border-primary/50 hover:bg-primary/10 hover:shadow-sm hover:shadow-primary/10 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:hover:-translate-y-1"
+			class="group flex min-h-48 flex-col rounded-2xl border border-border bg-card p-5 transition motion-hover motion-feedback hover:border-primary/50 hover:bg-primary/10 hover:shadow-sm hover:shadow-primary/10 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:hover:-translate-y-1"
 		>
 			<div class="flex items-start justify-between gap-3">
 				<span

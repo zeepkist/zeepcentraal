@@ -1007,7 +1007,7 @@
 		"hero": {
 			"anonymous": {
 				"title": "Race, improve, climb.",
-				"description": "Zeepkist is a racing game for 1-4 players or up to 64 online, in which players race down extreme downhill soapbox courses to set the best times possible!",
+				"description": "Race downhill in a soapbox and chase the fastest time in Zeepkist. Play with 1–4 players locally or up to 64 online.",
 				"panel": {
 					"title": "Join the Zeepkist community",
 					"description": "Available on Windows, Steam Deck and Linux",
@@ -1018,7 +1018,7 @@
 					}
 				},
 				"loginPrompt": {
-					"label": "Already have GTR? Login with",
+					"label": "Already have GTR? Sign in",
 					"steam": "Steam",
 					"discord": "Discord",
 					"or": "or"

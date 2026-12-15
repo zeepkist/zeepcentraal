@@ -1,7 +1,7 @@
 <template>
 	<div>
 	<UnsoapedBanner />
-	<PageContainer class="space-y-8 py-2">
+	<ShowcasePage>
 		<UAlert
 			v-if="authVerificationFailed"
 			data-testid="auth-verification-error"
@@ -13,12 +13,6 @@
 
 		<DashboardHero v-bind="hero" @login="login" />
 
-		<section aria-labelledby="live-stats-heading" data-testid="homepage-metrics">
-			<SectionHeader id="live-stats-heading" :title="t('dashboard.liveStats.title')" :description="t('dashboard.liveStats.description')" />
-			<MetricGrid v-if="dashboard.metrics.value" :metrics="liveMetrics" :columns="3" />
-			<UAlert v-else-if="dashboard.metricsError.value" color="error" :title="t('dashboard.metrics.unavailable')" />
-		</section>
-
 		<section
 			v-if="dashboard.activeTournaments.value.length"
 			aria-labelledby="active-tournaments-heading"
@@ -28,7 +22,7 @@
 				:title="t('tournaments.features.activeTitle')"
 				:description="t('tournaments.features.activeDescription')"
 			/>
-			<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+			<div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-4">
 				<TournamentFeatureCard
 					v-for="tournament in dashboard.activeTournaments.value"
 					:key="tournament.id"
@@ -36,6 +30,12 @@
 					transition-scope="dashboard-active-tournaments"
 				/>
 			</div>
+		</section>
+
+		<section aria-labelledby="live-stats-heading" data-testid="homepage-metrics">
+			<SectionHeader id="live-stats-heading" :title="t('dashboard.liveStats.title')" :description="t('dashboard.liveStats.description')" />
+			<MetricGrid v-if="dashboard.metrics.value" :metrics="liveMetrics" :columns="3" />
+			<UAlert v-else-if="dashboard.metricsError.value" color="error" :title="t('dashboard.metrics.unavailable')" />
 		</section>
 
 		<section aria-labelledby="trending-levels-heading">
@@ -131,7 +131,8 @@
 			</DataState>
 		</section>
 
-		<section v-if="user" :ref="dashboard.viewerTarget">
+		<section v-if="user" :ref="dashboard.viewerTarget" aria-labelledby="viewer-levels-heading">
+			<SectionHeader id="viewer-levels-heading" :title="t('dashboard.viewerLevels.title')" :description="t('dashboard.viewerLevels.description')" />
 			<DataState
 				:pending="!dashboard.viewerActive.value || dashboard.viewerLevelsQuery.fetching.value"
 				:error="dashboard.viewerLevelsQuery.error.value?.message"
@@ -139,19 +140,12 @@
 				:loading-label="t('common.loading')"
 				:error-title="t('common.error')"
 				:empty-title="t('common.empty')"
-				class="space-y-8"
 			>
 				<template #pending><LevelGridSkeleton :columns="3" /></template>
-				<section v-if="dashboard.viewerLevels.value.length" aria-labelledby="viewer-levels-heading">
-					<SectionHeader id="viewer-levels-heading" :title="t('dashboard.viewerLevels.title')" :description="t('dashboard.viewerLevels.description')" />
-					<LevelGrid
-						:levels="dashboard.viewerLevels.value"
-						transition-scope="dashboard-viewer"
-					/>
-				</section>
+				<LevelGrid :levels="dashboard.viewerLevels.value" transition-scope="dashboard-viewer" />
 			</DataState>
 		</section>
-	</PageContainer>
+	</ShowcasePage>
 	</div>
 </template>
 
