@@ -1,4 +1,6 @@
 <template>
+	<div>
+	<UnsoapedBanner />
 	<PageContainer class="space-y-8 py-2">
 		<UAlert
 			v-if="authVerificationFailed"
@@ -150,6 +152,7 @@
 			</DataState>
 		</section>
 	</PageContainer>
+	</div>
 </template>
 
 <script setup lang="ts">

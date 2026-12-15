@@ -18,10 +18,9 @@ const track = computed(() => props.track ?? featuredTracks[props.alternate ? 1 :
 		:eager="eager"
 	/>
 	<div v-else class="scene-art" aria-hidden="true">
-		<UIcon v-if="art === 'speed'" name="i-tabler-steering-wheel" class="scene-icon" />
-		<UIcon v-else-if="art === 'blocks'" name="i-tabler-blocks" class="scene-icon" />
+		<UIcon v-if="art === 'blocks'" name="i-tabler-blocks" class="scene-icon" />
 		<UIcon v-else-if="art === 'podium'" name="i-tabler-trophy" class="scene-icon" />
-		<UIcon v-else name="i-tabler-flag-check" class="scene-icon" />
+		<UIcon v-else name="i-tabler-steering-wheel" class="scene-icon" />
 	</div>
 </template>
 

@@ -87,7 +87,7 @@ onMounted(() => {
 		<a class="skip-story" href="#unsoaped-content">Skip to recap</a>
 		<header class="story-nav">
 			<NuxtLink class="nav-brand" :to="{path: '/unsoaped', query: { year: story.year }}" aria-label="Zeepkist Unsoaped community recap">
-				<UIcon name="i-tabler-flag-check" class="nav-mark" aria-hidden="true" /> Unsoaped
+				Unsoaped
 			</NuxtLink>
 			<span class="sample-tag">Snapshot</span>
 			<nav aria-label="Unsoaped navigation">
@@ -201,9 +201,8 @@ onMounted(() => {
 }
 .story-nav nav { display: flex; align-items: center; gap: clamp(.7rem, 3vw, 2rem); }
 .story-nav nav a:hover { text-decoration: underline; }
-.nav-brand { display: flex; align-items: center; gap: .35rem; letter-spacing: normal; font-weight: 950; }
+.nav-brand { letter-spacing: normal; font-weight: 950; }
 .sample-tag { margin-inline-end: auto; border: 1px solid currentColor; padding-inline: .33rem; font-size: .64rem; letter-spacing: .04em; }
-.nav-mark { color: #e6ff55; font-size: 1.4rem; }
 .chapter-menu summary { cursor: pointer; }
 .chapter-menu ul { position: absolute; inset-block-start: 100%; inset-inline-end: var(--rail); min-width: min(17rem, 85vw); max-height: 75dvh; overflow-y: auto; padding: .5rem; border: 1px solid #fffaf0; background: #17131d; }
 .chapter-menu a { display: block; padding: .5rem; }

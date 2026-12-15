@@ -1,5 +1,9 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'unsoaped', key: (route) => route.path + String(route.query.year ?? '') })
+definePageMeta({
+	layout: 'unsoaped',
+	middleware: 'unsoaped-launch',
+	key: (route) => route.path + String(route.query.year ?? ''),
+})
 const route = useRoute()
 </script>
 

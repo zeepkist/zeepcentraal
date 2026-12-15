@@ -1,0 +1,3 @@
+subscription ZC_UnsoapedLive($year: Int!) {
+	unsoapedRecap(recapYear: $year)
+}
