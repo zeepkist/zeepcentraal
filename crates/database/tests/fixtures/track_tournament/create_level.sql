@@ -5,6 +5,7 @@ CREATE TABLE public.level (
     date_created timestamptz NOT NULL
 );
 CREATE TABLE public.level_points (id_level integer PRIMARY KEY, points integer NOT NULL);
+CREATE TABLE public.vote (id_level integer NOT NULL, value integer NOT NULL);
 CREATE TABLE public."user" (id integer PRIMARY KEY, banned boolean NOT NULL DEFAULT false);
 CREATE TABLE public.record (id integer PRIMARY KEY, id_user integer NOT NULL, id_level integer NOT NULL,
     time real NOT NULL, record_eligible boolean NOT NULL DEFAULT true, date_created timestamptz NOT NULL);

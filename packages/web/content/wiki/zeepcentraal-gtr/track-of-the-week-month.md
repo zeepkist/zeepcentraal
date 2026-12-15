@@ -8,6 +8,8 @@ Race a featured community level each day, week or month. Set your best time duri
 
 All tracks change at **06:00 UTC**. Levels must be public on ZeepCentraal and Steam Workshop, still available and have more than zero [Level Points](/wiki/zeepcentraal-gtr/level-points).
 
+Levels with strongly negative ratings are excluded from the random selection pool. Levels with no votes can still be picked.
+
 Each format excludes levels it has already featured before calculating its score cutoff. Picks are random from eligible levels at or above that cutoff. A level can appear once in each format. If no unused eligible levels qualify for a format's recent window, it uses eligible unused levels of any age. If none remain, no new event starts.
 
 ## Track of the Day
