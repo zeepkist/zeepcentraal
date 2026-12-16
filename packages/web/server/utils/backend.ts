@@ -15,7 +15,7 @@ export type SessionCookies = RefreshableSessionCookies & {
 
 export function getBackendBaseUrl() {
 	const config = useRuntimeConfig()
-	return config.public.backendUrl
+	return config.backendUrl || config.public.backendUrl
 }
 
 export function getForwardedCookieHeaders(event: RequestEvent) {

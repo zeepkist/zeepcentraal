@@ -11,7 +11,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 		nuxtApp.payload.data.urql = ssr.extractData()
 	})
 	const client = createClient({
-		url: config.public.graphqlHttpUrl,
+		url: config.graphqlHttpUrl || config.public.graphqlHttpUrl,
 		preferGetMethod: false,
 		fetch: ((input, init) =>
 			tracedFetch(input, init, {

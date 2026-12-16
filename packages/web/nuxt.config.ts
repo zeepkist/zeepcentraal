@@ -176,6 +176,8 @@ export default defineNuxtConfig({
 	},
 	runtimeConfig: {
 		buildSitemapPaths: [] as string[],
+		backendUrl: '',
+		graphqlHttpUrl: '',
 		blockMeshCorpusPath: process.env.NUXT_BLOCK_MESH_CORPUS_PATH ?? '',
 		blockMeshCorpusToken: process.env.NUXT_BLOCK_MESH_CORPUS_TOKEN ?? '',
 		githubToken: process.env.NUXT_GITHUB_TOKEN ?? '',

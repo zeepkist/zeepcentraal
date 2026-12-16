@@ -4,18 +4,21 @@ import {
 	accessTokenRefreshAt,
 	cookieHeaderFromSetCookies,
 	fetchAuthenticatedBackend,
+	getBackendBaseUrl,
 	readRefreshableSessionCookies,
 	readSessionCookies,
 } from '../../server/utils/backend'
 import { isCrossOriginRequest } from '../../server/utils/request'
 import { createRequestEvent } from '../support/request-event'
 
+const runtime = vi.hoisted(() => ({ backendUrl: '' }))
 vi.mock('nuxt/server', async (importOriginal) => ({
 	...(await importOriginal<typeof import('nuxt/server')>()),
-	useRuntimeConfig: () => ({ public: { backendUrl: 'https://backend.example/' } }),
+	useRuntimeConfig: () => ({ ...runtime, public: { backendUrl: 'https://backend.example/' } }),
 }))
 
 afterEach(() => {
+	runtime.backendUrl = ''
 	vi.unstubAllGlobals()
 })
 
@@ -26,6 +29,10 @@ function response(status: number, data?: unknown, setCookies: string[] = []) {
 }
 
 describe('web server auth and request guards', () => {
+	test('uses private backend URL when configured', () => {
+		runtime.backendUrl = 'http://backend.internal.test:3000'
+		expect(getBackendBaseUrl()).toBe('http://backend.internal.test:3000')
+	})
 	test('schedules access refresh one minute before JWT expiry', () => {
 		const payload = Buffer.from(JSON.stringify({ exp: 2_000_000_000 })).toString('base64url')
 		expect(accessTokenExpiresAt(`zeepcentral_access_token=x.${payload}.x`)).toBe(

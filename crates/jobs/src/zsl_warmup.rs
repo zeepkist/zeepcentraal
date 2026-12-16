@@ -27,7 +27,10 @@ pub async fn fetch_candidates() -> Result<PracticePlaylist> {
         .timeout(Duration::from_secs(30))
         .build()?;
     let mut response = client
-        .post("https://graphql.zeepki.st")
+        .post(
+            std::env::var("ZSL_WARMUP_GRAPHQL_URL")
+                .unwrap_or_else(|_| "https://graphql.zeepki.st".to_owned()),
+        )
         .json(&serde_json::json!({"query":QUERY,"variables":{"since":since.to_string()}}))
         .send_traced()
         .await?

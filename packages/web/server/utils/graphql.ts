@@ -15,7 +15,7 @@ export async function fetchGraphql<TData, TVariables>(
 		data?: TData
 		errors?: Array<{ message: string }>
 	}>(
-		config.public.graphqlHttpUrl,
+		config.graphqlHttpUrl || config.public.graphqlHttpUrl,
 		{
 			method: 'POST',
 			body: { query: print(document), variables },
