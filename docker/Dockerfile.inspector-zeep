@@ -1,4 +1,4 @@
-FROM steamcmd/steamcmd:ubuntu-22@sha256:ea800a0a8468683b51f0f55b6d6e9f2dcaef2ef4a22145e66ac856b28e7deb32
+FROM steamcmd/steamcmd:ubuntu-22@sha256:d394dd22f8829774416943b92f30174c758855ad1fa746196fc365eff76d9ac2
 
 ARG SERVICE_VERSION=dev
 
