@@ -116,7 +116,7 @@
         "@nuxtjs/i18n": "~10.8.0",
         "@nuxtjs/seo": "~6.1.0",
         "@pinia/nuxt": "~1.0.0",
-        "@tabler/icons-vue": "~3.58.0",
+        "@tabler/icons-vue": "~3.59.0",
         "@takumi-rs/core": "~2.23.0",
         "@unhead/vue": "~3.5.0",
         "@urql/vue": "~2.1.1",
@@ -1356,9 +1356,9 @@
 
     "@szmarczak/http-timer": ["@szmarczak/http-timer@5.0.1", "", { "dependencies": { "defer-to-connect": "^2.0.1" } }, "sha512-+PmQX0PiAYPMeVYe237LJAYvOMYW1j2rH5YROyS3b4CTVJum34HfRvKvAzozHAQG0TnHNdUfY9nCeUyRAs//cw=="],
 
-    "@tabler/icons": ["@tabler/icons@3.58.0", "", {}, "sha512-EWiT6i4Z5sowYbH843Utt7y3iu0MAwS/KCc0oD5GDh9febJ70BEIEd6SmVrW0GivTT/Zqwa7W2feXy9JDM5FLQ=="],
+    "@tabler/icons": ["@tabler/icons@3.59.0", "", {}, "sha512-NKtHK6GgS2Q6ZwG7PuWyW4omrB57EgxfU202OM6SH6HYff176egrf9k990Q9Ccz7FODPfEMMaA+iPqN6jNiM+w=="],
 
-    "@tabler/icons-vue": ["@tabler/icons-vue@3.58.0", "", { "dependencies": { "@tabler/icons": "3.58.0" }, "peerDependencies": { "vue": ">=3.0.1" } }, "sha512-gRIY59ekV7xcPdyJi3TolHV1BL51GaxqFLrB1WCNEHhUZQgA0jTO3TMkZwJ1/0iCUmNaDGioT9/iq1BcRd+Iwg=="],
+    "@tabler/icons-vue": ["@tabler/icons-vue@3.59.0", "", { "dependencies": { "@tabler/icons": "3.59.0" }, "peerDependencies": { "vue": ">=3.0.1" } }, "sha512-uEPU9R7oRungPsgQAhO1FCRdahpZweKeWoJa+SGLkIU54aR5Ed6EagsVxgLc9Qi8CPNsBdrlTa8BF+qhym6KaQ=="],
 
     "@tailwindcss/node": ["@tailwindcss/node@4.3.5", "", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "enhanced-resolve": "^5.24.5", "jiti": "^2.7.0", "lightningcss": "1.33.0", "magic-string": "^1.1.0", "source-map-js": "^1.2.1", "tailwindcss": "4.3.5" } }, "sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g=="],
 
