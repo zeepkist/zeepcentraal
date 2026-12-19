@@ -26,7 +26,7 @@
 		"test:memory": "bun --no-env-file tests/memory/run.ts"
 	},
 	"dependencies": {
-		"@graphql-typed-document-node/core": "~3.2.0",
+		"@graphql-typed-document-node/core": "~3.3.0",
 		"@nuxt/content": "~3.17.0",
 		"@nuxt/fonts": "~1.2.0",
 		"@nuxt/image": "~2.2.0",
