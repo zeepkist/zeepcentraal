@@ -34,7 +34,10 @@ WITH period_start AS MATERIALIZED (
       )
       AND NOT EXISTS (
           SELECT 1 FROM public.track_tournament used
-          WHERE used.type=$1 AND used.id_level=level.id
+          WHERE used.id_level=level.id
+            AND (used.type=$1 OR (
+                used.start_at <= $2::text::timestamptz AND used.end_at > $2::text::timestamptz
+            ))
       )
 ), eligible AS MATERIALIZED (
     SELECT available.* FROM available CROSS JOIN period

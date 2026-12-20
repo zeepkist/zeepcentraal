@@ -912,6 +912,13 @@ async fn rotate_track_tournament_at(
             let (id_tournament, created) = if let Some(row) = existing {
                 (Some(row.id), false)
             } else {
+                // Serialize selections across formats. Use a separate statement so selection
+                // sees the previous rotation's commit under READ COMMITTED.
+                sql_query(include_str!(
+                    "../queries/track_tournament/lock_tournament_selection.sql"
+                ))
+                .execute(connection)
+                .await?;
                 let row = sql_query(TRACK_TOURNAMENT_SELECTION_SQL)
                     .bind::<Integer, _>(tournament_type)
                     .bind::<Text, _>(at)

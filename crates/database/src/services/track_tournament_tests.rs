@@ -546,7 +546,7 @@ async fn daily_selection_filters_before_percentile_and_uses_event_date() -> Resu
             include_str!("../../tests/fixtures/track_tournament/insert_track_tournament_3.sql"),
             Some(2),
         ),
-        // Weekly appearances do not exclude daily candidates.
+        // Expired weekly appearances do not exclude daily candidates.
         (
             "2026-11-02T06:00:00Z",
             include_str!("../../tests/fixtures/track_tournament/insert_track_tournament_4.sql"),
@@ -691,14 +691,47 @@ async fn selection_percentiles_exclude_used_levels_and_include_cutoff_ties() -> 
 
 #[tokio::test]
 #[ignore = "requires dedicated empty local PostgreSQL track_tournament_test"]
+async fn rotation_skips_active_levels_across_formats() -> Result<()> {
+    let mut connection = fixture().await?;
+    for order in [
+        [2, 0, 1],
+        [2, 1, 0],
+        [0, 2, 1],
+        [0, 1, 2],
+        [1, 2, 0],
+        [1, 0, 2],
+    ] {
+        clear_fixture(&mut connection).await?;
+        connection
+            .batch_execute(include_str!(
+                "../../tests/fixtures/track_tournament/insert_level_7.sql"
+            ))
+            .await?;
+        for (kind, expected) in order.into_iter().zip([Some(1), Some(2), None]) {
+            let rotation =
+                rotate_track_tournament_at(&mut connection, kind, Some("2026-11-03T06:00Z"))
+                    .await?;
+            let selected = if let Some(id) = rotation.id_tournament {
+                Some(
+                    sql_query(SELECT_ID_LEVEL_TRACK_TOURNAMENT)
+                        .bind::<Integer, _>(id)
+                        .get_result::<IdRow>(&mut connection)
+                        .await?
+                        .id,
+                )
+            } else {
+                None
+            };
+            assert_eq!(selected, expected, "order {order:?}, type {kind}");
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
+#[ignore = "requires dedicated empty local PostgreSQL track_tournament_test"]
 async fn rotation_falls_back_after_using_recent_levels_for_each_format() -> Result<()> {
     let mut connection = fixture().await?;
-    connection
-        .batch_execute(include_str!(
-            "../../tests/fixtures/track_tournament/insert_level_7.sql"
-        ))
-        .await?;
-
     for (kind, dates) in [
         (
             2,
@@ -725,6 +758,12 @@ async fn rotation_falls_back_after_using_recent_levels_for_each_format() -> Resu
             ],
         ),
     ] {
+        clear_fixture(&mut connection).await?;
+        connection
+            .batch_execute(include_str!(
+                "../../tests/fixtures/track_tournament/insert_level_7.sql"
+            ))
+            .await?;
         for (at, expected) in dates.into_iter().zip([Some(1), Some(2), None]) {
             let rotation = rotate_track_tournament_at(&mut connection, kind, Some(at)).await?;
             assert_eq!(rotation.created, expected.is_some(), "type {kind}, {at}");
