@@ -220,3 +220,33 @@ async fn rebalance_frozen_targets_counts_future_calculations_and_rollback() -> R
     tx.rollback().await?;
     Ok(())
 }
+
+#[tokio::test]
+#[ignore = "requires disposable local competitive_medal_test database"]
+async fn rank_weights_only_apply_to_new_targets() -> Result<()> {
+    let url = std::env::var("ZC_TEST_DATABASE_URL")?;
+    let parsed = url::Url::parse(&url)?;
+    ensure!(
+        parsed.host_str() == Some("127.0.0.1") && parsed.path() == "/competitive_medal_test",
+        "Dedicated local medal database required"
+    );
+    let (mut client, connection) = tokio_postgres::connect(&url, tokio_postgres::NoTls).await?;
+    tokio::spawn(async move { connection.await.expect("medal test connection") });
+    let tx = client.transaction().await?;
+    for sql in [
+        include_str!("fixtures/competitive_medals.sql"),
+        include_str!("../migrations/20261112000000_competitive_medals/up.sql"),
+        include_str!("../migrations/20261112010000_medal_times_on_level_items/up.sql"),
+        include_str!("../migrations/20261112030000_apex_five_percent/up.sql"),
+        UP,
+        include_str!("fixtures/apex_weights/insert_record_2.sql"),
+        include_str!("../migrations/20261220010000_medal_rank_weights/up.sql"),
+        include_str!("fixtures/apex_weights/rank_weights.sql"),
+        include_str!("../migrations/20261220010000_medal_rank_weights/down.sql"),
+        include_str!("fixtures/apex_weights/rank_weights_rollback.sql"),
+    ] {
+        tx.batch_execute(sql).await?;
+    }
+    tx.rollback().await?;
+    Ok(())
+}

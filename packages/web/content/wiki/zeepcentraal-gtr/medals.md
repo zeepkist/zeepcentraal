@@ -33,76 +33,54 @@ Expert and Apex are exclusive to ZeepCentraal. They use players' times to create
 
 A level needs **at least 10 different players with valid PBs strictly faster than AT**. A PB equal to AT does not count. Each player contributes only one PB.
 
-Once the level meets this requirement, a **seven-day settling period** begins. At the end of that period, ZeepCentraal uses the latest **10 fastest qualifying PBs** to calculate both targets. More than 10 players can qualify, but only the fastest 10 times enter the formulas.
+Once the level meets this requirement, a **seven-day settling period** begins. At the end of that period, ZeepCentraal ranks the 10 fastest qualifying PBs from fastest to slowest.
 
-### Expert formula
+### How the weights work
 
-First, add the 10 times together and divide by 10. This gives their average, called the **Expert reference**.
+Multiply each PB by its share for that medal, then add the results. Round each total down to the nearest millisecond. AT decides which PBs qualify, but it has no weight in either total.
 
-Then move 45% of the way from that reference towards AT:
-
-```text
-Expert reference = sum of the fastest 10 qualifying PBs ÷ 10
-Expert Time = Expert reference + 0.45 × (AT − Expert reference)
-```
-
-This leaves some room behind the fastest players while keeping the target faster than AT.
-
-### Apex formula
-
-Apex uses the same 10 PBs, but gives more weight to the fastest times. Multiply each time by its share from the table below, then add the results. This gives the **Apex reference**.
-
-Then move only **5%** of the way from that reference towards AT:
-
-```text
-Apex reference = sum of each PB × its share
-Apex Time = Apex reference + 0.05 × (AT − Apex reference)
-```
-
-The fastest four PBs contribute 85% of the Apex reference. This keeps Apex closer to the best times and makes it harder than Expert.
+- **Apex** uses the fastest four PBs. The world record contributes 60%.
+- **Expert** uses 2nd through 7th place. The world record has no weight.
+- **8th through 10th** count towards the 10 players needed. Their times have no weight in either target.
 
 ## Worked example
 
 Suppose AT is **40.000 seconds** and these are the 10 fastest qualifying PBs. Each time belongs to a different player.
 
-| PB rank | Time | Share used for Apex |
-| --- | ---: | ---: |
-| 1st | 35.200s | 30% |
-| 2nd | 35.800s | 25% |
-| 3rd | 36.100s | 20% |
-| 4th | 36.400s | 10% |
-| 5th | 36.700s | 5% |
-| 6th | 36.900s | 3% |
-| 7th | 37.200s | 2% |
-| 8th | 37.500s | 2% |
-| 9th | 38.000s | 2% |
-| 10th | 38.400s | 1% |
-
-The Expert reference is **36.820s**. The Apex reference is **35.950s**.
+| PB rank | Time | Apex share | Expert share |
+| --- | ---: | ---: | ---: |
+| 1st | 35.200s | 60% | 0% |
+| 2nd | 35.800s | 25% | 30% |
+| 3rd | 36.100s | 10% | 25% |
+| 4th | 36.400s | 5% | 20% |
+| 5th | 36.700s | 0% | 12% |
+| 6th | 36.900s | 0% | 8% |
+| 7th | 37.200s | 0% | 5% |
+| 8th | 37.500s | 0% | 0% |
+| 9th | 38.000s | 0% | 0% |
+| 10th | 38.400s | 0% | 0% |
 
 ```text
-Expert = 36.820 + 0.45 × (40.000 − 36.820)
-       = 38.251s
+Apex   = 35.200 × 60% + 35.800 × 25% + 36.100 × 10% + 36.400 × 5%
+       = 35.500s
 
-Apex   = 35.950 + 0.05 × (40.000 − 35.950)
-       = 36.1525s
-       = 36.152s after rounding down to milliseconds
+Expert = 35.800 × 30% + 36.100 × 25% + 36.400 × 20%
+       + 36.700 × 12% + 36.900 × 8% + 37.200 × 5%
+       = 36.261s
 ```
-
-Both targets are rounded **down** to the nearest millisecond.
 
 | Your PB | Highest medal earned |
 | ---: | --- |
-| 39.000s | Author |
-| 38.251s | Expert |
-| 37.000s | Expert |
-| 36.152s | Apex |
+| 36.262s | Author |
+| 36.261s | Expert |
+| 35.501s | Expert |
+| 35.500s | Apex |
 
 You can earn Apex without holding the world record. In this example, the fastest PB is still **35.200s**.
 
 ## Do the targets change?
 
-Once generated, **Expert and Apex Medals stay fixed**. More players beating AT, or faster PBs arriving later, do not make those targets harder.
+Once generated, **Expert and Apex Times stay fixed**. Faster PBs and changes to the formula do not change existing targets. Older levels can therefore have different targets from those you would get with the weights above.
 
 If a level updates its Author Time, Expert and Apex may be recalculated.
 
