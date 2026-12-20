@@ -1,0 +1,17 @@
+query ZC_GtrUpdate($userId: Int!) {
+	versions(first: 1, orderBy: [ID_DESC]) {
+		nodes {
+			latest
+			minimum
+		}
+	}
+	records(
+		first: 1
+		filter: { userId: { equalTo: $userId } }
+		orderBy: [DATE_CREATED_DESC, ID_DESC]
+	) {
+		nodes {
+			modVersion
+		}
+	}
+}

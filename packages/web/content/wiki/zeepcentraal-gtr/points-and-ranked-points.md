@@ -57,6 +57,20 @@ For example, you finish first on one 1,000-point level and second on another. Yo
 
 Totals are rounded after adding everything together. Rounded values shown for individual PBs may not add up exactly to the displayed total.
 
+## Maximum Ranked Points
+
+If you place first on every level and every level is worth the maximum of [9,984 Level Points](/wiki/zeepcentraal-gtr/level-points), your Ranked Points approach **199,680** as the number of levels grows. Each level after your highest-scoring PB contributes 5% less than the one before it:
+
+::content-geometric-series{base="9,984" ratio="0.95" result="199,680"}
+::
+
+For `n` levels, the total before rounding is:
+
+::content-geometric-series{base="9,984" ratio="0.95" :finite="true"}
+::
+
+The displayed total is rounded to the nearest whole point, so it can reach 199,680 with a finite number of levels.
+
 ## When do points update?
 
 | Update | When it happens |

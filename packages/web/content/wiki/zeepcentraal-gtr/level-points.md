@@ -31,9 +31,11 @@ A world record that is unusually far ahead of other times can be left out of thi
 
 Open a [level page](/levels) to see its score breakdown and how its points have changed.
 
+See [Maximum Ranked Points](/wiki/zeepcentraal-gtr/points-and-ranked-points#maximum-ranked-points) for how this maximum affects player rankings.
+
 ## How voting affects points
 
-Players can rate a level from **−2 to +2**. Positive votes raise its rating; negative votes lower it. Negative votes have **half the strength** of positive votes of the same size. Each player gets one vote per level, and changing it replaces their previous vote.
+Players can rate a level from **−2 to +2**. Positive votes raise its rating; negative votes lower it. Negative votes have **half the strength** of positive votes of the same size. Each player gets one vote per level and changing it replaces their previous vote.
 
 Votes must be at least **seven days old** before they affect points. Changing your vote restarts this wait. Your vote can appear on the level page during the wait, even though it does not affect points yet.
 

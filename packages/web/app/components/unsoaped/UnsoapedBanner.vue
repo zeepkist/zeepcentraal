@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import { useWindowScroll } from '@vueuse/core'
 import { bannerState } from './banner'
 import { launchYear } from './countdown'
+
+const { y } = useWindowScroll()
+const compact = computed(() => y.value > 0)
 
 const banner = useState('unsoaped-banner', () => bannerState(Date.now()))
 let timer: ReturnType<typeof setTimeout>
@@ -18,32 +22,34 @@ onUnmounted(() => clearTimeout(timer))
 </script>
 
 <template>
-	<NuxtLink
+	<UBanner
 		v-if="banner.label"
 		to="/unsoaped"
-		class="group sticky top-(--ui-header-height) z-40 -mt-5 mb-5 block bg-[#e6ff55] px-4 py-5 text-[#1b1322] focus-visible:-outline-offset-4"
+		:title="`Zeepkist Unsoaped ${launchYear}`"
+		:ui="{
+			root: 'group sticky top-(--ui-header-height) z-40 bg-[#e6ff55] hover:bg-[#e6ff55]',
+			container: ['h-auto px-4 sm:px-4 lg:px-4 motion-safe:transition-[padding]', compact ? 'py-0.5' : 'py-5'],
+			left: 'lg:hidden',
+			right: 'hidden',
+			center: [
+				'w-full flex-wrap justify-center sm:justify-between',
+				compact ? 'gap-x-3 gap-y-1' : 'gap-x-8 gap-y-4',
+			],
+			title: [
+				'whitespace-normal text-center font-black tracking-tighter text-[#1b1322] motion-safe:transition-[font-size,line-height]',
+				compact ? 'text-base' : 'text-3xl sm:text-4xl',
+			],
+			actions: 'pointer-events-none',
+		}"
 	>
-		<PageContainer class="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-center sm:justify-between">
-			<span class="banner-title text-3xl font-black tracking-tighter sm:text-4xl">
-				Zeepkist Unsoaped {{ launchYear }}
-			</span>
-			<span class="banner-action flex items-center gap-2 rounded-full px-5 py-2 font-black">
+		<template #actions>
+			<span
+				class="flex items-center gap-2 rounded-full bg-[#1b1322] font-black text-[#fffaf0] group-hover:text-[#e6ff55] group-focus-within:text-[#e6ff55] motion-safe:transition-[font-size,padding]"
+				:class="compact ? 'px-3 py-0.5 text-xs' : 'px-5 py-2'"
+			>
 				{{ banner.label }}
 				<UIcon name="i-tabler-arrow-right" aria-hidden="true" />
 			</span>
-		</PageContainer>
-	</NuxtLink>
+		</template>
+	</UBanner>
 </template>
-
-<style scoped>
-.banner-title {
-	color: #1b1322;
-}
-.banner-action {
-	background-color: #1b1322;
-	color: #fffaf0;
-}
-.group:is(:hover, :focus-visible) .banner-action {
-	color: #e6ff55;
-}
-</style>

@@ -5,6 +5,11 @@
 		"sidebarExpand": "Expand sidebar",
 		"theme": "Theme"
 	},
+	"gtrUpdate": {
+		"info": "GTR {latest} is now available. You are on {version}.",
+		"error": "Your last record used GTR {version}. Update to GTR {minimum} or newer to submit records.",
+		"setup": "Update with Modkist"
+	},
 	"auth": {
 		"account": "Account",
 		"profile": "View profile",
