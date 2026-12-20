@@ -1,6 +1,6 @@
 use crate::{
     cards::{self, Snapshot},
-    twitch::Twitch,
+    twitch::{Stream, Twitch},
 };
 use anyhow::Result;
 use serenity::{
@@ -41,41 +41,66 @@ pub async fn run(database: Database, twitch: Arc<Twitch>, http: Arc<Http>, secon
     }
 }
 
+fn tracked_streams<'a>(
+    tracked: impl Iterator<Item = (&'a str, &'a str)>,
+    games: &HashMap<String, Vec<Stream>>,
+) -> (HashMap<String, Stream>, Vec<String>) {
+    let mut observed = HashMap::new();
+    for stream in games.values().flatten() {
+        // Multiple observations after deduplication indicate a restart or category switch.
+        observed
+            .entry(stream.user_id.as_str())
+            .and_modify(|value| *value = None)
+            .or_insert(Some(stream));
+    }
+    let mut lookup = HashSet::new();
+    let mut live = HashMap::new();
+    for (user, id) in tracked {
+        match observed.get(user) {
+            Some(Some(stream)) if stream.id == id => {
+                live.entry(id.to_owned())
+                    .or_insert_with(|| (*stream).clone());
+            }
+            _ => {
+                lookup.insert(user);
+            }
+        }
+    }
+    // A second unfinished row for the same user can invalidate a match.
+    live.retain(|_, stream| !lookup.contains(stream.user_id.as_str()));
+    (live, lookup.into_iter().map(str::to_owned).collect())
+}
+
 async fn poll(database: &Database, twitch: &Twitch, http: &Http) -> Result<()> {
     let initial_watches = database.streamkist_watches(None).await?;
     let mut rows = database.streamkist_messages().await?;
     let mut games = HashMap::new();
-    for watch in &initial_watches {
-        if !games.contains_key(&watch.game_id) {
-            games.insert(
-                watch.game_id.clone(),
-                twitch.game_streams(&watch.game_id).await?,
-            );
-        }
-    }
-    let users: Vec<_> = rows
+    twitch
+        .load_games(
+            &mut games,
+            initial_watches.iter().map(|watch| watch.game_id.as_str()),
+        )
+        .await?;
+    let watches = database.streamkist_watches(None).await?;
+    twitch
+        .load_games(
+            &mut games,
+            watches.iter().map(|watch| watch.game_id.as_str()),
+        )
+        .await?;
+    let tracked = rows
         .iter()
         .filter(|row| row.tracking_state != "finished")
-        .map(|row| row.user_id.clone())
-        .collect::<HashSet<_>>()
-        .into_iter()
-        .collect();
+        .map(|row| (row.user_id.as_str(), row.stream_id.as_str()));
+    let (mut live, users) = tracked_streams(tracked, &games);
     // No state changes until all category and broadcaster requests succeed.
-    let live: HashMap<_, _> = twitch
-        .user_streams(&users)
-        .await?
-        .into_iter()
-        .map(|stream| (stream.id.clone(), stream))
-        .collect();
-    let watches = database.streamkist_watches(None).await?;
-    for watch in &watches {
-        if !games.contains_key(&watch.game_id) {
-            games.insert(
-                watch.game_id.clone(),
-                twitch.game_streams(&watch.game_id).await?,
-            );
-        }
-    }
+    live.extend(
+        twitch
+            .user_streams(&users)
+            .await?
+            .into_iter()
+            .map(|stream| (stream.id.clone(), stream)),
+    );
     let stream_ids: Vec<_> = games
         .values()
         .flatten()
@@ -259,6 +284,33 @@ mod tests {
         atomic::{AtomicBool, Ordering},
     };
     use zc_database::services::streamkist::WatchSettings;
+
+    #[test]
+    fn reuses_only_unambiguous_matches_in_this_poll() {
+        let stream = crate::cards::tests::stream();
+        let mut games = HashMap::from([("9".into(), vec![stream.clone()])]);
+        let (live, users) = tracked_streams(
+            [("42", "123"), ("42", "123"), ("7", "99"), ("7", "99")].into_iter(),
+            &games,
+        );
+        assert_eq!(live["123"], stream);
+        assert_eq!(users, ["7"]);
+        for rows in [vec![("42", "456")], vec![("42", "123"), ("42", "456")]] {
+            let (live, users) = tracked_streams(rows.into_iter(), &games);
+            assert!(live.is_empty());
+            assert_eq!(users, ["42"]);
+        }
+        games.insert(
+            "10".into(),
+            vec![Stream {
+                game_id: "10".into(),
+                ..stream
+            }],
+        );
+        let (live, users) = tracked_streams([("42", "123")].into_iter(), &games);
+        assert!(live.is_empty());
+        assert_eq!(users, ["42"]);
+    }
 
     #[derive(Default)]
     struct Discord {

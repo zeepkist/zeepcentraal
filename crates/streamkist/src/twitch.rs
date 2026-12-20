@@ -2,7 +2,7 @@ use anyhow::{Result, ensure};
 use reqwest::{Client, StatusCode};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     time::{Duration, Instant},
 };
 use tokio::sync::Mutex;
@@ -19,7 +19,7 @@ mod tests {
     use super::*;
     use axum::{
         Json, Router,
-        extract::{Query, State},
+        extract::{RawQuery, State},
         http::{HeaderMap, StatusCode as HttpStatus},
         response::IntoResponse,
         routing::{get, post},
@@ -46,7 +46,7 @@ mod tests {
     async fn streams(
         State(state): State<Arc<Mock>>,
         headers: HeaderMap,
-        Query(query): Query<HashMap<String, String>>,
+        RawQuery(query): RawQuery,
     ) -> axum::response::Response {
         let number = state.calls.fetch_add(1, Ordering::SeqCst);
         assert_eq!(headers["client-id"], "fixture-client");
@@ -57,10 +57,24 @@ mod tests {
         let one = crate::cards::tests::stream();
         let mut two = one.clone();
         two.id = "456".into();
+        let raw = query.unwrap();
+        let ids: Vec<_> = raw
+            .split('&')
+            .filter_map(|pair| pair.strip_prefix("game_id="))
+            .collect();
+        let query: HashMap<_, _> = raw
+            .split('&')
+            .filter_map(|pair| pair.split_once('='))
+            .collect();
         if query.contains_key("user_id") {
             return Json(serde_json::json!({"data":[one],"pagination":{}})).into_response();
         }
-        assert_eq!(query["game_id"], "9");
+        if ids.first() == Some(&"1000") || ids.first() == Some(&"1100") {
+            assert_eq!(ids.len(), if ids[0] == "1000" { 100 } else { 1 });
+            return Json(serde_json::json!({"data":[],"pagination":{}})).into_response();
+        }
+        assert_eq!(ids, ["9", "10", "11"]);
+        two.game_id = "10".into();
         assert_eq!(query["first"], "100");
         if query.contains_key("after") {
             assert_eq!(query["after"], "second-page");
@@ -86,11 +100,26 @@ mod tests {
         let mut twitch = Twitch::new("fixture-client".into(), "fixture-secret".into()).unwrap();
         twitch.api_url = format!("http://{address}/helix");
         twitch.token_url = format!("http://{address}/token");
-        assert_eq!(twitch.game_streams("9").await.unwrap().len(), 2);
+        let mut games = HashMap::new();
+        twitch
+            .load_games(&mut games, ["9", "10", "11", "9"])
+            .await
+            .unwrap();
+        twitch.load_games(&mut games, ["9", "11"]).await.unwrap();
+        assert_eq!(games["9"].len(), 1);
+        assert_eq!(games["10"][0].id, "456");
+        assert!(games["11"].is_empty());
         assert_eq!(twitch.user_streams(&["42".into()]).await.unwrap().len(), 1);
         assert!(twitch.user_streams(&[]).await.unwrap().is_empty());
         assert_eq!(state.tokens.load(Ordering::SeqCst), 2);
         assert_eq!(state.calls.load(Ordering::SeqCst), 4);
+        let added: Vec<_> = (1000..=1100).map(|id| id.to_string()).collect();
+        twitch
+            .load_games(&mut games, added.iter().map(String::as_str))
+            .await
+            .unwrap();
+        assert_eq!(games.len(), 104);
+        assert_eq!(state.calls.load(Ordering::SeqCst), 6);
         server.abort();
     }
 
@@ -277,16 +306,42 @@ impl Twitch {
             .next())
     }
 
-    pub async fn game_streams(&self, game: &str) -> Result<Vec<Stream>> {
+    pub async fn load_games<'a>(
+        &self,
+        games: &mut HashMap<String, Vec<Stream>>,
+        ids: impl IntoIterator<Item = &'a str>,
+    ) -> Result<()> {
+        let mut seen = HashSet::new();
+        let missing: Vec<_> = ids
+            .into_iter()
+            .filter(|id| !games.contains_key(*id) && seen.insert(*id))
+            .collect();
+        for chunk in missing.chunks(100) {
+            let streams = self.game_streams(chunk).await?;
+            // Remember empty categories too when watches reload during this poll.
+            for id in chunk {
+                games.insert((*id).to_owned(), Vec::new());
+            }
+            for stream in streams {
+                if let Some(category) = games.get_mut(&stream.game_id) {
+                    category.push(stream);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    async fn game_streams(&self, games: &[&str]) -> Result<Vec<Stream>> {
         let mut streams = Vec::new();
         let mut cursor = String::new();
         let mut seen_cursors = HashSet::new();
         loop {
-            let mut query = vec![
-                ("game_id".into(), game.into()),
-                ("first".into(), "100".into()),
-                ("type".into(), "live".into()),
-            ];
+            let mut query: Vec<_> = games
+                .iter()
+                .map(|id| ("game_id".into(), (*id).to_owned()))
+                .collect();
+            query.push(("first".into(), "100".into()));
+            query.push(("type".into(), "live".into()));
             if !cursor.is_empty() {
                 query.push(("after".into(), cursor));
             }
@@ -305,7 +360,7 @@ impl Twitch {
         }
         // Twitch pagination can repeat streams as viewer counts change.
         let mut seen = HashSet::new();
-        streams.retain(|stream| seen.insert(stream.id.clone()));
+        streams.retain(|stream| seen.insert((stream.id.clone(), stream.game_id.clone())));
         Ok(streams)
     }
 
