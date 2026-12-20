@@ -105,10 +105,10 @@ async fn session(
                 if retry {
                     retry = recover(http, backend, frontend, cursor.context("Missing stream cursor")?).await?;
                 }
-                if let Some((feeds, snapshots)) = &pending {
-                    if dispatch_tournaments(http, backend, frontend, feeds, snapshots).await.is_ok() {
-                        pending = None;
-                    }
+                if let Some((feeds, snapshots)) = &pending
+                    && dispatch_tournaments(http, backend, frontend, feeds, snapshots).await.is_ok()
+                {
+                    pending = None;
                 }
                 next_retry = tokio::time::Instant::now() + Duration::from_secs(5);
                 continue;
