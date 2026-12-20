@@ -288,12 +288,15 @@ async fn tournament_delivery(state: &AppState, mut frame: Value) -> Result<Value
 }
 
 fn targets(event: &Value) -> Vec<(String, Vec<String>)> {
-    let mut players = vec![
-        &event["userId"],
-        &event["previousUserId"],
-        &event["user"]["id"],
-        &event["previousUser"]["id"],
-    ];
+    let mut players = Vec::new();
+    if event["kind"] == "world_record" {
+        players.extend([
+            &event["userId"],
+            &event["previousUserId"],
+            &event["user"]["id"],
+            &event["previousUser"]["id"],
+        ]);
+    }
     if event["kind"] == "rank_batch" {
         for change in event["payload"]["changes"].as_array().into_iter().flatten() {
             let valid = |v: &Value| {

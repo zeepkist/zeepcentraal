@@ -703,18 +703,21 @@ impl Backend {
     }
 
     pub async fn matching_watches(&self, event: &ActivityEvent) -> Result<Vec<MatchingWatch>> {
-        let mut player = [event.user_id, event.previous_user_id]
-            .into_iter()
-            .flatten()
-            .filter(|id| *id > 0)
-            .map(|id| id.to_string())
-            .collect::<Vec<_>>();
-        for user in [event.user.as_ref(), event.previous_user.as_ref()]
-            .into_iter()
-            .flatten()
-        {
-            if user.id > 0 {
-                player.push(user.id.to_string());
+        let mut player = Vec::new();
+        if event.kind == "world_record" {
+            player = [event.user_id, event.previous_user_id]
+                .into_iter()
+                .flatten()
+                .filter(|id| *id > 0)
+                .map(|id| id.to_string())
+                .collect::<Vec<_>>();
+            for user in [event.user.as_ref(), event.previous_user.as_ref()]
+                .into_iter()
+                .flatten()
+            {
+                if user.id > 0 {
+                    player.push(user.id.to_string());
+                }
             }
         }
         let mut level = Vec::new();

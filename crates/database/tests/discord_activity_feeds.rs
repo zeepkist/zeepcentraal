@@ -32,7 +32,7 @@ async fn activity_pages_and_rank_users_preserve_nullable_fields_and_cursors() ->
         ]
     );
     assert!(database.discord_users_lookup(&[]).await?.is_empty());
-    let first = database.discord_activity_events_after(0, 500).await?;
+    let first = database.discord_activity_events_after(-3, 500).await?;
     assert_eq!(first.len(), 500);
     assert_eq!(first[0]["id"], "1");
     assert_eq!(first[499]["id"], "500");
@@ -91,9 +91,9 @@ async fn activity_pages_and_rank_users_preserve_nullable_fields_and_cursors() ->
         }
     });
     other.batch_execute("LISTEN zc_discord").await?;
-    client.batch_execute("BEGIN; INSERT INTO public.discord_activity_event(kind) VALUES ('vote'); ROLLBACK; BEGIN; INSERT INTO public.discord_activity_event(kind) VALUES ('vote');").await?;
+    client.batch_execute("BEGIN; INSERT INTO public.discord_activity_event(kind) VALUES ('world_record'); ROLLBACK; BEGIN; INSERT INTO public.discord_activity_event(kind) VALUES ('world_record');").await?;
     let second = other.query_one(
-        "INSERT INTO public.discord_activity_event(kind) VALUES ('vote') RETURNING id",
+        "INSERT INTO public.discord_activity_event(kind) VALUES ('world_record') RETURNING id",
         &[],
     );
     tokio::pin!(second);

@@ -18,11 +18,11 @@
         INSERT INTO public.record VALUES (1,49.332,'1.0');
         INSERT INTO public.personal_best_global VALUES (1);
         INSERT INTO public.discord_activity_event(id,kind,id_level,id_user,id_record,payload,occurred_at)
-        SELECT id,CASE id WHEN 501 THEN 'world_record' WHEN 502 THEN 'workshop' WHEN 503 THEN 'rank_batch' ELSE 'personal_best' END,
+        SELECT id,CASE id WHEN 501 THEN 'world_record' WHEN 502 THEN 'workshop' WHEN 503 THEN 'rank_batch' ELSE 'world_record' END,
             CASE WHEN id=503 THEN NULL ELSE 1 END,1,1,
             CASE WHEN id=503 THEN '{"changes":[{"idUser":1,"previousRank":2,"rank":1}]}'::jsonb ELSE '{}'::jsonb END,
             '2026-10-05T06:00:00Z'::timestamptz FROM generate_series(1,503) id;
-        INSERT INTO public.discord_activity_event(id,kind,id_level,payload,occurred_at) VALUES (504,'workshop',2,'{}',now());
+        INSERT INTO public.discord_activity_event(id,kind,id_level,payload,occurred_at) VALUES (-2,'personal_best',1,'{}',now()),(-1,'vote',1,'{}',now()),(504,'workshop',2,'{}',now());
         INSERT INTO zc_private.discord_guild_feed(guild_id,kind,channel_id,enabled,cursor_event_id) VALUES (1,'world_record',2,true,0);
         INSERT INTO zc_private.discord_worker_state(key,cursor_event_id) VALUES ('watch-events',500);
 CREATE TABLE zc_private.discord_watch (paused boolean,target_id text);

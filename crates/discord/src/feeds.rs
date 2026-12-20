@@ -157,6 +157,10 @@ async fn dispatch_watches(
 ) -> Result<()> {
     let mut skipped = None;
     for event in events {
+        if feed_kind(&event.kind).is_none() {
+            skipped = Some(event.id.as_str());
+            continue;
+        }
         let watches = match &event.watches {
             Some(watches) => watches.clone(),
             None => backend.matching_watches(event).await?,
@@ -627,9 +631,7 @@ async fn event_message(
         .unwrap_or("Unknown player");
     let title = match event.kind.as_str() {
         "workshop" => "New public workshop level",
-        "personal_best" => "New personal best",
         "world_record" => "New world record",
-        "vote" => "Level vote",
         _ => "ZeepCentraal activity",
     };
     let loss_ping = world_record_loss_ping(event, preference_backend).await;
@@ -642,13 +644,6 @@ async fn event_message(
             item.and_then(|item| item.workshop_id.as_deref())
                 .unwrap_or("Unknown")
         ),
-        "personal_best" => format!(
-            "**{level_name}**\n{player} • {}",
-            event
-                .record
-                .as_ref()
-                .map_or_else(|| "Unknown time".into(), |record| format_time(record.time))
-        ),
         "world_record" => format!(
             "{}**{level_name}**\n{player} • {}\n{}",
             loss_ping
@@ -659,13 +654,6 @@ async fn event_message(
                 .as_ref()
                 .map_or_else(|| "Unknown time".into(), |record| format_time(record.time)),
             world_record_context(event)
-        ),
-        "vote" => format!(
-            "**{level_name}**\n{player} voted {}.",
-            event
-                .payload
-                .get("value")
-                .map_or_else(|| "Unknown".into(), ToString::to_string)
         ),
         _ => "New ZeepCentraal activity.".into(),
     };

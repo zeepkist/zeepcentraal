@@ -605,7 +605,7 @@ fn respond(
 
 #[tokio::test]
 async fn player_watches_dm_owners_once_for_records_and_ranks_without_guild_feeds() {
-    for kind in ["personal_best", "world_record", "rank_batch"] {
+    for kind in ["world_record", "rank_batch"] {
         let mut value = event(1, kind);
         if kind == "rank_batch" {
             value["payload"]["changes"] = json!([
@@ -634,20 +634,12 @@ async fn player_watches_dm_owners_once_for_records_and_ranks_without_guild_feeds
         harness.poll().await;
         harness.poll().await;
         let state = harness.state.lock().unwrap();
-        let previous_matches = kind != "personal_best";
         assert_eq!(state.worker, 1);
-        assert_eq!(state.sent.len(), if previous_matches { 2 } else { 1 });
-        assert_eq!(
-            state.dm_recipients,
-            if previous_matches {
-                vec![123, 321]
-            } else {
-                vec![123]
-            }
-        );
+        assert_eq!(state.sent.len(), 2);
+        assert_eq!(state.dm_recipients, vec![123, 321]);
         assert_eq!(state.watch_keys.get(&11).unwrap(), "event:1");
         assert_eq!(state.watch_keys.get(&12).unwrap(), "event:1");
-        assert_eq!(state.watch_keys.contains_key(&13), previous_matches);
+        assert!(state.watch_keys.contains_key(&13));
         let players = state
             .watch_requests
             .iter()
@@ -665,9 +657,23 @@ async fn player_watches_dm_owners_once_for_records_and_ranks_without_guild_feeds
 }
 
 #[tokio::test]
+async fn retired_events_skip_watches_and_advance_cursor() {
+    let harness = Harness::new(State {
+        events: vec![event(1, "personal_best"), event(2, "vote")],
+        player_watches: vec![(11, 1, 123)],
+        ..State::default()
+    })
+    .await;
+    harness.poll().await;
+    let state = harness.state.lock().unwrap();
+    assert_eq!(state.worker, 2);
+    assert!(state.watch_requests.is_empty() && state.sent.is_empty());
+}
+
+#[tokio::test]
 async fn owner_dm_failure_retries_without_repeating_another_owners_success() {
     let harness = Harness::new(State {
-        events: vec![event(1, "personal_best")],
+        events: vec![event(1, "world_record")],
         player_watches: vec![(11, 1, 123), (12, 1, 321)],
         dm_channels: BTreeMap::from([(321, 901)]),
         fail_sends: BTreeSet::from([(901, 1)]),
@@ -1044,7 +1050,7 @@ async fn drains_pages_with_tournaments_quiet_feeds_and_shared_rank_rendering() {
         (21, vec![502, 505]),
         (22, vec![503]),
         (23, vec![503]),
-        (900, vec![501, 502, 503, 504, 505]),
+        (900, vec![501, 503, 504]),
     ] {
         let delivered = state
             .sent
@@ -1170,17 +1176,7 @@ async fn watch_failure_does_not_block_feeds_and_saved_deliveries_are_skipped() {
 async fn watch_sends_remain_ordered_across_pages_and_dm_failure_keeps_cursor() {
     let mut state = State {
         events: (1..=501)
-            .map(|id| {
-                event(
-                    id,
-                    match id {
-                        499 => "personal_best",
-                        500 => "workshop",
-                        501 => "world_record",
-                        _ => "vote",
-                    },
-                )
-            })
+            .map(|id| event(id, if id >= 499 { "world_record" } else { "vote" }))
             .collect(),
         ..State::default()
     };

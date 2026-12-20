@@ -422,7 +422,7 @@ async fn stream_pushes_committed_activity_with_watch_matches() -> Result<()> {
             .await?
             .is_none()
     );
-    client.batch_execute("INSERT INTO public.discord_activity_event(kind,id_user,payload,occurred_at) VALUES ('vote',1,'{}',now())").await?;
+    client.batch_execute("INSERT INTO public.discord_activity_event(kind,id_user,payload,occurred_at) VALUES ('world_record',1,'{}',now())").await?;
     let page = next(&mut stream).await?;
     assert_eq!(page["type"], "activity");
     assert_eq!(page["events"][0]["id"], "505");

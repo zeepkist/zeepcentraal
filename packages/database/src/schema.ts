@@ -2284,7 +2284,7 @@ export const discordActivityEvent = pgTable(
 		}).onDelete('set null'),
 		check(
 			'CK_discord_activity_event_kind',
-			sql`${table.kind} IN ('workshop', 'personal_best', 'world_record', 'rank_batch', 'vote')`,
+			sql`${table.kind} IN ('workshop', 'world_record', 'rank_batch')`,
 		),
 		index('IX_discord_activity_event_kind_id').using(
 			'btree',
