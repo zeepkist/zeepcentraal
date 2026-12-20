@@ -19,15 +19,15 @@ WITH period_start AS MATERIALIZED (
     SELECT points.id_level, points.points, level.date_created
     FROM public.level_points points
     JOIN public.level level ON level.id=points.id_level AND level.publicly_visible=true
-    LEFT JOIN (
-        SELECT id_level, sum(value) AS vote_sum
+    JOIN (
+        SELECT id_level
         FROM public.vote
         GROUP BY id_level
+        HAVING count(*) >= 5 AND sum(value) >= 0
     ) votes ON votes.id_level=level.id
     CROSS JOIN period
     WHERE level.date_created < period.start_at
       AND points.points > 0
-      AND coalesce(votes.vote_sum, 0) > -4
       AND EXISTS (
           SELECT 1 FROM public.level_item item
           WHERE item.id_level=level.id AND item.publicly_visible=true AND item.deleted=false
