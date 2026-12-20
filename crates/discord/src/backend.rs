@@ -33,6 +33,7 @@ pub struct Watch {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GuildFeed {
+    pub tournament_messages: Option<Vec<TournamentMessage>>,
     pub guild_id: String,
     pub kind: String,
     pub channel_id: String,
@@ -49,7 +50,8 @@ pub struct WorkerCursor {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Delivery {
-    pub status: String,
+    pub token: Option<String>,
+    pub sent: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -71,6 +73,7 @@ struct WatchTarget {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ActivityEvent {
+    pub watches: Option<Vec<MatchingWatch>>,
     pub id: String,
     pub kind: String,
     pub level_id: Option<i32>,
@@ -147,6 +150,9 @@ pub struct ActivityRecord {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TournamentSnapshot {
+    // Delivery metadata must not affect the content hash.
+    #[serde(skip_serializing)]
+    pub watches: Option<Vec<MatchingWatch>>,
     pub tournament_id: i32,
     pub tournament_type: i32,
     pub tournament_slug: String,
@@ -509,11 +515,24 @@ impl Backend {
         .await
     }
 
-    pub async fn flush_rank_batches(&self) -> Result<()> {
-        let _: Value = self
-            .request(Method::POST, "/discord-bot/rank-batches/flush", None)
-            .await?;
-        Ok(())
+    pub async fn event_stream(&self) -> Result<reqwest::Response> {
+        let response = Client::builder()
+            .connect_timeout(std::time::Duration::from_secs(10))
+            .read_timeout(std::time::Duration::from_secs(45))
+            .build()?
+            .get(self.base_url.join("/discord-bot/events")?)
+            .bearer_auth(&self.api_token)
+            .send_traced()
+            .await?
+            .error_for_status()?;
+        anyhow::ensure!(
+            response
+                .headers()
+                .get("content-type")
+                .is_some_and(|v| v.as_bytes().starts_with(b"text/event-stream")),
+            "Expected Discord event stream"
+        );
+        Ok(response)
     }
 
     pub async fn level(&self, query: &str) -> Result<LevelProfile> {
@@ -652,35 +671,35 @@ impl Backend {
         .await
     }
 
-    pub async fn delivery(&self, guild_id: &str, event_id: &str) -> Result<Option<Delivery>> {
-        self.request(
-            Method::GET,
-            &format!("/discord-bot/guilds/{guild_id}/deliveries/{event_id}"),
-            None,
-        )
-        .await
+    async fn delivery_operation<T: DeserializeOwned>(
+        &self,
+        feed: &GuildFeed,
+        event: &ActivityEvent,
+        token: Option<&str>,
+        message: Option<u64>,
+        error: Option<&str>,
+    ) -> Result<T> {
+        self.request(Method::POST,&format!("/discord-bot/guilds/{}/deliveries/{}/claim",feed.guild_id,event.id),
+        Some(json!({"kind":feed.kind,"channelId":feed.channel_id,"token":token,"messageId":message.map(|id|id.to_string()),"lastError":error}))).await
     }
 
-    pub async fn set_delivery(
+    pub async fn claim(&self, feed: &GuildFeed, event: &ActivityEvent) -> Result<Delivery> {
+        self.delivery_operation(feed, event, None, None, None).await
+    }
+
+    pub async fn finish(
         &self,
-        guild_id: &str,
-        event_id: &str,
-        channel_id: &str,
-        message_id: Option<u64>,
-        status: &str,
-        last_error: Option<&str>,
-    ) -> Result<Value> {
-        self.request(
-            Method::PUT,
-            &format!("/discord-bot/guilds/{guild_id}/deliveries/{event_id}"),
-            Some(json!({
-                "channelId":channel_id,
-                "messageId":message_id.map(|value| value.to_string()),
-                "status":status,
-                "lastError":last_error,
-            })),
-        )
-        .await
+        feed: &GuildFeed,
+        event: &ActivityEvent,
+        token: &str,
+        message: Option<u64>,
+        error: Option<&str>,
+    ) -> Result<()> {
+        let saved: bool = self
+            .delivery_operation(feed, event, Some(token), message, error)
+            .await?;
+        anyhow::ensure!(saved, "Discord delivery claim expired or feed changed");
+        Ok(())
     }
 
     pub async fn matching_watches(&self, event: &ActivityEvent) -> Result<Vec<MatchingWatch>> {

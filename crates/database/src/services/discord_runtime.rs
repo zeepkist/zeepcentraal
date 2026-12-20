@@ -343,6 +343,53 @@ impl Database {
         Ok(row.value)
     }
 
+    pub async fn claim_discord_delivery(
+        &self,
+        guild: i64,
+        event: i64,
+        kind: &str,
+        channel: i64,
+    ) -> Result<Value> {
+        let mut connection = self.connection().await?;
+        Ok(sql_query(include_str!(
+            "../queries/discord_runtime/claim_delivery.sql"
+        ))
+        .bind::<BigInt, _>(guild)
+        .bind::<BigInt, _>(event)
+        .bind::<Text, _>(kind)
+        .bind::<BigInt, _>(channel)
+        .get_result::<JsonRow>(&mut connection)
+        .await?
+        .value)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub async fn finish_discord_delivery(
+        &self,
+        guild: i64,
+        event: i64,
+        kind: &str,
+        channel: i64,
+        token: &str,
+        message: Option<i64>,
+        error: Option<&str>,
+    ) -> Result<Value> {
+        let mut connection = self.connection().await?;
+        Ok(sql_query(include_str!(
+            "../queries/discord_runtime/finish_delivery.sql"
+        ))
+        .bind::<BigInt, _>(guild)
+        .bind::<BigInt, _>(event)
+        .bind::<Text, _>(kind)
+        .bind::<BigInt, _>(channel)
+        .bind::<Text, _>(token)
+        .bind::<Nullable<BigInt>, _>(message)
+        .bind::<Nullable<Text>, _>(error)
+        .get_result::<JsonRow>(&mut connection)
+        .await?
+        .value)
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub async fn set_discord_delivery(
         &self,

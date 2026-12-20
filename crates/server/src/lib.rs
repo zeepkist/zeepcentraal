@@ -91,8 +91,8 @@ pub async fn run() -> anyhow::Result<()> {
     )
     .await?;
     let listener = tokio::net::TcpListener::bind(address).await?;
-    let router = app::router(state.clone())?;
     let (shutdown_tx, shutdown_rx) = tokio::sync::watch::channel(false);
+    let router = app::router(state.clone())?.layer(axum::Extension(shutdown_rx.clone()));
     let signal_tx = shutdown_tx.clone();
     let mut signal_task = tokio::spawn(async move {
         let result = shutdown_signal().await;

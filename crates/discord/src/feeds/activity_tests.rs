@@ -28,6 +28,7 @@ struct State {
     fail_user_lookup: bool,
     fail_rank_flush: bool,
     flushes: usize,
+    delivery_operations: usize,
     ping_world_record_loss: bool,
     sent: Vec<(u64, i64, Value)>,
     attempts: Vec<(u64, i64)>,
@@ -243,7 +244,7 @@ async fn activity_buttons_omit_missing_or_invalid_player_ids() {
 }
 
 #[tokio::test]
-async fn rank_flush_failure_does_not_stall_other_feeds() {
+async fn recovery_does_not_trigger_rank_flush() {
     let harness = Harness::new(State {
         feeds: vec![feed(1, "world_record", 20, 0)],
         events: vec![event(1, "world_record")],
@@ -254,7 +255,7 @@ async fn rank_flush_failure_does_not_stall_other_feeds() {
     harness.poll().await;
     assert_eq!(harness.cursor("1", "world_record"), 1);
     let state = harness.state.lock().unwrap();
-    assert_eq!(state.flushes, 1);
+    assert_eq!(state.flushes, 0);
     assert_eq!(state.sent.len(), 1);
 }
 
@@ -359,10 +360,11 @@ impl Harness {
     }
 
     async fn poll(&self) {
-        poll_activity(
+        recover_page(
             &self.http,
             &self.backend,
             &"https://zeepki.st".parse().unwrap(),
+            i64::MAX,
         )
         .await
         .unwrap();
@@ -498,16 +500,33 @@ fn respond(
         }
         json!({})
     } else if parts.starts_with(&["discord-bot", "guilds"]) && parts.get(3) == Some(&"deliveries") {
+        assert_eq!(method, Method::POST);
+        assert_eq!(parts[5], "claim");
+        state.delivery_operations += 1;
         let key = (parts[2].into(), parts[4].into());
-        if method == Method::PUT {
-            state
-                .deliveries
-                .insert(key.clone(), body["status"].as_str().unwrap().into());
+        let sent = state.deliveries.get(&key).is_some_and(|s| s == "sent");
+        if body["token"].is_null() {
+            json!({"sent":sent,"token":"lease"})
+        } else if body["messageId"].is_null() {
+            state.deliveries.insert(key, "failed".into());
+            json!(true)
+        } else {
+            let id = parts[4].parse::<i64>().unwrap();
+            state.deliveries.insert(key, "sent".into());
+            if state.fail_cursors.contains(&(
+                format!("{}/{}", parts[2], body["kind"].as_str().unwrap()),
+                id,
+            )) {
+                return fail();
+            }
+            let feed = state
+                .feeds
+                .iter_mut()
+                .find(|feed| feed["guildId"] == parts[2] && feed["kind"] == body["kind"])
+                .unwrap();
+            feed["cursorEventId"] = json!(parts[4]);
+            json!(true)
         }
-        state
-            .deliveries
-            .get(&key)
-            .map_or(Value::Null, |status| json!({"status":status}))
     } else if parts.starts_with(&["discord-bot", "guilds"]) && parts.last() == Some(&"cursor") {
         let id = body["eventId"].as_str().unwrap().parse::<i64>().unwrap();
         if state
@@ -1222,4 +1241,33 @@ async fn invalid_rank_batches_are_suppressed_and_lookup_errors_retry_without_sta
             .collect::<Vec<_>>(),
         vec![3, 2]
     );
+}
+
+#[tokio::test]
+async fn live_activity_uses_two_delivery_operations_and_no_event_or_watch_reads() {
+    let harness = Harness::new(State {
+        feeds: vec![feed(1, "workshop", 20, 0)],
+        ..State::default()
+    })
+    .await;
+    let mut activity = event(1, "workshop");
+    activity["watches"] = json!([]);
+    let events = vec![serde_json::from_value(activity).unwrap()];
+    let feeds = vec![serde_json::from_value(feed(1, "workshop", 20, 0)).unwrap()];
+    assert!(
+        !stream::dispatch_live(
+            &harness.http,
+            &harness.backend,
+            &"https://zeepki.st".parse().unwrap(),
+            &events,
+            &feeds
+        )
+        .await
+    );
+    let state = harness.state.lock().unwrap();
+    assert_eq!(state.delivery_operations, 2);
+    assert_eq!(state.sent.len(), 1);
+    assert_eq!(state.feeds[0]["cursorEventId"], "1");
+    assert_eq!(state.worker, 1);
+    assert!(state.queries.is_empty() && state.watch_requests.is_empty());
 }

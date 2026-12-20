@@ -12,6 +12,17 @@ struct State {
     sends: Vec<(String, String, Value)>,
 }
 
+async fn poll_tournaments(http: &Http, backend: &Backend, frontend: &reqwest::Url) -> Result<()> {
+    dispatch_tournaments(
+        http,
+        backend,
+        frontend,
+        &backend.enabled_feeds().await?,
+        &backend.current_tournaments().await?,
+    )
+    .await
+}
+
 #[tokio::test]
 async fn daily_feed_isolated_persisted_updated_and_retried() {
     let state = Arc::new(Mutex::new(State::default()));
@@ -84,7 +95,9 @@ async fn daily_feed_isolated_persisted_updated_and_retried() {
         state.entries = 1;
         state.fail_edit = true;
     }
-    poll_tournaments(&http, &backend, &frontend).await.unwrap();
+    poll_tournaments(&http, &backend, &frontend)
+        .await
+        .unwrap_err();
     assert_eq!(
         state.lock().unwrap().sends.len(),
         1,

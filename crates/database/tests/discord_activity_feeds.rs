@@ -73,5 +73,127 @@ async fn activity_pages_and_rank_users_preserve_nullable_fields_and_cursors() ->
         database.enabled_discord_guild_feeds().await?[0]["cursorEventId"],
         "500"
     );
+    client
+        .batch_execute(concat!(
+            "BEGIN; ",
+            include_str!("../migrations/20261220000000_discord_push/up.sql"),
+            " COMMIT;"
+        ))
+        .await?;
+    let (other, connection) = tokio_postgres::connect(&url, tokio_postgres::NoTls).await?;
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+    tokio::spawn(async move {
+        let mut connection = connection;
+        while let Some(Ok(message)) = std::future::poll_fn(|cx| connection.poll_message(cx)).await {
+            if let tokio_postgres::AsyncMessage::Notification(n) = message {
+                let _ = tx.send(n.payload().to_owned());
+            }
+        }
+    });
+    other.batch_execute("LISTEN zc_discord").await?;
+    client.batch_execute("BEGIN; INSERT INTO public.discord_activity_event(kind) VALUES ('vote'); ROLLBACK; BEGIN; INSERT INTO public.discord_activity_event(kind) VALUES ('vote');").await?;
+    let second = other.query_one(
+        "INSERT INTO public.discord_activity_event(kind) VALUES ('vote') RETURNING id",
+        &[],
+    );
+    tokio::pin!(second);
+    use tokio::time::{Duration, timeout};
+    assert!(
+        timeout(Duration::from_millis(100), &mut second)
+            .await
+            .is_err()
+    );
+    assert!(rx.try_recv().is_err());
+    client.batch_execute("COMMIT").await?;
+    assert_eq!(second.await?.get::<_, i64>(0), 507);
+    for _ in 0..2 {
+        assert_eq!(
+            timeout(Duration::from_secs(2), rx.recv()).await?.as_deref(),
+            Some("activity")
+        );
+    }
+    let (a, b) = tokio::try_join!(
+        database.claim_discord_delivery(1, 501, "world_record", 2),
+        database.claim_discord_delivery(1, 501, "world_record", 2)
+    )?;
+    assert_ne!(a["token"].is_null(), b["token"].is_null());
+    let token = a["token"].as_str().or(b["token"].as_str()).unwrap();
+    assert_eq!(
+        database
+            .finish_discord_delivery(1, 501, "world_record", 2, "invalid", Some(24), None)
+            .await?,
+        false
+    );
+    for _ in 0..2 {
+        assert_eq!(
+            database
+                .finish_discord_delivery(1, 501, "world_record", 2, token, Some(24), None)
+                .await?,
+            true
+        );
+    }
+    assert_eq!(
+        database.enabled_discord_guild_feeds().await?[0]["cursorEventId"],
+        "501"
+    );
+    assert_eq!(
+        database
+            .claim_discord_delivery(1, 501, "world_record", 2)
+            .await?["sent"],
+        true
+    );
+    let first = database
+        .claim_discord_delivery(1, 502, "world_record", 2)
+        .await?;
+    let first = first["token"].as_str().unwrap();
+    assert_eq!(
+        database
+            .finish_discord_delivery(1, 502, "world_record", 2, first, None, Some("send failed"))
+            .await?,
+        true
+    );
+    assert_eq!(
+        database.enabled_discord_guild_feeds().await?[0]["cursorEventId"],
+        "501"
+    );
+    let retried = database
+        .claim_discord_delivery(1, 502, "world_record", 2)
+        .await?;
+    let retried = retried["token"].as_str().unwrap();
+    assert_ne!(first, retried);
+    client.batch_execute("UPDATE zc_private.discord_delivery SET date_updated=now()-interval '6 minutes' WHERE event_id=502").await?;
+    let reclaimed = database
+        .claim_discord_delivery(1, 502, "world_record", 2)
+        .await?;
+    let reclaimed = reclaimed["token"].as_str().unwrap();
+    assert_ne!(retried, reclaimed);
+    assert_eq!(
+        database
+            .finish_discord_delivery(1, 502, "world_record", 2, retried, Some(25), None)
+            .await?,
+        false
+    );
+    client
+        .batch_execute("UPDATE zc_private.discord_guild_feed SET channel_id=3 WHERE guild_id=1")
+        .await?;
+    assert_eq!(
+        timeout(Duration::from_secs(2), rx.recv()).await?.as_deref(),
+        Some("config")
+    );
+    assert_eq!(
+        database
+            .finish_discord_delivery(1, 502, "world_record", 2, reclaimed, Some(25), None)
+            .await?,
+        false
+    );
+    assert_eq!(
+        database.enabled_discord_guild_feeds().await?[0]["cursorEventId"],
+        "501"
+    );
+    client
+        .batch_execute(include_str!(
+            "../migrations/20261220000000_discord_push/down.sql"
+        ))
+        .await?;
     Ok(())
 }

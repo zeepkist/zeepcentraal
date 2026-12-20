@@ -63,6 +63,8 @@ use utoipa::OpenApi;
         crate::discord_runtime_routes::set_guild_feed,
         crate::discord_runtime_routes::advance_guild_feed,
         crate::discord_runtime_routes::set_guild_digest,
+        crate::discord_runtime_routes::events,
+        crate::discord_runtime_routes::delivery_operation,
         crate::discord_runtime_routes::set_delivery,
         crate::discord_runtime_routes::get_delivery,
         crate::discord_runtime_routes::set_tournament_message,
@@ -105,7 +107,9 @@ mod tests {
     #[test]
     fn scalar_and_openapi_are_embedded() {
         let schema = serde_json::to_value(ApiDoc::openapi()).unwrap();
-        assert_eq!(schema["paths"].as_object().unwrap().len(), 61);
+        assert_eq!(schema["paths"].as_object().unwrap().len(), 63);
+        assert!(schema["paths"]["/discord-bot/events"]["get"]["responses"]["200"].is_object());
+        assert!(schema["paths"]["/discord-bot/guilds/{guild_id}/deliveries/{source_event_id}/claim"]["post"]["requestBody"].is_object());
         assert!(schema["paths"]["/streamkist/stats"]["get"]["responses"]["200"].is_object());
         let stats = &schema["components"]["schemas"]["StreamkistStats"];
         assert_eq!(stats["properties"].as_object().unwrap().len(), 4);

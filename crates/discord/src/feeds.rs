@@ -18,25 +18,21 @@ use serenity::{
 use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, BTreeSet},
-    sync::{
-        Arc,
-        atomic::{AtomicBool, Ordering},
-    },
+    sync::Arc,
     time::Duration,
 };
-use tokio::{sync::Notify, task::JoinHandle};
+use tokio::{sync::oneshot, task::JoinHandle};
 
 const WATCH_CURSOR: &str = "watch-events";
 
 #[cfg(test)]
 mod activity_tests;
+mod stream;
 
 pub struct FeedService {
     backend: Backend,
     frontend_url: reqwest::Url,
-    stopped: Arc<AtomicBool>,
-    wake: Arc<Notify>,
-    task: tokio::sync::Mutex<Option<JoinHandle<()>>>,
+    task: tokio::sync::Mutex<Option<(oneshot::Sender<()>, JoinHandle<()>)>>,
 }
 
 impl FeedService {
@@ -44,8 +40,6 @@ impl FeedService {
         Self {
             backend,
             frontend_url: config.frontend_url.clone(),
-            stopped: Arc::new(AtomicBool::new(false)),
-            wake: Arc::new(Notify::new()),
             task: tokio::sync::Mutex::new(None),
         }
     }
@@ -55,35 +49,18 @@ impl FeedService {
         if task.is_some() {
             return;
         }
-        self.stopped.store(false, Ordering::Release);
         let backend = self.backend.clone();
         let frontend_url = self.frontend_url.clone();
-        let stopped = self.stopped.clone();
-        let wake = self.wake.clone();
-        *task = Some(tokio::spawn(async move {
-            let mut last_tournament_poll = tokio::time::Instant::now() - Duration::from_secs(60);
-            while !stopped.load(Ordering::Acquire) {
-                if let Err(error) = poll_activity(&http, &backend, &frontend_url).await {
-                    tracing::error!(%error, "Discord activity feed poll failed");
-                }
-                if last_tournament_poll.elapsed() >= Duration::from_secs(60) {
-                    if let Err(error) = poll_tournaments(&http, &backend, &frontend_url).await {
-                        tracing::error!(%error, "Discord tournament feed poll failed");
-                    }
-                    last_tournament_poll = tokio::time::Instant::now();
-                }
-                tokio::select! {
-                    _ = tokio::time::sleep(Duration::from_secs(5)) => {},
-                    _ = wake.notified() => {},
-                }
-            }
-        }));
+        let (stop, stopped) = oneshot::channel();
+        let handle = tokio::spawn(async move {
+            stream::run(&http, &backend, &frontend_url, stopped).await;
+        });
+        *task = Some((stop, handle));
     }
 
     pub async fn stop(&self) {
-        self.stopped.store(true, Ordering::Release);
-        self.wake.notify_waiters();
-        if let Some(task) = self.task.lock().await.take() {
+        if let Some((stop, task)) = self.task.lock().await.take() {
+            let _ = stop.send(());
             let _ = task.await;
         }
     }
@@ -122,96 +99,111 @@ async fn activity_page<'a>(
     Ok(&pages[&cursor])
 }
 
-async fn poll_activity(http: &Http, backend: &Backend, frontend_url: &reqwest::Url) -> Result<()> {
-    if let Err(error) = backend.flush_rank_batches().await {
-        tracing::error!(%error, "Discord rank batch flush failed");
-    }
-    let mut pages = ActivityPages::new();
-    let mut rank_batches = RankBatches::new();
-    if let Err(error) =
-        poll_activity_watches(http, backend, frontend_url, &mut pages, &mut rank_batches).await
-    {
-        tracing::error!(%error, "Discord activity watch delivery failed");
-    }
-    let feeds = backend.enabled_feeds().await?;
-    for feed in feeds.iter().filter(|feed| {
-        feed.enabled && matches!(feed.kind.as_str(), "workshop" | "world_record" | "rank")
-    }) {
-        if let Err(error) = poll_activity_feed(
-            http,
-            backend,
-            frontend_url,
-            feed,
-            &mut pages,
-            &mut rank_batches,
-        )
-        .await
-        {
-            tracing::error!(guild_id = %feed.guild_id, channel_id = %feed.channel_id,
-                feed_kind = %feed.kind, %error, "Discord activity feed delivery failed");
-        }
-    }
-    Ok(())
-}
-
-async fn poll_activity_watches(
+// Replay one bounded page per distinct cursor. Live frames use the same
+// delivery functions without fetching the page or resolving watches again.
+async fn recover_page(
     http: &Http,
     backend: &Backend,
     frontend_url: &reqwest::Url,
-    pages: &mut ActivityPages,
-    rank_batches: &mut RankBatches,
-) -> Result<()> {
+    through: i64,
+) -> Result<(bool, bool)> {
+    let mut pages = ActivityPages::new();
+    let mut ranks = RankBatches::new();
+    let mut failed = false;
+    let mut more = false;
     let cursor = backend
         .worker_cursor(WATCH_CURSOR)
         .await?
         .cursor_event_id
-        .parse::<i64>()
-        .context("Invalid Discord watch cursor")?;
-    for event in activity_page(backend, pages, cursor).await? {
-        deliver_watches(http, backend, frontend_url, event, rank_batches)
-            .await
-            .with_context(|| format!("Watch event {} failed", event.id))?;
+        .parse::<i64>()?;
+    let feeds = backend.enabled_feeds().await?;
+    for feed in std::iter::once(None).chain(activity_feeds(&feeds).map(Some)) {
+        let after = match feed {
+            Some(f) => f.cursor_event_id.parse()?,
+            None => cursor,
+        };
+        if after >= through {
+            continue;
+        }
+        let page = activity_page(backend, &mut pages, after).await?;
+        let n = page.partition_point(|e| e.id.parse::<i64>().is_ok_and(|id| id <= through));
+        let events = &page[..n];
+        let result = match feed {
+            None => dispatch_watches(http, backend, frontend_url, events, &mut ranks).await,
+            Some(f) => dispatch_feed(http, backend, frontend_url, f, events, &mut ranks).await,
+        };
+        if let Err(error) = result {
+            tracing::error!(%error,"Discord replay failed");
+            failed = true;
+        } else if n == 500 {
+            more = true;
+        }
+    }
+    Ok((more, failed))
+}
+
+fn activity_feeds(feeds: &[GuildFeed]) -> impl Iterator<Item = &GuildFeed> {
+    feeds.iter().filter(|feed| {
+        feed.enabled && matches!(feed.kind.as_str(), "workshop" | "world_record" | "rank")
+    })
+}
+
+async fn dispatch_watches(
+    http: &Http,
+    backend: &Backend,
+    frontend_url: &reqwest::Url,
+    events: &[ActivityEvent],
+    rank_batches: &mut RankBatches,
+) -> Result<()> {
+    let mut skipped = None;
+    for event in events {
+        let watches = match &event.watches {
+            Some(watches) => watches.clone(),
+            None => backend.matching_watches(event).await?,
+        };
+        if watches.is_empty() {
+            skipped = Some(event.id.as_str());
+            continue;
+        }
+        if let Some(id) = skipped.take() {
+            backend.advance_worker(WATCH_CURSOR, id).await?;
+        }
+        deliver_watches(http, backend, frontend_url, event, rank_batches, watches).await?;
         backend.advance_worker(WATCH_CURSOR, &event.id).await?;
+    }
+    if let Some(id) = skipped {
+        backend.advance_worker(WATCH_CURSOR, id).await?;
     }
     Ok(())
 }
 
-async fn poll_activity_feed(
+async fn dispatch_feed(
     http: &Http,
     backend: &Backend,
     frontend_url: &reqwest::Url,
     feed: &GuildFeed,
-    pages: &mut ActivityPages,
+    events: &[ActivityEvent],
     rank_batches: &mut RankBatches,
 ) -> Result<()> {
-    let cursor = feed
-        .cursor_event_id
-        .parse::<i64>()
-        .context("Invalid Discord feed cursor")?;
-    // Checkpoint irrelevant prefixes together, but checkpoint every successful send.
-    let mut durable_cursor = feed.cursor_event_id.clone();
-    let mut scanned_cursor = durable_cursor.clone();
-    for event in activity_page(backend, pages, cursor).await? {
-        if feed_kind(&event.kind) == Some(feed.kind.as_str()) {
-            if scanned_cursor != durable_cursor {
-                backend
-                    .advance_feed(&feed.guild_id, &feed.kind, &scanned_cursor)
-                    .await?;
-            }
-            deliver_feed(http, backend, frontend_url, feed, event, rank_batches)
-                .await
-                .with_context(|| format!("Feed event {} failed", event.id))?;
-            backend
-                .advance_feed(&feed.guild_id, &feed.kind, &event.id)
-                .await?;
-            durable_cursor = event.id.clone();
+    let cursor = feed.cursor_event_id.parse::<i64>()?;
+    let mut skipped = None;
+    for event in events {
+        if event.id.parse::<i64>()? <= cursor {
+            continue;
         }
-        scanned_cursor = event.id.clone();
+        if feed_kind(&event.kind) != Some(feed.kind.as_str()) {
+            skipped = Some(event.id.as_str());
+            continue;
+        }
+        if let Some(id) = skipped.take() {
+            backend.advance_feed(&feed.guild_id, &feed.kind, id).await?;
+        }
+        deliver_feed(http, backend, frontend_url, feed, event, rank_batches)
+            .await
+            .with_context(|| format!("Feed event {} failed", event.id))?;
     }
-    if scanned_cursor != durable_cursor {
-        backend
-            .advance_feed(&feed.guild_id, &feed.kind, &scanned_cursor)
-            .await?;
+    if let Some(id) = skipped {
+        backend.advance_feed(&feed.guild_id, &feed.kind, id).await?;
     }
     Ok(())
 }
@@ -255,13 +247,14 @@ async fn rank_batch<'a>(
     Ok(&rank_batches[&event.id])
 }
 
-async fn poll_tournaments(
+async fn dispatch_tournaments(
     http: &Http,
     backend: &Backend,
     frontend_url: &reqwest::Url,
+    feeds: &[GuildFeed],
+    snapshots: &[TournamentSnapshot],
 ) -> Result<()> {
-    let feeds = backend.enabled_feeds().await?;
-    let snapshots = backend.current_tournaments().await?;
+    let mut failed = false;
     for snapshot in snapshots {
         let kind = match snapshot.tournament_type {
             0 => "totw",
@@ -269,18 +262,19 @@ async fn poll_tournaments(
             2 => "totd",
             _ => continue,
         };
-        let watch_hash = tournament_hash(&snapshot)?;
+        let watch_hash = tournament_hash(snapshot)?;
         let content_hash = tournament_feed_hash(&watch_hash);
-        deliver_tournament_watches(http, backend, frontend_url, &snapshot, kind, &watch_hash)
+        deliver_tournament_watches(http, backend, frontend_url, snapshot, kind, &watch_hash)
             .await?;
         for feed in feeds
             .iter()
             .filter(|feed| feed.enabled && feed.kind == kind)
         {
             if let Err(error) =
-                update_tournament_feed(http, backend, frontend_url, feed, &snapshot, &content_hash)
+                update_tournament_feed(http, backend, frontend_url, feed, snapshot, &content_hash)
                     .await
             {
+                failed = true;
                 tracing::error!(
                     guild_id = %feed.guild_id,
                     channel_id = %feed.channel_id,
@@ -291,6 +285,7 @@ async fn poll_tournaments(
             }
         }
     }
+    anyhow::ensure!(!failed, "Tournament delivery failed");
     Ok(())
 }
 
@@ -302,9 +297,15 @@ async fn update_tournament_feed(
     snapshot: &TournamentSnapshot,
     content_hash: &str,
 ) -> Result<()> {
-    let state = backend.guild_runtime(&feed.guild_id).await?;
-    let existing = state
-        .tournament_messages
+    let current;
+    let messages = match &feed.tournament_messages {
+        Some(messages) => messages,
+        None => {
+            current = backend.guild_runtime(&feed.guild_id).await?;
+            &current.tournament_messages
+        }
+    };
+    let existing = messages
         .iter()
         .find(|message| message.id_tournament == snapshot.tournament_id);
     if existing.is_some_and(|message| {
@@ -371,12 +372,16 @@ async fn deliver_tournament_watches(
     content_hash: &str,
 ) -> Result<()> {
     let delivery_key = format!("tournament:{}:{content_hash}", snapshot.tournament_id);
-    let watches = backend
-        .matching_watch_targets(serde_json::json!([{
-            "kind":"tournament",
-            "targetIds":[snapshot.tournament_id.to_string(),snapshot.tournament_slug,kind]
-        }]))
-        .await?;
+    let watches =
+        match &snapshot.watches {
+            Some(matches) => matches.clone(),
+            None => backend
+                .matching_watch_targets(serde_json::json!([{
+                    "kind":"tournament",
+                    "targetIds":[snapshot.tournament_id.to_string(),snapshot.tournament_slug,kind]
+                }]))
+                .await?,
+        };
     let mut recipients = BTreeMap::<String, Vec<MatchingWatch>>::new();
     for watch in watches {
         if watch.last_delivery_key.as_deref() != Some(&delivery_key) {
@@ -465,63 +470,39 @@ async fn deliver_feed(
     event: &ActivityEvent,
     rank_batches: &mut RankBatches,
 ) -> Result<()> {
-    if !feed.enabled {
-        return Ok(());
-    }
-    if backend
-        .delivery(&feed.guild_id, &event.id)
-        .await?
-        .is_some_and(|delivery| delivery.status == "sent")
-    {
-        return Ok(());
-    }
     let Some(message) = activity_message(event, frontend_url, backend, true, rank_batches).await?
     else {
+        backend
+            .advance_feed(&feed.guild_id, &feed.kind, &event.id)
+            .await?;
         return Ok(());
     };
-    backend
-        .set_delivery(
-            &feed.guild_id,
-            &event.id,
-            &feed.channel_id,
-            None,
-            "pending",
-            None,
-        )
-        .await?;
-    let channel_id = feed
-        .channel_id
-        .parse::<u64>()
-        .context("Invalid Discord feed channel ID")?;
+    let channel_id = feed.channel_id.parse::<u64>()?;
+    let claim = backend.claim(feed, event).await?;
+    if claim.sent {
+        backend
+            .advance_feed(&feed.guild_id, &feed.kind, &event.id)
+            .await?;
+        return Ok(());
+    }
+    let token = claim
+        .token
+        .context("Discord delivery already claimed or feed changed")?;
     match ChannelId::new(channel_id)
         .widen()
         .send_message(http, message)
         .await
     {
         Ok(message) => {
-            backend
-                .set_delivery(
-                    &feed.guild_id,
-                    &event.id,
-                    &feed.channel_id,
-                    Some(message.id.get()),
-                    "sent",
-                    None,
-                )
-                .await?;
+            let id = Some(message.id.get());
+            if backend.finish(feed, event, &token, id, None).await.is_err() {
+                backend.finish(feed, event, &token, id, None).await?;
+            }
             Ok(())
         }
         Err(error) => {
-            let summary = bounded_error(&error);
             backend
-                .set_delivery(
-                    &feed.guild_id,
-                    &event.id,
-                    &feed.channel_id,
-                    None,
-                    "failed",
-                    Some(&summary),
-                )
+                .finish(feed, event, &token, None, Some(&bounded_error(&error)))
                 .await?;
             Err(error.into())
         }
@@ -534,9 +515,10 @@ async fn deliver_watches(
     frontend_url: &reqwest::Url,
     event: &ActivityEvent,
     rank_batches: &mut RankBatches,
+    watches: Vec<MatchingWatch>,
 ) -> Result<()> {
     let delivery_key = format!("event:{}", event.id);
-    let watches = backend.matching_watches(event).await?;
+
     let mut recipients = BTreeMap::<String, Vec<MatchingWatch>>::new();
     for watch in watches {
         if watch.last_delivery_key.as_deref() != Some(&delivery_key) {

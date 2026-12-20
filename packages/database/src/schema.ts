@@ -2240,7 +2240,7 @@ export const discordActivityEvent = pgTable(
 			startWith: 1,
 			increment: 1,
 			minValue: 1,
-			cache: 100,
+			cache: 1,
 		}),
 		kind: text().notNull(),
 		idLevel: integer('id_level'),

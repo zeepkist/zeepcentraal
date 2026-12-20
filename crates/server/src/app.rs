@@ -21,6 +21,11 @@ pub fn router(state: Arc<AppState>) -> Result<Router> {
         .route("/readyz", get(routes::ready).head(routes::ready))
         .route("/lobby", get(crate::lobby::snapshot))
         .route("/streamkist/stats", get(crate::streamkist::stats))
+        .route("/discord-bot/events", get(discord_routes::events))
+        .route(
+            "/discord-bot/guilds/{guild_id}/deliveries/{source_event_id}/claim",
+            post(discord_routes::delivery_operation),
+        )
         .route("/lobby/events", get(crate::lobby::events))
         .route("/openapi", get(docs::page))
         .route("/openapi/json", get(docs::schema))

@@ -8,6 +8,10 @@ use serde::Deserialize;
 use serde_json::Value;
 use std::sync::Arc;
 
+#[path = "discord_stream.rs"]
+mod stream;
+pub use stream::*;
+
 type ApiResult<T> = Result<T, Problem>;
 
 #[derive(Deserialize, utoipa::IntoParams)]

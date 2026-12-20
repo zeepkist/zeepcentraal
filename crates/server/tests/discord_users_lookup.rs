@@ -329,3 +329,116 @@ async fn lookup_http_contract_returns_only_requested_users_and_nullable_points()
     );
     Ok(())
 }
+
+#[tokio::test]
+async fn stream_and_delivery_claim_require_bot_authentication() -> Result<()> {
+    let app = app("postgres://fixture:fixture@127.0.0.1:1/discord_feeds_test")?;
+    for (method, path) in [
+        ("GET", "/discord-bot/events"),
+        ("POST", "/discord-bot/guilds/1/deliveries/2/claim"),
+    ] {
+        let response = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method(method)
+                    .uri(path)
+                    .header("Content-Type", "application/json")
+                    .body(Body::from(r#"{"kind":"rank","channelId":"42"}"#))?,
+            )
+            .await?;
+        assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+    }
+    Ok(())
+}
+
+#[tokio::test]
+#[ignore = "requires disposable PostgreSQL named discord_stream_test"]
+async fn stream_pushes_committed_activity_with_watch_matches() -> Result<()> {
+    use tokio_stream::StreamExt;
+    zc_core::environment::initialize()?;
+    let url = zc_core::environment::var("ZC_TEST_DATABASE_URL")?;
+    let parsed = url::Url::parse(&url)?;
+    ensure!(
+        parsed.host_str() == Some("127.0.0.1") && parsed.path() == "/discord_stream_test",
+        "Dedicated disposable database required"
+    );
+    let (client, connection) = tokio_postgres::connect(&url, tokio_postgres::NoTls).await?;
+    tokio::spawn(connection);
+    client
+        .batch_execute(include_str!(
+            "../../database/tests/fixtures/discord_activity_feeds/create_zc_private.sql"
+        ))
+        .await?;
+    client.batch_execute("ALTER TABLE zc_private.discord_watch ADD id bigint, ADD discord_id bigint, ADD kind text, ADD last_error text, ADD last_delivery_key text, ADD date_created timestamptz DEFAULT now(), ADD date_updated timestamptz DEFAULT now();
+
+ INSERT INTO zc_private.discord_watch(id,discord_id,kind,target_id,paused) VALUES(1,123,'player','1',false),(2,456,'tournament','totd',false);
+ CREATE TABLE zc_private.discord_rank_batch_state(id int,changes jsonb,window_started_at timestamptz,last_change_at timestamptz);
+ INSERT INTO zc_private.discord_rank_batch_state VALUES (1,'[]',NULL,NULL);
+ CREATE TABLE public.track_tournament(id integer,type integer,slug text,start_at timestamptz,end_at timestamptz,id_level integer);
+ CREATE TABLE public.track_tournament_result(id_tournament integer,id_user integer,time real,rank integer,points integer,id_record integer);
+ INSERT INTO public.track_tournament VALUES (42,2,'daily',now()-interval '1 hour',now()+interval '1 hour',1);").await?;
+    client
+        .batch_execute(concat!(
+            "BEGIN; ",
+            include_str!("../../database/migrations/20261220000000_discord_push/up.sql"),
+            " COMMIT;"
+        ))
+        .await?;
+    let app = app(&url)?;
+    let open = || {
+        app.clone().oneshot(
+            Request::builder()
+                .uri("/discord-bot/events")
+                .header("Authorization", "Bearer fake-discord-api-test-token")
+                .body(Body::empty())
+                .unwrap(),
+        )
+    };
+    let mut stream = open().await?.into_body().into_data_stream();
+    let next = async |stream: &mut axum::body::BodyDataStream| -> Result<Value> {
+        let chunk = tokio::time::timeout(Duration::from_secs(5), stream.next())
+            .await?
+            .unwrap()?;
+        Ok(serde_json::from_slice(
+            chunk.strip_prefix(b"data:").unwrap(),
+        )?)
+    };
+    assert_eq!(
+        next(&mut stream).await?,
+        json!({"type":"ready","through":504})
+    );
+    let tournament = next(&mut stream).await?;
+    assert_eq!(tournament["type"], "tournaments");
+    assert_eq!(tournament["snapshots"][0]["watches"][0]["discordId"], "456");
+    client
+        .batch_execute("UPDATE zc_private.discord_watch SET paused=true WHERE id=2")
+        .await?;
+    let refreshed = next(&mut stream).await?;
+    assert_eq!(refreshed["snapshots"][0]["watches"], json!([]));
+    let mut standby = open().await?.into_body().into_data_stream();
+    assert!(
+        tokio::time::timeout(Duration::from_secs(3), standby.next())
+            .await?
+            .is_none()
+    );
+    client.batch_execute("INSERT INTO public.discord_activity_event(kind,id_user,payload,occurred_at) VALUES ('vote',1,'{}',now())").await?;
+    let page = next(&mut stream).await?;
+    assert_eq!(page["type"], "activity");
+    assert_eq!(page["events"][0]["id"], "505");
+    assert_eq!(page["events"][0]["watches"][0]["discordId"], "123");
+    assert_eq!(page["feeds"][0]["guildId"], "1");
+    drop(stream);
+    tokio::time::timeout(Duration::from_secs(5), async {
+        loop {
+            let mut retry = open().await.unwrap().into_body().into_data_stream();
+            if let Some(chunk) = retry.next().await {
+                assert!(String::from_utf8_lossy(&chunk.unwrap()).contains("505"));
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(30)).await;
+        }
+    })
+    .await?;
+    Ok(())
+}
