@@ -5,6 +5,7 @@ import {
 	Zc_AdventureSeriesDocument,
 	Zc_LevelDetailDocument,
 	Zc_RecordDetailSummaryDocument,
+	Zc_TournamentSeasonsDocument,
 	Zc_TrackTournamentDetailDocument,
 	Zc_TrackTournamentIndexDocument,
 	Zc_TrackTournamentOverallDocument,
@@ -24,6 +25,7 @@ import { ZslSeasonsShowcaseDocument } from '~/graphql/zslRoundCovers'
 import type { TrackTournamentType } from '~/types/tournament'
 import { ADVENTURE_SERIES, findAdventureSeries } from '~/utils/adventureSeries'
 import { parseSuperLeagueSlug } from '~/utils/superLeagueRoutes'
+import { parseTournamentSeason, tournamentSeasons } from '~/utils/tournamentSeason'
 import { isWorkshopId } from '~/utils/workshop'
 
 const tournamentTypes = new Map<string, TrackTournamentType>([
@@ -39,7 +41,7 @@ export async function prefetchRouteData(
 	userId?: number,
 ) {
 	const [, section, slug, roundSlug, levelSlug, extra] = route.path.replace(/\/$/, '').split('/')
-	if (extra || (section !== 'super-league' && roundSlug)) return
+	if (extra || (section !== 'super-league' && roundSlug && slug !== 'overall')) return
 	const viewer = { viewerId: userId ?? 0, includeViewer: userId !== undefined }
 	const cursor = (size: number, namespace = '') =>
 		getRouteCursorVariables(route.query, size, namespace)
@@ -169,8 +171,23 @@ export async function prefetchRouteData(
 	const type = tournamentTypes.get(section ?? '')
 	if (type === undefined) return
 	if (slug === 'overall') {
+		let season = roundSlug ? parseTournamentSeason(type, roundSlug) : undefined
+		if (!roundSlug) {
+			const now = new Date().toISOString()
+			const { data } = await client
+				.query(Zc_TournamentSeasonsDocument, { type, now })
+				.toPromise()
+			if (data) season = tournamentSeasons(type, now, data)[0]
+		}
+		if (!season) return
+		const start = season.start.toISOString()
 		await client
-			.query(Zc_TrackTournamentOverallDocument, { type, ...viewer, ...cursor(50, 'overall') })
+			.query(Zc_TrackTournamentOverallDocument, {
+				type,
+				start,
+				...viewer,
+				...cursor(50, 'overall'),
+			})
 			.toPromise()
 		return
 	}

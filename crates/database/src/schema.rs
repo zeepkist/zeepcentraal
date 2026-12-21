@@ -442,22 +442,23 @@ diesel::table! {
 }
 
 diesel::table! {
-    track_tournament_overall_period (r#type) {
+    track_tournament_overall_period (r#type, period_start) {
         r#type -> Integer,
         eligible_event_count -> Integer,
-        period_start -> Nullable<Timestamptz>,
-        period_end -> Nullable<Timestamptz>,
+        period_start -> Timestamptz,
+        period_end -> Timestamptz,
         last_updated_at -> Timestamptz,
     }
 }
 
 diesel::table! {
-    track_tournament_overall_standing (r#type, id_user) {
+    track_tournament_overall_standing (r#type, period_start, id_user) {
         r#type -> Integer,
         id_user -> Integer,
         total_points -> Integer,
         events_played -> Integer,
         rank -> Integer,
+        period_start -> Timestamptz,
     }
 }
 

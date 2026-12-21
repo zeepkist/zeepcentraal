@@ -1,6 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { currentTournamentSeason } from '../../app/utils/tournamentSeason'
+import {
+	currentTournamentSeason,
+	parseTournamentSeason,
+	tournamentSeasons,
+} from '../../app/utils/tournamentSeason'
 
 function source(path: string) {
 	return readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
@@ -231,7 +235,7 @@ describe('shared tournament web implementation', () => {
 		expect(index).toMatch(/<div v-else[\s\S]*?<TournamentPlaylistActions v-if="history.length"/)
 	})
 
-	test('uses calendar season boundaries without changing the overall standings query', () => {
+	test('uses UTC calendar boundaries and enables season selection', () => {
 		const at = new Date('2026-12-01T00:00:00Z')
 		for (const [type, start] of [
 			[2, '2026-12-01'],
@@ -243,10 +247,34 @@ describe('shared tournament web implementation', () => {
 			expect(season.end.toISOString()).toBe('2027-01-01T00:00:00.000Z')
 		}
 		const overall = source('app/components/tournament/TournamentOverallLeaderboard.vue')
-		expect(overall).toMatch(/<USelect[^>]+disabled/)
+		expect(overall).not.toMatch(/<USelect[^>]+disabled/)
+		expect(overall).toContain('@update:model-value="selectSeason"')
 		expect(overall).toContain('<TournamentCardGrid')
 		expect(source('app/composables/useTrackTournamentOverall.ts')).toContain(
 			'Zc_TrackTournamentOverallDocument',
 		)
 	})
+})
+
+test('the active start controls redirects even across the year boundary', () => {
+	const now = '2027-01-01T05:59:59Z'
+	const active = { nodes: [{ startAt: '2026-12-28T06:00:00Z' }] }
+	const seasons = { nodes: [{ periodStart: '2026-10-01Z' }, { periodStart: '2026-07-01Z' }] }
+	expect(tournamentSeasons(0, now, { active, seasons }).map((item) => item.slug)).toEqual([
+		'2026-autumn',
+		'2026-summer',
+	])
+	expect(tournamentSeasons(2, now, { active })[0].slug).toBe('2026-12')
+	expect(tournamentSeasons(1, now, { active })[0].slug).toBe('2026')
+	expect(
+		tournamentSeasons(0, '2027-01-04T06:00:00Z', {
+			active: { nodes: [{ startAt: '2027-01-04T06:00:00Z' }] },
+		})[0].slug,
+	).toBe('2027-winter')
+	expect(parseTournamentSeason(2, '2024-02')?.end.toISOString()).toBe('2024-03-01T00:00:00.000Z')
+	expect(parseTournamentSeason(2, '2024-13')).toBeUndefined()
+	expect(parseTournamentSeason(0, '2024-01')).toBeUndefined()
+	for (const [index, name] of ['winter', 'spring', 'summer', 'autumn'].entries()) {
+		expect(parseTournamentSeason(0, '2026-' + name)?.start.getUTCMonth()).toBe(index * 3)
+	}
 })

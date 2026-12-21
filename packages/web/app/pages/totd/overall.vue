@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePageMeta({ path: '/totd/overall/:season?', key: route => route.path })
+
 const { t } = useAppI18n()
 </script>
 

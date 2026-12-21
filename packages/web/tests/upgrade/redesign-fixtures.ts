@@ -194,25 +194,14 @@ export function applyRedesignFixtures(
 			data.active = { nodes: [tournament] }
 			data.history = { edges: [{ cursor: '1', node: past }] }
 		} else if (query.includes('query ZC_TournamentSeasonLevels(')) {
-			data.events = { nodes: [past] }
+			data.events = { nodes: [tournament, past] }
 		} else if (variables.slug === currentSlug) {
 			data.tournament = tournament
 		}
 	}
-	if (query.includes('query ZC_TrackTournamentOverall(')) {
-		data.period = { eligibleEventCount: 1 }
-		data.standings = {
-			nodes: [
-				{
-					userId: author.id,
-					rank: 1,
-					totalPoints: 123,
-					eventsPlayed: 1,
-					user: { ...author, steamName: `SSR ${format} Overall Racer` },
-				},
-			],
-			totalCount: 1,
-		}
+	if (query.includes('query ZC_TournamentSeasons(')) {
+		data.active = { nodes: [{ startAt: '2026-12-28T06:00:00Z' }] }
+		data.seasons = { nodes: [{ periodStart: '2025-01-01T00:00:00Z' }] }
 	}
 	if (query.includes('query ZC_LevelPointsHistory(')) {
 		data.baseline = { nodes: [{ dateCreated: '2025-01-01', points: 12345 }] }

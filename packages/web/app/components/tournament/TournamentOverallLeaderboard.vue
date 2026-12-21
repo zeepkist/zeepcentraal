@@ -1,18 +1,17 @@
 <script setup lang="ts">
 import type { TrackTournamentType } from '~/types/tournament'
 import { tournamentPath } from '~/utils/tournament'
-import { currentTournamentSeason } from '~/utils/tournamentSeason'
+import type { TournamentSeason } from '~/utils/tournamentSeason'
 
-const props = defineProps<{ type: TrackTournamentType }>()
+const props = defineProps<{ type: TrackTournamentType; now: string; season: TournamentSeason; seasons: readonly TournamentSeason[] }>()
 const { locale, t } = useAppI18n()
 const session = useSessionStore()
 const viewerId = computed(() => session.user?.id)
-const { standings, page, period, pagination, result, prefetch } = useTrackTournamentOverall(props.type, viewerId)
+const { standings, page, period, pagination, result, prefetch } = useTrackTournamentOverall(props.type, props.season.start.toISOString(), viewerId)
 const { supporters } = useSupporterBadges()
-const now = useState('tournament-season-now', () => new Date().toISOString())
-const season = currentTournamentSeason(props.type, new Date(now.value))
-const { events, result: levels } = useTournamentSeasonLevels(props.type, season)
-const seasonTitle = computed(() => {
+const season = props.season
+const { events, result: levels } = useTournamentSeasonLevels(props.type, season, props.now)
+function titleFor(season: TournamentSeason) {
 	if (props.type === 2) return new Intl.DateTimeFormat(locale.value, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(season.start)
 	if (props.type === 0) {
 		const year = { year: season.year }
@@ -24,7 +23,12 @@ const seasonTitle = computed(() => {
 		] as const)[season.quarter]
 	}
 	return new Intl.NumberFormat(locale.value, { useGrouping: false }).format(season.year)
-})
+}
+const seasonTitle = computed(() => titleFor(season))
+const items = computed(() => props.seasons.map(item => ({ label: titleFor(item), value: item.slug })))
+function selectSeason(slug: string) {
+	return navigateTo(tournamentPath(props.type, 'overall/' + slug))
+}
 const date = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeZone: 'UTC' }))
 const range = computed(() => date.value.formatRange(season.start, new Date(season.end.getTime() - 1)))
 const discordUpdatedLabel = computed(() => period.value?.lastUpdatedAt
@@ -38,7 +42,7 @@ const paginationLabels = computed(() => ({
 useDiscordComponentEmbed(() => ({
 	title: `${seasonTitle.value} | ${t('tournaments.overall.title')}`,
 	description: discordUpdatedLabel.value,
-	rows: result.error.value ? undefined : result.data.value?.standings?.nodes.slice(0, 3).map(discordStandingRow),
+	rows: result.error.value ? undefined : period.value?.standings?.nodes.slice(0, 3).map(discordStandingRow),
 	links: [{ label: t('tournaments.overall.currentEvent'), url: tournamentPath(props.type) }],
 }))
 await Promise.all([prefetch(), import.meta.server ? levels : undefined])
@@ -49,7 +53,7 @@ await Promise.all([prefetch(), import.meta.server ? levels : undefined])
 		<TournamentShowcaseHeader :image-url="events[0]?.level.imageUrl">
 			<ShowcaseTitle :title="seasonTitle" />
 			<p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-				<TournamentLiveBadge />
+				<TournamentLiveBadge v-if="events.some(event => !event.finalizedAt)" />
 				<span>{{ range }}</span>
 			</p>
 			<template #facts>
@@ -61,7 +65,7 @@ await Promise.all([prefetch(), import.meta.server ? levels : undefined])
 			</template>
 			<template #actions>
 				<UFormField :label="t('tournaments.overall.season')" orientation="horizontal" class="w-fit">
-					<USelect :model-value="seasonTitle" :items="[seasonTitle]" disabled />
+					<USelect :model-value="season.slug" :items="items" @update:model-value="selectSeason" />
 				</UFormField>
 			</template>
 		</TournamentShowcaseHeader>

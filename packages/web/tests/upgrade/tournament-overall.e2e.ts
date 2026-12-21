@@ -11,10 +11,10 @@ async function waitForHydration(page: Page) {
 	})
 }
 
-for (const [root, label, count] of [
-	['totd', 'Daily', 30],
-	['totw', 'Weekly', 12],
-	['totm', 'Monthly', 6],
+for (const [root, label, season] of [
+	['totd', 'Daily', '2026-12'],
+	['totw', 'Weekly', '2026-autumn'],
+	['totm', 'Monthly', '2026'],
 ] as const) {
 	test(`${root} overall route, shared ranks, pagination, and current-event navigation`, async ({
 		page,
@@ -22,22 +22,8 @@ for (const [root, label, count] of [
 		const response = await page.goto(`/${root}/overall`)
 		await waitForHydration(page)
 		expect(response?.status()).toBe(200)
-		await expect(page.getByText(`${count} eligible events`, { exact: true })).toBeVisible()
-		const title = `Track of the ${root === 'totw' ? 'Week' : root === 'totd' ? 'Day' : 'Month'} Overall Leaderboard`
-		await expect(
-			page.getByRole('heading', { level: 1, name: title, exact: true }),
-		).toBeVisible()
-		await expect(page).toHaveTitle(new RegExp(title))
-		await expect(
-			page.getByText('Standings update after the current tournament ends', { exact: true }),
-		).toHaveCount(1)
-		await expect(page.getByText(/Points awarded in completed events stay fixed/)).toHaveCount(0)
-		await expect(page.locator('dl dt')).toHaveText(
-			[/Eligible period/, /^Rotation$/, /^Last updated$/],
-			{ useInnerText: true },
-		)
-		await expect(page.locator('dl dd').first()).not.toContainText(/6:00|06:00|UTC/)
-		await expect(page.locator('dl dd').last()).toContainText('UTC')
+		await expect(page).toHaveURL(`/${root}/overall/${season}`)
+		await expect(page.getByRole('combobox', { name: 'Season' })).toBeEnabled()
 		const firstCell = page.locator('tbody tr').first().locator('td').nth(1)
 		await expect(firstCell.getByRole('img')).toBeVisible()
 		await expect(page.locator('tbody tr').nth(4).getByRole('link')).toHaveCount(0)
@@ -50,7 +36,7 @@ for (const [root, label, count] of [
 		await expect(page.locator('tbody tr').nth(2)).toContainText('#3')
 		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
 			'href',
-			`https://zeepki.st/${root}/overall`,
+			`https://zeepki.st/${root}/overall/${season}`,
 		)
 		await page.getByRole('button', { name: 'Next', exact: true }).click()
 		await expect(page).toHaveURL(/overallAfter=/)
@@ -61,12 +47,15 @@ for (const [root, label, count] of [
 		await expect(
 			page.getByRole('link', { name: `${label} player 1`, exact: true }),
 		).toBeVisible()
-		await page.getByRole('link', { name: 'Current Event', exact: true }).click()
-		await expect(page).toHaveURL(new RegExp(`/${root}$`))
-		await expect(page.getByText('Past Tournaments', { exact: true })).toBeVisible()
-		await page.getByRole('link', { name: 'Overall Leaderboard', exact: true }).click()
-		await expect(page).toHaveURL(new RegExp(`/${root}/overall$`))
-		await expect(page.getByText(`${count} eligible events`, { exact: true })).toBeVisible()
+		await page.getByRole('combobox', { name: 'Season' }).click()
+		await page.getByRole('option', { name: /2025/ }).click()
+		await expect(page).toHaveURL(new RegExp(`/${root}/overall/2025`))
+		await page.goBack()
+		await expect(page).toHaveURL(`/${root}/overall/${season}`)
+		await page.getByRole('link', { name: 'Current event', exact: true }).click()
+		await expect(page).toHaveURL(`/${root}`)
+		await page.getByRole('link', { name: 'Overall standings', exact: true }).click()
+		await expect(page).toHaveURL(`/${root}/overall/${season}`)
 	})
 }
 
@@ -74,7 +63,7 @@ test('overall displays empty and error states', async ({ page }) => {
 	await page.goto('/totm')
 	await waitForHydration(page)
 	await page.route('**/graphql', async (route) => {
-		if (!route.request().postData()?.includes('ZC_TrackTournamentOverall'))
+		if (!route.request().postData()?.includes('query ZC_TrackTournamentOverall'))
 			return route.continue()
 		await route.fulfill({
 			json: {
@@ -94,19 +83,17 @@ test('overall displays empty and error states', async ({ page }) => {
 			},
 		})
 	})
-	await page.getByRole('link', { name: 'Overall Leaderboard', exact: true }).click()
-	await expect(page).toHaveURL(/\/totm\/overall$/)
-	await expect(
-		page.getByText('No completed competitive results yet.', { exact: true }),
-	).toBeVisible()
+	await page.getByRole('link', { name: 'Overall standings', exact: true }).click()
+	await expect(page).toHaveURL(/\/totm\/overall\/2026$/)
+	await expect(page.getByText('No results yet.', { exact: true })).toBeVisible()
 	await page.unroute('**/graphql')
 	await page.route('**/graphql', async (route) => {
-		if (!route.request().postData()?.includes('ZC_TrackTournamentOverall'))
+		if (!route.request().postData()?.includes('query ZC_TrackTournamentOverall'))
 			return route.continue()
 		await route.fulfill({ json: { errors: [{ message: 'Overall fixture unavailable' }] } })
 	})
-	await page.getByRole('link', { name: 'Current Event', exact: true }).click()
-	await page.getByRole('link', { name: 'Overall Leaderboard', exact: true }).click()
+	await page.getByRole('link', { name: 'Current event', exact: true }).click()
+	await page.getByRole('link', { name: 'Overall standings', exact: true }).click()
 	await expect(page.getByText(/Overall fixture unavailable/)).toBeVisible()
 })
 
@@ -126,7 +113,7 @@ test('overall pins authenticated viewer outside page and removes duplicate on vi
 		key: AUTH_RETURN_PATH_STORAGE_KEY,
 	})
 	await page.goto('/?auth=callback')
-	await expect(page).toHaveURL('/totw/overall', { timeout: 15_000 })
+	await expect(page).toHaveURL('/totw/overall/2026-autumn', { timeout: 15_000 })
 	await waitForHydration(page)
 	await expect(page.getByText('You', { exact: true })).toBeVisible()
 	await expect(page.locator('tbody tr')).toHaveCount(51)

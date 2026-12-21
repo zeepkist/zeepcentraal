@@ -6,10 +6,11 @@ import { mapTournament } from './useTrackTournaments'
 export function useTournamentSeasonLevels(
 	type: TrackTournamentType,
 	season: { start: Date; end: Date },
+	now: string,
 ) {
 	const result = useQuery({
 		query: seasonLevelsDocument,
-		variables: { type, start: season.start.toISOString(), end: season.end.toISOString() },
+		variables: { type, now, start: season.start.toISOString(), end: season.end.toISOString() },
 	})
 	const events = computed(() =>
 		(result.data.value?.events?.nodes ?? []).flatMap((node) => {

@@ -61,10 +61,10 @@ describe('web GraphQL RLS smoke utilities', () => {
 		const catalog = await loadOperationCatalog(webGraphqlDirectory)
 		const schema = await loadPublishedSchema(publishedSchemaPath)
 
-		expect(catalog.operations.size).toBe(101)
+		expect(catalog.operations.size).toBe(103)
 		expect(
 			[...catalog.operations.keys()].filter((name) => name.startsWith('ZC_')),
-		).toHaveLength(101)
+		).toHaveLength(103)
 		expect(catalog.operations.has('ZC_LobbyStatistics')).toBe(true)
 		expect(catalog.operations.has('ZC_LobbyRoomsLive')).toBe(true)
 		expect(catalog.operations.has('ZC_UserTrackTournamentResults')).toBe(true)

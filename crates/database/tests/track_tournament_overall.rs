@@ -497,3 +497,33 @@ async fn daily_migration_window_permissions_and_destructive_rollback() -> Result
     tx.rollback().await?;
     Ok(())
 }
+
+#[tokio::test]
+#[ignore = "requires dedicated empty local track_tournament_overall_test database"]
+async fn calendar_backfill_live_rank_and_rotation() -> Result<()> {
+    let _guard = TEST_LOCK.lock().await;
+    let mut client = connect().await?;
+    let tx = client.transaction().await?;
+    const SEASONS: &str = include_str!("../migrations/20261221000000_track_seasons/up.sql");
+    for sql in [
+        FIXTURE,
+        UP,
+        include_str!("fixtures/track_tournament_overall/alter_track_tournament.sql"),
+        include_str!("../migrations/20261111010000_track_of_the_day/up.sql"),
+        include_str!("fixtures/track_tournament_overall/seasons.sql"),
+        SEASONS,
+        include_str!("fixtures/track_tournament_overall/verify_seasons.sql"),
+        include_str!("../migrations/20261221000000_track_seasons/down.sql"),
+    ] {
+        tx.batch_execute(sql).await?;
+    }
+    assert_eq!(
+        tx.query_one(COUNT_TRACK_TOURNAMENT_OVERALL_PERIOD, &[])
+            .await?
+            .get::<_, i64>(0),
+        3
+    );
+    tx.batch_execute(SEASONS).await?;
+    tx.rollback().await?;
+    Ok(())
+}

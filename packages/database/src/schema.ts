@@ -1371,20 +1371,21 @@ export const trackTournament = pgTable(
 export const trackTournamentOverallPeriod = pgTable(
 	'track_tournament_overall_period',
 	{
-		type: integer().primaryKey(),
+		type: integer().notNull(),
 		eligibleEventCount: integer('eligible_event_count').notNull(),
-		periodStart: timestamp('period_start', { withTimezone: true, mode: 'string' }),
-		periodEnd: timestamp('period_end', { withTimezone: true, mode: 'string' }),
+		periodStart: timestamp('period_start', { withTimezone: true, mode: 'string' }).notNull(),
+		periodEnd: timestamp('period_end', { withTimezone: true, mode: 'string' }).notNull(),
 		lastUpdatedAt: timestamp('last_updated_at', {
 			withTimezone: true,
 			mode: 'string',
 		}).notNull(),
 	},
 	(table) => [
+		primaryKey({ columns: [table.type, table.periodStart] }),
 		check('track_tournament_overall_period_type_check', sql`${table.type} IN (0,1,2)`),
 		check(
 			'track_tournament_overall_period_eligible_event_count_check',
-			sql`${table.eligibleEventCount} BETWEEN 0 AND CASE WHEN ${table.type}=0 THEN 12 WHEN ${table.type}=2 THEN 30 ELSE 6 END`,
+			sql`${table.eligibleEventCount} >= 0`,
 		),
 		pgPolicy('graphql_select_overall_period', {
 			for: 'select',
@@ -1398,18 +1399,22 @@ export const trackTournamentOverallStanding = pgTable(
 	'track_tournament_overall_standing',
 	{
 		type: integer().notNull(),
+		periodStart: timestamp('period_start', { withTimezone: true, mode: 'string' }).notNull(),
 		idUser: integer('id_user').notNull(),
 		totalPoints: integer('total_points').notNull(),
 		eventsPlayed: integer('events_played').notNull(),
 		rank: integer().notNull(),
 	},
 	(table) => [
-		primaryKey({ columns: [table.type, table.idUser] }),
+		primaryKey({ columns: [table.type, table.periodStart, table.idUser] }),
 		foreignKey({
-			columns: [table.type],
-			foreignColumns: [trackTournamentOverallPeriod.type],
+			columns: [table.type, table.periodStart],
+			foreignColumns: [
+				trackTournamentOverallPeriod.type,
+				trackTournamentOverallPeriod.periodStart,
+			],
 			name: 'track_tournament_overall_standing_type_fkey',
-		}),
+		}).onDelete('cascade'),
 		foreignKey({
 			columns: [table.idUser],
 			foreignColumns: [user.id],
@@ -1423,6 +1428,7 @@ export const trackTournamentOverallStanding = pgTable(
 		check('track_tournament_overall_standing_rank_check', sql`${table.rank}>0`),
 		index('track_tournament_overall_order').on(
 			table.type,
+			table.periodStart,
 			table.totalPoints.desc(),
 			table.idUser,
 		),

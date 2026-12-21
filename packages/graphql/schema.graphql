@@ -12130,7 +12130,7 @@ type Query implements Node {
   ): StatisticsConnection
 
   """Get a single `TrackTournamentOverallPeriod`."""
-  trackTournamentOverallPeriod(type: Int!): TrackTournamentOverallPeriod
+  trackTournamentOverallPeriod(periodStart: Datetime!, type: Int!): TrackTournamentOverallPeriod
 
   """
   Reads and enables pagination through a set of `TrackTournamentOverallPeriod`.
@@ -12162,7 +12162,7 @@ type Query implements Node {
   ): TrackTournamentOverallPeriodsConnection
 
   """Get a single `TrackTournamentOverallStanding`."""
-  trackTournamentOverallStanding(type: Int!, userId: Int!): TrackTournamentOverallStanding
+  trackTournamentOverallStanding(periodStart: Datetime!, type: Int!, userId: Int!): TrackTournamentOverallStanding
 
   """
   Reads and enables pagination through a set of `TrackTournamentOverallStanding`.
@@ -23667,7 +23667,7 @@ type Subscription {
   ): StatisticsConnection
 
   """Get a single `TrackTournamentOverallPeriod`."""
-  trackTournamentOverallPeriod(type: Int!): TrackTournamentOverallPeriod
+  trackTournamentOverallPeriod(periodStart: Datetime!, type: Int!): TrackTournamentOverallPeriod
 
   """
   Reads and enables pagination through a set of `TrackTournamentOverallPeriod`.
@@ -23699,7 +23699,7 @@ type Subscription {
   ): TrackTournamentOverallPeriodsConnection
 
   """Get a single `TrackTournamentOverallStanding`."""
-  trackTournamentOverallStanding(type: Int!, userId: Int!): TrackTournamentOverallStanding
+  trackTournamentOverallStanding(periodStart: Datetime!, type: Int!, userId: Int!): TrackTournamentOverallStanding
 
   """
   Reads and enables pagination through a set of `TrackTournamentOverallStanding`.
@@ -33567,6 +33567,8 @@ enum UsersOrderBy {
 
   TRACK_TOURNAMENT_OVERALL_STANDINGS_DISTINCT_COUNT_EVENTS_PLAYED_DESC
 
+  TRACK_TOURNAMENT_OVERALL_STANDINGS_DISTINCT_COUNT_PERIOD_START_ASC
+  TRACK_TOURNAMENT_OVERALL_STANDINGS_DISTINCT_COUNT_PERIOD_START_DESC
   TRACK_TOURNAMENT_OVERALL_STANDINGS_DISTINCT_COUNT_RANK_ASC
 
   TRACK_TOURNAMENT_OVERALL_STANDINGS_DISTINCT_COUNT_RANK_DESC
@@ -41806,11 +41808,35 @@ type TrackTournamentOverallPeriod implements Node {
   eligibleEventCount: Int!
   lastUpdatedAt: Datetime!
   """
+  Reads and enables pagination through a set of `TrackTournamentOverallStanding`.
+  """
+  liveStandings(
+    """Read all values in the set after (below) this cursor."""
+    after: Cursor
+    """Read all values in the set before (above) this cursor."""
+    before: Cursor
+    """
+    A filter to be used in determining which values should be returned by the collection.
+    """
+    filter: TrackTournamentOverallStandingFilter
+    """Only read the first `n` values of the set."""
+    first: Int
+    """Only read the last `n` values of the set."""
+    last: Int
+    """
+    Skip the first `n` values from our `after` cursor, an alternative to cursor
+    based pagination. May not be used with `last`.
+    """
+    offset: Int
+    """The method to use when ordering `TrackTournamentOverallStanding`."""
+    orderBy: [TrackTournamentOverallStandingsOrderBy!]
+  ): TrackTournamentOverallStandingsConnection!
+  """
   A globally unique identifier. Can be used in various places throughout the system to identify this single value.
   """
   nodeId: ID!
-  periodEnd: Datetime
-  periodStart: Datetime
+  periodEnd: Datetime!
+  periodStart: Datetime!
   """
   Reads and enables pagination through a set of `TrackTournamentOverallStanding`.
   """
@@ -41840,6 +41866,7 @@ type TrackTournamentOverallPeriod implements Node {
     orderBy: [TrackTournamentOverallStandingsOrderBy!] = [PRIMARY_KEY_ASC]
   ): TrackTournamentOverallStandingsConnection!
   type: Int!
+  updatedAt: Datetime
   """Reads and enables pagination through a set of `User`."""
   usersByTrackTournamentOverallStanding(
     """Read all values in the set after (below) this cursor."""
@@ -41943,6 +41970,8 @@ type TrackTournamentOverallPeriodDistinctCountAggregates {
   periodStart: BigInt
   """Distinct count of type across the matching connection"""
   type: BigInt
+  """Distinct count of this field across the matching connection."""
+  updatedAt: BigInt
 }
 
 """
@@ -41969,6 +41998,8 @@ input TrackTournamentOverallPeriodFilter {
   trackTournamentOverallStandingsExist: Boolean
   """Filter by the object’s `type` field."""
   type: IntFilter
+  """Filter by the object’s `updatedAt` field."""
+  updatedAt: DatetimeFilter
 }
 
 """
@@ -41985,6 +42016,7 @@ enum TrackTournamentOverallPeriodGroupBy {
   PERIOD_START
   PERIOD_START_TRUNCATED_TO_DAY
   PERIOD_START_TRUNCATED_TO_HOUR
+  TYPE
 }
 
 input TrackTournamentOverallPeriodHavingAverageInput {
@@ -42259,6 +42291,8 @@ enum TrackTournamentOverallPeriodsOrderBy {
   TRACK_TOURNAMENT_OVERALL_STANDINGS_COUNT_DESC
   TRACK_TOURNAMENT_OVERALL_STANDINGS_DISTINCT_COUNT_EVENTS_PLAYED_ASC
   TRACK_TOURNAMENT_OVERALL_STANDINGS_DISTINCT_COUNT_EVENTS_PLAYED_DESC
+  TRACK_TOURNAMENT_OVERALL_STANDINGS_DISTINCT_COUNT_PERIOD_START_ASC
+  TRACK_TOURNAMENT_OVERALL_STANDINGS_DISTINCT_COUNT_PERIOD_START_DESC
   TRACK_TOURNAMENT_OVERALL_STANDINGS_DISTINCT_COUNT_RANK_ASC
   TRACK_TOURNAMENT_OVERALL_STANDINGS_DISTINCT_COUNT_RANK_DESC
   TRACK_TOURNAMENT_OVERALL_STANDINGS_DISTINCT_COUNT_TOTAL_POINTS_ASC
@@ -42347,6 +42381,7 @@ type TrackTournamentOverallStanding implements Node {
   A globally unique identifier. Can be used in various places throughout the system to identify this single value.
   """
   nodeId: ID!
+  periodStart: Datetime!
   rank: Int!
   totalPoints: Int!
   """
@@ -42473,6 +42508,8 @@ All fields are tested for equality and combined with a logical ‘and.’
 input TrackTournamentOverallStandingCondition {
   """Checks for equality with the object’s `eventsPlayed` field."""
   eventsPlayed: Int
+  """Checks for equality with the object’s `periodStart` field."""
+  periodStart: Datetime
   """Checks for equality with the object’s `rank` field."""
   rank: Int
   """Checks for equality with the object’s `totalPoints` field."""
@@ -42485,6 +42522,7 @@ input TrackTournamentOverallStandingCondition {
 
 input TrackTournamentOverallStandingDistinctCountAggregateFilter {
   eventsPlayed: BigIntFilter
+  periodStart: BigIntFilter
   rank: BigIntFilter
   totalPoints: BigIntFilter
   type: BigIntFilter
@@ -42494,6 +42532,8 @@ input TrackTournamentOverallStandingDistinctCountAggregateFilter {
 type TrackTournamentOverallStandingDistinctCountAggregates {
   """Distinct count of eventsPlayed across the matching connection"""
   eventsPlayed: BigInt
+  """Distinct count of periodStart across the matching connection"""
+  periodStart: BigInt
   """Distinct count of rank across the matching connection"""
   rank: BigInt
   """Distinct count of totalPoints across the matching connection"""
@@ -42516,6 +42556,8 @@ input TrackTournamentOverallStandingFilter {
   not: TrackTournamentOverallStandingFilter
   """Checks for any expressions in this list."""
   or: [TrackTournamentOverallStandingFilter!]
+  """Filter by the object’s `periodStart` field."""
+  periodStart: DatetimeFilter
   """Filter by the object’s `rank` field."""
   rank: IntFilter
   """Filter by the object’s `totalPoints` field."""
@@ -42535,6 +42577,9 @@ Grouping methods for `TrackTournamentOverallStanding` for usage during aggregati
 """
 enum TrackTournamentOverallStandingGroupBy {
   EVENTS_PLAYED
+  PERIOD_START
+  PERIOD_START_TRUNCATED_TO_DAY
+  PERIOD_START_TRUNCATED_TO_HOUR
   RANK
   TOTAL_POINTS
   TYPE
@@ -42543,6 +42588,7 @@ enum TrackTournamentOverallStandingGroupBy {
 
 input TrackTournamentOverallStandingHavingAverageInput {
   eventsPlayed: HavingIntFilter
+  periodStart: HavingDatetimeFilter
   rank: HavingIntFilter
   totalPoints: HavingIntFilter
   type: HavingIntFilter
@@ -42551,6 +42597,7 @@ input TrackTournamentOverallStandingHavingAverageInput {
 
 input TrackTournamentOverallStandingHavingDistinctCountInput {
   eventsPlayed: HavingIntFilter
+  periodStart: HavingDatetimeFilter
   rank: HavingIntFilter
   totalPoints: HavingIntFilter
   type: HavingIntFilter
@@ -42574,6 +42621,7 @@ input TrackTournamentOverallStandingHavingInput {
 
 input TrackTournamentOverallStandingHavingMaxInput {
   eventsPlayed: HavingIntFilter
+  periodStart: HavingDatetimeFilter
   rank: HavingIntFilter
   totalPoints: HavingIntFilter
   type: HavingIntFilter
@@ -42582,6 +42630,7 @@ input TrackTournamentOverallStandingHavingMaxInput {
 
 input TrackTournamentOverallStandingHavingMinInput {
   eventsPlayed: HavingIntFilter
+  periodStart: HavingDatetimeFilter
   rank: HavingIntFilter
   totalPoints: HavingIntFilter
   type: HavingIntFilter
@@ -42590,6 +42639,7 @@ input TrackTournamentOverallStandingHavingMinInput {
 
 input TrackTournamentOverallStandingHavingStddevPopulationInput {
   eventsPlayed: HavingIntFilter
+  periodStart: HavingDatetimeFilter
   rank: HavingIntFilter
   totalPoints: HavingIntFilter
   type: HavingIntFilter
@@ -42598,6 +42648,7 @@ input TrackTournamentOverallStandingHavingStddevPopulationInput {
 
 input TrackTournamentOverallStandingHavingStddevSampleInput {
   eventsPlayed: HavingIntFilter
+  periodStart: HavingDatetimeFilter
   rank: HavingIntFilter
   totalPoints: HavingIntFilter
   type: HavingIntFilter
@@ -42606,6 +42657,7 @@ input TrackTournamentOverallStandingHavingStddevSampleInput {
 
 input TrackTournamentOverallStandingHavingSumInput {
   eventsPlayed: HavingIntFilter
+  periodStart: HavingDatetimeFilter
   rank: HavingIntFilter
   totalPoints: HavingIntFilter
   type: HavingIntFilter
@@ -42614,6 +42666,7 @@ input TrackTournamentOverallStandingHavingSumInput {
 
 input TrackTournamentOverallStandingHavingVariancePopulationInput {
   eventsPlayed: HavingIntFilter
+  periodStart: HavingDatetimeFilter
   rank: HavingIntFilter
   totalPoints: HavingIntFilter
   type: HavingIntFilter
@@ -42622,6 +42675,7 @@ input TrackTournamentOverallStandingHavingVariancePopulationInput {
 
 input TrackTournamentOverallStandingHavingVarianceSampleInput {
   eventsPlayed: HavingIntFilter
+  periodStart: HavingDatetimeFilter
   rank: HavingIntFilter
   totalPoints: HavingIntFilter
   type: HavingIntFilter
@@ -42827,6 +42881,8 @@ enum TrackTournamentOverallStandingsOrderBy {
   EVENTS_PLAYED_ASC
   EVENTS_PLAYED_DESC
   NATURAL
+  PERIOD_START_ASC
+  PERIOD_START_DESC
   PRIMARY_KEY_ASC
   PRIMARY_KEY_DESC
   RANK_ASC

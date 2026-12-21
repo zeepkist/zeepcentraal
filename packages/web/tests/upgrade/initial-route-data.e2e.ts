@@ -11,7 +11,13 @@ test('initial HTML includes Time Attack results, archives, and season levels acr
 	]) {
 		for (const [path, data] of [
 			[route, [`SSR ${format} Racer`]],
-			[`${route}/overall`, [`SSR ${format} Overall Racer`, `SSR ${format} Archive`]],
+			[
+				`${route}/overall`,
+				[
+					`${route === '/totd' ? 'Daily' : route === '/totw' ? 'Weekly' : 'Monthly'} player 1`,
+					`SSR ${format} Archive`,
+				],
+			],
 			[`${route}/archive`, [`SSR ${format} Archive`, `SSR ${format} Racer`]],
 			[`${route}/${archiveSlug}`, ['Preview player 1']],
 		]) {

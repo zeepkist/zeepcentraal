@@ -6,8 +6,12 @@ import { computed, effectScope, nextTick, ref, watch } from 'vue'
 import { useTrackTournamentOverall } from '../../app/composables/useTrackTournamentOverall'
 import { pinOverallViewer } from '../../app/utils/tournamentOverall'
 
-const mocks = vi.hoisted(() => ({ useQuery: vi.fn(), useWindowFocus: vi.fn() }))
-vi.mock('@urql/vue', () => ({ useQuery: mocks.useQuery }))
+const mocks = vi.hoisted(() => ({
+	useSubscription: vi.fn(),
+	useQuery: vi.fn(),
+	useWindowFocus: vi.fn(),
+}))
+vi.mock('@urql/vue', () => ({ useSubscription: mocks.useSubscription, useQuery: mocks.useQuery }))
 vi.mock('@vueuse/core', () => ({ useWindowFocus: mocks.useWindowFocus }))
 afterEach(() => vi.unstubAllGlobals())
 
@@ -32,7 +36,21 @@ describe('overall leaderboard', () => {
 		vi.stubGlobal('useCursorPagination', () => ({ variables: ref({ first: 50 }) }))
 		const scope = effectScope()
 		try {
-			scope.run(() => useTrackTournamentOverall(0, ref(undefined)))
+			const live = ref()
+			mocks.useSubscription.mockReturnValue({ data: live })
+			const overall = scope.run(() =>
+				useTrackTournamentOverall(0, '2026-10-01T00:00:00Z', ref(2)),
+			)
+			live.value = {
+				period: { standings: { nodes: [row(1)] }, viewer: { nodes: [row(2, 2)] } },
+			}
+			await nextTick()
+			expect(overall?.standings.value).toEqual([row(1), { ...row(2, 2), pinned: true }])
+			live.value = {
+				period: { standings: { nodes: [row(2), row(1, 2)] }, viewer: { nodes: [row(2)] } },
+			}
+			await nextTick()
+			expect(overall?.standings.value).toEqual([row(2), row(1, 2)])
 			visible.value = false
 			focused.value = false
 			await nextTick()
@@ -73,6 +91,7 @@ describe('overall leaderboard', () => {
 		expect(schema.getMutationType()).toBeUndefined()
 		const fields = schema.getQueryType()?.getFields()
 		expect(fields?.trackTournamentOverallStanding?.args.map((arg) => arg.name)).toEqual([
+			'periodStart',
 			'type',
 			'userId',
 		])

@@ -226,7 +226,7 @@ const server = Bun.serve({
 					},
 				}))
 				const lastPage = Boolean(variables?.after || (variables?.last && !variables.before))
-				data.standings = {
+				const standings = {
 					...connection,
 					totalCount: 51,
 					nodes: lastPage ? rows.slice(50) : rows.slice(0, 50),
@@ -238,13 +238,17 @@ const server = Bun.serve({
 					},
 				}
 				data.period = {
-					eligibleEventCount: daily ? 30 : monthly ? 6 : 12,
+					standings,
+					viewer: {
+						nodes: variables?.includeViewer
+							? rows.filter((row) => row.userId === variables.viewerId)
+							: [],
+					},
+					eligibleEventCount: 1,
 					periodStart: '2026-08-01T06:00:00Z',
 					periodEnd: '2026-11-01T06:00:00Z',
 					lastUpdatedAt: '2026-11-01T06:02:00Z',
 				}
-				if (variables?.includeViewer)
-					data.viewer = rows.find((row) => row.userId === variables.viewerId) ?? null
 			}
 			const sitemapDate = { dateCreated: '2026-10-01T00:00:00Z' }
 			if (query.includes('ZC_SitemapMaxIds')) {

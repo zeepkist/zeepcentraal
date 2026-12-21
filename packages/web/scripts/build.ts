@@ -1,5 +1,6 @@
 import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
+import { verifyServerDependencies } from './verifyServerDependencies'
 
 const env = { ...process.env }
 const fixtures = env.NUXT_PRERENDER_FIXTURES === 'true'
@@ -36,6 +37,7 @@ try {
 		stdin: 'inherit',
 	})
 	process.exitCode = await build.exited
+	if (process.exitCode === 0) await verifyServerDependencies('.output/server')
 } finally {
 	fixture?.kill()
 	await fixture?.exited
