@@ -45,7 +45,7 @@ function medalImage(label: string) {
 		</div>
 	</dl>
 	<dl v-else class="metric-grid" :style="{ '--other-metrics': Math.max(1, metrics.length - 1) }" :class="{ 'medal-totals': medals }">
-		<div v-for="(metric, index) in metrics" :data-enter="grouped ? undefined : 'stat'" :data-delay="index % 4 * 60" :style="{ '--delay': `${index % 4 * 60}ms` }" :key="metric.label">
+		<div v-for="(metric, index) in metrics" :data-enter="grouped ? undefined : 'stat'" :data-delay="index % 4 * 60" :style="{ '--delay': `${index % 4 * 60}ms` }" :key="`${index}-${metric.label}`">
 			<dt :class="{ 'sr-only': metric.label === 'Level' && 'image' in metric && metric.image }">{{ standing && index === 1 ? 'of players' : splitGameName(metric.label).name }}<small v-if="splitGameName(metric.label).ids" class="game-id">{{ splitGameName(metric.label).ids }}</small></dt>
 			<dd>
 				<img v-if="medals && medalImage(metric.label)" :src="medalImage(metric.label)" width="72" height="72" alt="" class="medal-image">

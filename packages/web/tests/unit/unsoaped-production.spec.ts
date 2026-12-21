@@ -15,6 +15,69 @@ function player(d: Record<string, unknown>): UnsoapedBlock[] {
 	return storyChapters(story).flatMap((c) => c.blocks)
 }
 describe('Published recaps', () => {
+	it('groups ranked seasons by calendar quarter even without finalized event cards', () => {
+		const blocks = player({
+			183: [
+				2, 1, 0, 12, 1240, 24, 400, 2, 3, 0, 1, 20, 1, 4, 2, 10, 1, 2, 30, 2, 6, 0, 4, 0, 1,
+				40, 3, 8, 1, 1, 1, 1, 80, 4, 12,
+			],
+		})
+		const slides = blocks.filter((b) => b.type === 'preview' && b.id.includes('-seasons'))
+		expect(slides.map((b) => b.type === 'preview' && b.items.map((i) => i.to))).toEqual([
+			['/totd/overall/2028-01', '/totd/overall/2028-03'],
+			['/totd/overall/2028-10'],
+			['/totw/overall/2028-spring'],
+			['/totm/overall/2028'],
+		])
+		expect(
+			slides[0]?.type === 'preview' &&
+				slides[0].items[0]?.panels[0]?.metrics.map((m) => m.value),
+		).toEqual([12, 400, 'Top 3%', 1240, 24])
+		expect(slides[1]?.title).toContain('Q4')
+	})
+	it('keeps event highlights and tied ranks on provisional podiums', () => {
+		const { story } = decodeRecap({
+			year: 2028,
+			stats: {
+				v: 1,
+				e: { [steamId]: 'Leader' },
+				d: {
+					39: [1, 2, 2, 1, 1],
+					182: [
+						2,
+						12,
+						1,
+						steamId,
+						1,
+						100,
+						2,
+						12,
+						1,
+						'76561198000000002',
+						1,
+						100,
+						2,
+						12,
+						1,
+						'76561198000000003',
+						3,
+						50,
+					],
+				},
+			},
+		})
+		const blocks = storyChapters(story).flatMap((c) => c.blocks)
+		expect(blocks.some((b) => b.id === 'track-of-the-day')).toBe(true)
+		const slide = blocks.find((b) => b.id === 'track-of-the-day-seasons-q4')
+		expect(slide?.type === 'preview' && slide.items[0]?.panels[0]).toMatchObject({
+			label: 'Provisional',
+			metrics: [
+				{ label: '#1 · 100 points', value: 'Leader' },
+				{ label: '#1 · 100 points' },
+				{ label: '#3 · 50 points' },
+			],
+		})
+	})
 	it('keeps zero points and omits missing ranks', () => {
 		const ranking = player({ 89: [0, 32, 0, 20, 10, 0] }).find(
 			(b) => b.id === 'your-global-ranking',

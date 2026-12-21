@@ -61,6 +61,7 @@ impl Database {
                     include_str!("../queries/unsoaped/driving.sql"),
                     include_str!("../queries/unsoaped/building.sql"),
                     include_str!("../queries/unsoaped/events.sql"),
+                    include_str!("../queries/unsoaped/track_seasons.sql"),
                     include_str!("../queries/unsoaped/highlights.sql"),
                     include_str!("../queries/unsoaped/awards.sql"),
                 ] {

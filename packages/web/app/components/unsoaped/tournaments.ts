@@ -1,5 +1,8 @@
 import { z } from 'zod'
 import type { UnsoapedSnapshot } from '../../../shared/unsoaped/schema'
+import { tournamentPath } from '../../utils/tournament'
+import { currentTournamentSeason } from '../../utils/tournamentSeason'
+import { formatAwardMetric } from './format'
 import type { UnsoapedBlock, UnsoapedMetric, UnsoapedRanking } from './story-schema'
 
 type Values = UnsoapedSnapshot['community']['values']
@@ -13,6 +16,99 @@ const journey = z.tuple([n, text, n, n, n, n.nullable(), n.nullable(), n, n, n, 
 const creator = z.tuple([n, text, n, n])
 const round = z.tuple([n, text, n, text, n, n, text.nullable()])
 const finish = z.tuple([text, n, text, n, text, text])
+const podium = z.tuple([n, n, n, text, n, n])
+const personal = z.tuple([n, n, n, n, n, n, n])
+const series = ['week', 'month', 'day'] as const
+type Preview = Extract<UnsoapedBlock, { type: 'preview' }>
+
+export function trackSeasons(
+	block: Pick<UnsoapedBlock, 'id' | 'title' | 'concept'>,
+	values: Values,
+	names: Names,
+	year: number,
+): UnsoapedBlock[] {
+	const index = series.findIndex(
+		(period) =>
+			block.id === `track-of-the-${period}` ||
+			block.id === `your-track-of-the-${period}-journey`,
+	)
+	if (index !== 0 && index !== 1 && index !== 2) return []
+	const type = index
+	const personalView = block.id.startsWith('your-')
+	const slides = new Map<number, Preview>()
+	function metrics(month: number, live: number): UnsoapedMetric[] {
+		const season = currentTournamentSeason(type, new Date(Date.UTC(year, month - 1, 1)))
+		const quarter = type === 2 ? season.quarter + 1 : 0
+		let slide = slides.get(quarter)
+		if (!slide) {
+			slide = {
+				id: `${block.id}-seasons${quarter ? `-q${quarter}` : ''}`,
+				title:
+					block.title +
+					(personalView ? ' Standings' : ' Podiums') +
+					(quarter ? ` · Q${quarter}` : ''),
+				concept: block.concept,
+				type: 'preview',
+				kind: 'seasons',
+				items: [],
+			}
+			slides.set(quarter, slide)
+		}
+		const to = tournamentPath(type, `overall/${season.slug}`)
+		const existing = slide.items.find((item) => item.to === to)?.panels[0]
+		if (existing) return existing.metrics
+		const title =
+			type === 2
+				? season.start.toLocaleString('en-GB', {
+						month: 'long',
+						year: 'numeric',
+						timeZone: 'UTC',
+					})
+				: type === 0
+					? `Q${season.quarter + 1} ${year}`
+					: String(year)
+		const metrics: UnsoapedMetric[] = []
+		slide.items.push({
+			title,
+			to,
+			panels: [{ label: live ? 'Provisional' : 'Final', metrics }],
+		})
+		return metrics
+	}
+	if (personalView) {
+		for (const [kind, month, live, rank, points, events, total] of rows(
+			values['player-track-seasons'],
+			personal,
+		)) {
+			if (kind !== type) continue
+			metrics(month, live).push(
+				{ label: 'Rank', unit: 'rank', value: rank },
+				{ label: 'Ranked players', unit: 'count', value: total },
+				{
+					label: 'Percentile',
+					unit: 'text',
+					value: formatAwardMetric(
+						{ label: 'Percentile', unit: 'percent', value: (100 * rank) / total },
+						true,
+					),
+				},
+				{ label: 'Points', unit: 'count', value: points },
+				{ label: 'Events played', unit: 'count', value: events },
+			)
+		}
+	} else {
+		for (const [kind, month, live, id, rank, points] of rows(
+			values['track-season-podiums'],
+			podium,
+		)) {
+			if (kind !== type) continue
+			metrics(month, live).push(
+				racer(names, id, `#${rank} · ${points.toLocaleString('en-GB')} points`),
+			)
+		}
+	}
+	return [...slides.values()]
+}
 
 // The stored arrays are flat so the batch query can resolve all names and images.
 function rows<T extends z.ZodTuple>(data: Values[string] = [], schema: T) {

@@ -23,7 +23,7 @@ function exportPlaylist() {
 
 <template>
 	<div class="preview-content">
-		<div class="preview-items" :class="{ 'round-grid': roundCards, 'track-previews': preview.items.length > 1 && (preview.kind === 'tracks' || preview.kind === 'events' && !preview.playlist || preview.ranked), 'ranked-grid': preview.ranked }">
+		<div class="preview-items" :class="{ 'season-grid': preview.kind === 'seasons', 'round-grid': roundCards, 'track-previews': preview.items.length > 1 && (preview.kind === 'tracks' || preview.kind === 'events' && !preview.playlist || preview.ranked), 'ranked-grid': preview.ranked }">
 			<section v-for="(item, index) in preview.items" data-enter="card" :style="{ '--delay': `${index % 3 * 60}ms` }" :key="`${item.to ?? item.title}-${index}`" class="preview-item" :class="{ 'creator-card': preview.kind === 'players' && preview.ranked, 'single-track': item.image && preview.items.length === 1 }">
 				<p v-if="roundCards" class="round-number">{{ item.panels[0]?.label }}</p>
 				<h4>
@@ -93,6 +93,11 @@ function exportPlaylist() {
 }
 .preview-item h4, .playlist h4 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 850; overflow-wrap: anywhere; }
 .preview-panel h5 { margin-bottom: .55rem; font-size: .85rem; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
+.season-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+.season-grid:has(> :nth-child(4)) { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(19rem, 45%)), 1fr)); }
+.season-grid .preview-panels { margin: .75rem 0 0; }
+.season-grid :deep(.metric-grid:has(.block)) { grid-template-columns: minmax(0, 1fr); }
+.season-grid .preview-item,
 .round-grid .preview-item {
 	padding: clamp(1rem, 2vw, 2rem);
 	border-radius: 1.4rem;

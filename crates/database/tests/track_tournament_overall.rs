@@ -512,6 +512,9 @@ async fn calendar_backfill_live_rank_and_rotation() -> Result<()> {
         include_str!("../migrations/20261111010000_track_of_the_day/up.sql"),
         include_str!("fixtures/track_tournament_overall/seasons.sql"),
         SEASONS,
+        include_str!("fixtures/track_tournament_overall/unsoaped_setup.sql"),
+        include_str!("../src/queries/unsoaped/track_seasons.sql"),
+        include_str!("fixtures/track_tournament_overall/unsoaped_verify.sql"),
         include_str!("fixtures/track_tournament_overall/verify_seasons.sql"),
         include_str!("../migrations/20261221000000_track_seasons/down.sql"),
     ] {

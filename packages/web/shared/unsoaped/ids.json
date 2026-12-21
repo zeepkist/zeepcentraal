@@ -177,5 +177,7 @@
 	"league-creators": 178,
 	"player-league-seasons": 179,
 	"league-schedule": 180,
-	"player-league-rounds": 181
+	"player-league-rounds": 181,
+	"track-season-podiums": 182,
+	"player-track-seasons": 183
 }

@@ -32,6 +32,35 @@ const count = (scope: 'community' | 'player'): number =>
 		.length
 const playerPath = `/unsoaped/${unsoapedSnapshot.player.steamId}`
 
+test('season standings fit and link to each quarter', async ({ page }) => {
+	await page.clock.setFixedTime(new Date('2027-01-02T12:00:00Z'))
+	await page.emulateMedia({ reducedMotion: 'reduce' })
+	await page.goto('/unsoaped/?year=2024')
+	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
+	for (const path of ['/unsoaped', playerPath]) {
+		if (path === playerPath) {
+			// Keep launch middleware on the browser clock when testing before launch.
+			await page.evaluate((url) => {
+				history.pushState(null, '', url)
+				window.dispatchEvent(new PopStateEvent('popstate'))
+			}, `${playerPath}?year=2024`)
+			await expect(page.locator('.season-grid').first()).toContainText('Top 3%')
+		}
+		const cards = page.locator('.season-grid .preview-item')
+		await expect(cards).toHaveCount(4)
+		for (const [index, slug] of ['winter', 'spring', 'summer', 'autumn'].entries()) {
+			const card = cards.nth(index)
+			await card.scrollIntoViewIfNeeded()
+			await expect(card.locator('h4 a')).toHaveAttribute('href', `/totw/overall/2024-${slug}`)
+			await expect(card.locator('h5')).toHaveText(index === 3 ? 'Provisional' : 'Final')
+			await expect(card).toContainText(path === playerPath ? 'Top 3%' : 'Third')
+			expect(
+				await card.evaluate((el) => el.scrollWidth - el.clientWidth),
+			).toBeLessThanOrEqual(1)
+		}
+	}
+})
+
 async function finishRecap(page: Page): Promise<void> {
 	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
 	await page.locator('.story-chapter, .story-footer').evaluateAll(async (sections) => {

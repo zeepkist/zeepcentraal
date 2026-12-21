@@ -15,7 +15,7 @@ import {
 	type UnsoapedRanking,
 	type UnsoapedStory,
 } from './story-schema'
-import { playerSeasons, seasonHighlights, tournamentMargins } from './tournaments'
+import { playerSeasons, seasonHighlights, tournamentMargins, trackSeasons } from './tournaments'
 
 type Value = number | string | null
 type MetricCopy = string | [label: string, unit: UnsoapedMetric['unit'], reference?: 'record']
@@ -467,7 +467,8 @@ function presentation({
 				let block: BlockCopy = definition
 				const raw =
 					values[block.id === 'adventure-awaits' ? 'a-mountain-of-medals' : block.id]
-				if (!raw || (block.id === versionChart.id && !raw.some(Boolean))) return []
+				const seasons = trackSeasons(definition, values, entityNames, recapYear)
+				if (!raw || (block.id === versionChart.id && !raw.some(Boolean))) return seasons
 				let source =
 					block.id === 'you-built-it-they-raced-it'
 						? [...raw, values['block-by-block']?.[0] ?? null]
@@ -544,7 +545,9 @@ function presentation({
 				}
 				if (result.id === 'your-global-ranking')
 					result.description = `1 Jan – ${formatMetric({ label: '', unit: 'date', value: through })}`
-				return result.type === 'preview' && !result.items.length ? [] : [result]
+				return result.type === 'preview' && !result.items.length
+					? seasons
+					: [result, ...seasons]
 			})
 			return blocks.length
 				? [

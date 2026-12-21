@@ -45,6 +45,39 @@ function documentFor(player: boolean) {
 }
 const community = documentFor(false)
 const player = documentFor(true)
+function seasonRecap(personal: boolean) {
+	const months = [1, 4, 7, 10]
+	const d = personal
+		? {
+				183: months.flatMap((month) => [0, month, Number(month === 10), 12, 1240, 9, 400]),
+				169: [],
+			}
+		: {
+				182: months.flatMap((month) =>
+					[1, 2, 3].flatMap((rank) => [
+						0,
+						month,
+						Number(month === 10),
+						`7656119800000000${rank}`,
+						rank,
+						2000 - rank,
+					]),
+				),
+			}
+	return {
+		year: 2024,
+		stats: {
+			v: 1,
+			d,
+			n: 'Racer',
+			e: {
+				'76561198000000001': 'First',
+				'76561198000000002': 'Second',
+				'76561198000000003': 'Third',
+			},
+		},
+	}
+}
 const secondPlayer = {
 	...player,
 	stats: {
@@ -62,15 +95,17 @@ Bun.serve({
 			variables?: { year?: number; steamId?: string }
 		}
 		const result =
-			variables?.year && variables.year !== community.year
-				? null
-				: !variables?.steamId
-					? community
-					: variables.steamId === unsoapedSnapshot.player.steamId
-						? player
-						: variables.steamId === '76561198000000002'
-							? secondPlayer
-							: null
+			variables?.year === 2024
+				? seasonRecap(Boolean(variables.steamId))
+				: variables?.year && variables.year !== community.year
+					? null
+					: !variables?.steamId
+						? community
+						: variables.steamId === unsoapedSnapshot.player.steamId
+							? player
+							: variables.steamId === '76561198000000002'
+								? secondPlayer
+								: null
 		return Response.json({ data: { unsoapedRecap: result ? JSON.stringify(result) : null } })
 	},
 })

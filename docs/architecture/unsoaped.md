@@ -109,6 +109,7 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 - 39 `track-of-the-day` Count events, racers, entries and winners. First-time winners have no earlier win in this series.
 - 40 `track-of-the-week` Count events, racers, entries and winners. First-time winners have no earlier win in this series.
 - 41 `track-of-the-month` Count events, racers, entries and winners. First-time winners have no earlier win in this series.
+- 182 `track-season-podiums` Use official live standings at generation time. Keep the first three players by points then user ID. Preserve tied ranks. Mark seasons provisional until the period ends and all events finish.
 - 174 `closest-tournament-finishes` Subtract first place time from second place time. Use each final TOTD, TOTW and TOTM result and each timed ZSL level. Show the six smallest gaps.
 - 175 `largest-tournament-margins` Show the six largest gaps from the same results. Both lists show the event, level and both racers.
 - Older editions use 36 for combined Super League standings and 42 for a single margin summary.
@@ -268,6 +269,7 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 - 151 `your-competitive-year` Tournament entries, Victories, Podiums, Competition levels.
 - 179 `player-league-seasons` For each qualifying player, show each overlapping season they entered. Read official points and position. Count rounds entered, wins and podiums. Take the best and mean round place across the season. Older recaps use 152 and 153.
 - 181 `player-league-rounds` Show official position and points for each round entered in those seasons. Count levels where the player has a positive finishing position.
+- 183 `player-track-seasons` Show rank, points, events played, ranked players and top percentage for each ranked season. Divide rank by the full ranked player count before rounding. Both recaps link to the season leaderboard. Group monthly TOTD results by quarter. Show quarterly TOTW results together and annual TOTM results separately. Skip empty slides.
 - 154 `your-level-contest-journey` Count submissions, collaborations, levels used in rounds and votes received.
 - 155 `your-level-contest-awards` Count top four finishes in layout and decoration votes. Show the highest placed level.
 - 156 `your-track-of-the-day-journey` Count entries, wins and podiums. Show best and mean place, points and longest run of consecutive events entered.

@@ -107,13 +107,19 @@ const block = z.discriminatedUnion('type', [
 		type: z.literal('preview'),
 		ranked: z.literal(true).optional(),
 		metrics: metrics.optional(),
-		kind: z.enum(['tracks', 'players', 'events', 'ghosts']),
+		kind: z.enum(['tracks', 'players', 'events', 'ghosts', 'seasons']),
 		items: z
 			.array(
 				z.strictObject({
 					title: label,
 					image: z.url().optional(),
-					to: entityLink,
+					to: entityLink.or(
+						z
+							.string()
+							.regex(
+								/^\/(?:totd\/overall\/\d{4}-(?:0[1-9]|1[0-2])|totw\/overall\/\d{4}-(?:winter|spring|summer|autumn)|totm\/overall\/\d{4})$/,
+							),
+					),
 					panels: z.array(z.strictObject({ label, metrics })).min(1),
 					live: z
 						.string()
