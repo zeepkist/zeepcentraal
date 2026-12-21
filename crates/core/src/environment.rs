@@ -143,7 +143,9 @@ mod tests {
             provider,
             rustls::crypto::CryptoProvider::get_default().unwrap()
         ));
-        let config = rustls::ClientConfig::builder()
+        let config = rustls::ClientConfig::builder_with_provider(provider.clone())
+            .with_safe_default_protocol_versions()
+            .unwrap()
             .with_root_certificates(rustls::RootCertStore::empty())
             .with_no_client_auth();
         assert!(!config.crypto_provider().cipher_suites.is_empty());
