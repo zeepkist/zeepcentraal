@@ -25,6 +25,10 @@ function titleFor(season: TournamentSeason) {
 	return new Intl.NumberFormat(locale.value, { useGrouping: false }).format(season.year)
 }
 const seasonTitle = computed(() => titleFor(season))
+const competitorCount = computed(() => {
+	const count = period.value?.standings?.totalCount
+	return result.error.value || count == null ? t('common.unavailable') : getNumberFormatter(locale.value).format(count)
+})
 const items = computed(() => props.seasons.map(item => ({ label: titleFor(item), value: item.slug })))
 function selectSeason(slug: string) {
 	return navigateTo(tournamentPath(props.type, 'overall/' + slug))
@@ -50,7 +54,7 @@ await Promise.all([prefetch(), import.meta.server ? levels : undefined])
 
 <template>
 	<div class="space-y-6">
-		<TournamentShowcaseHeader :image-url="events[0]?.level.imageUrl">
+		<TournamentShowcaseHeader :image-url="events[0]?.level.imageUrl" :fact-columns="3">
 			<ShowcaseTitle :title="seasonTitle" />
 			<p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
 				<TournamentLiveBadge v-if="events.some(event => !event.finalizedAt)" />
@@ -58,6 +62,7 @@ await Promise.all([prefetch(), import.meta.server ? levels : undefined])
 			</p>
 			<template #facts>
 				<ShowcaseFact :label="t('tournaments.overall.events')">{{ levels.error.value ? t('common.unavailable') : t('tournaments.overall.completedEvents', { count: events.length }) }}</ShowcaseFact>
+				<ShowcaseFact :label="t('tournaments.competitors')">{{ competitorCount }}</ShowcaseFact>
 				<ShowcaseFact :label="t('tournaments.overall.updated')">
 					<NuxtTime v-if="period?.lastUpdatedAt" :datetime="String(period.lastUpdatedAt)" date-style="medium" time-style="short" />
 					<template v-else>{{ t('common.unavailable') }}</template>

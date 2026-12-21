@@ -77,6 +77,16 @@ describe('shared tournament web implementation', () => {
 		expect(query).toContain('orderBy: [UPDATED_AT_DESC, ID_DESC]')
 	})
 
+	test('shows the formatted season total between events and last updated', () => {
+		const overall = source('app/components/tournament/TournamentOverallLeaderboard.vue')
+		expect(overall).toContain(':fact-columns="3"')
+		expect(overall).toContain('period.value?.standings?.totalCount')
+		expect(overall).toContain('getNumberFormatter(locale.value).format(count)')
+		expect(overall).toMatch(
+			/tournaments\.overall\.events.*\n.*tournaments\.competitors.*>{{ competitorCount }}<\/ShowcaseFact>\s*<ShowcaseFact .*tournaments\.overall\.updated/,
+		)
+	})
+
 	test('uses lightweight shared feature cards on dashboard and level detail', () => {
 		const query = source('../graphql/documents/web/queries/trackTournaments.graphql')
 		const dashboardQuery = source('../graphql/documents/web/queries/dashboard.graphql')
