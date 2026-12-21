@@ -88,6 +88,7 @@ pub struct AdoptionReport {
     pub drizzle_migrations: usize,
     pub baseline_created: bool,
     pub baseline_version: &'static str,
+    pub versions_before_adoption: Vec<String>,
 }
 
 pub async fn run(
@@ -144,7 +145,7 @@ async fn adopt_locked(
             .await
             .context("Existing Drizzle migration ledger is missing or unreadable")?;
     verify_ledger(expected, &actual)?;
-    crate::catalog::verify(connection).await?;
+    let versions_before_adoption = crate::catalog::verified_versions(connection).await?;
 
     let mut baseline_created = false;
     if mode == Mode::Adopt {
@@ -175,6 +176,7 @@ async fn adopt_locked(
         drizzle_migrations: actual.len(),
         baseline_created,
         baseline_version: BASELINE_VERSION,
+        versions_before_adoption,
     })
 }
 

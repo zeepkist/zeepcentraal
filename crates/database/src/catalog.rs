@@ -44,6 +44,10 @@ struct CatalogColumn {
 }
 
 pub async fn verify(connection: &mut AsyncPgConnection) -> Result<()> {
+    verified_versions(connection).await.map(|_| ())
+}
+
+pub(crate) async fn verified_versions(connection: &mut AsyncPgConnection) -> Result<Vec<String>> {
     let mut snapshot: Snapshot = serde_json::from_str(include_str!(
         "../../../packages/database/drizzle/meta/0086_snapshot.json"
     ))?;
@@ -58,6 +62,7 @@ pub async fn verify(connection: &mut AsyncPgConnection) -> Result<()> {
         version: String,
     }
     let mut versions = Vec::new();
+    let mut found = false;
     for schema in ["zc_private", "public"] {
         let present = sql_query(
             include_str!("queries/migrations/ledger_exists.sql").replace("{{schema}}", schema),
@@ -66,6 +71,8 @@ pub async fn verify(connection: &mut AsyncPgConnection) -> Result<()> {
         .await?
         .present;
         if present {
+            ensure!(!found, "Both public and zc_private Diesel ledgers exist");
+            found = true;
             versions.extend(
                 sql_query(
                     include_str!("queries/migrations/read_ledger_versions.sql")
@@ -103,7 +110,7 @@ pub async fn verify(connection: &mut AsyncPgConnection) -> Result<()> {
     for (qualified_name, object) in &snapshot.views {
         verify_object(qualified_name, object, true, &actual)?;
     }
-    Ok(())
+    Ok(versions)
 }
 
 fn apply_migration_overlay(snapshot: &mut Snapshot, versions: &[String]) {

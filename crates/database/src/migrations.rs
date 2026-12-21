@@ -12,6 +12,23 @@ const SET_PRIVATE_SEARCH_PATH: &str =
 
 pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!("migrations");
 
+/// Diesel's harness can create its ledger during discovery. Use the versions
+/// already read by catalog verification so the deployment check never writes.
+pub fn has_pending(versions: &[String]) -> Result<bool> {
+    anyhow::ensure!(
+        versions.is_empty()
+            || versions
+                .iter()
+                .any(|v| v == crate::adoption::BASELINE_VERSION),
+        "Diesel migrations exist without Drizzle baseline; refusing adoption"
+    );
+    let migrations = MigrationSource::<diesel::pg::Pg>::migrations(&MIGRATIONS)
+        .map_err(|error| anyhow::anyhow!(error.to_string()))?;
+    Ok(migrations
+        .iter()
+        .any(|migration| !versions.contains(&migration.name().version().to_string())))
+}
+
 /// Diesel names its ledger without a schema, so place it in the private schema
 /// before constructing the harness. Moving an existing table preserves applied
 /// versions and their timestamps.

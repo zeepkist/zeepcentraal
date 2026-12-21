@@ -60,10 +60,19 @@ async fn main() -> anyhow::Result<()> {
         );
         return Ok(());
     }
+    if arguments.as_slice() == ["pending"] {
+        let database = zc_core::DatabaseConfig::from_env(1)?;
+        let report = adoption_report(&database.url, zc_database::adoption::Mode::Verify).await?;
+        let pending = zc_database::migrations::has_pending(&report.versions_before_adoption)?;
+        println!("{}", if pending { "pending" } else { "current" });
+        return Ok(());
+    }
     let mode = match arguments.first().map(String::as_str) {
         Some("verify") => zc_database::adoption::Mode::Verify,
         Some("adopt") | None => zc_database::adoption::Mode::Adopt,
-        _ => anyhow::bail!("Usage: zeepcentraal-migrate [verify|adopt|inspect-history FOLDER]"),
+        _ => anyhow::bail!(
+            "Usage: zeepcentraal-migrate [pending|verify|adopt|inspect-history FOLDER]"
+        ),
     };
     anyhow::ensure!(arguments.len() <= 1, "Too many migration arguments");
     let telemetry = zc_telemetry::initialize("migrate")?;
@@ -78,12 +87,19 @@ async fn main() -> anyhow::Result<()> {
     shutdown
 }
 
-async fn migrate(mode: zc_database::adoption::Mode) -> anyhow::Result<()> {
-    let database = zc_core::DatabaseConfig::from_env(1)?;
+async fn adoption_report(
+    url: &str,
+    mode: zc_database::adoption::Mode,
+) -> anyhow::Result<zc_database::adoption::AdoptionReport> {
     let migrations = zc_core::environment::var("MIGRATIONS_FOLDER")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|_| std::path::PathBuf::from("packages/database/drizzle"));
-    let report = zc_database::adoption::run(&database.url, &migrations, mode).await?;
+    zc_database::adoption::run(url, &migrations, mode).await
+}
+
+async fn migrate(mode: zc_database::adoption::Mode) -> anyhow::Result<()> {
+    let database = zc_core::DatabaseConfig::from_env(1)?;
+    let report = adoption_report(&database.url, mode).await?;
     let applied = if mode == zc_database::adoption::Mode::Adopt {
         zc_database::migrations::run_pending(&database.url).await?
     } else {
