@@ -19,7 +19,7 @@
 		"publish": "bun scripts/publish.ts"
 	},
 	"dependencies": {
-		"@graphql-typed-document-node/core": "~3.2.0",
+		"@graphql-typed-document-node/core": "~3.3.0",
 		"graphql": "~17.1.0"
 	},
 	"devDependencies": {
