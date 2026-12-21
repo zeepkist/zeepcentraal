@@ -15,14 +15,12 @@ Read [`.agents/repository-analysis.md`](.agents/repository-analysis.md) only whe
 - `packages/workshop`: Steam metadata/downloads, level parsing, thumbnails, DB reconciliation.
 - `packages/jobs`: pgmq tasks, scoring, queue, cron, worker lifecycle.
 - `packages/server`: Elysia API/plugins/routes. Use DB services. Enqueue only through `@zeepkist/jobs/queue`.
-- `packages/import-zsl`: one-shot Super League importer.
 
 Dependency direction:
 
 ```text
 core, database -> workshop -> jobs
 core, database, jobs/queue -> server
-database -> import-zsl
 ```
 
 ## Commands
@@ -41,7 +39,6 @@ Build affected executable. Build all after shared/build/deploy changes:
 bun run build:server
 bun run build:jobs
 bun run build:migrate
-bun run build:import-zsl
 ```
 
 DB migrations use Rust Diesel only. Never run Drizzle migration generation or migration commands.
@@ -93,9 +90,9 @@ Do not run `lint:fix`/`format:fix` for inspection; they rewrite files.
 ## Runtime/release
 
 - Production uses compiled Bun executables in `dist/`; source packages not copied.
-- Server/migrate/importer images: `gcr.io/distroless/base`.
+- Server/migrate images: `gcr.io/distroless/base`.
 - Jobs image: pinned Debian/SteamCMD runtime.
-- Runtime assets must be explicitly copied: migrations for migrate, ZSL data for import.
+- Runtime assets must be explicitly copied: migrations for migrate.
 - Keep binary/image/tag names synced across scripts, workflows, Dockerfiles, semantic-release.
 - Package release tags drive images. Migrate image uses `database@*`.
 
@@ -110,7 +107,7 @@ Do not run `lint:fix`/`format:fix` for inspection; they rewrite files.
 
 - Focused tests for behavior/API changes.
 - Run typecheck/test/lint/format.
-- Build affected executable(s); all four for shared/build/deploy changes.
+- Build affected executable(s); all three for shared/build/deploy changes.
 - Schema changes include Diesel migration with `up.sql` and `down.sql`.
 - Deployment changes verify PR + deploy workflow paths and runtime file availability.
 - Report skipped checks with reason: environment vs code.

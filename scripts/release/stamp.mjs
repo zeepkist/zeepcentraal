@@ -8,7 +8,6 @@ const crates = {
 	'zc-discord': 'discord',
 	'zc-streamkist': 'streamkist',
 	'zc-inspector-zeep': 'inspector-zeep',
-	'zc-import-zsl': 'import-zsl',
 }
 
 const planPath = process.argv[2]

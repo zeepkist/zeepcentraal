@@ -247,7 +247,7 @@ test('publisher keeps planned tags and notes after develop advances, and retries
 })
 
 test('release paths separate retained TypeScript services from Rust services', () => {
-	assert.equal(Object.keys(rustTargets).length, 8)
+	assert.equal(Object.keys(rustTargets).length, 7)
 	assert.equal(affects('zc-streamkist', 'crates/streamkist/src/runtime.rs'), true)
 	assert.equal(affects('zc-streamkist', 'crates/database/src/services/streamkist.rs'), true)
 	assert.equal(affects('zc-streamkist', 'docker/Dockerfile.streamkist'), true)
@@ -400,7 +400,6 @@ test('GitHub squash title still releases affected Rust services', { timeout: 30_
 			'zc-migrate',
 			'zc-lobby-host',
 			'zc-inspector-zeep',
-			'zc-import-zsl',
 		]) {
 			process.env.RELEASE_TARGET = target
 			assert.equal(await analyzeCommits({}, context), 'patch', target)
@@ -490,10 +489,6 @@ test('each Rust image copies its staged service binary', () => {
 	assert.match(
 		readFileSync('docker/Dockerfile.migrate', 'utf8'),
 		/COPY packages\/database\/drizzle drizzle/,
-	)
-	assert.match(
-		readFileSync('docker/Dockerfile.zsl', 'utf8'),
-		/COPY super_league_data \/data\/super_league_data/,
 	)
 })
 

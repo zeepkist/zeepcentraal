@@ -4825,20 +4825,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "zc-import-zsl"
-version = "3.0.0"
-dependencies = [
- "anyhow",
- "serde",
- "serde_json",
- "tokio",
- "tracing",
- "zc-core",
- "zc-database",
- "zc-telemetry",
-]
-
-[[package]]
 name = "zc-inspector-zeep"
 version = "3.0.0"
 dependencies = [

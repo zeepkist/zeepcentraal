@@ -119,15 +119,15 @@ jobs:
         run: test "$(getconf GNU_LIBC_VERSION)" = 'glibc 2.35'
       - if: ${{ matrix.name == 'rust-binaries' }}
         name: Build Rust service binaries
-        run: cargo build --locked --release -p zc-server -p zc-jobs -p zc-migrate -p zc-lobby-host -p zc-discord -p zc-streamkist -p zc-inspector-zeep -p zc-import-zsl --bins
+        run: cargo build --locked --release -p zc-server -p zc-jobs -p zc-migrate -p zc-lobby-host -p zc-discord -p zc-streamkist -p zc-inspector-zeep --bins
       - if: ${{ matrix.name == 'rust-binaries' }}
         name: Stage Rust binaries
         run: |
           mkdir -p dist
-          cp "$CARGO_TARGET_DIR"/release/zeepcentraal-{server,jobs,migrate,lobby-host,discord,streamkist,inspector-zeep,import-zsl} dist/
+          cp "$CARGO_TARGET_DIR"/release/zeepcentraal-{server,jobs,migrate,lobby-host,discord,streamkist,inspector-zeep} dist/
       - if: ${{ matrix.name == 'rust-binaries' }}
         name: Check Rust runtime ABI
-        run: node scripts/release/check-rust-abi.mjs dist/zeepcentraal-{server,jobs,migrate,lobby-host,discord,streamkist,inspector-zeep,import-zsl}
+        run: node scripts/release/check-rust-abi.mjs dist/zeepcentraal-{server,jobs,migrate,lobby-host,discord,streamkist,inspector-zeep}
       - if: ${{ matrix.name == 'rust-binaries' }}
         uses: actions/upload-artifact@v7
         with:
@@ -149,16 +149,15 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - { name: zc-server, file: docker/Dockerfile.server, artifact: rust-binaries, path: dist, expected: dist/zeepcentraal-server, super_league: false }
-          - { name: zc-jobs, file: docker/Dockerfile.jobs, artifact: rust-binaries, path: dist, expected: dist/zeepcentraal-jobs, super_league: false }
-          - { name: zc-migrate, file: docker/Dockerfile.migrate, artifact: rust-binaries, path: dist, expected: dist/zeepcentraal-migrate, super_league: false }
-          - { name: zc-lobby-host, file: docker/Dockerfile.lobby-host, artifact: rust-binaries, path: dist, expected: dist/zeepcentraal-lobby-host, super_league: false }
-          - { name: zc-discord, file: docker/Dockerfile.discord, artifact: rust-binaries, path: dist, expected: dist/zeepcentraal-discord, super_league: false }
-          - { name: zc-streamkist, file: docker/Dockerfile.streamkist, artifact: rust-binaries, path: dist, expected: dist/zeepcentraal-streamkist, super_league: false }
-          - { name: zc-inspector-zeep, file: docker/Dockerfile.inspector-zeep, artifact: rust-binaries, path: dist, expected: dist/zeepcentraal-inspector-zeep, super_league: false }
-          - { name: zc-import-zsl, file: docker/Dockerfile.zsl, artifact: rust-binaries, path: dist, expected: dist/zeepcentraal-import-zsl, super_league: true }
-          - { name: postgraphile, file: docker/Dockerfile.postgraphile, artifact: package-output-postgraphile, path: dist, expected: dist/zeepcentraal-postgraphile, super_league: false }
-          - { name: web, file: docker/Dockerfile.web, artifact: package-output-web, path: packages/web/.output, expected: packages/web/.output/server/index.mjs, super_league: false }
+          - { name: zc-server, file: docker/Dockerfile.server, artifact: rust-binaries, path: dist, expected: dist/zeepcentraal-server }
+          - { name: zc-jobs, file: docker/Dockerfile.jobs, artifact: rust-binaries, path: dist, expected: dist/zeepcentraal-jobs }
+          - { name: zc-migrate, file: docker/Dockerfile.migrate, artifact: rust-binaries, path: dist, expected: dist/zeepcentraal-migrate }
+          - { name: zc-lobby-host, file: docker/Dockerfile.lobby-host, artifact: rust-binaries, path: dist, expected: dist/zeepcentraal-lobby-host }
+          - { name: zc-discord, file: docker/Dockerfile.discord, artifact: rust-binaries, path: dist, expected: dist/zeepcentraal-discord }
+          - { name: zc-streamkist, file: docker/Dockerfile.streamkist, artifact: rust-binaries, path: dist, expected: dist/zeepcentraal-streamkist }
+          - { name: zc-inspector-zeep, file: docker/Dockerfile.inspector-zeep, artifact: rust-binaries, path: dist, expected: dist/zeepcentraal-inspector-zeep }
+          - { name: postgraphile, file: docker/Dockerfile.postgraphile, artifact: package-output-postgraphile, path: dist, expected: dist/zeepcentraal-postgraphile }
+          - { name: web, file: docker/Dockerfile.web, artifact: package-output-web, path: packages/web/.output, expected: packages/web/.output/server/index.mjs }
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/build-docker-image
@@ -168,7 +167,6 @@ jobs:
           dockerfile: ${{ matrix.file }}
           artifact-download-path: ${{ matrix.path }}
           expected-path: ${{ matrix.expected }}
-          clone-super-league: ${{ matrix.super_league }}
           service-version: pr-${{ github.event.pull_request.number || github.run_id }}
           push: false
           tags: ghcr.io/${{ github.repository }}/${{ matrix.name }}:pr-${{ github.event.pull_request.number || github.run_id }}

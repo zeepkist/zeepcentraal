@@ -19,9 +19,6 @@
 		"./config/discord-bot": {
 			"import": "./src/config/discordBot.ts"
 		},
-		"./config/import-zsl": {
-			"import": "./src/config/importZsl.ts"
-		},
 		"./config/jobs": {
 			"import": "./src/config/jobs.ts"
 		},

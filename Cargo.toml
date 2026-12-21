@@ -4,7 +4,6 @@ members = [
     "crates/core",
     "crates/database",
     "crates/discord",
-    "crates/import-zsl",
     "crates/inspector-zeep",
     "crates/jobs",
     "crates/lobby-host",

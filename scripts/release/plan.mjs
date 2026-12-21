@@ -76,7 +76,6 @@ const images = releases.flatMap((release) => {
 				artifact: 'package-output-postgraphile',
 				downloadPath: 'dist',
 				expectedPath: 'dist/zeepcentraal-postgraphile',
-				cloneSuperLeague: false,
 			},
 			{
 				name: 'web',
@@ -85,7 +84,6 @@ const images = releases.flatMap((release) => {
 				artifact: 'package-output-web',
 				downloadPath: 'packages/web/.output',
 				expectedPath: 'packages/web/.output/server/index.mjs',
-				cloneSuperLeague: false,
 			},
 		]
 	}
@@ -98,7 +96,6 @@ const images = releases.flatMap((release) => {
 			artifact: 'rust-binaries',
 			downloadPath: 'dist',
 			expectedPath: `dist/${service.binary}`,
-			cloneSuperLeague: Boolean(service.cloneSuperLeague),
 		},
 	]
 })

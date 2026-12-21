@@ -5,7 +5,6 @@ export type TelemetryPackageName =
 	| 'server'
 	| 'jobs'
 	| 'migrate'
-	| 'import-zsl'
 	| 'postgraphile'
 	| 'lobby-host'
 	| 'inspector-zeep'

@@ -46,13 +46,6 @@ const rustTargets = {
 		binary: 'zeepcentraal-inspector-zeep',
 		dockerfile: 'docker/Dockerfile.inspector-zeep',
 	},
-	'zc-import-zsl': {
-		crate: 'import-zsl',
-		dependencies: ['import-zsl', 'database', 'core', 'telemetry'],
-		binary: 'zeepcentraal-import-zsl',
-		dockerfile: 'docker/Dockerfile.zsl',
-		cloneSuperLeague: true,
-	},
 }
 
 function affects(target, path) {

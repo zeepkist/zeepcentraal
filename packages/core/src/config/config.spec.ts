@@ -1,7 +1,6 @@
 import { expect, test } from 'bun:test'
 import { resolve } from 'node:path'
 import { parseDatabaseConfig } from './database'
-import { parseImportZslConfig } from './importZsl'
 import { parseJobsConfig } from './jobs'
 import { parseLobbyHostConfig, parseLobbyHostFileConfig } from './lobbyHost'
 import { parseMigrateConfig } from './migrate'
@@ -231,12 +230,6 @@ test('jobs config accepts a custom queue pool maximum', () => {
 
 test.each(['0', '-1', '1.5', 'invalid'])('jobs config rejects queue pool maximum %s', (value) => {
 	expect(() => parseJobsConfig({ JOBS_QUEUE_POOL_MAX: value })).toThrow()
-})
-
-test('import config preserves super league candidate fallback', () => {
-	const config = parseImportZslConfig({})
-
-	expect(config.superLeagueData).toBe('/data/super_league_data')
 })
 
 test('migrate config preserves migration candidate fallback', () => {

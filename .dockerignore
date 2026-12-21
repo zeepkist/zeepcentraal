@@ -8,7 +8,6 @@
 !dist/zeepcentraal-server
 !dist/zeepcentraal-jobs
 !dist/zeepcentraal-migrate
-!dist/zeepcentraal-import-zsl
 !dist/zeepcentraal-postgraphile
 !dist/zeepcentraal-discord
 !dist/zeepcentraal-streamkist

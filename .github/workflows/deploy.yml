@@ -222,7 +222,6 @@ jobs:
           dockerfile: ${{ matrix.dockerfile }}
           artifact-download-path: ${{ matrix.downloadPath }}
           expected-path: ${{ matrix.expectedPath }}
-          clone-super-league: ${{ matrix.cloneSuperLeague }}
           service-version: ${{ matrix.version }}
           push: false
           tags: ghcr.io/${{ github.repository }}/${{ matrix.name }}:${{ matrix.version }}
@@ -296,7 +295,6 @@ jobs:
           dockerfile: ${{ matrix.dockerfile }}
           artifact-download-path: ${{ matrix.downloadPath }}
           expected-path: ${{ matrix.expectedPath }}
-          clone-super-league: ${{ matrix.cloneSuperLeague }}
           service-version: ${{ matrix.version }}
           push: true
           tags: ${{ steps.tags.outputs.tags }}
