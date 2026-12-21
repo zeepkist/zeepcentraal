@@ -60,7 +60,10 @@ impl Decoder {
             self.0.extend_from_slice(part);
             if part.ends_with(b"\n") {
                 if let Some(data) = self.0.strip_prefix(b"data:") {
-                    frames.push(serde_json::from_slice(data)?);
+                    // Resolve arbitrary_precision decimals before Serde buffers the
+                    // internally tagged frame, or race times look like maps to f32.
+                    let value = serde_json::from_slice(data)?;
+                    frames.push(serde_json::from_value(value)?);
                 }
                 self.0.clear();
             }
@@ -258,6 +261,44 @@ mod tests {
         }
         stop.send(()).unwrap();
         worker.await??;
+        Ok(())
+    }
+
+    #[test]
+    fn tournament_frame_decodes_decimal_standing_time() -> Result<()> {
+        let frames = Decoder::default().push(
+            concat!(
+                r#"data: {"type":"tournaments","feeds":[],"snapshots":[{"tournamentId":68,"#,
+                r#""tournamentType":2,"tournamentSlug":"2026-12-21","endAt":"2026-12-22T06:00:00Z","#,
+                r#""levelName":"Test","entries":1,"standings":[{"userId":1,"time":45.125,"#,
+                r#""rank":1,"points":1000}]}]}"#,
+                "\n\n"
+            )
+            .as_bytes(),
+        )?;
+        let [Frame::Tournaments { snapshots, .. }] = frames.as_slice() else {
+            panic!("Expected one tournament frame");
+        };
+        assert_eq!(snapshots[0].standings[0].time, 45.125);
+        Ok(())
+    }
+
+    #[test]
+    fn activity_frame_decodes_decimal_record_times() -> Result<()> {
+        let frames = Decoder::default().push(
+            concat!(
+                r#"data: {"type":"activity","feeds":[],"events":[{"id":"7","kind":"world_record","#,
+                r#""occurredAt":"2026-12-21T06:00:00Z","payload":{},"watches":[],"#,
+                r#""record":{"time":45.125},"previousRecord":{"time":46.375}}]}"#,
+                "\n\n"
+            )
+            .as_bytes(),
+        )?;
+        let [Frame::Activity { events, .. }] = frames.as_slice() else {
+            panic!("Expected one activity frame");
+        };
+        assert_eq!(events[0].record.as_ref().unwrap().time, 45.125);
+        assert_eq!(events[0].previous_record.as_ref().unwrap().time, 46.375);
         Ok(())
     }
 
