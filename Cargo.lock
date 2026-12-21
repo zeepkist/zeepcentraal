@@ -1683,6 +1683,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "language-tags"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d4345964bb142484797b161f473a503a434de77149dd8c7427788c6e13379388"
+
+[[package]]
 name = "lazy_static"
 version = "1.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3017,10 +3023,11 @@ dependencies = [
 
 [[package]]
 name = "scalar_api_reference"
-version = "0.2.38"
+version = "0.2.41"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "24803de560bab2ad1b7c28cc145384dff8da2c64518cf8b2466621cf97a75db6"
+checksum = "0c3d41161b56b8d644de78942abcda8ecffde67d7785666917f1826d006bcfdd"
 dependencies = [
+ "language-tags",
  "rust-embed",
  "serde",
  "serde_json",

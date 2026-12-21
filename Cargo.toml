@@ -52,7 +52,7 @@ ryu-js = "1.0"
 rustls = "0.23.48"
 rust-env = "=0.2.0"
 s3 = { version = "0.2.2", default-features = false, features = ["async-tls-rustls-ring"] }
-scalar_api_reference = "=0.2.38"
+scalar_api_reference = "=0.2.41"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["arbitrary_precision"] }
 sha1 = "0.11"
