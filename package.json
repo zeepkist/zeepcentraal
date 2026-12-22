@@ -1,7 +1,7 @@
 {
 	"name": "@zeepkist/zeepcentraal",
 	"private": true,
-	"packageManager": "bun@1.4.5",
+	"packageManager": "bun@1.5.0",
 	"type": "module",
 	"workspaces": [
 		"packages/*"
@@ -62,7 +62,7 @@
 		"@semantic-release/commit-analyzer": "~14.0.0",
 		"@semantic-release/github": "~13.0.0",
 		"@semantic-release/release-notes-generator": "~15.0.0",
-		"@types/bun": "~1.4.0",
+		"@types/bun": "~1.5.0",
 		"conventional-changelog-conventionalcommits": "~8.0.0",
 		"golar": "~0.1.10",
 		"lint-staged": "~17.7.0",
