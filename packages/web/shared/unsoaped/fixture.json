@@ -88,9 +88,6 @@
 				125
 			],
 			"the-big-stage": [5, 236, 434, 96],
-			"track-of-the-week": [18, 266, 1282, 8, null],
-			"track-of-the-month": [4, 236, 452, 3, null],
-			"track-of-the-day": [24, 168, 992, 12, null],
 			"the-record-machine": [
 				"76561199448462477",
 				1,
@@ -696,9 +693,6 @@
 			],
 			"your-super-league-journey": [5, 5874, null, null],
 			"your-super-league-highlights": [1, 2, 2, 5],
-			"your-track-of-the-week-journey": [14, 2, 5, 1, 6, 11614, null],
-			"your-track-of-the-month-journey": [4, 0, 2, 2, 6, 3382, null],
-			"your-track-of-the-day-journey": [11, 1, 6, 1, 6, 9256, null],
 			"your-competitive-year": [29, 3, 13, null],
 			"your-year-unsoaped": [1810, 10308, 422, 0, 3.372243839169909, null],
 			"block-by-block": [70537, null],

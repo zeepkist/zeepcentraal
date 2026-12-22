@@ -91,6 +91,19 @@ async fn generate_unsoaped() -> Result<()> {
         serde_json::json!([1])
     );
     assert!(!row.get::<_, bool>(4));
+    let best = client
+        .query_one(
+            "SELECT public.unsoaped_recap(2026,76561198000000003)->'stats'->'d'->>'184'",
+            &[],
+        )
+        .await?;
+    let finishes: serde_json::Value = serde_json::from_str(best.get(0))?;
+    assert_eq!(finishes.as_array().unwrap().len(), 30);
+    assert_eq!(finishes[1], "2026-01-03");
+    assert_eq!(finishes[5], 2);
+    assert_eq!(finishes[6], 20);
+    assert_eq!(finishes[11], "2026-01-02");
+    assert_eq!(finishes[21], "2026-01-01");
     let checks = client
         .query_one(
             "SELECT c->'21' = '[3,2,1]'

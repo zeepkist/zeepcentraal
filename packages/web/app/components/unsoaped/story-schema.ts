@@ -1,5 +1,14 @@
 import { z } from 'zod'
 import { steamIdSchema } from '../../../shared/unsoaped/schema'
+import { validTournamentSlug } from '../../utils/tournament'
+
+const eventLink = z.string().refine((path) => {
+	const match = /^\/(totd|totw|totm)\/([^/]+)$/.exec(path)
+	return (
+		!!match &&
+		validTournamentSlug(match[1] === 'totd' ? 2 : match[1] === 'totw' ? 0 : 1, match[2] ?? '')
+	)
+})
 
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
 const label = z.string().min(1)
@@ -112,6 +121,8 @@ const block = z.discriminatedUnion('type', [
 			.array(
 				z.strictObject({
 					title: label,
+					author: label.optional(),
+					event: eventLink.optional(),
 					image: z.url().optional(),
 					to: entityLink.or(
 						z

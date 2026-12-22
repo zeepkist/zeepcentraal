@@ -35,7 +35,7 @@ describe('Published recaps', () => {
 		).toEqual([12, 400, 'Top 3%', 1240, 24])
 		expect(slides[1]?.title).toContain('Q4')
 	})
-	it('keeps event highlights and tied ranks on provisional podiums', () => {
+	it('removes aggregate cards without losing tied ranks on provisional podiums', () => {
 		const { story } = decodeRecap({
 			year: 2028,
 			stats: {
@@ -67,7 +67,7 @@ describe('Published recaps', () => {
 			},
 		})
 		const blocks = storyChapters(story).flatMap((c) => c.blocks)
-		expect(blocks.some((b) => b.id === 'track-of-the-day')).toBe(true)
+		expect(blocks.some((b) => b.id === 'track-of-the-day')).toBe(false)
 		const slide = blocks.find((b) => b.id === 'track-of-the-day-seasons-q4')
 		expect(slide?.type === 'preview' && slide.items[0]?.panels[0]).toMatchObject({
 			label: 'Provisional',
@@ -77,6 +77,74 @@ describe('Published recaps', () => {
 				{ label: '#3 · 50 points' },
 			],
 		})
+	})
+	it('shows individual finishes beside season standings without old personal summaries', () => {
+		const hash = 'a'.repeat(32)
+		const blocks = player({
+			156: [1, 1, 1, 1, 1, 1000, 1],
+			157: [1],
+			158: [1],
+			183: [2, 1, 0, 12, 1240, 24, 400],
+			184: [
+				2,
+				'2028-01-03',
+				'2028-01-03',
+				hash,
+				'Maker',
+				5,
+				500,
+				32.418,
+				840,
+				32.292,
+				0,
+				'2028-w01',
+				'2028-01-01',
+				hash,
+				'Maker',
+				1,
+				100,
+				35,
+				1000,
+				35,
+				1,
+				'2028-01',
+				'2028-01-01',
+				null,
+				null,
+				1,
+				1,
+				20,
+				0,
+				20,
+			],
+		})
+		expect(blocks.filter((b) => b.id.endsWith('-journey'))).toHaveLength(0)
+		expect(blocks.some((b) => b.id.endsWith('-seasons-q1'))).toBe(true)
+		const items = blocks.flatMap((b) =>
+			b.type === 'preview' && b.id.endsWith('-best-results') ? b.items : [],
+		)
+		expect(items.map((i) => i.event)).toEqual([
+			'/totd/2028-01-03',
+			'/totw/2028-w01',
+			'/totm/2028-01',
+		])
+		expect(items[0]).toMatchObject({
+			author: 'Maker',
+			to: `/level/${hash.toUpperCase()}`,
+			panels: [
+				{
+					label: '3 Jan 2028',
+					metrics: [
+						{ label: 'Top 1%', value: '#5 of 500' },
+						{ value: '0:32.418' },
+						{ value: 840 },
+						{ value: '+0.126' },
+					],
+				},
+			],
+		})
+		expect(items[1]?.panels[0]?.metrics[3]?.value).toBe('+0.000')
+		expect(items[2]?.panels[0]?.metrics[2]?.value).toBe(0)
 	})
 	it('keeps zero points and omits missing ranks', () => {
 		const ranking = player({ 89: [0, 32, 0, 20, 10, 0] }).find(

@@ -31,7 +31,7 @@ function exportPlaylist() {
 						<span>#{{ index + 1 }}</span>
 						<UnsoapedPlayerName :name="item.title" :to="item.to" />
 					</span>
-					<UnsoapedLevelCard v-else-if="item.to && item.image" :place="preview.id === 'award-winning-tracks' ? 1 : preview.ranked ? index + 1 : undefined" :name="item.title" :to="item.to" :image="item.image" />
+					<UnsoapedLevelCard v-else-if="item.to && (item.image || item.event)" :place="preview.id === 'award-winning-tracks' ? 1 : preview.ranked ? index + 1 : undefined" :name="item.title" :to="item.to" :image="item.image" :author="item.author" />
 					<NuxtLink v-else-if="item.to" class="preview-link" :to="item.to">{{ item.title }}</NuxtLink>
 					<span v-else>{{ item.title }}</span>
 				</h4>
@@ -41,6 +41,7 @@ function exportPlaylist() {
 						<UnsoapedMetrics :metrics="panel.metrics" :grouped="preview.ranked" />
 					</section>
 				</div>
+				<NuxtLink v-if="item.event" class="preview-link" :to="item.event">View event leaderboard</NuxtLink>
 				<NuxtLink v-if="item.live && item.live !== item.to" class="preview-link" :to="item.live">{{ preview.kind === 'ghosts' ? 'Open replay' : 'Open live results on ZeepCentraal' }}</NuxtLink>
 			</section>
 		</div>

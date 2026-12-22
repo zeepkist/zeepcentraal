@@ -106,9 +106,6 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 - 37 `level-contest-creations` Count frozen contests, entries, distinct authors, entries with multiple authors and published votes.
 - 173 `most-voted-contest-levels` Add published contest votes across all categories for each level. Show the six highest totals.
 - 38 `award-winning-tracks` Find the level with the most votes for layout, decoration and selection.
-- 39 `track-of-the-day` Count events, racers, entries and winners. First-time winners have no earlier win in this series.
-- 40 `track-of-the-week` Count events, racers, entries and winners. First-time winners have no earlier win in this series.
-- 41 `track-of-the-month` Count events, racers, entries and winners. First-time winners have no earlier win in this series.
 - 182 `track-season-podiums` Use official live standings at generation time. Keep the first three players by points then user ID. Preserve tied ranks. Mark seasons provisional until the period ends and all events finish.
 - 174 `closest-tournament-finishes` Subtract first place time from second place time. Use each final TOTD, TOTW and TOTM result and each timed ZSL level. Show the six smallest gaps.
 - 175 `largest-tournament-margins` Show the six largest gaps from the same results. Both lists show the event, level and both racers.
@@ -272,9 +269,7 @@ Rank annual finishes against other runs that year. Check PB and WR improvements 
 - 183 `player-track-seasons` Show rank, points, events played, ranked players and top percentage for each ranked season. Divide rank by the full ranked player count before rounding. Both recaps link to the season leaderboard. Group monthly TOTD results by quarter. Show quarterly TOTW results together and annual TOTM results separately. Skip empty slides.
 - 154 `your-level-contest-journey` Count submissions, collaborations, levels used in rounds and votes received.
 - 155 `your-level-contest-awards` Count top four finishes in layout and decoration votes. Show the highest placed level.
-- 156 `your-track-of-the-day-journey` Count entries, wins and podiums. Show best and mean place, points and longest run of consecutive events entered.
-- 157 `your-track-of-the-week-journey` Count entries, wins and podiums. Show best and mean place, points and longest run of consecutive events entered.
-- 158 `your-track-of-the-month-journey` Count entries, wins and podiums. Show best and mean place, points and longest run of consecutive events entered.
+- 184 `player-track-finishes` Show up to three finalized events per type across the recap year, including events without season points. Sort by official place divided by entrants before rounding. Break ties by better place, earlier start and event ID. Show track, author, date, place, entrants, top percentage, time, points, gap to first and the event link.
 - 159 `your-finest-competitive-moment` Find the smallest winning gap. Link the event and level.
 
 ### You left your mark.

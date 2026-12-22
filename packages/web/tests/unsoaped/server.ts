@@ -50,6 +50,18 @@ function seasonRecap(personal: boolean) {
 	const d = personal
 		? {
 				183: months.flatMap((month) => [0, month, Number(month === 10), 12, 1240, 9, 400]),
+				184: ['01', '02', '03'].flatMap((week) => [
+					0,
+					`2024-w${week}`,
+					`2024-01-${week}`,
+					'a'.repeat(32),
+					'Maker',
+					5,
+					500,
+					32.418,
+					840,
+					32.292,
+				]),
 				169: [],
 			}
 		: {
@@ -70,7 +82,9 @@ function seasonRecap(personal: boolean) {
 			v: 1,
 			d,
 			n: 'Racer',
+			i: { ['a'.repeat(32)]: 'https://cdn.zeepki.st/assets/blocks/1.avif' },
 			e: {
+				['a'.repeat(32)]: 'Test track',
 				'76561198000000001': 'First',
 				'76561198000000002': 'Second',
 				'76561198000000003': 'Third',

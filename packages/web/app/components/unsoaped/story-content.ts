@@ -15,7 +15,7 @@ import {
 	type UnsoapedRanking,
 	type UnsoapedStory,
 } from './story-schema'
-import { playerSeasons, seasonHighlights, tournamentMargins, trackSeasons } from './tournaments'
+import { playerSeasons, seasonHighlights, tournamentMargins, trackResults } from './tournaments'
 
 type Value = number | string | null
 type MetricCopy = string | [label: string, unit: UnsoapedMetric['unit'], reference?: 'record']
@@ -57,7 +57,11 @@ type BlockCopy =
 	  })
 	| (Omit<Block<'award'>, 'ranking'> & { ranking: MetricCopy[] })
 	| PreviewCopy
-type ChapterCopy = Omit<UnsoapedChapter, 'blocks'> & { blocks: BlockCopy[] }
+type TrackCopy = Pick<UnsoapedBlock, 'id' | 'title' | 'concept'> & {
+	type: 'track'
+	series: 0 | 1 | 2
+}
+type ChapterCopy = Omit<UnsoapedChapter, 'blocks'> & { blocks: (BlockCopy | TrackCopy)[] }
 
 const blockPlacements: MetricCopy[] = Array.from({ length: 6 }, () => 'Placements' as const)
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -452,6 +456,8 @@ function presentation({
 	): UnsoapedChapter[] {
 		return copy.flatMap((chapter) => {
 			const blocks = chapter.blocks.flatMap((definition): UnsoapedBlock[] => {
+				if (definition.type === 'track')
+					return trackResults(definition, values, entityNames, thumbnails, recapYear)
 				if (values['player-league-seasons']) {
 					if (definition.id === 'your-super-league-journey') return playerSeasons(values)
 					if (definition.id === 'your-super-league-highlights') return []
@@ -467,8 +473,7 @@ function presentation({
 				let block: BlockCopy = definition
 				const raw =
 					values[block.id === 'adventure-awaits' ? 'a-mountain-of-medals' : block.id]
-				const seasons = trackSeasons(definition, values, entityNames, recapYear)
-				if (!raw || (block.id === versionChart.id && !raw.some(Boolean))) return seasons
+				if (!raw || (block.id === versionChart.id && !raw.some(Boolean))) return []
 				let source =
 					block.id === 'you-built-it-they-raced-it'
 						? [...raw, values['block-by-block']?.[0] ?? null]
@@ -545,9 +550,7 @@ function presentation({
 				}
 				if (result.id === 'your-global-ranking')
 					result.description = `1 Jan – ${formatMetric({ label: '', unit: 'date', value: through })}`
-				return result.type === 'preview' && !result.items.length
-					? seasons
-					: [result, ...seasons]
+				return result.type === 'preview' && !result.items.length ? [] : [result]
 			})
 			return blocks.length
 				? [
@@ -989,22 +992,22 @@ const communityCopy = [
 				id: 'track-of-the-day',
 				concept: 37,
 				title: 'Track of the Day',
-				type: 'stats',
-				metrics: ['Events', 'Racers', 'Entries', 'Winners', 'First-time winners'],
+				type: 'track',
+				series: 2,
 			},
 			{
 				id: 'track-of-the-week',
 				concept: 38,
 				title: 'Track of the Week',
-				type: 'stats',
-				metrics: ['Events', 'Racers', 'Entries', 'Winners', 'First-time winners'],
+				type: 'track',
+				series: 0,
 			},
 			{
 				id: 'track-of-the-month',
 				concept: 39,
 				title: 'Track of the Month',
-				type: 'stats',
-				metrics: ['Events', 'Racers', 'Entries', 'Winners', 'First-time winners'],
+				type: 'track',
+				series: 1,
 			},
 			{
 				id: 'down-to-the-millisecond',
@@ -2170,46 +2173,22 @@ const playerCopy = [
 				id: 'your-track-of-the-day-journey',
 				concept: 75,
 				title: 'Your Track of the Day',
-				type: 'stats',
-				metrics: [
-					'Entries',
-					'Wins',
-					'Podiums',
-					['Best place', 'rank'],
-					['Average place', 'rank'],
-					'Points',
-					'Streak',
-				],
+				type: 'track',
+				series: 2,
 			},
 			{
 				id: 'your-track-of-the-week-journey',
 				concept: 76,
 				title: 'Your Track of the Week',
-				type: 'stats',
-				metrics: [
-					'Entries',
-					'Wins',
-					'Podiums',
-					['Best place', 'rank'],
-					['Average place', 'rank'],
-					'Points',
-					'Streak',
-				],
+				type: 'track',
+				series: 0,
 			},
 			{
 				id: 'your-track-of-the-month-journey',
 				concept: 77,
 				title: 'Your Track of the Month',
-				type: 'stats',
-				metrics: [
-					'Entries',
-					'Wins',
-					'Podiums',
-					['Best place', 'rank'],
-					['Average place', 'rank'],
-					'Points',
-					'Streak',
-				],
+				type: 'track',
+				series: 1,
 			},
 			{
 				id: 'your-finest-competitive-moment',

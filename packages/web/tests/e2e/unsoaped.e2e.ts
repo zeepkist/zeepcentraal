@@ -45,6 +45,22 @@ test('season standings fit and link to each quarter', async ({ page }) => {
 				window.dispatchEvent(new PopStateEvent('popstate'))
 			}, `${playerPath}?year=2024`)
 			await expect(page.locator('.season-grid').first()).toContainText('Top 3%')
+			const results = page.locator(
+				'#your-track-of-the-week-journey-best-results .preview-item',
+			)
+			await expect(results).toHaveCount(3)
+			for (const [index, card] of (await results.all()).entries()) {
+				await card.scrollIntoViewIfNeeded()
+				await expect(card.locator('.level-credit')).toContainText('Maker')
+				await expect(card.locator('.level-thumbnail')).toBeVisible()
+				await expect(card).toContainText('+0.126')
+				await expect(
+					card.getByRole('link', { name: 'View event leaderboard' }),
+				).toHaveAttribute('href', `/totw/2024-w0${index + 1}`)
+				expect(
+					await card.evaluate((el) => el.scrollWidth - el.clientWidth),
+				).toBeLessThanOrEqual(1)
+			}
 		}
 		const cards = page.locator('.season-grid .preview-item')
 		await expect(cards).toHaveCount(4)

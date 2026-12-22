@@ -88,4 +88,17 @@ FROM (VALUES (1, 5), (3, 4), (4, 5)) items(lid, wid);
 UPDATE public.level_item SET date_created = created_at;
 -- First observed in March, despite the pack's January timestamps.
 UPDATE public.level_item SET date_created = '2026-03-01' WHERE workshop_id = 1 AND id_level = 2;
+-- Player 3 finishes #2/10, #1/5, #2/20, #1/2. The active #1/20 must not count.
+INSERT INTO public.track_tournament
+    (id, type, slug, id_level, start_at, end_at, finalized_at, overall_competitive, points_version)
+    OVERRIDING SYSTEM VALUE
+SELECT i, 2, d::date::text, i, d, d + interval '1 day',
+    CASE WHEN i < 5 THEN d + interval '1 day' END,
+    CASE WHEN i < 5 THEN i <> 3 END, 1
+FROM generate_series(1,5) i
+CROSS JOIN LATERAL (SELECT '2026-01-01Z'::timestamptz + (i-1)*interval '1 day' d) dates;
+INSERT INTO public.track_tournament_result (id_tournament,id_user,id_record,time,rank,points)
+SELECT event, 3 + (pos + size - place) % size, 1, 10 + pos, pos, 1002 - 2 * pos
+FROM (VALUES (1,10,2),(2,5,1),(3,20,2),(4,2,1),(5,20,1)) fields(event,size,place)
+CROSS JOIN LATERAL generate_series(1,size) pos;
 COMMIT;

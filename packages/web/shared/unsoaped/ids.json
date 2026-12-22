@@ -37,9 +37,6 @@
 	"super-league-champions": 36,
 	"level-contest-creations": 37,
 	"award-winning-tracks": 38,
-	"track-of-the-day": 39,
-	"track-of-the-week": 40,
-	"track-of-the-month": 41,
 	"down-to-the-millisecond": 42,
 	"the-record-machine": 43,
 	"the-perfectionist": 44,
@@ -154,9 +151,6 @@
 	"your-super-league-highlights": 153,
 	"your-level-contest-journey": 154,
 	"your-level-contest-awards": 155,
-	"your-track-of-the-day-journey": 156,
-	"your-track-of-the-week-journey": 157,
-	"your-track-of-the-month-journey": 158,
 	"your-finest-competitive-moment": 159,
 	"your-tournament-progression": 160,
 	"your-community-awards": 161,
@@ -179,5 +173,6 @@
 	"league-schedule": 180,
 	"player-league-rounds": 181,
 	"track-season-podiums": 182,
-	"player-track-seasons": 183
+	"player-track-seasons": 183,
+	"player-track-finishes": 184
 }

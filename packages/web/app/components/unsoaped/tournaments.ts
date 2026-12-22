@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import type { UnsoapedSnapshot } from '../../../shared/unsoaped/schema'
-import { tournamentPath } from '../../utils/tournament'
+import { formatTournamentDelta, formatTournamentTime, tournamentPath } from '../../utils/tournament'
 import { currentTournamentSeason } from '../../utils/tournamentSeason'
-import { formatAwardMetric } from './format'
+import { formatAwardMetric, formatMetric } from './format'
 import type { UnsoapedBlock, UnsoapedMetric, UnsoapedRanking } from './story-schema'
 
 type Values = UnsoapedSnapshot['community']['values']
@@ -18,22 +18,28 @@ const round = z.tuple([n, text, n, text, n, n, text.nullable()])
 const finish = z.tuple([text, n, text, n, text, text])
 const podium = z.tuple([n, n, n, text, n, n])
 const personal = z.tuple([n, n, n, n, n, n, n])
-const series = ['week', 'month', 'day'] as const
+const eventFinish = z.tuple([
+	n,
+	text,
+	z.iso.date(),
+	text.nullable(),
+	text.nullable(),
+	n,
+	n,
+	n,
+	n,
+	n,
+])
 type Preview = Extract<UnsoapedBlock, { type: 'preview' }>
 
-export function trackSeasons(
-	block: Pick<UnsoapedBlock, 'id' | 'title' | 'concept'>,
+export function trackResults(
+	block: Pick<UnsoapedBlock, 'id' | 'title' | 'concept'> & { series: 0 | 1 | 2 },
 	values: Values,
 	names: Names,
+	images: Names,
 	year: number,
 ): UnsoapedBlock[] {
-	const index = series.findIndex(
-		(period) =>
-			block.id === `track-of-the-${period}` ||
-			block.id === `your-track-of-the-${period}-journey`,
-	)
-	if (index !== 0 && index !== 1 && index !== 2) return []
-	const type = index
+	const type = block.series
 	const personalView = block.id.startsWith('your-')
 	const slides = new Map<number, Preview>()
 	function metrics(month: number, live: number): UnsoapedMetric[] {
@@ -107,7 +113,60 @@ export function trackSeasons(
 			)
 		}
 	}
-	return [...slides.values()]
+	const blocks: UnsoapedBlock[] = [...slides.values()]
+	if (personalView) {
+		const items: Preview['items'] = []
+		for (const [kind, slug, date, hash, author, place, entrants, time, points, fastest] of rows(
+			values['player-track-finishes'],
+			eventFinish,
+		)) {
+			if (kind !== type) continue
+			const percent = formatAwardMetric(
+				{ label: 'Percentile', unit: 'percent', value: (100 * place) / entrants },
+				true,
+			)
+			items.push({
+				title: (hash && names[hash]) || slug,
+				image: hash ? images[hash] : undefined,
+				author: author || undefined,
+				to: hash ? `/level/${hash.toUpperCase()}` : undefined,
+				event: tournamentPath(type, slug),
+				panels: [
+					{
+						label: formatMetric({ label: 'Event date', unit: 'date', value: date }),
+						metrics: [
+							{
+								label: percent,
+								unit: 'text',
+								value: `#${place} of ${entrants.toLocaleString('en-GB')}`,
+							},
+							{
+								label: 'Finish time',
+								unit: 'text',
+								value: formatTournamentTime(time),
+							},
+							{ label: 'Points', unit: 'count', value: points },
+							{
+								label: 'Gap to first',
+								unit: 'text',
+								value: formatTournamentDelta(time, fastest) ?? '+0.000',
+							},
+						],
+					},
+				],
+			})
+		}
+		if (items.length)
+			blocks.push({
+				id: `${block.id}-best-results`,
+				title: `${block.title.replace('Your ', 'Your Best ')} Results`,
+				concept: block.concept,
+				type: 'preview',
+				kind: 'tracks',
+				items,
+			})
+	}
+	return blocks
 }
 
 // The stored arrays are flat so the batch query can resolve all names and images.

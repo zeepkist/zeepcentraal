@@ -176,20 +176,23 @@ WHERE
 GROUP BY
     p.sid;
 
+-- Count the complete leaderboard before filtering for recap participants.
 CREATE TEMP TABLE events ON COMMIT DROP AS
-SELECT
-    p.sid, t.type series, t.id event_id, t.start_at stamp, t.id_level lid, r.rank place, r.points, r.time::float8 seconds, t.slug
-FROM
-    public.track_tournament t
+WITH finishes AS (
+    SELECT t.type series, t.id event_id, t.start_at stamp, t.id_level lid, r.rank place,
+        r.points, r.time::float8 seconds, t.slug, r.id_user,
+        count(*) OVER event AS entrants, min(r.time::float8) OVER event AS fastest
+    FROM public.track_tournament t
     JOIN public.track_tournament_result r ON r.id_tournament = t.id
-    JOIN people p ON p.id = r.id_user, period
-WHERE
-    t.start_at >= period.start_at
-    AND t.start_at < finish
-    AND t.finalized_at IS NOT NULL
+    CROSS JOIN period
+    WHERE t.start_at >= period.start_at AND t.start_at < finish AND t.finalized_at IS NOT NULL
+    WINDOW event AS (PARTITION BY t.id)
+)
+SELECT p.sid, series, event_id, stamp, lid, place, points, seconds, slug, entrants, fastest
+FROM finishes JOIN people p ON p.id = id_user
 UNION ALL
 SELECT
-    p.sid, 3, t.id, t.event_date, NULL, r.position, r.points, NULL, t.name
+    p.sid, 3, t.id, t.event_date, NULL, r.position, r.points, NULL, t.name, NULL, NULL
 FROM
     public.zsl_round t
     JOIN public.zsl_round_result r ON r.id_round = t.id
@@ -199,49 +202,21 @@ WHERE
     AND t.event_date < finish
     AND r.position > 0;
 
-CREATE TEMP TABLE first_wins ON COMMIT DROP AS SELECT DISTINCT
-    e.sid, e.series
-FROM
-    events e
-    JOIN people p USING (sid), period
-WHERE
-    e.series < 3
-    AND e.place = 1
-    AND NOT EXISTS (
-        SELECT
-        FROM
-            public.track_tournament_result r
-            JOIN public.track_tournament t ON t.id = r.id_tournament
-        WHERE
-            r.id_user = p.id
-            AND r.rank = 1
-            AND t.type = e.series
-            AND t.start_at < period.start_at
-            AND t.finalized_at IS NOT NULL);
-
+-- Compare unrounded fractions. A better place wins an exact percentage tie.
+WITH ranked AS (
+    SELECT e.*, row_number() OVER (
+        PARTITION BY sid, series ORDER BY place::numeric / entrants, place, stamp, event_id
+    ) AS pos
+    FROM events e WHERE series < 3 AND place > 0
+)
 INSERT INTO cards
-SELECT
-    0,
-    CASE series
-    WHEN 2 THEN
-        39
-    WHEN 0 THEN
-        40
-    ELSE
-        41
-    END,
-    jsonb_build_array(count(DISTINCT event_id), count(DISTINCT sid), count(*), count(DISTINCT sid) FILTER (WHERE place = 1), (
-            SELECT
-                count(*)
-            FROM first_wins w
-            WHERE
-                w.series = events.series))
-FROM
-    events
-WHERE
-    series < 3
-GROUP BY
-    series;
+SELECT sid, 184, jsonb_agg(item ORDER BY series, pos, ord)
+FROM ranked r LEFT JOIN tracks t ON t.id = r.lid
+CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(
+    series, slug, stamp::date, hash, file_author, place, entrants, seconds, points, fastest))
+    WITH ORDINALITY a(item, ord)
+WHERE pos <= 3
+GROUP BY sid;
 
 -- Select seasons by overlap, then include every available result in each season.
 CREATE TEMP TABLE league_rounds ON COMMIT DROP AS
@@ -287,59 +262,6 @@ FROM
     FULL JOIN (SELECT sid, count(lid) levels FROM played WHERE lid IS NOT NULL GROUP BY sid) counts USING (sid)
 GROUP BY
     sid, levels;
-
-WITH calendar AS (
-    SELECT
-        type,
-        id,
-        row_number() OVER (PARTITION BY type ORDER BY t.start_at,
-            id) pos
-    FROM public.track_tournament t,
-    period
-    WHERE t.start_at >= period.start_at
-    AND t.start_at < finish
-    AND finalized_at IS NOT NULL
-),
-SEQUENCE AS
-    (
-        SELECT
-            sid,
-            series,
-            pos - row_number() OVER (PARTITION BY sid,
-                series ORDER BY pos) grp
-        FROM events
-        JOIN calendar ON id = event_id
-            AND type = series
-),
-streak AS (
-    SELECT
-        sid,
-        series,
-        count(*) n
-    FROM
-        SEQUENCE
-GROUP BY
-    sid,
-    series,
-    grp
-)
-INSERT INTO cards
-SELECT
-    sid,
-    CASE series
-    WHEN 2 THEN
-        156
-    WHEN 0 THEN
-        157
-    WHEN 1 THEN
-        158
-    END,
-    jsonb_build_array(count(*), count(*) FILTER (WHERE place = 1), count(*) FILTER (WHERE place <= 3),
-        min(place), round(avg(place), 2), sum(points), (
-            SELECT max(n) FROM streak s WHERE s.sid = events.sid AND s.series = events.series))
-FROM events
-WHERE series < 3
-GROUP BY sid, series;
 
 INSERT INTO scores
 SELECT
