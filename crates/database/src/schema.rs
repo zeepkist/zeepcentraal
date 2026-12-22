@@ -1192,3 +1192,17 @@ diesel::table! {
         stats -> Jsonb,
     }
 }
+
+pub mod streamkist_announcements {
+    diesel::table! {
+        streamkist.announcements (stream_id, game_id, guild_id) {
+            stream_id -> Text,
+            game_id -> Text,
+            guild_id -> Text,
+            user_id -> Text,
+            announced_at -> Timestamptz,
+            estimated -> Bool,
+            recorded_at -> Timestamptz,
+        }
+    }
+}

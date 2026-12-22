@@ -192,6 +192,9 @@ export const streamkistStreams = streamkist.table(
 		uniqueIndex('streamkist_streams_canonical')
 			.on(table.guildId, table.channelId, table.streamId)
 			.where(sql`${table.canonical}`),
+		index('streamkist_streams_delivered')
+			.on(table.streamId, table.updatedAt.desc())
+			.where(sql`${table.messageId} IS NOT NULL`),
 		index('streamkist_streams_tracking')
 			.on(table.guildId, table.trackingState)
 			.where(sql`${table.trackingState} <> 'finished' OR ${table.activationPending}`),
@@ -3023,4 +3026,24 @@ export const unsoapedPlayer = pgTable(
 		stats: jsonb().notNull(),
 	},
 	(table) => [primaryKey({ columns: [table.steamId, table.year] })],
+)
+
+export const streamkistAnnouncements = streamkist.table(
+	'announcements',
+	{
+		streamId: text('stream_id').notNull(),
+		gameId: text('game_id').notNull(),
+		guildId: text('guild_id').notNull(),
+		userId: text('user_id').notNull(),
+		announcedAt: timestamp('announced_at', { withTimezone: true, mode: 'string' }).notNull(),
+		estimated: boolean('estimated').notNull().default(false),
+		recordedAt: timestamp('recorded_at', { withTimezone: true, mode: 'string' })
+			.notNull()
+			.defaultNow(),
+	},
+	(table) => [
+		primaryKey({ columns: [table.streamId, table.gameId, table.guildId] }),
+		index('streamkist_announcements_game').on(table.gameId, table.streamId),
+		index('streamkist_announcements_user').on(table.userId, table.announcedAt),
+	],
 )

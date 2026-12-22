@@ -101,7 +101,43 @@ pub struct StreamkistStats {
     pub guilds: i64,
 }
 
+#[derive(QueryableByName)]
+struct Discovery {
+    #[diesel(sql_type = Jsonb)]
+    payload: Value,
+}
+
 impl Database {
+    pub async fn streamkist_discovery(
+        &self,
+        period: &str,
+        game: &str,
+        user: &str,
+        metric: &str,
+        offset: i64,
+    ) -> Result<Value> {
+        Ok(
+            sql_query(include_str!("../queries/streamkist/discovery.sql"))
+                .bind::<Text, _>(period)
+                .bind::<Text, _>(game)
+                .bind::<Text, _>(user)
+                .bind::<Text, _>(metric)
+                .bind::<BigInt, _>(offset)
+                .get_result::<Discovery>(&mut self.connection().await?)
+                .await?
+                .payload,
+        )
+    }
+
+    pub async fn streamkist_live(&self, game: &str, user: &str) -> Result<Value> {
+        Ok(sql_query(include_str!("../queries/streamkist/live.sql"))
+            .bind::<Text, _>(game)
+            .bind::<Text, _>(user)
+            .get_result::<Discovery>(&mut self.connection().await?)
+            .await?
+            .payload)
+    }
+
     pub async fn streamkist_stats(&self) -> Result<StreamkistStats> {
         let mut connection = self.connection().await?;
         Ok(sql_query(include_str!("../queries/streamkist/stats.sql"))

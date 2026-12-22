@@ -53,6 +53,55 @@ async fn historical_stats_deduplicate_streams_and_retain_removed_watches() -> Re
         ))
         .await?;
     assert_eq!(database.streamkist_stats().await?, expected);
+    client
+        .batch_execute("UPDATE streamkist.streams SET message_id=id::text WHERE stream_id='first'")
+        .await?;
+    client
+        .batch_execute(include_str!(
+            "../migrations/20261222010000_streamkist_announcements/up.sql"
+        ))
+        .await?;
+    client
+        .batch_execute(include_str!("fixtures/streamkist/discovery.sql"))
+        .await?;
+    let january = database
+        .streamkist_discovery("2025-01", "", "", "reach", 0)
+        .await?;
+    assert_eq!(january["streams"], 1);
+    assert_eq!(january["board"][0]["reach"], 2);
+    assert_eq!(january["estimated"], true);
+    assert!(!january.to_string().contains("guild_id"));
+    let february = database
+        .streamkist_discovery("2025-02", "", "", "streams", 0)
+        .await?;
+    assert_eq!(february["streams"], 2);
+    assert_eq!(february["board"][1]["streamRank"], 1);
+    let category = database
+        .streamkist_discovery("2025-02", "8", "", "days", 0)
+        .await?;
+    assert_eq!(category["streams"], 3);
+    assert_eq!(category["board"][0]["days"], 2);
+    let profile = database
+        .streamkist_discovery("", "", "user-1", "streams", 0)
+        .await?;
+    assert_eq!(profile["achievements"]["streams"], 2);
+    assert_eq!(profile["achievements"]["streak"], 1);
+    assert_eq!(profile["achievements"]["record"], 1);
+    assert_eq!(profile["achievements"]["awards"][0]["place"], 1);
+    assert_eq!(
+        database
+            .streamkist_live("8", "")
+            .await?
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    client
+        .batch_execute(include_str!(
+            "../migrations/20261222010000_streamkist_announcements/down.sql"
+        ))
+        .await?;
     client.batch_execute(POLICY_DOWN).await?;
     client.batch_execute(DOWN).await?;
     Ok(())

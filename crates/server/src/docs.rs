@@ -13,6 +13,8 @@ use utoipa::OpenApi;
         crate::routes::ready,
         crate::lobby::snapshot,
         crate::streamkist::stats,
+        crate::streamkist::discovery,
+        crate::streamkist::live,
         crate::lobby::events,
         crate::routes::add_favourite,
         crate::routes::remove_favourite,
@@ -107,7 +109,10 @@ mod tests {
     #[test]
     fn scalar_and_openapi_are_embedded() {
         let schema = serde_json::to_value(ApiDoc::openapi()).unwrap();
-        assert_eq!(schema["paths"].as_object().unwrap().len(), 63);
+        assert_eq!(schema["paths"].as_object().unwrap().len(), 65);
+        for path in ["/streamkist/discovery", "/streamkist/live"] {
+            assert!(schema["paths"][path]["get"]["responses"]["200"].is_object());
+        }
         assert!(schema["paths"]["/discord-bot/events"]["get"]["responses"]["200"].is_object());
         assert!(schema["paths"]["/discord-bot/guilds/{guild_id}/deliveries/{source_event_id}/claim"]["post"]["requestBody"].is_object());
         assert!(schema["paths"]["/streamkist/stats"]["get"]["responses"]["200"].is_object());

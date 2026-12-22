@@ -62,6 +62,86 @@ pub async fn stats(State(state): State<Arc<AppState>>) -> Response {
     response
 }
 
+#[derive(Default, serde::Deserialize, utoipa::IntoParams)]
+#[serde(default, deny_unknown_fields)]
+#[into_params(parameter_in = Query)]
+pub struct Filters {
+    period: String,
+    game: String,
+    user: String,
+    metric: String,
+    page: u32,
+}
+
+impl Filters {
+    fn valid(&self) -> bool {
+        let valid_id = |s: &str| s.len() <= 20 && s.bytes().all(|c| c.is_ascii_digit());
+        let period = self.period.as_bytes();
+        let valid_period = matches!(period.len(), 4 | 7)
+            && period[..4].iter().all(u8::is_ascii_digit)
+            && period[0] != b'0'
+            && (period.len() == 4
+                || matches!(
+                    &period[4..],
+                    b"-01"
+                        | b"-02"
+                        | b"-03"
+                        | b"-04"
+                        | b"-05"
+                        | b"-06"
+                        | b"-07"
+                        | b"-08"
+                        | b"-09"
+                        | b"-10"
+                        | b"-11"
+                        | b"-12"
+                ));
+        (period.is_empty() || valid_period)
+            && valid_id(&self.user)
+            && valid_id(&self.game)
+            && (self.user.is_empty() || self.game.is_empty())
+            && matches!(self.metric.as_str(), "" | "streams" | "days" | "reach")
+    }
+}
+
+#[utoipa::path(get,path="/streamkist/discovery",params(Filters),responses((status=200,body=Object),(status=400),(status=500)))]
+pub async fn discovery(
+    State(state): State<Arc<AppState>>,
+    axum::extract::Query(q): axum::extract::Query<Filters>,
+) -> Response {
+    if !q.valid() {
+        return axum::http::StatusCode::BAD_REQUEST.into_response();
+    }
+    match state
+        .database
+        .streamkist_discovery(
+            &q.period,
+            &q.game,
+            &q.user,
+            &q.metric,
+            i64::from(q.page) * 100,
+        )
+        .await
+    {
+        Ok(data) => ([(header::CACHE_CONTROL, "public, max-age=300")], Json(data)).into_response(),
+        Err(error) => Problem::internal(error).into_response(),
+    }
+}
+
+#[utoipa::path(get,path="/streamkist/live",params(Filters),responses((status=200,body=[Object]),(status=400),(status=500)))]
+pub async fn live(
+    State(state): State<Arc<AppState>>,
+    axum::extract::Query(q): axum::extract::Query<Filters>,
+) -> Response {
+    if !q.valid() {
+        return axum::http::StatusCode::BAD_REQUEST.into_response();
+    }
+    match state.database.streamkist_live(&q.game, &q.user).await {
+        Ok(data) => ([(header::CACHE_CONTROL, "no-store")], Json(data)).into_response(),
+        Err(error) => Problem::internal(error).into_response(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -72,6 +152,36 @@ mod tests {
     };
     use std::sync::atomic::{AtomicUsize, Ordering};
     use tower::ServiceExt;
+
+    #[test]
+    fn validates_periods_and_scope() {
+        for period in ["", "2026", "2026-12"] {
+            assert!(
+                Filters {
+                    period: period.into(),
+                    ..Default::default()
+                }
+                .valid()
+            );
+        }
+        for period in ["0000", "2026-13", "2026-00", "invalid"] {
+            assert!(
+                !Filters {
+                    period: period.into(),
+                    ..Default::default()
+                }
+                .valid()
+            );
+        }
+        assert!(
+            !Filters {
+                game: "9".into(),
+                user: "1".into(),
+                ..Default::default()
+            }
+            .valid()
+        );
+    }
 
     mod support {
         use crate as zc_server;
@@ -165,6 +275,12 @@ mod tests {
         let app = router(true).await;
         for (path, origin, allowed) in [
             ("/streamkist/stats", "https://streamkist.zeepki.st", true),
+            (
+                "/streamkist/discovery",
+                "https://streamkist.zeepki.st",
+                true,
+            ),
+            ("/streamkist/live", "https://streamkist.zeepki.st", true),
             ("/healthz", "https://streamkist.zeepki.st", false),
             ("/streamkist/stats", "https://other.example", false),
             ("/healthz", "http://localhost:4000", true),

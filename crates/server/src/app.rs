@@ -21,6 +21,8 @@ pub fn router(state: Arc<AppState>) -> Result<Router> {
         .route("/readyz", get(routes::ready).head(routes::ready))
         .route("/lobby", get(crate::lobby::snapshot))
         .route("/streamkist/stats", get(crate::streamkist::stats))
+        .route("/streamkist/discovery", get(crate::streamkist::discovery))
+        .route("/streamkist/live", get(crate::streamkist::live))
         .route("/discord-bot/events", get(discord_routes::events))
         .route(
             "/discord-bot/guilds/{guild_id}/deliveries/{source_event_id}/claim",
@@ -268,8 +270,10 @@ fn cors_layer(origins: &[String]) -> Result<CorsLayer> {
     Ok(CorsLayer::new()
         .allow_origin(AllowOrigin::predicate(move |origin, request| {
             origins.contains(origin)
-                || (request.uri.path() == "/streamkist/stats"
-                    && origin == "https://streamkist.zeepki.st")
+                || (matches!(
+                    request.uri.path(),
+                    "/streamkist/stats" | "/streamkist/discovery" | "/streamkist/live"
+                ) && origin == "https://streamkist.zeepki.st")
         }))
         .allow_credentials(true)
         .allow_headers(AllowHeaders::mirror_request())
