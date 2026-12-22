@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.29
 
 # Takumi's native renderer requires libgcc_s.so.1, which Bun's distroless image omits.
-FROM oven/bun:1.4.5-slim
+FROM oven/bun:1.5.0-slim
 
 LABEL org.opencontainers.image.description="ZeepCentraal Nuxt web application."
 
