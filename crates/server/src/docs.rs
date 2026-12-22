@@ -117,8 +117,14 @@ mod tests {
         assert!(schema["paths"]["/discord-bot/guilds/{guild_id}/deliveries/{source_event_id}/claim"]["post"]["requestBody"].is_object());
         assert!(schema["paths"]["/streamkist/stats"]["get"]["responses"]["200"].is_object());
         let stats = &schema["components"]["schemas"]["StreamkistStats"];
-        assert_eq!(stats["properties"].as_object().unwrap().len(), 4);
-        for field in ["streams", "streamers", "categories", "guilds"] {
+        assert_eq!(stats["properties"].as_object().unwrap().len(), 5);
+        for field in [
+            "streams",
+            "streamers",
+            "categories",
+            "guilds",
+            "peakViewers",
+        ] {
             assert_eq!(stats["properties"][field]["type"], "integer");
         }
         assert!(schema["paths"]["/super-league/submission-overview"]["get"].is_object());

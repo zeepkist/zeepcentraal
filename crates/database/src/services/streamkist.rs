@@ -99,6 +99,9 @@ pub struct StreamkistStats {
     pub categories: i64,
     #[diesel(sql_type = BigInt)]
     pub guilds: i64,
+    #[diesel(sql_type = BigInt)]
+    #[serde(rename = "peakViewers")]
+    pub peak_viewers: i64,
 }
 
 #[derive(QueryableByName)]
@@ -116,26 +119,30 @@ impl Database {
         metric: &str,
         offset: i64,
     ) -> Result<Value> {
-        Ok(
-            sql_query(include_str!("../queries/streamkist/discovery.sql"))
-                .bind::<Text, _>(period)
-                .bind::<Text, _>(game)
-                .bind::<Text, _>(user)
-                .bind::<Text, _>(metric)
-                .bind::<BigInt, _>(offset)
-                .get_result::<Discovery>(&mut self.connection().await?)
-                .await?
-                .payload,
-        )
+        Ok(sql_query(concat!(
+            include_str!("../queries/streamkist/scope.sql"),
+            include_str!("../queries/streamkist/discovery.sql")
+        ))
+        .bind::<Text, _>(game)
+        .bind::<Text, _>(user)
+        .bind::<Text, _>(period)
+        .bind::<Text, _>(metric)
+        .bind::<BigInt, _>(offset)
+        .get_result::<Discovery>(&mut self.connection().await?)
+        .await?
+        .payload)
     }
 
     pub async fn streamkist_live(&self, game: &str, user: &str) -> Result<Value> {
-        Ok(sql_query(include_str!("../queries/streamkist/live.sql"))
-            .bind::<Text, _>(game)
-            .bind::<Text, _>(user)
-            .get_result::<Discovery>(&mut self.connection().await?)
-            .await?
-            .payload)
+        Ok(sql_query(concat!(
+            include_str!("../queries/streamkist/scope.sql"),
+            include_str!("../queries/streamkist/live.sql")
+        ))
+        .bind::<Text, _>(game)
+        .bind::<Text, _>(user)
+        .get_result::<Discovery>(&mut self.connection().await?)
+        .await?
+        .payload)
     }
 
     pub async fn streamkist_stats(&self) -> Result<StreamkistStats> {

@@ -75,7 +75,18 @@ pub struct Filters {
 
 impl Filters {
     fn valid(&self) -> bool {
-        let valid_id = |s: &str| s.len() <= 20 && s.bytes().all(|c| c.is_ascii_digit());
+        let valid_id = |s: &str| match s.strip_prefix('@') {
+            Some(name) => {
+                !name.is_empty()
+                    && name.len() <= 256
+                    && name.bytes().all(|c| {
+                        c.is_ascii_lowercase()
+                            || c.is_ascii_digit()
+                            || matches!(c, b'_' | b'-' | b'~')
+                    })
+            }
+            None => s.len() <= 20 && s.bytes().all(|c| c.is_ascii_digit()),
+        };
         let period = self.period.as_bytes();
         let valid_period = matches!(period.len(), 4 | 7)
             && period[..4].iter().all(u8::is_ascii_digit)
@@ -100,7 +111,7 @@ impl Filters {
             && valid_id(&self.user)
             && valid_id(&self.game)
             && (self.user.is_empty() || self.game.is_empty())
-            && matches!(self.metric.as_str(), "" | "streams" | "days" | "reach")
+            && matches!(self.metric.as_str(), "" | "streams" | "days" | "peak")
     }
 }
 
@@ -241,7 +252,7 @@ mod tests {
             serde_json::from_slice(&to_bytes(response.into_body(), 4096).await.unwrap()).unwrap();
         assert_eq!(
             body,
-            serde_json::json!({"streams":10,"streamers":3,"categories":2,"guilds":4})
+            serde_json::json!({"streams":10,"streamers":3,"categories":2,"guilds":4,"peakViewers":100})
         );
         tokio::time::advance(CACHE_TTL).await;
         let response = app
@@ -315,12 +326,14 @@ mod tests {
         streamers: 3,
         categories: 2,
         guilds: 4,
+        peak_viewers: 100,
     };
     const SECOND: StreamkistStats = StreamkistStats {
         streams: 20,
         streamers: 6,
         categories: 3,
         guilds: 5,
+        peak_viewers: 100,
     };
 
     #[tokio::test(start_paused = true)]

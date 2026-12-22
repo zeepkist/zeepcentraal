@@ -1,4 +1,8 @@
 -- The original broadcast reached two servers in January and a second game in February.
+UPDATE streamkist.streams SET peak_viewers=CASE WHEN guild_id='2' THEN 85 ELSE 12 END,
+    snapshot=jsonb_build_object('stream',jsonb_build_object('user_login','wopian','started_at','2025-01-31T23:30:00Z'),
+        'ended_at',extract(epoch FROM timestamptz '2025-02-01 01:00Z')::bigint)
+WHERE stream_id='first';
 UPDATE streamkist.announcements SET announced_at='2025-01-31 23:30Z' WHERE game_id='9';
 UPDATE streamkist.announcements SET announced_at='2025-02-01 00:15Z' WHERE game_id='8';
 -- A reservation without a confirmed delivery must not count.

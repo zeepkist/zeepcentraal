@@ -35,6 +35,7 @@ async fn historical_stats_deduplicate_streams_and_retain_removed_watches() -> Re
             streamers: 0,
             categories: 0,
             guilds: 0,
+            peak_viewers: 0,
         }
     );
     client
@@ -45,6 +46,7 @@ async fn historical_stats_deduplicate_streams_and_retain_removed_watches() -> Re
         streamers: 2,
         categories: 3,
         guilds: 2,
+        peak_viewers: 0,
     };
     assert_eq!(database.streamkist_stats().await?, expected);
     client
@@ -65,16 +67,45 @@ async fn historical_stats_deduplicate_streams_and_retain_removed_watches() -> Re
         .batch_execute(include_str!("fixtures/streamkist/discovery.sql"))
         .await?;
     let january = database
-        .streamkist_discovery("2025-01", "", "", "reach", 0)
+        .streamkist_discovery("2025-01", "", "", "peak", 0)
         .await?;
     assert_eq!(january["streams"], 1);
-    assert_eq!(january["board"][0]["reach"], 2);
+    assert_eq!(january["recent"][0]["peakViewers"], 85);
+    assert_eq!(january["recent"][0]["durationSeconds"], 5400);
+    assert_eq!(january["board"][0]["peak"], 85);
     assert_eq!(january["estimated"], true);
+    assert_eq!(database.streamkist_stats().await?.peak_viewers, 85);
+    let game = database
+        .streamkist_discovery("2025-01", "@game", "", "peak", 0)
+        .await?;
+    assert_eq!(game["gameId"], "9");
+    assert_eq!(game["board"][0]["peak"], 85);
+    let player = database
+        .streamkist_discovery("", "", "@wopian", "peak", 0)
+        .await?;
+    assert_eq!(player["achievements"]["peak"], 85);
+    assert!(
+        player["achievements"]["awards"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["metric"] == "peak" && a["score"] == 85 && a["place"] == 1)
+    );
+    assert_eq!(
+        database
+            .streamkist_live("@other", "")
+            .await?
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
     assert!(!january.to_string().contains("guild_id"));
     let february = database
         .streamkist_discovery("2025-02", "", "", "streams", 0)
         .await?;
     assert_eq!(february["streams"], 2);
+    assert!(february["recent"][0]["durationSeconds"].is_null());
     assert_eq!(february["board"][1]["streamRank"], 1);
     let category = database
         .streamkist_discovery("2025-02", "8", "", "days", 0)

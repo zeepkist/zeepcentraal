@@ -1,1 +1,1 @@
-SELECT count(DISTINCT stream_id) AS streams, count(DISTINCT user_id) AS streamers, (SELECT count(*) FROM streamkist.twitch_categories) AS categories, (SELECT count(*) FROM streamkist.guilds) AS guilds FROM streamkist.streams
+SELECT count(DISTINCT stream_id) AS streams, count(DISTINCT user_id) AS streamers, (SELECT count(*) FROM streamkist.twitch_categories) AS categories, (SELECT count(*) FROM streamkist.guilds) AS guilds, coalesce(max(peak_viewers) FILTER (WHERE message_id IS NOT NULL),0)::bigint AS peak_viewers FROM streamkist.streams
