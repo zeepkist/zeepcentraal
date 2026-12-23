@@ -1,1 +1,6 @@
-SELECT count(DISTINCT stream_id) FROM streamkist.streams s WHERE guild_id=$1 AND (tracking_state='active' OR activation_pending) AND EXISTS(SELECT 1 FROM streamkist.channels c WHERE c.guild_id=s.guild_id AND c.channel_id=s.channel_id AND c.deleted_at IS NULL)
+-- Retries and additional channel deliveries share the stream's slot.
+SELECT count(DISTINCT s.stream_id)
+FROM streamkist.streams s
+JOIN streamkist.channels c ON c.id = s.policy_watch_id
+WHERE s.guild_id = $1 AND c.game_id = $2 AND s.stream_id <> $3
+  AND c.deleted_at IS NULL AND (s.tracking_state = 'active' OR s.activation_pending)

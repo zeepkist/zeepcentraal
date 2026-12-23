@@ -37,14 +37,17 @@
     ORDER BY CASE $4 WHEN 'days' THEN days WHEN 'peak' THEN peak ELSE streams END DESC,id
     LIMIT 100 OFFSET $5
 ), category_streams AS (
-    SELECT game_id,stream_id,min(day) AS day FROM events
+    SELECT game_id,stream_id,min(user_id) AS user_id,min(day) AS day FROM events
     WHERE (SELECT streamer FROM scope)='' OR user_id=(SELECT streamer FROM scope) GROUP BY game_id,stream_id
 ), categories AS (
     SELECT g.id,g.name,g.slug,count(c.stream_id) FILTER(WHERE day>=first_day AND day<last_day) AS streams,
+        count(DISTINCT c.user_id) FILTER(WHERE day>=first_day AND day<last_day) AS streamers,
+        max(p.peak) FILTER(WHERE day>=first_day AND day<last_day) AS "peakViewers",
         count(*) FILTER(WHERE day>=today-7 AND day<today) AS current,
         count(*) FILTER(WHERE day>=today-14 AND day<today-7) AS previous,
         count(c.stream_id) AS lifetime
-    FROM games g LEFT JOIN category_streams c ON c.game_id=g.id CROSS JOIN bounds
+    FROM games g LEFT JOIN category_streams c ON c.game_id=g.id
+    LEFT JOIN peaks p ON p.stream_id=c.stream_id CROSS JOIN bounds
     GROUP BY g.id,g.name,g.slug HAVING (SELECT streamer FROM scope)='' OR count(c.stream_id)>0
 ), activity AS (
     SELECT to_char(day,CASE length($3) WHEN 7 THEN 'YYYY-MM-DD' WHEN 4 THEN 'YYYY-MM' ELSE 'YYYY' END) AS label,

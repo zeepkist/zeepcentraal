@@ -70,6 +70,10 @@ async fn historical_stats_deduplicate_streams_and_retain_removed_watches() -> Re
         .streamkist_discovery("2025-01", "", "", "peak", 0)
         .await?;
     assert_eq!(january["streams"], 1);
+    assert_eq!(january["categories"][0]["streamers"], 1);
+    assert_eq!(january["categories"][0]["peakViewers"], 85);
+    assert_eq!(january["categories"][1]["streamers"], 0);
+    assert!(january["categories"][1]["peakViewers"].is_null());
     assert_eq!(january["recent"][0]["peakViewers"], 85);
     assert_eq!(january["recent"][0]["durationSeconds"], 5400);
     assert_eq!(january["board"][0]["peak"], 85);
@@ -105,6 +109,9 @@ async fn historical_stats_deduplicate_streams_and_retain_removed_watches() -> Re
         .streamkist_discovery("2025-02", "", "", "streams", 0)
         .await?;
     assert_eq!(february["streams"], 2);
+    assert_eq!(february["categories"][0]["streams"], 3);
+    assert_eq!(february["categories"][0]["streamers"], 2);
+    assert_eq!(february["categories"][0]["peakViewers"], 85);
     assert!(february["recent"][0]["durationSeconds"].is_null());
     assert_eq!(february["board"][1]["streamRank"], 1);
     let category = database
@@ -214,7 +221,7 @@ async fn migration_quota_concurrency_scope_delivery_and_terminal_state() -> Resu
     let mut watch = database.streamkist_watches(Some("1")).await?.remove(0);
     assert_eq!(watch.minimum_viewers, 0);
     assert!(!watch.allow_category_switches);
-    assert_eq!(watch.stream_limit, 15);
+    assert_eq!(watch.stream_limit, 100);
     assert_eq!(
         database
             .streamkist_add_watch(
@@ -343,7 +350,7 @@ async fn migration_quota_concurrency_scope_delivery_and_terminal_state() -> Resu
     watch = database.streamkist_watches(Some("1")).await?.remove(0);
     // Pending sends consume slots even before a message ID or successful delivery exists.
     let mut handles = Vec::new();
-    for index in 0..16 {
+    for index in 0..101 {
         let db = database.clone();
         let watch = watch.clone();
         let snapshot = snapshot.clone();
@@ -358,7 +365,7 @@ async fn migration_quota_concurrency_scope_delivery_and_terminal_state() -> Resu
             reserved.push(row);
         }
     }
-    assert_eq!(reserved.len(), 15);
+    assert_eq!(reserved.len(), 100);
     assert!(
         database
             .streamkist_reserve_message(&watch, "over-limit", "42", &snapshot, 12)
@@ -388,7 +395,13 @@ async fn migration_quota_concurrency_scope_delivery_and_terminal_state() -> Resu
         )
         .await?;
     database
-        .streamkist_add_watch("1", "second-channel", "9", "Zeepkist", settings)
+        .streamkist_add_watch(
+            "1",
+            "second-channel",
+            &watch.game_id,
+            &watch.game_name,
+            settings,
+        )
         .await?;
     database
         .streamkist_add_watch(
@@ -400,7 +413,7 @@ async fn migration_quota_concurrency_scope_delivery_and_terminal_state() -> Resu
         )
         .await?;
     let watches = database.streamkist_watches(Some("1")).await?;
-    assert!(watches.iter().all(|watch| watch.stream_limit == 30));
+    assert!(watches.iter().all(|watch| watch.stream_limit == 100));
     let same_channel = watches
         .iter()
         .find(|other| other.game_id == "additional-category")
@@ -419,17 +432,24 @@ async fn migration_quota_concurrency_scope_delivery_and_terminal_state() -> Resu
         .await?
         .unwrap();
     assert_ne!(same.id, another.id);
-    for index in 0..15 {
+    assert_eq!(same.policy_watch_id, same_channel.id);
+    for index in 0..99 {
         assert!(
             database
-                .streamkist_reserve_message(&watch, &format!("paid-{index}"), "42", &snapshot, 12)
+                .streamkist_reserve_message(
+                    same_channel,
+                    &format!("other-{index}"),
+                    "42",
+                    &snapshot,
+                    12
+                )
                 .await?
                 .is_some()
         );
     }
     assert!(
         database
-            .streamkist_reserve_message(&watch, "paid-overflow", "42", &snapshot, 12)
+            .streamkist_reserve_message(same_channel, "other-overflow", "42", &snapshot, 12)
             .await?
             .is_none()
     );
@@ -444,7 +464,7 @@ async fn migration_quota_concurrency_scope_delivery_and_terminal_state() -> Resu
             .streamkist_watches(Some("1"))
             .await?
             .iter()
-            .all(|watch| watch.stream_limit == 30)
+            .all(|watch| watch.stream_limit == 100)
     );
     client
         .execute(

@@ -7,6 +7,7 @@ use diesel::{
 use diesel_async::{AsyncConnection, RunQueryDsl};
 use serde_json::Value;
 
+const STREAMS_PER_CATEGORY: i32 = 100;
 const SELECT_WATCH_LIMIT_GUILDS: &str =
     include_str!("../queries/streamkist/select_watch_limit_guilds.sql");
 
@@ -237,6 +238,7 @@ impl Database {
         let mut connection = self.connection().await?;
         Ok(sql_query(include_str!("../queries/streamkist/watches.sql"))
             .bind::<Nullable<Text>, _>(guild)
+            .bind::<Integer, _>(STREAMS_PER_CATEGORY)
             .load(&mut connection)
             .await?)
     }
@@ -299,7 +301,8 @@ impl Database {
         let mut connection = self.connection().await?;
         connection
             .transaction::<_, anyhow::Error, _>(async move |connection| {
-                let limit: GuildLimit = sql_query(SELECT_WATCH_LIMIT_GUILDS)
+                // Serialize concurrent reservations while counting pending Discord sends.
+                let _: GuildLimit = sql_query(SELECT_WATCH_LIMIT_GUILDS)
                     .bind::<Text, _>(&watch.guild_id)
                     .get_result(connection)
                     .await?;
@@ -311,7 +314,10 @@ impl Database {
                 let Some(current) = current.as_slice().first() else {
                     return Ok(None);
                 };
-                if current.guild_id != watch.guild_id || current.channel_id != watch.channel_id {
+                if current.guild_id != watch.guild_id
+                    || current.channel_id != watch.channel_id
+                    || current.game_id != watch.game_id
+                {
                     return Ok(None);
                 }
                 let existing: Option<StreamMessage> = sql_query(
@@ -339,17 +345,11 @@ impl Database {
                     "../queries/streamkist/reserve_message_count_streams.sql"
                 ))
                 .bind::<Text, _>(&watch.guild_id)
-                .get_result(connection)
-                .await?;
-                let same: Count = sql_query(include_str!(
-                    "../queries/streamkist/reserve_message_count_streams_by_guild_id.sql"
-                ))
-                .bind::<Text, _>(&watch.guild_id)
+                .bind::<Text, _>(&current.game_id)
                 .bind::<Text, _>(stream)
                 .get_result(connection)
                 .await?;
-                if same.count == 0 && occupied.count >= if limit.watch_limit == 1 { 15 } else { 30 }
-                {
+                if occupied.count >= i64::from(STREAMS_PER_CATEGORY) {
                     return Ok(None);
                 }
                 let row = match existing {
@@ -359,6 +359,7 @@ impl Database {
                                 .replace("{{message_columns}}", MESSAGE_COLUMNS.trim_end()),
                         )
                         .bind::<BigInt, _>(row.id)
+                        .bind::<BigInt, _>(current.id)
                         .get_result(connection)
                         .await?
                     }

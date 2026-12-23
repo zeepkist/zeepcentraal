@@ -126,14 +126,19 @@ async fn poll(database: &Database, twitch: &Twitch, http: &Http) -> Result<()> {
         {
             continue;
         }
-        let eligible = candidates.iter().any(|candidate| {
+        let eligible = candidates.iter().find(|candidate| {
             candidate.watch.guild_id == row.guild_id
                 && candidate.watch.channel_id == row.channel_id
                 && candidate.stream.id == row.stream_id
         });
         if row.canonical
-            && eligible
-            && selected.contains(&(row.guild_id.clone(), row.stream_id.clone()))
+            && eligible.is_some_and(|candidate| {
+                selected.contains(&(
+                    row.guild_id.clone(),
+                    candidate.watch.game_id.clone(),
+                    row.stream_id.clone(),
+                ))
+            })
         {
             continue;
         }
@@ -142,7 +147,7 @@ async fn poll(database: &Database, twitch: &Twitch, http: &Http) -> Result<()> {
             || !live.contains_key(&row.stream_id)
         {
             "finished"
-        } else if !eligible
+        } else if eligible.is_none()
             && live.get(&row.stream_id).is_some_and(|stream| {
                 !watches.iter().any(|watch| {
                     watch.guild_id == row.guild_id
@@ -168,6 +173,7 @@ async fn poll(database: &Database, twitch: &Twitch, http: &Http) -> Result<()> {
     for candidate in candidates {
         if !selected.contains(&(
             candidate.watch.guild_id.clone(),
+            candidate.watch.game_id.clone(),
             candidate.stream.id.clone(),
         )) {
             continue;
@@ -393,7 +399,7 @@ mod tests {
         let snapshot = Snapshot::live(cards::tests::stream(), 30, 100);
         let encoded = serde_json::to_value(&snapshot)?;
         let mut first = None;
-        for number in 0..15 {
+        for number in 0..100 {
             let row = database
                 .streamkist_reserve_message(
                     &watch,

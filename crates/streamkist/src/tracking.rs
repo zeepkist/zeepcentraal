@@ -125,26 +125,30 @@ pub fn candidates(
     result
 }
 
-pub fn select(candidates: &[Candidate], rows: &[StreamMessage]) -> HashSet<(String, String)> {
+pub fn select(
+    candidates: &[Candidate],
+    rows: &[StreamMessage],
+) -> HashSet<(String, String, String)> {
     let occupied: HashSet<_> = rows
         .iter()
         .filter(|row| row.tracking_state == "active" || row.activation_pending)
         .map(|row| (row.guild_id.clone(), row.stream_id.clone()))
         .collect();
-    let mut guilds: HashMap<String, HashMap<String, (i32, i32)>> = HashMap::new();
+    let mut categories: HashMap<_, (i32, HashMap<_, _>)> = HashMap::new();
     for candidate in candidates {
-        guilds
-            .entry(candidate.watch.guild_id.clone())
-            .or_default()
-            .insert(
-                candidate.stream.id.clone(),
-                (candidate.stream.viewer_count, candidate.watch.stream_limit),
-            );
+        categories
+            .entry((
+                candidate.watch.guild_id.clone(),
+                candidate.watch.game_id.clone(),
+            ))
+            .or_insert_with(|| (candidate.watch.stream_limit, HashMap::new()))
+            .1
+            .insert(candidate.stream.id.clone(), candidate.stream.viewer_count);
     }
     let mut selected = HashSet::new();
-    for (guild, streams) in guilds {
+    for ((guild, game), (limit, streams)) in categories {
         let mut streams: Vec<_> = streams.into_iter().collect();
-        streams.sort_by(|(a, (av, _)), (b, (bv, _))| {
+        streams.sort_by(|(a, av), (b, bv)| {
             bv.cmp(av)
                 .then_with(|| {
                     occupied
@@ -153,12 +157,11 @@ pub fn select(candidates: &[Candidate], rows: &[StreamMessage]) -> HashSet<(Stri
                 })
                 .then_with(|| a.cmp(b))
         });
-        let limit = streams.first().map_or(15, |(_, (_, limit))| *limit);
         selected.extend(
             streams
                 .into_iter()
                 .take(limit as usize)
-                .map(|(stream, _)| (guild.clone(), stream)),
+                .map(|(stream, _)| (guild.clone(), game.clone(), stream)),
         );
     }
     selected
@@ -189,7 +192,7 @@ mod tests {
             game_name: game.into(),
             minimum_viewers: 0,
             allow_category_switches: false,
-            stream_limit: 15,
+            stream_limit: 100,
         }
     }
     fn stream(id: &str, viewers: i32) -> Stream {
@@ -218,57 +221,44 @@ mod tests {
     #[test]
     fn highest_viewership_replaces_low_rank_and_counts_stream_once_across_channels() {
         let watch = watch(1, "channel", "9");
-        let mut candidates: Vec<_> = (0..16)
+        let mut candidates: Vec<_> = (0..101)
             .map(|number| Candidate {
                 watch: watch.clone(),
                 stream: stream(&number.to_string(), number),
             })
             .collect();
         let occupied = row(&watch, &candidates[0].stream, "active");
-        let mut second = candidates[15].clone();
+        let mut second = candidates[100].clone();
         second.watch.channel_id = "other-channel".into();
         candidates.push(second);
         let selected = select(&candidates, &[occupied]);
-        assert_eq!(selected.len(), 15);
-        assert!(!selected.contains(&("guild".into(), "0".into())));
-        assert!(selected.contains(&("guild".into(), "15".into())));
+        assert_eq!(selected.len(), 100);
+        assert!(!selected.contains(&("guild".into(), "9".into(), "0".into())));
+        assert!(selected.contains(&("guild".into(), "9".into(), "100".into())));
     }
     #[test]
-    fn paid_limits_and_guilds_are_independent_with_stable_ties() {
+    fn category_and_guild_limits_are_independent_with_stable_ties() {
         let base = watch(1, "channel", "9");
-        let candidates: Vec<_> = (0..31)
-            .flat_map(|number| {
-                let mut paid = base.clone();
-                paid.guild_id = "paid".into();
-                paid.stream_limit = 30;
-                [
-                    Candidate {
-                        watch: base.clone(),
-                        stream: stream(&format!("{number:02}"), 10),
-                    },
-                    Candidate {
-                        watch: paid,
-                        stream: stream(&format!("{number:02}"), 10),
-                    },
-                ]
-            })
-            .collect();
-        let occupied = row(&base, &stream("30", 10), "active");
+        let other = watch(2, "channel", "8");
+        let mut another_guild = base.clone();
+        another_guild.guild_id = "another".into();
+        let mut candidates = Vec::new();
+        for watch in [&base, &other, &another_guild] {
+            for number in 0..101 {
+                let mut stream = stream(&format!("{}-{number:03}", watch.game_id), 10);
+                stream.game_id.clone_from(&watch.game_id);
+                candidates.push(Candidate {
+                    watch: watch.clone(),
+                    stream,
+                });
+            }
+        }
+        let occupied = row(&base, &stream("9-100", 10), "active");
         let selected = select(&candidates, &[occupied]);
-        assert_eq!(
-            selected
-                .iter()
-                .filter(|(guild, _)| guild == "guild")
-                .count(),
-            15
-        );
-        assert_eq!(
-            selected.iter().filter(|(guild, _)| guild == "paid").count(),
-            30
-        );
-        assert!(selected.contains(&("guild".into(), "30".into())));
-        assert!(selected.contains(&("guild".into(), "00".into())));
-        assert!(!selected.contains(&("guild".into(), "14".into())));
+        assert_eq!(selected.len(), 300);
+        assert!(selected.contains(&("guild".into(), "9".into(), "9-100".into())));
+        assert!(!selected.contains(&("guild".into(), "9".into(), "9-099".into())));
+        assert!(selected.contains(&("another".into(), "9".into(), "9-099".into())));
     }
     #[test]
     fn activations_rank_highest_replacements_first_when_slots_remain_occupied() {
