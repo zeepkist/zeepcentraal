@@ -8,7 +8,12 @@
 					<span class="font-semibold text-highlighted">{{ labels.progress }}</span>
 					<span class="tabular-nums text-muted-foreground">{{ progressValue }}</span>
 				</div>
-				<UProgress :model-value="progress.percentage ?? 0" :max="100" color="neutral" class="opacity-60" />
+				<UProgress
+					:model-value="progress.percentage ?? 0"
+					:max="100"
+					color="neutral"
+					class="opacity-60"
+				/>
 				<p class="mt-2 text-xs text-muted-foreground">{{ labels.comingSoon }}</p>
 			</div>
 
@@ -24,8 +29,13 @@
 							:key="`rarest-${category.key}`"
 							class="flex items-center gap-2 rounded-lg bg-muted/45 px-2.5 py-2"
 						>
-							<TablerIcon :name="category.icon" class="size-4 shrink-0 text-primary" />
-							<span class="min-w-0 flex-1 truncate text-xs font-medium">{{ category.label }}</span>
+							<TablerIcon
+								:name="category.icon"
+								class="size-4 shrink-0 text-primary"
+							/>
+							<span class="min-w-0 flex-1 truncate text-xs font-medium">{{
+								category.label
+							}}</span>
 							<span class="truncate text-[0.625rem] text-muted-foreground">
 								{{ category.rarest ?? labels.unavailable }}
 							</span>
@@ -44,8 +54,13 @@
 							:key="`used-${category.key}`"
 							class="flex items-center gap-2 rounded-lg bg-muted/45 px-2.5 py-2"
 						>
-							<TablerIcon :name="category.icon" class="size-4 shrink-0 text-primary" />
-							<span class="min-w-0 flex-1 truncate text-xs font-medium">{{ category.label }}</span>
+							<TablerIcon
+								:name="category.icon"
+								class="size-4 shrink-0 text-primary"
+							/>
+							<span class="min-w-0 flex-1 truncate text-xs font-medium">{{
+								category.label
+							}}</span>
 							<span class="truncate text-[0.625rem] text-muted-foreground">
 								{{ category.mostUsed ?? labels.unavailable }}
 							</span>

@@ -1,4 +1,5 @@
 import { getTableColumns } from 'drizzle-orm'
+
 import { levelPoints } from '../schema'
 
 const POSTGRES_REAL_MIN_NORMAL = 1.1754943508222875e-38

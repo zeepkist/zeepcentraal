@@ -1,6 +1,7 @@
 /** Isolated database only. Generates lobby schema additions from real PostGraphile. */
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
+
 import { postgraphileConfig } from '@zeepkist/core/config/postgraphile'
 import type {
 	Zc_LobbyDetailQuery,
@@ -13,6 +14,7 @@ import { Elysia } from 'elysia'
 import { websocket } from 'elysia/websocket'
 import { postgraphile } from 'postgraphile'
 import { getNamedType, isObjectType, parse, print, printType, validate } from 'postgraphile/graphql'
+
 import { elysiaGrafserv } from '../src/elysiaGrafserv'
 import { createPostGraphileCors } from '../src/middleware/cors'
 import { createPostGraphilePreset } from '../src/postgraphileOptions'

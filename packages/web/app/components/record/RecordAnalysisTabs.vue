@@ -22,7 +22,9 @@
 					</div>
 				</template>
 				<template #charts>
-					<div v-if="activeTab === 'charts'" class="space-y-8"><slot name="charts" /></div>
+					<div v-if="activeTab === 'charts'" class="space-y-8">
+						<slot name="charts" />
+					</div>
 				</template>
 				<template #analysis>
 					<div v-if="activeTab === 'analysis'" class="space-y-8">

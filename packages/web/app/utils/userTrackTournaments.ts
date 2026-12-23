@@ -1,6 +1,8 @@
 import type { Zc_UserTrackTournamentResultsQuery } from '@zeepkist/graphql/generated'
+
 import type { CursorPage } from '~/types/app'
 import type { UserTrackTournamentResult } from '~/types/tournament'
+
 import { getLevelDisplayName } from './levelDisplay'
 
 export function mapUserTrackTournamentResults(

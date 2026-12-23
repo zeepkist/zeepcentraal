@@ -1,4 +1,5 @@
 import { expect, type Locator } from '@playwright/test'
+
 import { test } from '../support/browser'
 
 test.skip(process.env.PLAYWRIGHT_HYDRATION_RUNTIME !== 'development', 'Development fixture only')

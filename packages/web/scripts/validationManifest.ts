@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto'
 import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
+
 import * as THREE from 'three'
+
 import {
 	calculateRootRelativeMatrix,
 	composeUnityTransform,
@@ -222,12 +224,10 @@ async function* readSources(directory: string, names: string[]): AsyncGenerator<
 		const batch = await Promise.all(
 			names
 				.slice(i, i + 32)
-				.map(
-					async (name): Promise<[string, Buffer]> => [
-						name,
-						await readFile(join(directory, name)),
-					],
-				),
+				.map(async (name): Promise<[string, Buffer]> => [
+					name,
+					await readFile(join(directory, name)),
+				]),
 		)
 		for (const entry of batch) yield entry
 	}

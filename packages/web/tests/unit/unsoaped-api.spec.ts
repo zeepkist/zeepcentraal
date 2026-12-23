@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+
 import handler from '../../server/api/unsoaped.get'
 
 const graphql = vi.hoisted(() => vi.fn())

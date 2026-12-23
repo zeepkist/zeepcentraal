@@ -1,5 +1,6 @@
 import { SpanKind, withActiveSpan } from '@zeepkist/telemetry'
 import { S3Client } from 'bun'
+
 import {
 	WASABI_ACCESSKEY,
 	WASABI_BUCKET,

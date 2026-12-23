@@ -1,10 +1,12 @@
 import { afterAll, expect, test } from 'bun:test'
+
 import { trace } from '@opentelemetry/api'
 import {
 	BasicTracerProvider,
 	InMemorySpanExporter,
 	SimpleSpanProcessor,
 } from '@opentelemetry/sdk-trace-base'
+
 import { getModTraceAttributes } from './mod'
 import { startHttpServerSpan } from './span'
 

@@ -4,6 +4,7 @@ import {
 	Zc_OgTrackTournamentIndexDocument,
 } from '@zeepkist/graphql/generated'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { useOgLevelDetailData } from '../../app/composables/useOgCoreData'
 import {
 	useOgSuperLeagueLevelData,

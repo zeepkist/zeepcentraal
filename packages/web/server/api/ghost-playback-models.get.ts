@@ -1,4 +1,5 @@
 import { defineEventHandler, useRuntimeConfig } from 'nuxt/server'
+
 import {
 	buildProtectedGhostModelBundle,
 	protectedMeshCorpusDigest,

@@ -1,5 +1,7 @@
 <template>
-	<div class="overflow-hidden rounded-2xl border border-border bg-linear-to-br from-card to-primary/5">
+	<div
+		class="overflow-hidden rounded-2xl border border-border bg-linear-to-br from-card to-primary/5"
+	>
 		<div class="flex flex-wrap items-start justify-between gap-3 border-b border-border/80 p-4">
 			<div>
 				<h3 class="font-bold text-highlighted">{{ labels.title }}</h3>
@@ -20,7 +22,10 @@
 					<div class="flex min-w-0 items-center gap-2">
 						<span
 							class="grid size-7 shrink-0 place-items-center rounded-lg"
-							:style="{ backgroundColor: `${labels.config[lane.kind].color}1f`, color: labels.config[lane.kind].color }"
+							:style="{
+								backgroundColor: `${labels.config[lane.kind].color}1f`,
+								color: labels.config[lane.kind].color,
+							}"
 						>
 							<TablerIcon :name="labels.config[lane.kind].icon" class="size-4" />
 						</span>
@@ -32,7 +37,9 @@
 						</UBadge>
 					</div>
 
-					<div class="relative h-8 overflow-hidden rounded-lg border border-border/70 bg-muted/35">
+					<div
+						class="relative h-8 overflow-hidden rounded-lg border border-border/70 bg-muted/35"
+					>
 						<div
 							v-for="tick in ticks"
 							:key="tick"
@@ -56,7 +63,9 @@
 						<div
 							v-if="currentTime !== undefined"
 							class="pointer-events-none absolute inset-y-0 z-20 w-0.5 bg-primary shadow-[0_0_8px_var(--color-primary)]"
-							:style="{ left: `${Math.min(100, Math.max(0, (currentTime / duration) * 100))}%` }"
+							:style="{
+								left: `${Math.min(100, Math.max(0, (currentTime / duration) * 100))}%`,
+							}"
 						/>
 					</div>
 				</div>
@@ -99,7 +108,8 @@ const emit = defineEmits<{ seek: [time: number] }>()
 const { locale } = useAppI18n()
 const numberFormat = computed(() => new Intl.NumberFormat(locale.value))
 const decimalFormat = computed(
-	() => new Intl.NumberFormat(locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+	() =>
+		new Intl.NumberFormat(locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
 )
 const visibleLanes = computed<RecordTimelineLane[]>(() => {
 	const groups = new Map<GhostEventKind, GhostTimelineEvent[]>()

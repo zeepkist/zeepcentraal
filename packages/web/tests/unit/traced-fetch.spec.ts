@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
 import { tracedWebFetchRaw } from '../../server/utils/tracedFetch'
 
 const captured = vi.hoisted(() => ({

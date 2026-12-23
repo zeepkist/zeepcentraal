@@ -1,5 +1,7 @@
 <template>
-	<div class="overflow-hidden rounded-2xl border border-border bg-linear-to-br from-card to-primary/5">
+	<div
+		class="overflow-hidden rounded-2xl border border-border bg-linear-to-br from-card to-primary/5"
+	>
 		<div v-if="runs.some((run) => run.eventCount > 0)" class="space-y-5 p-4">
 			<div class="space-y-3">
 				<h4 class="text-sm font-bold text-highlighted">{{ labels.comparisonTitle }}</h4>
@@ -65,7 +67,10 @@
 										: 'bg-card/40'
 								"
 							>
-								<th scope="row" class="max-w-60 px-3 py-2.5 text-left font-semibold">
+								<th
+									scope="row"
+									class="max-w-60 px-3 py-2.5 text-left font-semibold"
+								>
 									<span class="flex items-center gap-2">
 										<span
 											class="size-2.5 shrink-0 rounded-full"
@@ -105,7 +110,9 @@
 						class="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border/70 bg-card/60 p-3 text-left transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
 						@click="emit('seek', event.start)"
 					>
-						<span class="grid size-8 place-items-center rounded-lg bg-primary/10 font-bold tabular-nums text-primary">
+						<span
+							class="grid size-8 place-items-center rounded-lg bg-primary/10 font-bold tabular-nums text-primary"
+						>
 							{{ integerFormat.format(index + 1) }}
 						</span>
 						<span class="min-w-0">
@@ -114,16 +121,23 @@
 							</span>
 							<span class="mt-0.5 block text-xs text-muted-foreground">
 								{{ labels.labels.distance }} {{ formatDistance(event.distance) }} ·
-								{{ labels.labels.speedRetention }} {{ formatPercentage(event.speedRetention) }}
+								{{ labels.labels.speedRetention }}
+								{{ formatPercentage(event.speedRetention) }}
 							</span>
 						</span>
-						<TablerIcon name="player-play" class="size-4 text-muted-foreground transition-colors group-hover:text-primary" />
+						<TablerIcon
+							name="player-play"
+							class="size-4 text-muted-foreground transition-colors group-hover:text-primary"
+						/>
 					</button>
 				</div>
 			</div>
 		</div>
 
-		<div v-else class="grid min-h-40 place-items-center px-6 text-center text-sm text-muted-foreground">
+		<div
+			v-else
+			class="grid min-h-40 place-items-center px-6 text-center text-sm text-muted-foreground"
+		>
 			{{ labels.emptyLabel }}
 		</div>
 	</div>
@@ -194,13 +208,9 @@ const comparisonData = computed<Array<Record<string, number>>>(() =>
 )
 const comparisonCategories = computed(() =>
 	Object.fromEntries(
-		runs.value.map((run) => [
-			`record-${run.recordId}`,
-			{ name: run.label, color: run.color },
-		]),
+		runs.value.map((run) => [`record-${run.recordId}`, { name: run.label, color: run.color }]),
 	),
 )
-
 
 function formatElapsed(seconds: number) {
 	const minutes = Math.floor(seconds / 60)
@@ -281,7 +291,9 @@ function averageRetention(events: readonly GhostSlipEvent[]) {
 	const values = events.flatMap((event) =>
 		event.speedRetention === null ? [] : [event.speedRetention],
 	)
-	return values.length > 0 ? values.reduce((total, value) => total + value, 0) / values.length : null
+	return values.length > 0
+		? values.reduce((total, value) => total + value, 0) / values.length
+		: null
 }
 
 function worstRetention(events: readonly GhostSlipEvent[]) {

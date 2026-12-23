@@ -35,7 +35,10 @@
 			<DataState
 				:pending="
 					data.countResult.fetching.value ||
-					data.pagination.isInitialPending(data.result.fetching.value, data.rows.value.length)
+					data.pagination.isInitialPending(
+						data.result.fetching.value,
+						data.rows.value.length,
+					)
 				"
 				:error="data.countResult.error.value?.message || data.result.error.value?.message"
 				:empty="data.rows.value.length === 0"
@@ -45,7 +48,8 @@
 				render-pending
 			>
 				<template #default="{ pending }">
-					<RecordHistoryTable :supporters="supporters"
+					<RecordHistoryTable
+						:supporters="supporters"
 						:records="data.rows.value"
 						:pending-rows="pending ? 6 : undefined"
 						compact
@@ -95,9 +99,7 @@ useSeoMeta({
 	description: () => t('pages.myRecords.seo.description'),
 })
 
-const tabOptions = computed<
-	Array<{ value: RecordHistoryView; label: string }>
->(() => [
+const tabOptions = computed<Array<{ value: RecordHistoryView; label: string }>>(() => [
 	{ value: 'recent' as const, label: t('pages.records.tabs.recent') },
 	{
 		value: 'personal-bests' as const,

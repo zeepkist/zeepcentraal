@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test'
+
 import { ADVENTURE_SERIES } from '../../app/utils/adventureSeries'
 import { webAuthChannel } from '../../app/utils/authCoordination'
 import { test } from '../support/browser'

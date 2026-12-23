@@ -4,9 +4,15 @@
 			<NuxtLink
 				v-for="player in visibleSeries"
 				:key="player.recordId"
-				:to="player.userSteamId ? `/user/${player.userSteamId}` : `/record/${player.recordId}`"
+				:to="
+					player.userSteamId
+						? `/user/${player.userSteamId}`
+						: `/record/${player.recordId}`
+				"
 				class="flex items-center gap-2 rounded-lg border px-3 py-2 transition hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-				:class="player.viewer ? 'border-primary/50 bg-primary/10' : 'border-border bg-card/70'"
+				:class="
+					player.viewer ? 'border-primary/50 bg-primary/10' : 'border-border bg-card/70'
+				"
 			>
 				<span
 					class="w-4 shrink-0 border-t-2"
@@ -32,7 +38,6 @@
 				<LineChart
 					:data="visibleDeltaData"
 					:categories="categories"
-					:y-axis="seriesKeys"
 					:y-domain="deltaAxis?.domain"
 					:y-explicit-ticks="deltaAxis?.ticks"
 					:y-formatter="formatDeltaTick"
@@ -65,7 +70,6 @@
 				<LineChart
 					:data="visibleSpeedData"
 					:categories="categories"
-					:y-axis="seriesKeys"
 					:y-domain="speedDomain"
 					:height="220"
 					:x-formatter="formatCheckpoint"
@@ -168,10 +172,7 @@ function resolveTooltipTitle(values: unknown) {
 		: ''
 }
 
-function resolveTooltipEntries(
-	values: unknown,
-	mode: 'delta' | 'speed',
-): DashboardChartEntry[] {
+function resolveTooltipEntries(values: unknown, mode: 'delta' | 'speed'): DashboardChartEntry[] {
 	if (!values || typeof values !== 'object') return []
 	const datum = values as Record<string, unknown>
 	return visibleSeries.value.flatMap((player) => {
@@ -181,13 +182,15 @@ function resolveTooltipEntries(
 			mode === 'delta'
 				? `${value > 0 ? '+' : ''}${formatDeltaTick(value)}`
 				: `${speedFormat.value.format(value)} ${props.labels.speedUnit}`
-		return [{
-			key: player.key,
-			label: player.userName,
-			value,
-			color: player.color,
-			formattedValue,
-		}]
+		return [
+			{
+				key: player.key,
+				label: player.userName,
+				value,
+				color: player.color,
+				formattedValue,
+			},
+		]
 	})
 }
 

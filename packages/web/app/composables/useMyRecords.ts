@@ -1,6 +1,7 @@
 import { useQuery } from '@urql/vue'
 import { Zc_MyRecordCountDocument } from '@zeepkist/graphql/generated'
 import type { Ref } from 'vue'
+
 import type { RecordHistorySort, RecordHistoryView } from '~/utils/recordHistory'
 
 export function useMyRecords(

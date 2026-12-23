@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+
 import { isLevelScoreEligible } from './levelScoreEligibility'
 
 test('adventure levels remain scoreable regardless of workshop state', () => {

@@ -25,7 +25,9 @@
 						:model-value="preferences.renderQuality"
 						:items="qualityItems"
 						class="w-full"
-						@update:model-value="$emit('update:renderQuality', $event as GhostRenderQuality)"
+						@update:model-value="
+							$emit('update:renderQuality', $event as GhostRenderQuality)
+						"
 					/>
 				</UFormField>
 				<div class="space-y-3 rounded-xl border border-border bg-muted/40 p-3">
@@ -40,7 +42,9 @@
 							:model-value="geometryEnabled && preferences.paintMode === 'material'"
 							:label="labels.realMaterialColours"
 							:disabled="!geometryEnabled"
-							@update:model-value="$emit('update:paintMode', $event ? 'material' : 'physics')"
+							@update:model-value="
+								$emit('update:paintMode', $event ? 'material' : 'physics')
+							"
 						/>
 					</div>
 					<USwitch
@@ -121,7 +125,9 @@ defineEmits<{
 
 const { locale } = useAppI18n()
 const canLoadProtectedMeshes = useGhostGeometryAccess()
-const geometryEnabled = computed(() => canLoadProtectedMeshes.value && props.preferences.showLevelGeometry)
+const geometryEnabled = computed(
+	() => canLoadProtectedMeshes.value && props.preferences.showLevelGeometry,
+)
 const number = computed(() => new Intl.NumberFormat(locale.value))
 const bytes = computed(
 	() =>

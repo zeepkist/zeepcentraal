@@ -5,6 +5,7 @@ import {
 	Zc_UserPointsHistorySecondaryDocument,
 	type Zc_UserStatisticsQuery,
 } from '@zeepkist/graphql/generated'
+
 import type { UserProfileSummaryModel } from '~/composables/useUserProfileSummary'
 import {
 	buildUserCareerHistory,

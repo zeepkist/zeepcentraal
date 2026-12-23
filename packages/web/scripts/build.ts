@@ -1,5 +1,6 @@
 import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
+
 import { verifyServerDependencies } from './verifyServerDependencies'
 
 const env = { ...process.env }

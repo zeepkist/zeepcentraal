@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+
 import {
 	DEFAULT_GHOST_ENVIRONMENT,
 	type GhostLight,

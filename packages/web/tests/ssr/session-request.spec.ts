@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
 import { useAuthRequestCookies } from '../../app/composables/useAuthRequestCookies'
 import { useSessionRequest } from '../../app/composables/useSessionRequest'
 

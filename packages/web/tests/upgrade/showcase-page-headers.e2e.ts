@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+
 import { webAuthChannel } from '../../app/utils/authCoordination'
 import { test } from '../support/browser'
 

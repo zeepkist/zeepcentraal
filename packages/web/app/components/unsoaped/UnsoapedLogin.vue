@@ -22,11 +22,18 @@ const { login } = useAccountActions()
 			</button>
 		</div>
 		<p class="max-w-sm text-sm">
-			Discord sign in requires linking your ZeepCentraal account first.<br />Sign in with Steam, then connect your Discord
-			<NuxtLink class="font-bold text-[#ffc9db] underline" to="/settings/discord">in the settings</NuxtLink>.
+			Discord sign in requires linking your ZeepCentraal account first.<br />Sign in with
+			Steam, then connect your Discord
+			<NuxtLink class="font-bold text-[#ffc9db] underline" to="/settings/discord"
+				>in the settings</NuxtLink
+			>.
 		</p>
 
-		<NuxtLink class="rounded-full bg-[#ff9a54] px-6 py-3 font-black text-[#1b1322]" :to="{ path: '/unsoaped', query: route.query }">See the community recap</NuxtLink>
+		<NuxtLink
+			class="rounded-full bg-[#ff9a54] px-6 py-3 font-black text-[#1b1322]"
+			:to="{ path: '/unsoaped', query: route.query }"
+			>See the community recap</NuxtLink
+		>
 	</main>
 </template>
 
@@ -34,13 +41,17 @@ const { login } = useAccountActions()
 .provider {
 	display: flex;
 	align-items: center;
-	gap: .6rem;
+	gap: 0.6rem;
 	padding: 1rem 1.5rem;
 	border-radius: 999px;
 	color: #1b1322;
 	font-weight: 900;
 	cursor: pointer;
 }
-.provider:hover { background: #fffaf0; }
-.provider:focus-visible { outline-color: #fffaf0; }
+.provider:hover {
+	background: #fffaf0;
+}
+.provider:focus-visible {
+	outline-color: #fffaf0;
+}
 </style>

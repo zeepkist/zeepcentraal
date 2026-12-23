@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
+
 import { postgraphile } from 'postgraphile'
+
 import { elysiaGrafserv } from '../src/elysiaGrafserv'
 import { createPostGraphilePreset } from '../src/postgraphileOptions'
 import { loadOperationCatalog, printOperation } from './utils/webGraphqlSmoke'

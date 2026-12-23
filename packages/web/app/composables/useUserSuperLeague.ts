@@ -4,6 +4,7 @@ import {
 	Zc_UserSuperLeagueSeasonsDocument,
 } from '@zeepkist/graphql/generated'
 import type { MaybeRefOrGetter } from 'vue'
+
 import type { UserProfileSummaryModel } from '~/composables/useUserProfileSummary'
 import { buildUserSuperLeagueSummary } from '~/utils/userSuperLeague'
 

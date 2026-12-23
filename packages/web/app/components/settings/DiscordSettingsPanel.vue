@@ -36,7 +36,9 @@ const { login } = useAccountActions()
 			<template #header>
 				<div class="flex items-start justify-between gap-4">
 					<div class="flex items-start gap-3">
-						<div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#5865F2]/12 text-[#5865F2]">
+						<div
+							class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#5865F2]/12 text-[#5865F2]"
+						>
 							<TablerIcon name="brand-discord" class="size-6" />
 						</div>
 						<div>

@@ -1,4 +1,5 @@
 import type { Zc_LevelDetailQuery } from '@zeepkist/graphql/generated'
+
 import type { LevelScoreInsights } from '~/types/app'
 
 export type LevelScoreInsightsSource = NonNullable<

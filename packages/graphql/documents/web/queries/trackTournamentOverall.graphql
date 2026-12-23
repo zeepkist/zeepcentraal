@@ -33,8 +33,7 @@ fragment ZC_SeasonStandings on TrackTournamentOverallPeriod {
 		}
 	}
 	viewer: liveStandings(first: 1, filter: { userId: { equalTo: $viewerId } })
-		@include(if: $includeViewer)
-	{
+		@include(if: $includeViewer) {
 		nodes {
 			...ZC_TrackTournamentOverallStanding
 		}

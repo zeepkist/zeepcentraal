@@ -17,7 +17,7 @@
 		"generate:validation-manifest": "bun scripts/generate-validation-manifest.ts",
 		"generate:block-meshes": "bun scripts/generate-block-mesh-manifest.ts",
 		"codegen": "bun --cwd=../graphql run codegen",
-		"typecheck": "nuxt typecheck",
+		"typecheck": "NUXT_PRERENDER_SITEMAP=true bun run prepare:nuxt && bun --bun check -p tsconfig.check.json --runExternalCode && bun check -p .nuxt/tsconfig.server.json",
 		"test": "bun --bun vitest run --silent=passed-only && bun --bun vitest run --config vitest.ssr.config.ts --silent=passed-only",
 		"test:auth": "bun --no-env-file tests/auth/run.ts",
 		"test:e2e": "bun --bun playwright test",
@@ -64,7 +64,9 @@
 		"zod": "~4.6.6"
 	},
 	"devDependencies": {
-		"@golar/vue": "~0.1.10",
+		"h3": "~1.15.11",
+		"nitropack": "~2.14.0",
+		"@vue/content-mapper": "4.0.0-alpha.15",
 		"@iconify-json/tabler": "~1.2.46",
 		"@playwright/test": "~1.66.0",
 		"@types/sanitize-html": "~2.16.1",

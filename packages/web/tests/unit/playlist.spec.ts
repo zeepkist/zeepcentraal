@@ -7,8 +7,8 @@ import {
 	importPlaylistText,
 	isPlaylistDownloadable,
 	normalizePlaylistFilename,
-	PLAYLIST_MAX_FILE_SIZE,
 	parseSafeWorkshopId,
+	PLAYLIST_MAX_FILE_SIZE,
 	serializePlaylist,
 } from '~/utils/playlist'
 

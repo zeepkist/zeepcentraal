@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+
 import { resolveBulkSteamNames } from './userSteamNames'
 
 test('bulk steam names keep known users without fetching', async () => {

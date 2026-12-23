@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
+
 import { STEAM_VISIBILITY } from '@zeepkist/core/steam'
+
 import {
 	hasWorkshopAccessibilityChanged,
 	resolveWorkshopLevelId,

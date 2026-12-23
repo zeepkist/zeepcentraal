@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+
 import { createDatabaseClientOptions } from './clientOptions'
 
 test('creates bounded Bun SQL options when jobs bootstrap provides timeouts', () => {

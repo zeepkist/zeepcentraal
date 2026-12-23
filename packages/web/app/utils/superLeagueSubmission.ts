@@ -1,5 +1,4 @@
 import type { LevelSummary } from '~/types/app'
-import { normalizePlaylistFilename } from './playlist'
 
 export type SubmissionAuthor = { steamId: string; steamName: string }
 export function submissionAuthorChoices(
@@ -102,21 +101,4 @@ export function serializeSubmissionPlaylist(name: string, submissions: PublicSub
 		return `{${JSON.stringify('UID')}:${JSON.stringify(entry.fileUid)},"WorkshopID":${entry.workshopId},"Name":${JSON.stringify(entry.name)},"Author":${JSON.stringify(entry.authorNames.join(', '))}}`
 	})
 	return `{"name":${JSON.stringify(name)},"amountOfLevels":${levels.length},"roundLength":480,"shufflePlaylist":false,"UID":${JSON.stringify(submissions.map((entry) => entry.fileUid))},"levels":[${levels.join(',')}]}`
-}
-
-export function downloadSubmissionPlaylist(
-	contest: SubmissionContest,
-	submissions: PublicSubmission[],
-) {
-	const name = `${contest.name} - Submissions`
-	const url = URL.createObjectURL(
-		new Blob([serializeSubmissionPlaylist(name, submissions)], {
-			type: 'application/json;charset=utf-8',
-		}),
-	)
-	const link = document.createElement('a')
-	link.href = url
-	link.download = normalizePlaylistFilename(name)
-	link.click()
-	URL.revokeObjectURL(url)
 }

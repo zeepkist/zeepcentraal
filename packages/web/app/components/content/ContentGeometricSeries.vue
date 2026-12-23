@@ -14,17 +14,31 @@ defineProps<{
 			<mo>×</mo>
 			<template v-if="finite">
 				<mfrac>
-					<mrow><mn>1</mn><mo>−</mo><msup><mn>{{ ratio }}</mn><mi>n</mi></msup></mrow>
-					<mrow><mn>1</mn><mo>−</mo><mn>{{ ratio }}</mn></mrow>
+					<mrow
+						><mn>1</mn><mo>−</mo
+						><msup
+							><mn>{{ ratio }}</mn
+							><mi>n</mi></msup
+						></mrow
+					>
+					<mrow
+						><mn>1</mn><mo>−</mo><mn>{{ ratio }}</mn></mrow
+					>
 				</mfrac>
 			</template>
 			<template v-else>
-				<mo>(</mo><mn>1</mn><mo>+</mo><mn>{{ ratio }}</mn><mo>+</mo>
-				<msup><mn>{{ ratio }}</mn><mn>2</mn></msup><mo>+</mo><mo>⋯</mo><mo>)</mo>
+				<mo>(</mo><mn>1</mn><mo>+</mo><mn>{{ ratio }}</mn
+				><mo>+</mo>
+				<msup
+					><mn>{{ ratio }}</mn
+					><mn>2</mn></msup
+				><mo>+</mo><mo>⋯</mo><mo>)</mo>
 				<mo>=</mo>
 				<mfrac>
 					<mn>{{ base }}</mn>
-					<mrow><mn>1</mn><mo>−</mo><mn>{{ ratio }}</mn></mrow>
+					<mrow
+						><mn>1</mn><mo>−</mo><mn>{{ ratio }}</mn></mrow
+					>
 				</mfrac>
 				<mo>=</mo><mn>{{ result }}</mn>
 			</template>

@@ -1,9 +1,6 @@
 <template>
 	<DataTableFrame>
-		<table
-			class="w-full table-fixed text-left text-sm"
-			:class="tableWidthClass"
-		>
+		<table class="w-full table-fixed text-left text-sm" :class="tableWidthClass">
 			<colgroup>
 				<col class="w-20" />
 				<col />
@@ -18,7 +15,9 @@
 				<tr>
 					<th class="px-4 py-3" scope="col">{{ labels.position }}</th>
 					<th class="px-4 py-3" scope="col">{{ labels.player }}</th>
-					<th v-if="showTime" scope="col"><span class="sr-only">{{ t('medals.column') }}</span></th>
+					<th v-if="showTime" scope="col">
+						<span class="sr-only">{{ t('medals.column') }}</span>
+					</th>
 					<th v-if="showTime" class="px-4 py-3" scope="col">{{ labels.time }}</th>
 					<th v-if="showDeltaColumn" class="px-4 py-3" scope="col">
 						{{ labels.delta }}
@@ -56,34 +55,59 @@
 							focusable
 							class="flex min-w-0 items-center gap-2 px-4 py-3"
 						>
-							<span v-if="row.steamId" class="truncate font-semibold group-hover:text-primary">
+							<span
+								v-if="row.steamId"
+								class="truncate font-semibold group-hover:text-primary"
+							>
 								{{ row.steamName ?? row.steamId }}
 							</span>
-							<span v-else class="truncate text-muted-foreground">{{ labels.unknown }}</span>
+							<span v-else class="truncate text-muted-foreground">{{
+								labels.unknown
+							}}</span>
 							<SupporterBadge :supporter="supporters?.[row.userId]" />
 							<UBadge v-if="row.pinned" color="primary" variant="soft" size="sm">
 								{{ labels.yourStanding }}
 							</UBadge>
 						</DataTableCellLink>
 					</td>
-					<td v-if="showTime" class="px-2 py-3"><MedalBadge :tier="row.medal" compact /></td>
+					<td v-if="showTime" class="px-2 py-3">
+						<MedalBadge :tier="row.medal" compact />
+					</td>
 					<td v-if="showTime" class="p-0 font-semibold tabular-nums">
-						<DataTableCellLink :to="row.recordId ? `/record/${row.recordId}` : userPath(row.steamId)" :aria-label="row.recordId ? undefined : labels.openPlayer" :focusable="!!row.recordId" class="px-2 py-3">
+						<DataTableCellLink
+							:to="row.recordId ? `/record/${row.recordId}` : userPath(row.steamId)"
+							:aria-label="row.recordId ? undefined : labels.openPlayer"
+							:focusable="!!row.recordId"
+							class="px-2 py-3"
+						>
 							{{ row.time == null ? labels.emptyValue : formatTime(row.time) }}
 						</DataTableCellLink>
 					</td>
 					<td v-if="showDeltaColumn" class="p-0 tabular-nums text-muted">
-						<DataTableCellLink :to="userPath(row.steamId)" :aria-label="labels.openPlayer" class="px-4 py-3">
+						<DataTableCellLink
+							:to="userPath(row.steamId)"
+							:aria-label="labels.openPlayer"
+							class="px-4 py-3"
+						>
 							{{
 								row.time == null || fastestTime === undefined
 									? labels.emptyValue
-									: (formatTournamentDelta(row.time, fastestTime) ?? labels.emptyValue)
+									: (formatTournamentDelta(row.time, fastestTime) ??
+										labels.emptyValue)
 							}}
 						</DataTableCellLink>
 					</td>
 					<td v-if="showLevelsPlayed" class="p-0 font-semibold tabular-nums">
-						<DataTableCellLink :to="userPath(row.steamId)" :aria-label="labels.openPlayer" class="px-4 py-3">
-							{{ row.levelsPlayed == null ? labels.emptyValue : number.format(row.levelsPlayed) }}
+						<DataTableCellLink
+							:to="userPath(row.steamId)"
+							:aria-label="labels.openPlayer"
+							class="px-4 py-3"
+						>
+							{{
+								row.levelsPlayed == null
+									? labels.emptyValue
+									: number.format(row.levelsPlayed)
+							}}
 						</DataTableCellLink>
 					</td>
 					<td
@@ -91,7 +115,11 @@
 						:key="index"
 						class="p-0 font-semibold tabular-nums"
 					>
-						<DataTableCellLink :to="userPath(row.steamId)" :aria-label="labels.openPlayer" class="px-4 py-3">
+						<DataTableCellLink
+							:to="userPath(row.steamId)"
+							:aria-label="labels.openPlayer"
+							class="px-4 py-3"
+						>
 							{{
 								row.roundPoints?.[index] == null
 									? labels.emptyValue
@@ -100,7 +128,11 @@
 						</DataTableCellLink>
 					</td>
 					<td class="p-0 font-bold tabular-nums">
-						<DataTableCellLink :to="userPath(row.steamId)" :aria-label="labels.openPlayer" class="px-4 py-3">
+						<DataTableCellLink
+							:to="userPath(row.steamId)"
+							:aria-label="labels.openPlayer"
+							class="px-4 py-3"
+						>
 							{{ number.format(row.points) }}
 						</DataTableCellLink>
 					</td>
@@ -144,13 +176,16 @@ const props = withDefaults(
 
 const { locale, t } = useAppI18n()
 const number = computed(() => new Intl.NumberFormat(locale.value))
-const showDeltaColumn = computed(
-	() => props.showDelta && props.fastestTime !== undefined,
-)
+const showDeltaColumn = computed(() => props.showDelta && props.fastestTime !== undefined)
 const skeletonCells = computed(() => [
 	{ width: 'w-8' },
 	{ width: 'w-28' },
-	...(props.showTime ? [{ width: 'size-5', class: 'px-2' }, { width: 'w-16', class: 'px-2' }] : []),
+	...(props.showTime
+		? [
+				{ width: 'size-5', class: 'px-2' },
+				{ width: 'w-16', class: 'px-2' },
+			]
+		: []),
 	...(showDeltaColumn.value ? [{ width: 'w-12' }] : []),
 	...(props.showLevelsPlayed ? [{ width: 'w-8' }] : []),
 	...props.roundLabels.map(() => ({ width: 'w-8' })),

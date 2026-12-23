@@ -44,7 +44,8 @@
 						:empty="standings.length === 0"
 						v-bind="stateLabels"
 					>
-						<ZslStandingsTable :supporters="supporters"
+						<ZslStandingsTable
+							:supporters="supporters"
 							:pending="pending"
 							:standings="standings"
 							:viewer-user-id="viewerId"
@@ -73,7 +74,7 @@
 </template>
 
 <script setup lang="ts">
-const route = useRoute()
+const route = useRoute('super-league-seasonSlug-roundSlug-levelSlug')
 const { t } = useAppI18n()
 const session = useSessionStore()
 const viewerId = computed(() => session.user?.id)
@@ -124,7 +125,8 @@ const workshopUrl = computed(() =>
 )
 const levelContext = computed(() =>
 	t('zsl.levelContext', {
-		season: level.value?.round?.season?.name ?? t('zsl.seasonNumber', { season: parsedSeasonId }),
+		season:
+			level.value?.round?.season?.name ?? t('zsl.seasonNumber', { season: parsedSeasonId }),
 		round: level.value?.round?.round ?? parsedRoundNumber,
 		name: level.value?.round?.name ?? '',
 	}),

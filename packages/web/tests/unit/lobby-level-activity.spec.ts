@@ -1,5 +1,6 @@
 import type { Zc_LobbyLevelActivityRoomFragment } from '@zeepkist/graphql/generated'
 import { describe, expect, it } from 'vitest'
+
 import { rankLobbyLevelActivity } from '../../app/utils/lobbyLevelActivity'
 
 const now = Date.parse('2026-11-27T12:00:00Z')

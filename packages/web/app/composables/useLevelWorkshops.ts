@@ -1,6 +1,7 @@
 import { useQuery } from '@urql/vue'
 import { Zc_WorkshopsDocument } from '@zeepkist/graphql/generated'
 import type { Ref } from 'vue'
+
 import {
 	buildWorkshopFilter,
 	mapWorkshopPage,

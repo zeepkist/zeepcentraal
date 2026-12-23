@@ -1,4 +1,5 @@
 import { createError, defineEventHandler, getRouterParam, sendRedirect } from 'nuxt/server'
+
 import {
 	MODKIST_RELEASE_CHANNELS,
 	MODKIST_RELEASE_FORMATS,

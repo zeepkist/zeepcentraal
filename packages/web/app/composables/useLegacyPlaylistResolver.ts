@@ -1,5 +1,6 @@
 import { useQuery } from '@urql/vue'
 import { Zc_PlaylistLevelsByUidDocument } from '@zeepkist/graphql/generated'
+
 import type { LocalPlaylistLevel } from '~/types/app'
 import { parseSafeWorkshopId } from '~/utils/playlist'
 

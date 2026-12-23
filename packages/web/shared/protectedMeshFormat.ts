@@ -84,8 +84,7 @@ export function validateProtectedMeshMaterial(value: ProtectedMeshMaterial) {
 }
 
 export type ProtectedMeshVisibility =
-	| { kind: 'attribute'; index: number }
-	| { kind: 'hideLogicBlock' | 'hideTrigger' }
+	{ kind: 'attribute'; index: number } | { kind: 'hideLogicBlock' | 'hideTrigger' }
 
 export type ProtectedMeshPart = {
 	mesh: string

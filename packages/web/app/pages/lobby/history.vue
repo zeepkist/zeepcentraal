@@ -2,4 +2,6 @@
 usePageSeo('lobby')
 </script>
 
-<template><LobbyShell><LobbyRoomBrowser history /></LobbyShell></template>
+<template>
+	<LobbyShell><LobbyRoomBrowser history /></LobbyShell>
+</template>

@@ -1,4 +1,5 @@
 import { createError, defineEventHandler, getQuery } from 'nuxt/server'
+
 import type { SubmissionOverview } from '../../../app/utils/superLeagueSubmission'
 import { getBackendBaseUrl } from '../../utils/backend'
 

@@ -25,16 +25,40 @@ const sortOptions = computed(() => [
 </script>
 
 <template>
-	<SidebarPanel icon="adjustments" :title="t('workshop.filters.title')" :count="t('workshop.results', { count: resultCount })">
+	<SidebarPanel
+		icon="adjustments"
+		:title="t('workshop.filters.title')"
+		:count="t('workshop.results', { count: resultCount })"
+	>
 		<form class="grid gap-4" @submit.prevent="$emit('apply')">
 			<UFormField :label="t('workshop.filters.search')">
-				<UInput :model-value="search" class="w-full" @update:model-value="$emit('update:search', String($event))" />
+				<UInput
+					:model-value="search"
+					class="w-full"
+					@update:model-value="$emit('update:search', String($event))"
+				/>
 			</UFormField>
 			<UFormField :label="t('workshop.filters.author')">
-				<UInputMenu :model-value="author" :items="authorSuggestions" :loading="authorSuggestionsPending" :placeholder="t('workshop.filters.author')" class="w-full" mode="autocomplete" value-key="value" ignore-filter clear @update:model-value="$emit('update:author', String($event ?? ''))" />
+				<UInputMenu
+					:model-value="author"
+					:items="authorSuggestions"
+					:loading="authorSuggestionsPending"
+					:placeholder="t('workshop.filters.author')"
+					class="w-full"
+					mode="autocomplete"
+					value-key="value"
+					ignore-filter
+					clear
+					@update:model-value="$emit('update:author', String($event ?? ''))"
+				/>
 			</UFormField>
 			<UFormField :label="t('workshop.filters.sort')">
-				<USelect :model-value="sort" :items="sortOptions" class="w-full" @update:model-value="$emit('update:sort', String($event) as WorkshopSort)" />
+				<USelect
+					:model-value="sort"
+					:items="sortOptions"
+					class="w-full"
+					@update:model-value="$emit('update:sort', String($event) as WorkshopSort)"
+				/>
 			</UFormField>
 			<UButton type="submit" color="primary" block>{{ t('workshop.filters.apply') }}</UButton>
 		</form>

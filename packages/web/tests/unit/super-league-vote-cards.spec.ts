@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import type { SuperLeagueVoteCandidate } from '../../app/composables/useSuperLeagueVote'
 import { voteCandidateLevel } from '../../app/utils/superLeagueVote'
 

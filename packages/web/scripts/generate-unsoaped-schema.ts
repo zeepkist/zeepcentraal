@@ -1,4 +1,5 @@
 import { z } from 'zod'
+
 import { fixtureSchema } from '../shared/unsoaped/schema'
 
 await Bun.write(

@@ -55,7 +55,7 @@ import { normalizeModSlug } from '~/utils/modExplorer'
 
 definePageMeta({ alias: '/mods/:slug' })
 
-const route = useRoute()
+const route = useRoute('mod-slug')
 const { t } = useAppI18n()
 const slug = normalizeModSlug(route.params.slug)
 if (!slug) throw createError({ statusCode: 404, statusMessage: t('mods.detail.notFound') })
@@ -71,7 +71,6 @@ const pending = computed(() => request.status.value === 'pending')
 const error = computed(() => request.error.value?.message ?? null)
 const transition = useSharedViewTransition()
 const transitionPreview = computed(() => transition.preview('mod', slug))
-
 
 const byLabel = computed(() => t('mods.detail.by', { author: data.value?.mod.authorName ?? '' }))
 const heroLabels = computed(() => ({
@@ -109,12 +108,19 @@ useSeoMeta({
 })
 useSchemaOrg([defineWebPage({ name: title, description })])
 defineOgImage('ModDetail.takumi', { slug })
-useDiscordComponentEmbed(() => data.value ? {
-	title: data.value.mod.name,
-	description: data.value.mod.summary,
-	image: data.value.mod.imageUrl,
-	links: [{ label: 'View on mod.io', url: data.value.mod.profileUrl }, { label: 'Browse mods', url: '/mods' }],
-} : undefined)
+useDiscordComponentEmbed(() =>
+	data.value
+		? {
+				title: data.value.mod.name,
+				description: data.value.mod.summary,
+				image: data.value.mod.imageUrl,
+				links: [
+					{ label: 'View on mod.io', url: data.value.mod.profileUrl },
+					{ label: 'Browse mods', url: '/mods' },
+				],
+			}
+		: undefined,
+)
 
 if (import.meta.server) await request
 if (request.error.value?.statusCode === 404) {

@@ -8,8 +8,8 @@ const store = usePlaylistsStore()
 const toast = useToast()
 const { t } = useAppI18n()
 const added = computed(() => store.hasLevel(props.level.fileUid))
-const canAdd = computed(
-	() => Boolean(props.level.fileUid && parseSafeWorkshopId(props.level.workshopId) !== null),
+const canAdd = computed(() =>
+	Boolean(props.level.fileUid && parseSafeWorkshopId(props.level.workshopId) !== null),
 )
 const accessibleLabel = computed(() =>
 	added.value ? t('playlist.actions.remove') : t('playlist.actions.add'),

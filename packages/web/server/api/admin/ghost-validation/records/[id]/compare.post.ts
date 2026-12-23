@@ -1,4 +1,5 @@
 import { createError, defineEventHandler, getRouterParam, readBody } from 'nuxt/server'
+
 import { fetchAuthenticatedBackend } from '../../../../../utils/backend'
 import { assertSameOrigin } from '../../../../../utils/request'
 

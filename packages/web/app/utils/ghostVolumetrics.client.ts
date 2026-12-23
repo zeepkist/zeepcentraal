@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
+
 import type { GhostLightingRig } from './ghostLighting.client'
 
 const fragment = `

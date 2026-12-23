@@ -16,7 +16,9 @@
 						icon="i-tabler-arrows-sort"
 						class="w-48 min-w-0"
 						:aria-label="sortLabel"
-						@update:model-value="$emit('update:sort', String($event) as RecordHistorySort)"
+						@update:model-value="
+							$emit('update:sort', String($event) as RecordHistorySort)
+						"
 					/>
 				</div>
 				<div v-if="medal !== undefined" class="flex max-w-full items-center gap-2">
@@ -77,8 +79,9 @@
 
 <script setup lang="ts">
 import IconAward from '@tabler/icons-vue/dist/esm/icons/IconAward.mjs'
+
 import type { CursorPage, RecordHistoryRow, SortOption } from '~/types/app'
-import { MEDALS, type MedalFilter, normalizeMedalFilter } from '~/utils/medals'
+import { type MedalFilter, MEDALS, normalizeMedalFilter } from '~/utils/medals'
 import type { RecordHistorySort } from '~/utils/recordHistory'
 import type { SupporterMap } from '~/utils/supporters'
 

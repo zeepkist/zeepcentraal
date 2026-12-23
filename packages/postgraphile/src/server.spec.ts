@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test'
+
 import { buildSchema } from 'postgraphile/graphql'
+
 import type { ReadinessService } from './readiness'
 import {
 	buildPostGraphileServer,

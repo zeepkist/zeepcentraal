@@ -6,8 +6,8 @@ import type {
 } from '~/types/ghost'
 import {
 	clearGhostBinaryCache,
-	type GhostBinaryCacheStats,
 	getGhostBinaryCacheStats,
+	type GhostBinaryCacheStats,
 } from '~/utils/ghostBinaryCache.client'
 
 const DEFAULT_PREFERENCES: GhostPerformancePreferences = {

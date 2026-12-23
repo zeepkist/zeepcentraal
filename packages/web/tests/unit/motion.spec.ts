@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { cssTimeToMilliseconds } from '../../app/utils/motion'
 
 describe('CSS motion time', () => {

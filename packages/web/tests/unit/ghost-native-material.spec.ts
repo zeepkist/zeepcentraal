@@ -1,8 +1,10 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
+
 import { GhostMaterialContributionPass } from '../../app/utils/ghostLightingPasses.client'
 import {
 	createGhostNativeMaterial,

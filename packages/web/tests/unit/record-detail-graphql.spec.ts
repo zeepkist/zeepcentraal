@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
+
 import {
 	buildSchema,
-	GraphQLObjectType,
 	getNamedType,
+	GraphQLObjectType,
 	isScalarType,
 	Kind,
 	parse,

@@ -17,13 +17,27 @@
 				<ShowcaseHeaderSkeleton context :actions="1" v-else />
 			</template>
 			<template v-if="round">
-				<ZslShowcase :title="round.name" :context="roundContext" :image-url="round.zslLevels.nodes[0]?.level?.levelItems.nodes[0]?.imageUrl" :shared-transition="{ entity: 'zsl-round', id: transitionId }">
+				<ZslShowcase
+					:title="round.name"
+					:context="roundContext"
+					:image-url="round.zslLevels.nodes[0]?.level?.levelItems.nodes[0]?.imageUrl"
+					:shared-transition="{ entity: 'zsl-round', id: transitionId }"
+				>
 					<template #facts>
-						<ShowcaseFact :label="t('zsl.competitors')">{{ competitorCount }}</ShowcaseFact>
-						<ShowcaseFact v-if="round.eventDate" :label="t('zsl.playedOn')"><NuxtTime :datetime="String(round.eventDate)" date-style="medium" /></ShowcaseFact>
+						<ShowcaseFact :label="t('zsl.competitors')">{{
+							competitorCount
+						}}</ShowcaseFact>
+						<ShowcaseFact v-if="round.eventDate" :label="t('zsl.playedOn')"
+							><NuxtTime :datetime="String(round.eventDate)" date-style="medium"
+						/></ShowcaseFact>
 					</template>
 					<template #actions>
-						<ContestLinks :round-ids="[round.id]" :season-id="parsedSeasonId" :current-round-id="round.id" show-round-results />
+						<ContestLinks
+							:round-ids="[round.id]"
+							:season-id="parsedSeasonId"
+							:current-round-id="round.id"
+							show-round-results
+						/>
 					</template>
 				</ZslShowcase>
 				<ZslPodium :standings="podium" :supporters="supporters" />
@@ -52,7 +66,8 @@
 						:empty="standings.length === 0"
 						v-bind="stateLabels"
 					>
-						<ZslStandingsTable :supporters="supporters"
+						<ZslStandingsTable
+							:supporters="supporters"
 							:pending="pending"
 							:standings="standings"
 							:viewer-user-id="viewerId"
@@ -79,7 +94,7 @@
 </template>
 
 <script setup lang="ts">
-const route = useRoute()
+const route = useRoute('super-league-seasonSlug-roundSlug')
 const { t } = useAppI18n()
 const session = useSessionStore()
 const viewerId = computed(() => session.user?.id)
@@ -116,10 +131,11 @@ watchEffect(() => {
 })
 const levelLink = (levelId: number) =>
 	superLeagueLevelPath(seasonId.value, roundNumber.value, levelId)
-const roundContext = computed(() => [
-	round.value?.season?.name,
-	t('zsl.roundNumber', { round: parsedRoundNumber }),
-].filter(Boolean).join(', '))
+const roundContext = computed(() =>
+	[round.value?.season?.name, t('zsl.roundNumber', { round: parsedRoundNumber })]
+		.filter(Boolean)
+		.join(', '),
+)
 const breadcrumbItems = computed(() => [
 	{ label: t('zsl.seasons'), to: '/super-league' },
 	{

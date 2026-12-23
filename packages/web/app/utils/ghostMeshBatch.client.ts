@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+
 import {
 	GHOST_SOAPBOX_GROUND_LIFT_WHEEL_FACTOR,
 	GHOST_SOAPBOX_SCALE,

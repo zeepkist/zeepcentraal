@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import type { GhostPlaybackFrame } from '../../app/types/ghost'
 import {
 	buildGhostGrid,

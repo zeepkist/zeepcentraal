@@ -1,4 +1,5 @@
 import { createError, defineEventHandler, getQuery } from 'nuxt/server'
+
 import type { VoteResultsSnapshot } from '../../../app/utils/superLeagueVoteResults'
 import { getBackendBaseUrl } from '../../utils/backend'
 

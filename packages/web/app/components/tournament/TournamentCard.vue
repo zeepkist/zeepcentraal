@@ -26,17 +26,29 @@
 		</div>
 		<div class="min-w-0 flex-1 p-4">
 			<p class="text-xs font-bold text-muted-foreground">{{ periodLabel }}</p>
-			<TournamentLevelName :name="tournament.level.name" class="mt-0.5 text-lg leading-tight group-hover:text-primary" />
-			<p v-if="tournament.level.authorName" class="mt-0.5 truncate text-sm text-muted-foreground">{{ t('tournaments.byAuthor', { author: tournament.level.authorName }) }}</p>
+			<TournamentLevelName
+				:name="tournament.level.name"
+				class="mt-0.5 text-lg leading-tight group-hover:text-primary"
+			/>
+			<p
+				v-if="tournament.level.authorName"
+				class="mt-0.5 truncate text-sm text-muted-foreground"
+			>
+				{{ t('tournaments.byAuthor', { author: tournament.level.authorName }) }}
+			</p>
 		</div>
 		<dl class="flex justify-between gap-3 border-t border-border px-4 py-3 text-sm">
 			<div class="min-w-0">
 				<dt class="text-xs text-muted-foreground">{{ t('tournaments.winner') }}</dt>
-				<dd class="wrap-anywhere font-bold">{{ winner?.steamName ?? winner?.steamId ?? t('common.unavailable') }}</dd>
+				<dd class="wrap-anywhere font-bold">
+					{{ winner?.steamName ?? winner?.steamId ?? t('common.unavailable') }}
+				</dd>
 			</div>
 			<div class="shrink-0 text-right">
 				<dt class="text-xs text-muted-foreground">{{ t('tournaments.entries') }}</dt>
-				<dd class="font-bold tabular-nums">{{ number.format(tournament.participantCount) }}</dd>
+				<dd class="font-bold tabular-nums">
+					{{ number.format(tournament.participantCount) }}
+				</dd>
 			</div>
 		</dl>
 	</NuxtLink>
@@ -58,7 +70,10 @@ const transition = useSharedViewTransition()
 const winner = computed(() => props.tournament.podium[0])
 const transitionId = computed(() => `${props.tournament.type}:${props.tournament.slug}`)
 const targetRoute = computed(
-	() => props.to ?? tournamentPath(props.tournament.type, props.tournament.slug) + (props.fromOverall ? '?from=overall' : ''),
+	() =>
+		props.to ??
+		tournamentPath(props.tournament.type, props.tournament.slug) +
+			(props.fromOverall ? '?from=overall' : ''),
 )
 const periodLabel = computed(() =>
 	formatTournamentPeriod(props.tournament.type, props.tournament.slug, locale.value, (period) =>

@@ -1,7 +1,12 @@
 <template>
 	<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 		<template v-if="pending">
-			<div v-for="index in 6" :key="index" class="flex min-h-48 flex-col rounded-2xl border border-border bg-card p-5" aria-hidden="true">
+			<div
+				v-for="index in 6"
+				:key="index"
+				class="flex min-h-48 flex-col rounded-2xl border border-border bg-card p-5"
+				aria-hidden="true"
+			>
 				<div class="flex h-5 items-center justify-between gap-3">
 					<USkeleton class="h-3 w-1/4" />
 					<USkeleton class="size-5" />
@@ -38,10 +43,14 @@
 				/>
 			</div>
 
-			<h3 class="mt-4 wrap-anywhere text-lg font-bold transition-colors group-hover:text-primary">
+			<h3
+				class="mt-4 wrap-anywhere text-lg font-bold transition-colors group-hover:text-primary"
+			>
 				{{ item.title }}
 			</h3>
-			<p class="mt-2 line-clamp-2 flex-1 wrap-anywhere text-sm leading-relaxed text-muted-foreground">
+			<p
+				class="mt-2 line-clamp-2 flex-1 wrap-anywhere text-sm leading-relaxed text-muted-foreground"
+			>
 				{{ item.contents }}
 			</p>
 

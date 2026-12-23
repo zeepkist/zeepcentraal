@@ -1,4 +1,5 @@
 import { z } from 'zod'
+
 import { steamIdSchema } from '../../../shared/unsoaped/schema'
 import { validTournamentSlug } from '../../utils/tournament'
 
@@ -185,7 +186,7 @@ function awardPercentile(block: UnsoapedBlock): number | undefined {
 
 function orderAwardGroups(blocks: UnsoapedBlock[]): UnsoapedBlock[] {
 	const ordered: UnsoapedBlock[] = []
-	for (let start = 0; start < blocks.length; ) {
+	for (let start = 0; start < blocks.length;) {
 		const group = blocks[start]?.awardGroup
 		let end = start + 1
 		while (group && blocks[end]?.awardGroup === group) end++

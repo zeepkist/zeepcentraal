@@ -1,7 +1,9 @@
 /** Destructive synthetic fixture only. Exercises the real Rust adopt command. */
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+
 import { SQL } from 'bun'
+
 import { restoreHistoryPreparation } from './historyRetirementFixture'
 
 const databaseUrl = process.env.ZC_TEST_DATABASE_URL

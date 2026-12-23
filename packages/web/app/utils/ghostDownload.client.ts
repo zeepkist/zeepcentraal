@@ -1,4 +1,5 @@
 import type { GhostRecordSource, ParsedPlaybackGhost } from '~/types/ghost'
+
 import {
 	createGhostBinarySourceKey,
 	deleteGhostBinary,

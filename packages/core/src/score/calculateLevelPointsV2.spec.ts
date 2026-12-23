@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+
 import {
 	calculateLevelPointsV2,
 	calculateLevelPointsV2LengthFactor,

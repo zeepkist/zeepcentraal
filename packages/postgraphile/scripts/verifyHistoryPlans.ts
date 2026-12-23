@@ -1,9 +1,11 @@
 /** Opt-in synthetic plan/latency qualification. Never accepts application databases. */
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
+
 import { SQL } from 'bun'
 import { postgraphile } from 'postgraphile'
 import type { PgClientQuery, PgClientResult } from 'postgraphile/@dataplan/pg'
+
 import { BunPgClient } from '../src/bunSqlAdaptor'
 import { elysiaGrafserv } from '../src/elysiaGrafserv'
 import { createPostGraphilePreset } from '../src/postgraphileOptions'

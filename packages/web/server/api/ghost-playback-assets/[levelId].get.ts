@@ -7,6 +7,7 @@ import {
 	getRouterParam,
 	useRuntimeConfig,
 } from 'nuxt/server'
+
 import { parseLevelGeometryBlocks } from '../../../app/utils/ghostLevelGeometry'
 import { fetchGraphql } from '../../utils/graphql'
 import { requireProtectedMeshAccess } from '../../utils/protectedMeshAccess'

@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test'
+
 import { getTableColumns } from 'drizzle-orm'
+
 import { levelPoints, levelPointsHistory } from './schema'
 
 const retainedColumns = [

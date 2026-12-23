@@ -2,6 +2,7 @@ import { parseGhostBrowser } from '@zeepkist/core/ghosts/browser'
 import * as THREE from 'three'
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 import { expect, it, vi } from 'vitest'
+
 import {
 	buildGhostGrid,
 	rebaseGhostPosition,

@@ -7,10 +7,14 @@
 				>
 					<TablerIcon name="package" class="size-5" />
 				</span>
-				<h2 class="min-w-0 text-lg font-black leading-tight text-highlighted">{{ t('mods.modkistPromo.title') }}</h2>
+				<h2 class="min-w-0 text-lg font-black leading-tight text-highlighted">
+					{{ t('mods.modkistPromo.title') }}
+				</h2>
 			</div>
 
-			<p class="text-sm leading-relaxed text-muted-foreground">{{ t('mods.modkistPromo.description') }}</p>
+			<p class="text-sm leading-relaxed text-muted-foreground">
+				{{ t('mods.modkistPromo.description') }}
+			</p>
 
 			<div class="grid gap-2">
 				<UButton

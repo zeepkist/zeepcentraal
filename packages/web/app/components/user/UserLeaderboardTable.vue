@@ -8,7 +8,13 @@
 					<th class="px-4 py-3">{{ labels.points }}</th>
 					<th class="px-4 py-3">{{ labels.totalPoints }}</th>
 					<th class="px-4 py-3">{{ labels.worldRecords }}</th>
-					<th v-for="medal in MEDALS" :key="medal.key" :aria-label="t(medal.labelKey)" class="min-w-16 px-4 py-3" scope="col">
+					<th
+						v-for="medal in MEDALS"
+						:key="medal.key"
+						:aria-label="t(medal.labelKey)"
+						class="min-w-16 px-4 py-3"
+						scope="col"
+					>
 						<MedalBadge :tier="medal.tier" />
 					</th>
 				</tr>
@@ -29,7 +35,14 @@
 							@click.capture="beginTransition($event, user)"
 						>
 							<span
-								:style="transition.sourceStyle(transitionScope, 'user', user.steamId, 'metric')"
+								:style="
+									transition.sourceStyle(
+										transitionScope,
+										'user',
+										user.steamId,
+										'metric',
+									)
+								"
 								data-shared-transition-source="metric"
 							>
 								#{{ user.rank ?? '—' }}
@@ -44,30 +57,55 @@
 							@click.capture="beginTransition($event, user)"
 						>
 							<span
-								:style="transition.sourceStyle(transitionScope, 'user', user.steamId, 'title')"
+								:style="
+									transition.sourceStyle(
+										transitionScope,
+										'user',
+										user.steamId,
+										'title',
+									)
+								"
 								data-shared-transition-source="title"
 							>
 								{{ user.steamName }}
-							</span> <SupporterBadge :supporter="supporters?.[user.id]" />
+							</span>
+							<SupporterBadge :supporter="supporters?.[user.id]" />
 						</DataTableCellLink>
 					</td>
 					<td class="p-0 tabular-nums">
-						<DataTableCellLink :to="userPath(user)" :aria-label="labels.openPlayer" class="px-4 py-3">
+						<DataTableCellLink
+							:to="userPath(user)"
+							:aria-label="labels.openPlayer"
+							class="px-4 py-3"
+						>
 							{{ format(user.points) }}
 						</DataTableCellLink>
 					</td>
 					<td class="p-0 tabular-nums">
-						<DataTableCellLink :to="userPath(user)" :aria-label="labels.openPlayer" class="px-4 py-3">
+						<DataTableCellLink
+							:to="userPath(user)"
+							:aria-label="labels.openPlayer"
+							class="px-4 py-3"
+						>
 							{{ format(user.totalPoints) }}
 						</DataTableCellLink>
 					</td>
 					<td class="p-0 tabular-nums">
-						<DataTableCellLink :to="userPath(user)" :aria-label="labels.openPlayer" class="px-4 py-3">
+						<DataTableCellLink
+							:to="userPath(user)"
+							:aria-label="labels.openPlayer"
+							class="px-4 py-3"
+						>
 							{{ format(user.worldRecords) }}
 						</DataTableCellLink>
 					</td>
 					<td v-for="medal in MEDALS" :key="medal.key" class="p-0 tabular-nums">
-						<DataTableCellLink :to="userPath(user)" :aria-label="labels.openPlayer" class="px-4 py-3">{{ format(user.medals?.[medal.key]) }}</DataTableCellLink>
+						<DataTableCellLink
+							:to="userPath(user)"
+							:aria-label="labels.openPlayer"
+							class="px-4 py-3"
+							>{{ format(user.medals?.[medal.key]) }}</DataTableCellLink
+						>
 					</td>
 				</DataTableRow>
 			</tbody>
@@ -92,7 +130,7 @@ const skeletonCells = [
 const props = defineProps<{
 	pending?: boolean
 	users: UserSummary[]
-		supporters?: SupporterMap
+	supporters?: SupporterMap
 	viewerUserId?: number
 	transitionScope: string
 	labels: {

@@ -1,4 +1,5 @@
 import type { SessionUser } from '~/types/app'
+
 import { useAuthRequestCookies } from './useAuthRequestCookies'
 
 export type WebSession = {

@@ -1,5 +1,7 @@
 import { readFile } from 'node:fs/promises'
+
 import { type BrowserContext, expect, type Page } from '@playwright/test'
+
 import { test } from '../support/browser'
 
 test.skip(

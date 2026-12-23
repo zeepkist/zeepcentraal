@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
 import { resolve } from 'node:path'
+
 import { parseDatabaseConfig } from './database'
 import { parseJobsConfig } from './jobs'
 import { parseLobbyHostConfig, parseLobbyHostFileConfig } from './lobbyHost'

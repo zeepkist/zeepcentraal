@@ -1,4 +1,5 @@
 import { decompress } from '@napi-rs/lzma/lzma'
+
 import { assertGhostCompressedSize, assertGhostDecompressedSize } from './limits'
 import type { DecodedProtobufGhost } from './protobuf'
 import { decodeProtobufGhostPayload } from './protobuf'

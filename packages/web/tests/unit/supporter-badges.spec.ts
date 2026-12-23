@@ -1,6 +1,7 @@
 import { Zc_SupporterBadgesDocument, Zc_SupporterUsersDocument } from '@zeepkist/graphql/generated'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { shallowRef } from 'vue'
+
 import type { SupporterMap } from '../../app/utils/supporters'
 
 const mocks = vi.hoisted(() => ({ query: vi.fn() }))

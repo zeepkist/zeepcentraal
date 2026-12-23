@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+
 import { GhostFrameScheduler } from '../../app/utils/ghostFrameScheduler'
 
 describe('ghost frame scheduler', () => {

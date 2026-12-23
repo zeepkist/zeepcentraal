@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+
 import { Kind, parse } from 'graphql'
 import { describe, expect, it } from 'vitest'
 

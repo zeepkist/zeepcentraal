@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+
 import { bannerState } from '../../app/components/unsoaped/banner'
 
 it('shows the homepage banner from 18 December through 18 January UTC', () => {

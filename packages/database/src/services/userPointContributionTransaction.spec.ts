@@ -1,4 +1,5 @@
 import { beforeEach, expect, mock, test } from 'bun:test'
+
 import type { SQL } from 'drizzle-orm'
 import { PgDialect } from 'drizzle-orm/pg-core'
 
@@ -28,9 +29,8 @@ const transaction = mock(async (callback: (value: typeof tx) => Promise<void>) =
 
 mock.module('../client', () => ({ db: { transaction } }))
 
-const { persistUserPointScore, syncUserPointContributionLevels } = await import(
-	'./userPointContribution'
-)
+const { persistUserPointScore, syncUserPointContributionLevels } =
+	await import('./userPointContribution')
 
 beforeEach(() => {
 	lockQueries.length = 0

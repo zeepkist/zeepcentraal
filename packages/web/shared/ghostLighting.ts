@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+
 import type { GhostLevelBlock } from '../app/types/ghost'
 
 export type LightingColor = [number, number, number]

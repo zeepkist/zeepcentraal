@@ -13,7 +13,9 @@ const session = useSessionStore()
 			<USkeleton class="my-0.5 h-4 w-1/2" />
 		</div>
 		<LevelCardStats :metrics="[]" pending />
-		<div class="mt-auto flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/10 p-2">
+		<div
+			class="mt-auto flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/10 p-2"
+		>
 			<USkeleton class="size-6 shrink-0 rounded-full" />
 			<div class="min-w-0 flex-1 space-y-1">
 				<USkeleton class="h-3 w-20 max-w-full" />

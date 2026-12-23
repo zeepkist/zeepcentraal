@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { recordPointsRatio } from '../../app/utils/recordHistoryColumns'
 
 const mocks = vi.hoisted(() => ({

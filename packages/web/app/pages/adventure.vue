@@ -32,7 +32,10 @@ const seriesSlug = computed(() =>
 		? route.params.series
 		: undefined,
 )
-const adventure = useAdventure(seriesSlug, computed(() => session.user?.id))
+const adventure = useAdventure(
+	seriesSlug,
+	computed(() => session.user?.id),
+)
 provideAdventureContext(adventure)
 
 await adventure.prefetch()

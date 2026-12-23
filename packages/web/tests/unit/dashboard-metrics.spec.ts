@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
+
 import { type FieldNode, Kind, parse, type ValueNode } from 'graphql'
 import { describe, expect, it } from 'vitest'
+
 import {
 	formatDashboardMonth,
 	getDashboardLevelWindows,

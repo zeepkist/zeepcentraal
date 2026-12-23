@@ -65,11 +65,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-bun-deps
-      - run: bunx --no-install golar -p packages/postgraphile/tsconfig.json
+      - run: bun check -p packages/postgraphile/tsconfig.json
       - run: bun run typecheck:web
-      - run: bun --no-env-file test --isolate packages/telemetry/src packages/postgraphile/src packages/database/src/telemetry.spec.ts
+      - run: bun --no-env-file test --isolate test/tooling.spec.ts packages/telemetry/src packages/postgraphile/src packages/database/src/telemetry.spec.ts
       - run: bun --bun run test:web
-      - run: bunx --no-install biome check packages/postgraphile packages/web packages/telemetry packages/database/src/telemetry.ts
+      - run: bun run check:services
 
   release-plan:
     if: ${{ github.ref == 'refs/heads/develop' }}

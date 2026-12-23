@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useWindowScroll } from '@vueuse/core'
+
 import { bannerState } from './banner'
 import { launchYear } from './countdown'
 
@@ -28,7 +29,10 @@ onUnmounted(() => clearTimeout(timer))
 		:title="`Zeepkist Unsoaped ${launchYear}`"
 		:ui="{
 			root: 'group sticky top-(--ui-header-height) z-40 bg-[#e6ff55] hover:bg-[#e6ff55]',
-			container: ['h-auto px-4 sm:px-4 lg:px-4 motion-safe:transition-[padding]', compact ? 'py-0.5' : 'py-5'],
+			container: [
+				'h-auto px-4 sm:px-4 lg:px-4 motion-safe:transition-[padding]',
+				compact ? 'py-0.5' : 'py-5',
+			],
 			left: 'lg:hidden',
 			right: 'hidden',
 			center: [

@@ -1,9 +1,11 @@
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
 import { MeshoptDecoder } from 'meshoptimizer/decoder'
 import * as THREE from 'three'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
 import {
 	parseProtectedGhostModelBundle,
 	parseProtectedLevelMeshBundle,

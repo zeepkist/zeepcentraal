@@ -1,5 +1,6 @@
 import type { RequestEvent } from 'nuxt/server'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+
 import { createRequestEvent } from '../support/request-event'
 
 vi.mock('../../server/utils/backend', () => ({

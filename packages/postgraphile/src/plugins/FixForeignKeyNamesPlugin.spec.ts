@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+
 import PgFixForeignKeyNamesPlugin from './FixForeignKeyNamesPlugin'
 
 const objectFieldsHook = PgFixForeignKeyNamesPlugin.schema?.hooks

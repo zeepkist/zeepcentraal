@@ -12,15 +12,27 @@
 					</colgroup>
 					<thead class="border-b border-border/80 bg-muted/35">
 						<tr>
-							<th scope="col" class="px-4 py-3 text-xs font-bold text-muted-foreground">
+							<th
+								scope="col"
+								class="px-4 py-3 text-xs font-bold text-muted-foreground"
+							>
 								{{ labels.labels.run }}
 							</th>
-							<th scope="col" class="px-4 py-3 text-xs font-bold text-muted-foreground">
+							<th
+								scope="col"
+								class="px-4 py-3 text-xs font-bold text-muted-foreground"
+							>
 								{{ labels.labels.airborneDuration }}
 							</th>
-							<th scope="col" class="px-4 py-3 text-xs font-bold text-muted-foreground">
+							<th
+								scope="col"
+								class="px-4 py-3 text-xs font-bold text-muted-foreground"
+							>
 								<span class="inline-flex items-center gap-1.5">
-									<TablerIcon :name="labels.controls.braking.icon" class="size-4 text-primary" />
+									<TablerIcon
+										:name="labels.controls.braking.icon"
+										class="size-4 text-primary"
+									/>
 									{{ labels.controls.braking.title }}
 									<UTooltip :text="labels.controls.braking.description">
 										<TablerIcon
@@ -31,9 +43,15 @@
 									</UTooltip>
 								</span>
 							</th>
-							<th scope="col" class="px-4 py-3 text-xs font-bold text-muted-foreground">
+							<th
+								scope="col"
+								class="px-4 py-3 text-xs font-bold text-muted-foreground"
+							>
 								<span class="inline-flex items-center gap-1.5">
-									<TablerIcon :name="labels.controls.armsUp.icon" class="size-4 text-primary" />
+									<TablerIcon
+										:name="labels.controls.armsUp.icon"
+										class="size-4 text-primary"
+									/>
 									{{ labels.controls.armsUp.title }}
 									<UTooltip :text="labels.controls.armsUp.description">
 										<TablerIcon
@@ -44,7 +62,10 @@
 									</UTooltip>
 								</span>
 							</th>
-							<th scope="col" class="px-4 py-3 text-xs font-bold text-muted-foreground">
+							<th
+								scope="col"
+								class="px-4 py-3 text-xs font-bold text-muted-foreground"
+							>
 								<span class="inline-flex items-center gap-1.5">
 									<TablerIcon name="steering-wheel" class="size-4 text-primary" />
 									{{ labels.labels.airSteering }}
@@ -71,10 +92,17 @@
 										class="size-2.5 shrink-0 rounded-full"
 										:style="{ backgroundColor: run.color }"
 									/>
-									<span class="min-w-0 flex-1 truncate text-sm font-bold text-highlighted">
+									<span
+										class="min-w-0 flex-1 truncate text-sm font-bold text-highlighted"
+									>
 										{{ run.label }}
 									</span>
-									<UBadge v-if="run.isPrimary" color="primary" variant="soft" size="xs">
+									<UBadge
+										v-if="run.isPrimary"
+										color="primary"
+										variant="soft"
+										size="xs"
+									>
 										{{ labels.primary }}
 									</UBadge>
 								</div>
@@ -90,7 +118,9 @@
 										{{ formatEventCount(run.braking) }}
 									</p>
 									<p class="mt-0.5 text-xs tabular-nums text-muted-foreground">
-										<span class="sr-only">{{ labels.labels.airborneShare }}</span>
+										<span class="sr-only">{{
+											labels.labels.airborneShare
+										}}</span>
 										{{ formatAirborneShare(run.braking) }}
 									</p>
 								</td>
@@ -100,19 +130,25 @@
 										{{ formatEventCount(run.armsUp) }}
 									</p>
 									<p class="mt-0.5 text-xs tabular-nums text-muted-foreground">
-										<span class="sr-only">{{ labels.labels.airborneShare }}</span>
+										<span class="sr-only">{{
+											labels.labels.airborneShare
+										}}</span>
 										{{ formatAirborneShare(run.armsUp) }}
 									</p>
 								</td>
 								<td class="px-4 py-3 text-xs">
 									<p class="flex items-baseline justify-between gap-3">
-										<span class="font-medium text-toned">{{ labels.labels.left }}</span>
+										<span class="font-medium text-toned">{{
+											labels.labels.left
+										}}</span>
 										<span class="tabular-nums text-muted-foreground">
 											{{ formatCompactEventSummary(run.steeringLeft) }}
 										</span>
 									</p>
 									<p class="mt-1 flex items-baseline justify-between gap-3">
-										<span class="font-medium text-toned">{{ labels.labels.right }}</span>
+										<span class="font-medium text-toned">{{
+											labels.labels.right
+										}}</span>
 										<span class="tabular-nums text-muted-foreground">
 											{{ formatCompactEventSummary(run.steeringRight) }}
 										</span>
@@ -140,7 +176,9 @@
 						class="w-full justify-start rounded-none px-4 py-3 text-left hover:bg-primary/5"
 					>
 						<TablerIcon name="chart-dots" class="size-4 shrink-0 text-primary" />
-						<span class="min-w-0 flex-1 truncate text-sm font-semibold text-highlighted">
+						<span
+							class="min-w-0 flex-1 truncate text-sm font-semibold text-highlighted"
+						>
 							{{ labels.detailsTitle }}
 						</span>
 						<TablerIcon
@@ -163,19 +201,34 @@
 							</colgroup>
 							<thead class="border-b border-border/70 bg-muted/25">
 								<tr>
-									<th scope="col" class="px-4 py-2.5 text-xs font-bold text-muted-foreground">
+									<th
+										scope="col"
+										class="px-4 py-2.5 text-xs font-bold text-muted-foreground"
+									>
 										{{ labels.labels.run }}
 									</th>
-									<th scope="col" class="px-4 py-2.5 text-xs font-bold text-muted-foreground">
+									<th
+										scope="col"
+										class="px-4 py-2.5 text-xs font-bold text-muted-foreground"
+									>
 										{{ labels.controls.braking.title }}
 									</th>
-									<th scope="col" class="px-4 py-2.5 text-xs font-bold text-muted-foreground">
+									<th
+										scope="col"
+										class="px-4 py-2.5 text-xs font-bold text-muted-foreground"
+									>
 										{{ labels.controls.armsUp.title }}
 									</th>
-									<th scope="col" class="px-4 py-2.5 text-xs font-bold text-muted-foreground">
+									<th
+										scope="col"
+										class="px-4 py-2.5 text-xs font-bold text-muted-foreground"
+									>
 										{{ labels.labels.left }}
 									</th>
-									<th scope="col" class="px-4 py-2.5 text-xs font-bold text-muted-foreground">
+									<th
+										scope="col"
+										class="px-4 py-2.5 text-xs font-bold text-muted-foreground"
+									>
 										{{ labels.labels.right }}
 									</th>
 								</tr>
@@ -186,7 +239,10 @@
 									:key="run.recordId"
 									:class="run.isPrimary ? 'bg-primary/5' : undefined"
 								>
-									<th scope="row" class="px-4 py-3 text-sm font-bold text-highlighted">
+									<th
+										scope="row"
+										class="px-4 py-3 text-sm font-bold text-highlighted"
+									>
 										{{ run.label }}
 									</th>
 									<td class="px-4 py-3 text-xs leading-5 text-muted-foreground">
@@ -208,7 +264,12 @@
 									<td class="px-4 py-3 text-xs leading-5 text-muted-foreground">
 										{{ labels.labels.verticalTravel }}
 										<span class="font-medium tabular-nums text-toned">
-											{{ formatMetric(run.medianArmsUpVerticalTravel, labels.units.metres) }}
+											{{
+												formatMetric(
+													run.medianArmsUpVerticalTravel,
+													labels.units.metres,
+												)
+											}}
 										</span>
 										<br />
 										{{ labels.labels.uprightImprovement }}
@@ -224,7 +285,11 @@
 										<br />
 										{{ labels.labels.rotationRate }}
 										<span class="font-medium tabular-nums text-toned">
-											{{ formatAngularRate(run.medianSteeringLeftRotationRate) }}
+											{{
+												formatAngularRate(
+													run.medianSteeringLeftRotationRate,
+												)
+											}}
 										</span>
 									</td>
 									<td class="px-4 py-3 text-xs leading-5 text-muted-foreground">
@@ -235,7 +300,11 @@
 										<br />
 										{{ labels.labels.rotationRate }}
 										<span class="font-medium tabular-nums text-toned">
-											{{ formatAngularRate(run.medianSteeringRightRotationRate) }}
+											{{
+												formatAngularRate(
+													run.medianSteeringRightRotationRate,
+												)
+											}}
 										</span>
 									</td>
 								</tr>
@@ -245,7 +314,9 @@
 				</template>
 			</UCollapsible>
 
-			<p class="border-t border-border/80 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+			<p
+				class="border-t border-border/80 px-4 py-3 text-xs leading-relaxed text-muted-foreground"
+			>
 				{{ labels.observedLabel }}
 			</p>
 		</div>
@@ -258,10 +329,7 @@
 
 <script setup lang="ts">
 import type { RecordAnalysisLabels } from '~/utils/recordAnalysisLabels'
-import type {
-	RecordAirControlEventSummary,
-	RecordAirControlRun,
-} from '~/utils/recordGhostAnalysis'
+import type { RecordAirControlEventSummary, RecordAirControlRun } from '~/utils/recordGhostAnalysis'
 
 const props = defineProps<{
 	runs: RecordAirControlRun[]

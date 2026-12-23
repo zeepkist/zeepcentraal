@@ -8,8 +8,7 @@ type ParseRequest = {
 }
 
 type ParseResponse =
-	| { id: number; ok: true; ghost: ParsedGhost }
-	| { id: number; ok: false; error: string }
+	{ id: number; ok: true; ghost: ParsedGhost } | { id: number; ok: false; error: string }
 
 let wasmPromise: Promise<unknown> | null = null
 let parseQueue: Promise<void> = Promise.resolve()

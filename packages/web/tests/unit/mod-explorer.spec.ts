@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
+
 import { MOD_SORTS } from '../../app/types/mod'
 import {
-	GTR_MOD_SLUG,
 	getModPageWindow,
 	getVisibleModTags,
+	GTR_MOD_SLUG,
 	isEssentialsModTag,
 	MOD_PAGE_SIZE,
 	MODIO_SORTS,
@@ -197,7 +199,7 @@ describe('mod presentation', () => {
 	it('uses slug detail links and a separate native mod.io action', () => {
 		expect(modCard).toContain(':to="`/mod/' + '$' + '{mod.slug}`"')
 		expect(modCard).toContain(':to="mod.profileUrl"')
-		expect(modCard).toMatch(/<UButton :to="mod.profileUrl"[^>]+\bexternal\b/)
+		expect(modCard).toMatch(/<UButton\s+:to="mod.profileUrl"[^>]+\bexternal\b/)
 		expect(modCard).toContain('target="_blank"')
 		expect(modCard).toContain('icon="i-tabler-download"')
 		expect(modCard).not.toContain('name="plus"')

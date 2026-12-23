@@ -1,4 +1,5 @@
 import type { Zc_LobbyLevelActivityRoomFragment } from '@zeepkist/graphql/generated'
+
 import { LOBBY_STALE_MS } from './lobbyAnalytics'
 
 const RANKING_LIMIT = 10

@@ -76,7 +76,7 @@ ZeepCentraal is a **Rust and TypeScript monorepo**. Its main components include:
 | Backend services | Rust, [Bun](https://bun.sh/), TypeScript |
 | API | [GraphQL](https://graphql.org/), PostGraphile |
 | Database | [PostgreSQL](https://www.postgresql.org/), Diesel |
-| Tooling | Bun, Cargo, Biome |
+| Tooling | Bun 1.5 (check, fmt, lint), TypeScript 7.1, Cargo |
 | Deployment | Docker |
 
 The public service is operated at **[zeepki.st](https://zeepki.st)**; this repository contains its application and service source code.
@@ -126,10 +126,18 @@ These commands start individual components; running a full local stack also requ
 
 ```bash
 bun run typecheck
+bun run typecheck:web
 bun run test
 bun run lint
 bun run format
 ```
+
+Run `bun run format:fix` to write formatting changes. Run `bun run lint:fix` for lint fixes.
+Web checks use Vue's TypeScript content mapper. Only run them with trusted dependencies.
+
+Production builds compile PostGraphile and the Nuxt server with Bun AOT.
+Keep the web executable beside Nitro's dependencies and the sibling public directory.
+Set `NODE_ENV=production` and start the executable from `packages/web/.output/server`.
 
 For Rust changes, check formatting and run tests for affected crates:
 

@@ -1,6 +1,7 @@
 import { useQuery } from '@urql/vue'
 import { Zc_RecordDetailSummaryDocument } from '@zeepkist/graphql/generated'
 import type { Ref } from 'vue'
+
 import type { RecordHeroSource } from '~/types/recordDetail'
 
 export function useRecordDetailSummary(recordId: Ref<number>) {

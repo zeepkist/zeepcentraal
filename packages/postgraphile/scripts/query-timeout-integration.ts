@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+
 import { buildSchema } from 'postgraphile/graphql'
+
 import { bunSqlAdaptor, makeBunPgService } from '../src/bunSqlAdaptor'
 import { buildPostGraphileServer } from '../src/server'
 

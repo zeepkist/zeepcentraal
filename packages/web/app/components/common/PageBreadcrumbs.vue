@@ -1,7 +1,13 @@
 <template>
 	<nav :aria-label="label">
-		<ol class="flex flex-wrap items-center gap-1 text-sm font-semibold uppercase tracking-wide text-primary">
-			<li v-for="(item, index) in items" :key="item.to" class="flex min-w-0 items-center gap-1">
+		<ol
+			class="flex flex-wrap items-center gap-1 text-sm font-semibold uppercase tracking-wide text-primary"
+		>
+			<li
+				v-for="(item, index) in items"
+				:key="item.to"
+				class="flex min-w-0 items-center gap-1"
+			>
 				<TablerIcon
 					v-if="index > 0"
 					name="chevron-right"

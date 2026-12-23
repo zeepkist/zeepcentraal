@@ -1,4 +1,5 @@
 import { expect, type Page, type Request } from '@playwright/test'
+
 import { test } from '../support/browser'
 
 const isCurrentTournamentQuery = (request: Request) => {

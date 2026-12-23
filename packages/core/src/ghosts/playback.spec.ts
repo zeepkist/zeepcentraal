@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test'
+
 import { compressSync } from '@napi-rs/lzma/lzma'
 import protobuf from 'protobufjs'
+
 import { decompressGzipBrowser, parseGhostBrowser } from './browser'
 import { MaterialPhysicsState } from './enums'
 import { parseGhost, parseGhostStatistics } from './index'

@@ -45,7 +45,10 @@
 				</span>
 				<span class="flex items-center gap-1 font-bold text-primary">
 					{{ t('tournaments.viewTournament') }}
-					<TablerIcon name="arrow-right" class="size-4 transition motion-hover motion-feedback motion-safe:group-hover:translate-x-0.5" />
+					<TablerIcon
+						name="arrow-right"
+						class="size-4 transition motion-hover motion-feedback motion-safe:group-hover:translate-x-0.5"
+					/>
 				</span>
 			</div>
 		</div>
@@ -54,11 +57,7 @@
 
 <script setup lang="ts">
 import type { TournamentFeature } from '~/types/tournament'
-import {
-	formatTournamentPeriod,
-	isTrackTournamentActive,
-	tournamentPath,
-} from '~/utils/tournament'
+import { formatTournamentPeriod, isTrackTournamentActive, tournamentPath } from '~/utils/tournament'
 
 const props = defineProps<{
 	tournament: TournamentFeature
@@ -68,18 +67,19 @@ const { locale, t } = useAppI18n()
 const transition = useSharedViewTransition()
 const active = computed(() => isTrackTournamentActive(props.tournament))
 const transitionId = computed(() => `${props.tournament.type}:${props.tournament.slug}`)
-const targetRoute = computed(() =>
-	tournamentPath(props.tournament.type, props.tournament.slug),
-)
+const targetRoute = computed(() => tournamentPath(props.tournament.type, props.tournament.slug))
 const formatName = computed(() =>
-	t(props.tournament.type === 0 ? 'pages.totw.title' : props.tournament.type === 2 ? 'pages.totd.title' : 'pages.totm.title'),
+	t(
+		props.tournament.type === 0
+			? 'pages.totw.title'
+			: props.tournament.type === 2
+				? 'pages.totd.title'
+				: 'pages.totm.title',
+	),
 )
 const periodLabel = computed(() =>
-	formatTournamentPeriod(
-		props.tournament.type,
-		props.tournament.slug,
-		locale.value,
-		(period) => t('tournaments.weeklyPeriod', period),
+	formatTournamentPeriod(props.tournament.type, props.tournament.slug, locale.value, (period) =>
+		t('tournaments.weeklyPeriod', period),
 	),
 )
 

@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url'
+
 import { ADVENTURE_SERIES } from './app/utils/adventureSeries.ts'
 import { getBuildAssetsDir } from './config/buildAssets.ts'
 import { clientFsStub } from './config/clientFsStub.ts'
@@ -95,6 +96,11 @@ export default defineNuxtConfig({
 		include: ['LineChart', 'BarChart', 'DonutChart', 'FunnelChart'],
 	},
 	hooks: {
+		'prepare:types': ({ tsConfig }) => {
+			// Nuxt Content emits an untyped loader in .nuxt/content/components.ts.
+			const paths = tsConfig.compilerOptions?.paths
+			if (paths) paths['#content/components'] = ['../config/content-components.d.ts']
+		},
 		'nitro:init': (nitro) => {
 			if (nitro.options.dev || !prerenderSitemap) return
 			const graphqlUrl = process.env.NUXT_PUBLIC_GRAPHQL_HTTP_URL ?? productionGraphqlHttpUrl
@@ -167,7 +173,7 @@ export default defineNuxtConfig({
 	},
 	typescript: {
 		strict: true,
-		typeCheck: process.env.NUXT_ENABLE_TYPECHECK === 'true',
+		typeCheck: false,
 		tsConfig: {
 			compilerOptions: {
 				noUncheckedIndexedAccess: true,

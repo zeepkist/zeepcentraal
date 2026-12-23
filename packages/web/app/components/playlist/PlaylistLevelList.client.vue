@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useSortable } from '@vueuse/integrations/useSortable'
+
 import type { LocalPlaylistLevel } from '~/types/app'
 
 const store = usePlaylistsStore()
@@ -55,8 +56,12 @@ function remove(uid: string) {
 		>
 			<div>
 				<UIcon name="i-tabler-playlist" class="mx-auto size-9 text-muted-foreground" />
-				<p class="mt-3 font-medium text-highlighted">{{ t('playlist.levels.emptyTitle') }}</p>
-				<p class="text-sm text-muted-foreground">{{ t('playlist.levels.emptyDescription') }}</p>
+				<p class="mt-3 font-medium text-highlighted">
+					{{ t('playlist.levels.emptyTitle') }}
+				</p>
+				<p class="text-sm text-muted-foreground">
+					{{ t('playlist.levels.emptyDescription') }}
+				</p>
 			</div>
 		</div>
 		<ul v-else ref="list" class="@container/playlist-list grid gap-2">

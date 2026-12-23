@@ -68,6 +68,45 @@ const paths = ['/privacy', '/terms', '/', '/levels', '/level/fixture-hydration-l
 const maximumGrowth = 67_108_864
 const maximumRss = 1_073_741_824
 
+// The heap profiler needs a preload. Test the exact production binary separately.
+async function smokeExecutable() {
+	const url = new URL('http://127.0.0.1:' + freePort())
+	const server = new URL('../../.output/server/', import.meta.url)
+	const binary = process.platform === 'win32' ? 'zeepcentraal-web.exe' : 'zeepcentraal-web'
+	const child = Bun.spawn([fileURLToPath(new URL(binary, server))], {
+		cwd: fileURLToPath(server),
+		env: {
+			NODE_ENV: 'production',
+			NITRO_HOST: url.hostname,
+			NITRO_PORT: url.port,
+			NUXT_APP_SECRET: 'fake-seo-upgrade-secret-at-least-32-characters',
+			NUXT_PUBLIC_BACKEND_URL: upstreamUrl,
+			NUXT_PUBLIC_GRAPHQL_HTTP_URL: upstreamUrl + '/graphql',
+			NUXT_BACKEND_URL: upstreamUrl,
+			NUXT_GRAPHQL_HTTP_URL: upstreamUrl + '/graphql',
+			OTEL_SDK_DISABLED: 'true',
+		},
+		stderr: 'inherit',
+	})
+	try {
+		await ready(url.origin, child)
+		for (const [path, type] of [
+			['/privacy', 'text/html'],
+			['/android-chrome-192x192.png', 'image/png'],
+		] as const) {
+			const response = await fetch(new URL(path, url), {
+				signal: AbortSignal.timeout(30_000),
+			})
+			assert.equal(response.status, 200, path)
+			assert(response.headers.get('content-type')?.startsWith(type), path)
+			assert((await response.arrayBuffer()).byteLength > 0, path)
+		}
+	} finally {
+		child.kill()
+		await child.exited
+	}
+}
+
 async function workload(telemetry: boolean, concurrency: number) {
 	const url = `http://127.0.0.1:${freePort()}`
 	let resolveSample: ((memory: NodeJS.MemoryUsage) => void) | undefined
@@ -194,6 +233,7 @@ async function workload(telemetry: boolean, concurrency: number) {
 
 try {
 	await ready(upstreamUrl, fixture)
+	await smokeExecutable()
 	for (const telemetry of [false, true]) {
 		for (const concurrency of [1, 10]) {
 			exportsByPath.clear()

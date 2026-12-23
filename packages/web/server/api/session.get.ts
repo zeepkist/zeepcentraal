@@ -1,6 +1,8 @@
 import { getRefreshableWebSession, getWebSession } from '@zeepkist/database/services'
 import { defineEventHandler, getRequestHeader } from 'nuxt/server'
+
 import { hasRefreshableWebAuthCookieTuple } from '#shared/authCookies'
+
 import type { SessionUser } from '../../app/types/app'
 import { cookieHeaderFromSetCookies, refreshWebAuth } from '../utils/backend'
 import { assertSameOrigin } from '../utils/request'

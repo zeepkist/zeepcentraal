@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
+
 import { sortedUniqueUserIds } from './userPointContributionHelpers'
 
 test('user contribution lock targets are sorted and unique', () => {

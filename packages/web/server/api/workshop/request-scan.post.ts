@@ -1,5 +1,7 @@
 import { createError, defineEventHandler, readBody, setResponseStatus } from 'nuxt/server'
+
 import { isWorkshopId } from '#shared/workshopId'
+
 import { fetchAuthenticatedBackend } from '../../utils/backend'
 import { assertSameOrigin } from '../../utils/request'
 

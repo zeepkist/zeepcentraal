@@ -17,7 +17,7 @@
 					:level-id="levelId ?? 0"
 					:level-blocks="levelGeometry.blocks.value"
 					:paint-mode="performance.preferences.value.paintMode"
-				:show-level-geometry="performance.preferences.value.showLevelGeometry"
+					:show-level-geometry="performance.preferences.value.showLevelGeometry"
 					:show-ghost-trails="performance.preferences.value.showGhostTrails"
 					:states="playback.states"
 					:primary-record-id="recordId"
@@ -36,15 +36,20 @@
 							@update:frame-rate="performance.setFrameRate"
 							@update:render-quality="performance.setRenderQuality"
 							@update:paint-mode="performance.setPaintMode"
-						@update:show-level-geometry="performance.setShowLevelGeometry"
+							@update:show-level-geometry="performance.setShowLevelGeometry"
 							@update:show-ghost-trails="performance.setShowGhostTrails"
 							@clear-cache="performance.clearCache"
 						/>
 					</template>
 				</LazyRecordReplayWorkspace>
 				<template #fallback>
-					<div class="grid aspect-video min-h-80 place-items-center rounded-2xl border border-border bg-card/60">
-						<TablerIcon name="loader-2" class="size-10 animate-spin text-primary motion-reduce:animate-none" />
+					<div
+						class="grid aspect-video min-h-80 place-items-center rounded-2xl border border-border bg-card/60"
+					>
+						<TablerIcon
+							name="loader-2"
+							class="size-10 animate-spin text-primary motion-reduce:animate-none"
+						/>
 					</div>
 				</template>
 			</ClientOnly>
@@ -128,7 +133,10 @@
 						:title="t('pages.recordDetail.checkpoints.title')"
 						:description="t('pages.recordDetail.checkpoints.description')"
 					/>
-					<LazyLevelSplitAnalysis :analysis="checkpointAnalysis" :labels="checkpointLabels" />
+					<LazyLevelSplitAnalysis
+						:analysis="checkpointAnalysis"
+						:labels="checkpointLabels"
+					/>
 				</section>
 
 				<section v-if="primaryGhost" aria-labelledby="air-control-analysis-heading">
@@ -227,7 +235,10 @@ const selectedSources = computed(() =>
 const playbackSources = computed(() =>
 	[source.value, ...selectedSources.value]
 		.filter((value): value is GhostRecordSource => value !== null)
-		.filter((value, index, values) => values.findIndex(({ recordId: id }) => id === value.recordId) === index)
+		.filter(
+			(value, index, values) =>
+				values.findIndex(({ recordId: id }) => id === value.recordId) === index,
+		)
 		.slice(0, 11),
 )
 
@@ -238,7 +249,8 @@ const playback = useGhostPlaybackSources({
 		unknownPlayer: t('common.unknownPlayer'),
 		worldRecord: (name) => t('pages.recordDetail.replay.labels.worldRecord', { name }),
 		personalBest: (name) => t('pages.recordDetail.replay.labels.personalBest', { name }),
-		ordinal: (name, ordinal) => t('pages.recordDetail.replay.labels.ordinal', { name, ordinal }),
+		ordinal: (name, ordinal) =>
+			t('pages.recordDetail.replay.labels.ordinal', { name, ordinal }),
 	},
 	locale,
 	primaryColor,
@@ -248,9 +260,7 @@ const performance = useGhostPerformancePreferences()
 const replayWorkspace = useTemplateRef<RecordReplayWorkspaceHandle>('replayWorkspace')
 const replaySection = useTemplateRef('replaySection')
 const replayTime = ref(0)
-const activeAnalysisTab = ref<'telemetry' | 'charts' | 'analysis' | 'improvement'>(
-	'telemetry',
-)
+const activeAnalysisTab = ref<'telemetry' | 'charts' | 'analysis' | 'improvement'>('telemetry')
 const primaryGhost = computed(() => playback.parsed.get(recordId) ?? null)
 const primaryLoadedGhost = computed(() =>
 	playback.loaded.value.find(({ record: value }) => value.recordId === recordId),
@@ -260,7 +270,9 @@ const primaryVisualColor = computed(
 )
 const recordStatistic = computed(() => record.value?.recordStatistic)
 const statisticTelemetry = useSingleRecordTelemetryModel(recordStatistic)
-const comparisonGhosts = computed(() => playback.loaded.value.filter(({ record: value }) => value.recordId !== recordId))
+const comparisonGhosts = computed(() =>
+	playback.loaded.value.filter(({ record: value }) => value.recordId !== recordId),
+)
 const timelineEvents = computed(() => buildGhostTimelineEvents(primaryGhost.value?.frames ?? []))
 const slipEvents = computed(() => buildGhostSlipEvents(primaryGhost.value?.frames ?? []))
 const comparisonDriftRuns = computed(() => buildRecordDriftRuns(comparisonGhosts.value))
@@ -288,15 +300,28 @@ const coachingInsights = computed(() =>
 
 function parseComparisonIds(value: unknown): number[] {
 	const text = Array.isArray(value) ? value.join(',') : String(value ?? '')
-	return [...new Set(text.split(',').map(Number).filter((id) => Number.isSafeInteger(id) && id > 0 && id !== recordId))].slice(0, 10)
+	return [
+		...new Set(
+			text
+				.split(',')
+				.map(Number)
+				.filter((id) => Number.isSafeInteger(id) && id > 0 && id !== recordId),
+		),
+	].slice(0, 10)
 }
 
 function setComparisonIds(ids: readonly number[]) {
 	const normalized = [...new Set(ids.filter((id) => id !== recordId))].slice(0, 10)
-	void navigateTo({
-		path: route.path,
-		query: { ...route.query, compare: normalized.length ? normalized.join(',') : undefined },
-	}, { replace: true })
+	void navigateTo(
+		{
+			path: route.path,
+			query: {
+				...route.query,
+				compare: normalized.length ? normalized.join(',') : undefined,
+			},
+		},
+		{ replace: true },
+	)
 }
 
 function toggleComparison(id: number) {
@@ -307,11 +332,15 @@ function toggleComparison(id: number) {
 }
 
 function selectTopPlayers(count: number) {
-	setComparisonIds(comparisons.catalog.value.topPersonalBests.slice(0, count).map(({ recordId: id }) => id))
+	setComparisonIds(
+		comparisons.catalog.value.topPersonalBests.slice(0, count).map(({ recordId: id }) => id),
+	)
 }
 
 function selectOwnerRuns(count: number) {
-	setComparisonIds(comparisons.catalog.value.ownerRuns.slice(0, count).map(({ recordId: id }) => id))
+	setComparisonIds(
+		comparisons.catalog.value.ownerRuns.slice(0, count).map(({ recordId: id }) => id),
+	)
 }
 
 function seekAnalysisEvent(time: number) {
@@ -329,7 +358,8 @@ const replayLabels = computed(() => ({
 	loadingTitle: t('pages.recordDetail.replay.loadingTitle'),
 	loadingDescription: t('pages.recordDetail.replay.loadingDescription'),
 	failedTitle: t('pages.recordDetail.replay.failedTitle'),
-	failedDescription: (count: number) => t('pages.recordDetail.replay.failedDescription', { count }),
+	failedDescription: (count: number) =>
+		t('pages.recordDetail.replay.failedDescription', { count }),
 	retry: t('pages.recordDetail.replay.retry'),
 	viewer: {
 		frameRate: (current: number, target: number) =>
@@ -375,7 +405,8 @@ const performanceLabels = computed(() => ({
 	levelGeometry: t('pages.recordDetail.performance.levelGeometry'),
 	ghostTrails: t('pages.recordDetail.performance.ghostTrails'),
 	cache: t('pages.recordDetail.performance.cache'),
-	cacheValue: (entries: string, size: string) => t('pages.recordDetail.performance.cacheValue', { entries, size }),
+	cacheValue: (entries: string, size: string) =>
+		t('pages.recordDetail.performance.cacheValue', { entries, size }),
 	clearCache: t('pages.recordDetail.performance.clearCache'),
 	unavailable: t('common.unavailable'),
 }))

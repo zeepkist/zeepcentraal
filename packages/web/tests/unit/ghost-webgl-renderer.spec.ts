@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
+
 import { resolveGhostRendererOptions } from '../../app/utils/ghostScene'
 import {
 	CLIENT_FS_STUB_ID,

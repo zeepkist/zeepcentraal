@@ -1,6 +1,10 @@
 <template>
 	<div class="space-y-4" :inert="pending || undefined">
-		<div v-for="series in seriesModels" :key="series.group" class="rounded-2xl border border-border bg-linear-to-br from-card to-primary/5 p-3 sm:p-4">
+		<div
+			v-for="series in seriesModels"
+			:key="series.group"
+			class="rounded-2xl border border-border bg-linear-to-br from-card to-primary/5 p-3 sm:p-4"
+		>
 			<div class="mb-2 flex flex-wrap items-start justify-between gap-3">
 				<div>
 					<h3 class="font-bold text-highlighted">{{ series.title }}</h3>
@@ -26,9 +30,26 @@
 					v-if="pending || !hydrated || (series.secondary && secondaryPending)"
 					:label="labels.loading"
 				/>
-				<LineChart v-else :data="series.data" :categories="{ value: { name: series.title, color: series.color } }" :y-axis="['value']" :y-domain="series.axis?.domain" :y-explicit-ticks="series.axis?.ticks" :padding="chartPadding" :height="220" :x-formatter="(index: number) => formatDate(series.data[index]?.date)" :y-formatter="series.inverted ? formatRankTick : formatCompactTick" :line-width="3" :hide-legend="true" :duration="duration">
+				<LineChart
+					v-else
+					:data="series.data"
+					:categories="{ value: { name: series.title, color: series.color } }"
+					:y-domain="series.axis?.domain"
+					:y-explicit-ticks="series.axis?.ticks"
+					:padding="chartPadding"
+					:height="220"
+					:x-formatter="(index: number) => formatDate(series.data[index]?.date)"
+					:y-formatter="series.inverted ? formatRankTick : formatCompactTick"
+					:line-width="3"
+					:hide-legend="true"
+					:duration="duration"
+				>
 					<template #tooltip="{ values }">
-						<DashboardChartTooltip :entries="tooltipEntries(values, series)" :title="tooltipTitle(values)" :show-percentage="false" />
+						<DashboardChartTooltip
+							:entries="tooltipEntries(values, series)"
+							:title="tooltipTitle(values)"
+							:show-percentage="false"
+						/>
 					</template>
 				</LineChart>
 			</div>
@@ -111,20 +132,72 @@ const standingOptions = computed<
 	},
 ])
 
-const seriesModels = computed(() => [
-	pointsSeries.value === 'rankedPoints'
-		? { group: 'points' as const, key: 'rankedPoints', title: props.labels.rankedPoints, description: props.labels.rankedPointsDescription, color: '#facc15', inverted: false, secondary: false, data: props.history.map((point) => ({ date: point.date, value: point.rankedPoints })) }
-		: { group: 'points' as const, key: 'totalPoints', title: props.labels.totalPoints, description: props.labels.totalPointsDescription, color: '#a855f7', inverted: false, secondary: true, data: props.secondaryHistory.map((point) => ({ date: point.date, value: point.totalPoints })) },
-	standingSeries.value === 'rank'
-		? { group: 'standing' as const, key: 'rank', title: props.labels.rank, description: props.labels.rankDescription, color: '#38bdf8', inverted: true, secondary: false, data: props.history.flatMap((point) => point.rank == null ? [] : [{ date: point.date, value: -point.rank }]) }
-		: { group: 'standing' as const, key: 'worldRecords', title: props.labels.worldRecords, description: props.labels.worldRecordsDescription, color: '#f43f5e', inverted: false, secondary: true, data: props.secondaryHistory.map((point) => ({ date: point.date, value: point.worldRecords })) },
-].map((series) => {
-	if (series.group === 'points') return { ...series, axis: getUserCareerPointsAxis(series.data) }
-	const domain = getLineChartYDomain(series.data, ['value'], 10)
-	if (!domain) return { ...series, axis: undefined }
-	const axis = series.inverted ? getUserCareerRankAxis(domain) : getEvenlySpacedYAxis(domain, 10)
-	return { ...series, axis }
-}))
+const seriesModels = computed(() =>
+	[
+		pointsSeries.value === 'rankedPoints'
+			? {
+					group: 'points' as const,
+					key: 'rankedPoints',
+					title: props.labels.rankedPoints,
+					description: props.labels.rankedPointsDescription,
+					color: '#facc15',
+					inverted: false,
+					secondary: false,
+					data: props.history.map((point) => ({
+						date: point.date,
+						value: point.rankedPoints,
+					})),
+				}
+			: {
+					group: 'points' as const,
+					key: 'totalPoints',
+					title: props.labels.totalPoints,
+					description: props.labels.totalPointsDescription,
+					color: '#a855f7',
+					inverted: false,
+					secondary: true,
+					data: props.secondaryHistory.map((point) => ({
+						date: point.date,
+						value: point.totalPoints,
+					})),
+				},
+		standingSeries.value === 'rank'
+			? {
+					group: 'standing' as const,
+					key: 'rank',
+					title: props.labels.rank,
+					description: props.labels.rankDescription,
+					color: '#38bdf8',
+					inverted: true,
+					secondary: false,
+					data: props.history.flatMap((point) =>
+						point.rank == null ? [] : [{ date: point.date, value: -point.rank }],
+					),
+				}
+			: {
+					group: 'standing' as const,
+					key: 'worldRecords',
+					title: props.labels.worldRecords,
+					description: props.labels.worldRecordsDescription,
+					color: '#f43f5e',
+					inverted: false,
+					secondary: true,
+					data: props.secondaryHistory.map((point) => ({
+						date: point.date,
+						value: point.worldRecords,
+					})),
+				},
+	].map((series) => {
+		if (series.group === 'points')
+			return { ...series, axis: getUserCareerPointsAxis(series.data) }
+		const domain = getLineChartYDomain(series.data, ['value'], 10)
+		if (!domain) return { ...series, axis: undefined }
+		const axis = series.inverted
+			? getUserCareerRankAxis(domain)
+			: getEvenlySpacedYAxis(domain, 10)
+		return { ...series, axis }
+	}),
+)
 
 function selectPointsSeries(value: PointsSeries) {
 	pointsSeries.value = value
@@ -136,9 +209,13 @@ function selectStandingSeries(value: StandingSeries) {
 	if (value === 'worldRecords' && !props.secondaryReady) emit('activate-secondary')
 }
 
-function formatDate(value?: string) { return value ? date.value.format(new Date(value)) : '' }
+function formatDate(value?: string) {
+	return value ? date.value.format(new Date(value)) : ''
+}
 
-function formatCompactTick(value: number | Date) { return typeof value === 'number' ? compactNumber.value.format(value) : '' }
+function formatCompactTick(value: number | Date) {
+	return typeof value === 'number' ? compactNumber.value.format(value) : ''
+}
 
 function formatRankTick(value: number | Date) {
 	return typeof value === 'number' && Number.isInteger(value) && value < 0
@@ -146,7 +223,28 @@ function formatRankTick(value: number | Date) {
 		: ''
 }
 
-function tooltipTitle(values: unknown) { const value = values as { date?: unknown } | null; return typeof value?.date === 'string' ? formatDate(value.date) : '' }
+function tooltipTitle(values: unknown) {
+	const value = values as { date?: unknown } | null
+	return typeof value?.date === 'string' ? formatDate(value.date) : ''
+}
 
-function tooltipEntries(values: unknown, series: (typeof seriesModels.value)[number]): DashboardChartEntry[] { const value = values as { value?: unknown } | null; if (typeof value?.value !== 'number') return []; const displayValue = series.inverted ? Math.abs(value.value) : value.value; return [{ key: series.key, label: series.title, value: displayValue, color: series.color, formattedValue: series.inverted ? `#${number.value.format(displayValue)}` : number.value.format(displayValue) }] }
+function tooltipEntries(
+	values: unknown,
+	series: (typeof seriesModels.value)[number],
+): DashboardChartEntry[] {
+	const value = values as { value?: unknown } | null
+	if (typeof value?.value !== 'number') return []
+	const displayValue = series.inverted ? Math.abs(value.value) : value.value
+	return [
+		{
+			key: series.key,
+			label: series.title,
+			value: displayValue,
+			color: series.color,
+			formattedValue: series.inverted
+				? `#${number.value.format(displayValue)}`
+				: number.value.format(displayValue),
+		},
+	]
+}
 </script>

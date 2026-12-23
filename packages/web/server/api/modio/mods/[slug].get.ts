@@ -1,13 +1,14 @@
 import { createError, defineEventHandler, getQuery, getRouterParam } from 'nuxt/server'
+
 import type { ModDetailResponse } from '../../../../app/types/mod'
 import { normalizeModSlug } from '../../../../app/utils/modExplorer'
 import {
 	findModBySlug,
+	mapModioDetail,
+	mapModioMod,
 	MODIO_GAME_ID,
 	type ModioListResponse,
 	type ModioMod,
-	mapModioDetail,
-	mapModioMod,
 	requestModio,
 } from '../../../utils/modio'
 import { assertSameOrigin } from '../../../utils/request'

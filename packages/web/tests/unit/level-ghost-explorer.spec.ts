@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
+
 import { buildSchema, parse, validate } from 'graphql'
 import { describe, expect, it } from 'vitest'
+
 import type { GhostRecordSource } from '../../app/types/ghost'
 import { LEVEL_GHOST_PRESET_COUNTS } from '../../app/types/levelGhostExplorer'
 import {
@@ -213,8 +215,8 @@ describe('level bulk ghost rendering', () => {
 		expect(viewer).toContain('planGhostVisualReconciliation(')
 		expect(viewer).toContain('ghostMeshBatch?.configure(descriptors)')
 		expect(viewer).toContain('new GhostLevelMeshRenderer(')
-		expect(viewer).toContain(
-			'levelMeshRenderer?.render(props.levelId, props.levelBlocks, grid.origin, props.levelAssetUrl)',
+		expect(viewer).toMatch(
+			/levelMeshRenderer\s*\?\.render\(props\.levelId, props\.levelBlocks, grid\.origin, props\.levelAssetUrl\)/,
 		)
 		expect(viewer).toContain('new ProtectedMeshLibrary()')
 		expect(viewer).not.toContain('createLightweightMarker(')

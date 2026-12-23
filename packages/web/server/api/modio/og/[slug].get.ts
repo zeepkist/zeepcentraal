@@ -1,4 +1,5 @@
 import { createError, defineEventHandler, getRouterParam } from 'nuxt/server'
+
 import { normalizeModSlug } from '../../../../app/utils/modExplorer'
 import { findModBySlug, mapModioCover } from '../../../utils/modio'
 import { assertSameOrigin } from '../../../utils/request'

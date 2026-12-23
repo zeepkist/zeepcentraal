@@ -8,6 +8,7 @@ import {
 	Zc_DashboardViewerLevelsDocument,
 } from '@zeepkist/graphql/generated'
 import type { Ref } from 'vue'
+
 import type { LevelSummary, SteamNewsItem } from '~/types/app'
 import { getDashboardLevelWindows, getDashboardMetricWindows } from '~/utils/dashboardMetrics'
 import { getLevelDisplayName } from '~/utils/levelDisplay'

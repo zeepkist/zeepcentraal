@@ -64,19 +64,19 @@ jobs:
         uses: ./.github/actions/setup-bun-deps
       - if: ${{ matrix.name == 'ts-quality' }}
         name: Typecheck PostGraphile
-        run: bunx --no-install golar -p packages/postgraphile/tsconfig.json
+        run: bun check -p packages/postgraphile/tsconfig.json
       - if: ${{ matrix.name == 'ts-quality' }}
         name: Typecheck web
         run: bun run typecheck:web
       - if: ${{ matrix.name == 'ts-quality' }}
         name: Test PostGraphile
-        run: bun --no-env-file test --isolate packages/telemetry/src packages/postgraphile/src packages/database/src/telemetry.spec.ts
+        run: bun --no-env-file test --isolate test/tooling.spec.ts packages/telemetry/src packages/postgraphile/src packages/database/src/telemetry.spec.ts
       - if: ${{ matrix.name == 'ts-quality' }}
         name: Test web
         run: bun --bun run test:web
       - if: ${{ matrix.name == 'ts-quality' }}
         name: Lint and format retained TypeScript services
-        run: bunx --no-install biome check packages/postgraphile packages/web packages/telemetry packages/database/src/telemetry.ts
+        run: bun run check:services
       - if: ${{ matrix.name == 'release-tooling' }}
         uses: ./.github/actions/setup-bun-deps
       - if: ${{ matrix.name == 'release-tooling' }}
@@ -157,7 +157,7 @@ jobs:
           - { name: zc-streamkist, file: docker/Dockerfile.streamkist, artifact: rust-binaries, path: dist, expected: dist/zeepcentraal-streamkist }
           - { name: zc-inspector-zeep, file: docker/Dockerfile.inspector-zeep, artifact: rust-binaries, path: dist, expected: dist/zeepcentraal-inspector-zeep }
           - { name: postgraphile, file: docker/Dockerfile.postgraphile, artifact: package-output-postgraphile, path: dist, expected: dist/zeepcentraal-postgraphile }
-          - { name: web, file: docker/Dockerfile.web, artifact: package-output-web, path: packages/web/.output, expected: packages/web/.output/server/index.mjs }
+          - { name: web, file: docker/Dockerfile.web, artifact: package-output-web, path: packages/web/.output, expected: packages/web/.output/server/zeepcentraal-web }
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/build-docker-image

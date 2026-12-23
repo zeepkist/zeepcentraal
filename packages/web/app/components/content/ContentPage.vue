@@ -21,6 +21,7 @@
 
 <script setup lang="ts">
 import type { TocLink } from '@nuxt/content'
+
 import type { ContentBreadcrumb } from '~/utils/contentBreadcrumbs'
 
 type ContentPageDocument = object & {

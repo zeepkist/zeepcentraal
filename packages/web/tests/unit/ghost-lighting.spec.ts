@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
+
 import { parseLevelGeometryBlocks } from '../../app/utils/ghostLevelGeometry'
 import {
 	GhostLightingRig,

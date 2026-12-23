@@ -15,7 +15,9 @@
 				step="0.001"
 				:value="currentTime"
 				:aria-label="labels.timeline"
-				@input="$emit('update:currentTime', Number(($event.target as HTMLInputElement).value))"
+				@input="
+					$emit('update:currentTime', Number(($event.target as HTMLInputElement).value))
+				"
 			/>
 			<span class="w-28 text-right text-sm font-bold tabular-nums text-highlighted">
 				{{ formatTime(currentTime) }} / {{ formatTime(duration) }}

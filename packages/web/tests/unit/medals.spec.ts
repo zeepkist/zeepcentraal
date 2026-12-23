@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { MEDALS, MedalTier, mapMedalCounts } from '../../app/utils/medals'
+
+import { mapMedalCounts, MEDALS, MedalTier } from '../../app/utils/medals'
 
 describe('medal distribution', () => {
 	it('keeps stable tier codes, descending display order, and available artwork', () => {

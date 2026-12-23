@@ -1,4 +1,5 @@
 import type { Zc_AdventurePlayerLevelFragment } from '@zeepkist/graphql/generated'
+
 import { adventureRecordMilliseconds } from './adventureLeaderboard'
 import { ADVENTURE_SERIES, adventureLevelNumber, findAdventureSeries } from './adventureSeries'
 

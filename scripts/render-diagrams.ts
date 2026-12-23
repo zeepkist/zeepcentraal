@@ -1,5 +1,6 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+
 import { render, supports } from 'pele'
 
 const docsDirectory = join(import.meta.dir, '..', 'docs', 'architecture')

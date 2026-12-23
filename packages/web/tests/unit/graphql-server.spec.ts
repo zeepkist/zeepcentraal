@@ -1,5 +1,6 @@
 import { parse } from 'graphql'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+
 import { fetchGraphql } from '../../server/utils/graphql'
 
 const runtime = vi.hoisted(() => ({ graphqlHttpUrl: '' }))

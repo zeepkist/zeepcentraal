@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+
 import { runPostGraphileReadyCheck } from './readinessCli'
 
 test('ready-check executable mode targets loopback readiness route', async () => {

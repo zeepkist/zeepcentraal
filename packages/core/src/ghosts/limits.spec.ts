@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+
 import { decompressGhostPayload } from './compression'
 import {
 	assertGhostCompressedSize,

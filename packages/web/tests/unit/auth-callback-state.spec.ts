@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+
 import { shouldShowAuthVerificationFailure } from '../../app/utils/auth-callback-state'
 
 describe('OAuth callback state', () => {

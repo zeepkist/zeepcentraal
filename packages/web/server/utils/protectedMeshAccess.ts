@@ -1,4 +1,5 @@
 import { createError, getRequestHeader, type RequestEvent } from 'nuxt/server'
+
 import { cookieHeaderFromSetCookies, refreshWebAuth } from './backend'
 import { resolveVerifiedSession } from './session'
 

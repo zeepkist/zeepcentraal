@@ -1,13 +1,15 @@
 import { Buffer } from 'node:buffer'
+
 import type { GraphQLSchema } from 'postgraphile/graphql'
+
 import { prepareLiveQuery } from './liveQueryOperation'
 import {
 	type ClientMessage,
 	createExecutionRequest,
 	type GraphqlPayload,
 	normalizePayload,
-	type ProtocolState,
 	parseMessage,
+	type ProtocolState,
 	resolveProtocol,
 	selectProtocolHeader,
 	send,
@@ -66,9 +68,7 @@ type WebSocketUpgradeContext = {
 
 type LiveQueryWebSocketConfig = {
 	schema:
-		| GraphQLSchema
-		| Promise<GraphQLSchema>
-		| (() => GraphQLSchema | PromiseLike<GraphQLSchema>)
+		GraphQLSchema | Promise<GraphQLSchema> | (() => GraphQLSchema | PromiseLike<GraphQLSchema>)
 	execute: (request: Request, body: GraphqlPayload) => Promise<unknown>
 	evaluateQueryCost?: QueryCostEvaluator
 	getExecutionScopeKey?: (request: Request) => string | Promise<string>

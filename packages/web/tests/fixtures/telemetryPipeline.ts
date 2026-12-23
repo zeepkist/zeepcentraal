@@ -5,6 +5,7 @@ import {
 	withActiveSpan,
 } from '@zeepkist/telemetry'
 import { SQL } from 'bun'
+
 import { tracedWebFetch } from '../../server/utils/tracedFetch'
 
 startNodeTelemetryFromEnvironment('web', { autoInstrumentations: [] })

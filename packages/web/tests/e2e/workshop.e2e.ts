@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+
 import { webAuthChannel } from '../../app/utils/authCoordination'
 import { test } from '../support/browser'
 
@@ -449,8 +450,8 @@ test('paginates similar levels independently and preserves server order', async 
 			const similar = document.getElementById('level-similar-heading')
 			return Boolean(
 				workshop &&
-					similar &&
-					workshop.compareDocumentPosition(similar) & Node.DOCUMENT_POSITION_FOLLOWING,
+				similar &&
+				workshop.compareDocumentPosition(similar) & Node.DOCUMENT_POSITION_FOLLOWING,
 			)
 		}),
 	).toBe(true)

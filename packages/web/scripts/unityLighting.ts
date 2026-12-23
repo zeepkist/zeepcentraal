@@ -1,6 +1,8 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+
 import type * as THREE from 'three'
+
 import {
 	DEFAULT_GHOST_ENVIRONMENT,
 	type GhostEnvironment,

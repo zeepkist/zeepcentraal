@@ -8,7 +8,7 @@ function createSelectBuilder() {
 		where: mock(() => builder),
 		orderBy: mock(() => builder),
 		limit: mock(() => builder),
-		// biome-ignore lint/suspicious/noThenProperty: Drizzle query builders are thenable.
+		// Drizzle query builders are thenable.
 		then: mock((resolve: (rows: unknown[]) => unknown) =>
 			Promise.resolve(resolve(selectResults.shift() ?? [])),
 		),

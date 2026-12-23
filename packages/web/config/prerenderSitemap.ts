@@ -1,5 +1,6 @@
 import { mkdir, readdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core'
 import {
 	Zc_SitemapLevelsPageDocument,
@@ -13,6 +14,7 @@ import {
 	type Zc_SitemapWorkshopsPageQuery,
 } from '@zeepkist/graphql/generated'
 import { getOperationAST, print } from 'graphql'
+
 import {
 	superLeagueLevelPath,
 	superLeagueRoundPath,

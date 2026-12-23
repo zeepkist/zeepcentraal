@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+
 import { HideAuthOrderByEnumsPlugin } from './HideAuthOrderByEnumsPlugin'
 
 function runPlugin(values: Record<string, unknown>, isPgRowSortEnum: boolean) {

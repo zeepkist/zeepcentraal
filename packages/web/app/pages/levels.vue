@@ -6,7 +6,9 @@
 		<template #sidebar>
 			<LevelFilterPanel
 				:title="t('levels.filters.title')"
-				:result-count-label="t('levels.results', { count: result.data.value?.levels?.totalCount ?? 0 })"
+				:result-count-label="
+					t('levels.results', { count: result.data.value?.levels?.totalCount ?? 0 })
+				"
 				:search="search"
 				:author="author"
 				:author-suggestions="authorSuggestions"
@@ -56,11 +58,7 @@
 				:empty-title="t('common.empty')"
 			>
 				<template #pending><LevelGridSkeleton :columns="4" /></template>
-				<LevelGrid
-					:levels="levels"
-					:columns="4"
-					transition-scope="levels-explorer"
-				/>
+				<LevelGrid :levels="levels" :columns="4" transition-scope="levels-explorer" />
 			</DataState>
 			<CursorPagination
 				:page="page"

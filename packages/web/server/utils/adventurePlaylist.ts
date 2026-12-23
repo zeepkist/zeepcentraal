@@ -1,4 +1,5 @@
 import type { Zc_AdventurePlayerLevelFragment } from '@zeepkist/graphql/generated'
+
 import {
 	groupAdventurePlayerLevels,
 	mapAdventurePlayerLevels,

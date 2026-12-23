@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, it, vi } from 'vitest'
+
 import type { RecordHistoryRow } from '../../app/types/app'
 import {
 	createRecordRankResolver,

@@ -9,6 +9,7 @@ import {
 	SpanStatusCode,
 	trace,
 } from '@opentelemetry/api'
+
 import { getHttpErrorStatus } from './httpError'
 import { getModTraceAttributes } from './mod'
 

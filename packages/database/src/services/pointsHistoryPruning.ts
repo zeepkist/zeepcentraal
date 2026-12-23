@@ -1,4 +1,5 @@
 import { type SQL, sql } from 'drizzle-orm'
+
 import { type DatabaseTransaction, db } from '../client'
 import { levelPointsHistory, pointsHistoryPruneState, userPointsHistory } from '../schema'
 

@@ -1,5 +1,6 @@
 import { STEAM_ACCESSIBLE_VISIBILITIES } from '@zeepkist/core/steam'
 import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm'
+
 import { type DatabaseExecutor, db } from '../client'
 import { THUMBNAIL_FOLDER } from '../config'
 import { uploadFile } from '../s3'
@@ -482,10 +483,10 @@ export async function upsertWorkshopLevel(
 				existingItem.idLevel !== idLevel ||
 				Boolean(
 					existingWorkshopItem &&
-						hasWorkshopAccessibilityChanged(
-							existingWorkshopItem.visibility,
-							input.workshopVisibility,
-						),
+					hasWorkshopAccessibilityChanged(
+						existingWorkshopItem.visibility,
+						input.workshopVisibility,
+					),
 				),
 		}
 	})

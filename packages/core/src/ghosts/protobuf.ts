@@ -1,4 +1,5 @@
 import protobuf from 'protobufjs'
+
 import { finite } from '../utils/finite'
 import { remapByte } from '../utils/remapByte'
 import { InputFlags, SoapboxFlags } from './enums'

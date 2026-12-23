@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+
 import { resolveAuthReturnPath } from '../../app/utils/auth-return-path'
 
 const origin = 'https://zeepki.st'

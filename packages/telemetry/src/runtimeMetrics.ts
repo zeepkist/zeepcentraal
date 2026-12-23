@@ -1,4 +1,5 @@
 import type { Meter } from '@opentelemetry/api'
+
 import { getMeter } from './span'
 
 export const RUNTIME_MEMORY_METRICS = [

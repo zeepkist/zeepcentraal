@@ -1,6 +1,7 @@
 import { useQuery } from '@urql/vue'
 import { Zc_WorkshopDetailDocument, Zc_WorkshopLevelsDocument } from '@zeepkist/graphql/generated'
 import type { Ref } from 'vue'
+
 import { mapLevelSummary } from '~/utils/levelSummary'
 import { isWorkshopId, mapWorkshopPage, mapWorkshopSummary } from '~/utils/workshop'
 

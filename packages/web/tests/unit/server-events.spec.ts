@@ -1,5 +1,6 @@
 import { getRouterParam } from 'nuxt/server'
 import { describe, expect, it } from 'vitest'
+
 import logout from '../../server/api/auth/logout.post'
 import { assertSameOrigin } from '../../server/utils/request'
 import { createRequestEvent } from '../support/request-event'

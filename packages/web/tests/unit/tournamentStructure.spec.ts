@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, test } from 'vitest'
+
 import {
 	currentTournamentSeason,
 	parseTournamentSeason,
@@ -64,7 +66,7 @@ describe('shared tournament web implementation', () => {
 		expect(event).toContain(':datetime="tournament.endAt"')
 		expect(event).toContain("unitDisplay: 'long'")
 		expect(event).not.toContain('time-zone="UTC"')
-		expect(event).toMatch(/<NuxtTime :datetime="tournament.endAt"[^>]+hour="2-digit"/)
+		expect(event).toMatch(/<NuxtTime\s+:datetime="tournament.endAt"[^>]+hour="2-digit"/)
 		const overall = source('app/components/tournament/TournamentOverallLeaderboard.vue')
 		expect(overall).toMatch(
 			/<NuxtTime[^>]+:datetime="String\(period.lastUpdatedAt\)"[^>]+time-style="short"/,
@@ -82,8 +84,8 @@ describe('shared tournament web implementation', () => {
 		expect(overall).toContain(':fact-columns="3"')
 		expect(overall).toContain('period.value?.standings?.totalCount')
 		expect(overall).toContain('getNumberFormatter(locale.value).format(count)')
-		expect(overall).toMatch(
-			/tournaments\.overall\.events.*\n.*tournaments\.competitors.*>{{ competitorCount }}<\/ShowcaseFact>\s*<ShowcaseFact .*tournaments\.overall\.updated/,
+		expect(overall.replace(/\s+/g, ' ')).toMatch(
+			/tournaments\.overall\.events[\s\S]*?tournaments\.competitors.*>{{ competitorCount }}<\/ShowcaseFact>\s*<ShowcaseFact .*tournaments\.overall\.updated/,
 		)
 	})
 
@@ -155,9 +157,9 @@ describe('shared tournament web implementation', () => {
 		expect(table).toContain(':datetime="row.setAt"')
 		expect(table).toContain("t('tournaments.delta')")
 		expect(table).toContain('formatTournamentDelta(row.time, fastestTime)')
-		expect(table).toContain(':show-full-date="!active" tournament')
+		expect(table.replace(/\s+/g, ' ')).toContain(':show-full-date="!active" tournament')
 		expect(table).toContain("t('common.set')")
-		expect(event).toContain('<TournamentPodium v-if="podium.length"')
+		expect(event.replace(/\s+/g, ' ')).toContain('<TournamentPodium v-if="podium.length"')
 		expect(event).toContain(':fastest-time="podium[0]?.time"')
 		expect(source('app/utils/tournament.ts')).toContain('TOURNAMENT_GHOST_LIMIT = 200')
 	})
@@ -242,7 +244,9 @@ describe('shared tournament web implementation', () => {
 		expect(actions).toContain('tournamentPlaylistPath(props.type)')
 		expect(actions).toContain('tournamentPlaylistPath()')
 		expect(event).toContain('<TournamentPlaylistActions')
-		expect(index).toMatch(/<div v-else[\s\S]*?<TournamentPlaylistActions v-if="history.length"/)
+		expect(index).toMatch(
+			/<div\s+v-else[\s\S]*?<TournamentPlaylistActions\s+v-if="history.length"/,
+		)
 	})
 
 	test('uses UTC calendar boundaries and enables season selection', () => {

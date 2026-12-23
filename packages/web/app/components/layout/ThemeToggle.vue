@@ -1,6 +1,5 @@
 <script setup lang="ts">
 const { t } = useAppI18n()
-
 </script>
 
 <template>

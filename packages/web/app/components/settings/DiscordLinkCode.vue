@@ -1,5 +1,4 @@
 <script setup lang="ts">
-
 import { useClipboard, useIntervalFn, useNow } from '@vueuse/core'
 
 const { t } = useAppI18n()
@@ -28,13 +27,13 @@ const expiresLabel = computed(() => {
 				<p class="text-xs font-semibold uppercase tracking-wider text-muted">
 					{{ t('settings.discord.code.title') }}
 				</p>
-				<p class="mt-1 font-mono text-3xl font-bold tracking-[0.24em] text-highlighted">{{ code }}</p>
+				<p class="mt-1 font-mono text-3xl font-bold tracking-[0.24em] text-highlighted">
+					{{ code }}
+				</p>
 			</div>
 			<UButton
 				:label="
-					copied
-						? t('settings.discord.code.copied')
-						: t('settings.discord.code.copy')
+					copied ? t('settings.discord.code.copied') : t('settings.discord.code.copy')
 				"
 				:icon="copied ? 'i-tabler-check' : 'i-tabler-copy'"
 				color="neutral"

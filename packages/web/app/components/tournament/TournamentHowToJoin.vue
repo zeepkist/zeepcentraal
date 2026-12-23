@@ -34,7 +34,9 @@
 			<div class="min-w-0 flex-1">
 				<ol>
 					<li class="flex gap-5 py-6">
-						<span class="w-8 shrink-0 pt-0.5 font-black tabular-nums text-primary">01</span>
+						<span class="w-8 shrink-0 pt-0.5 font-black tabular-nums text-primary"
+							>01</span
+						>
 						<div>
 							<h3 class="font-bold text-highlighted">
 								{{ t('tournaments.howToJoin.setup.title') }}
@@ -55,7 +57,9 @@
 					</li>
 
 					<li class="flex gap-5 py-6">
-						<span class="w-8 shrink-0 pt-0.5 font-black tabular-nums text-primary">02</span>
+						<span class="w-8 shrink-0 pt-0.5 font-black tabular-nums text-primary"
+							>02</span
+						>
 						<div class="min-w-0">
 							<h3 class="font-bold text-highlighted">
 								{{ t('tournaments.howToJoin.room.title') }}
@@ -67,7 +71,10 @@
 								<li>{{ t('tournaments.howToJoin.room.join') }}</li>
 								<li>
 									{{ t('tournaments.howToJoin.room.download') }}
-									<code class="rounded bg-muted px-1.5 py-0.5 text-xs text-highlighted">%AppData%\Zeepkist\Playlists</code>
+									<code
+										class="rounded bg-muted px-1.5 py-0.5 text-xs text-highlighted"
+										>%AppData%\Zeepkist\Playlists</code
+									>
 								</li>
 								<li>{{ t('tournaments.howToJoin.room.host') }}</li>
 							</ul>
@@ -85,7 +92,9 @@
 					</li>
 
 					<li class="flex gap-5 py-6">
-						<span class="w-8 shrink-0 pt-0.5 font-black tabular-nums text-primary">03</span>
+						<span class="w-8 shrink-0 pt-0.5 font-black tabular-nums text-primary"
+							>03</span
+						>
 						<div>
 							<h3 class="font-bold text-highlighted">
 								{{ t('tournaments.howToJoin.time.title') }}
@@ -102,7 +111,6 @@
 </template>
 
 <script setup lang="ts">
-
 import type { TrackTournamentType } from '~/types/tournament'
 import { tournamentPlaylistPath } from '~/utils/tournamentPlaylist'
 

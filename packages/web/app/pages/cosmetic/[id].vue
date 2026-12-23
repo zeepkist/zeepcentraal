@@ -11,13 +11,11 @@
 <script setup lang="ts">
 definePageMeta({ alias: '/cosmetics/:id' })
 
-const route = useRoute()
+const route = useRoute('cosmetic-id')
 const { t } = useAppI18n()
 const rawCosmeticId = route.params.id
 const cosmeticId =
-	typeof rawCosmeticId === 'string' && /^\d+$/.test(rawCosmeticId)
-		? Number(rawCosmeticId)
-		: null
+	typeof rawCosmeticId === 'string' && /^\d+$/.test(rawCosmeticId) ? Number(rawCosmeticId) : null
 
 if (cosmeticId === null || !Number.isSafeInteger(cosmeticId) || cosmeticId < 1) {
 	throw createError({
@@ -25,7 +23,11 @@ if (cosmeticId === null || !Number.isSafeInteger(cosmeticId) || cosmeticId < 1) 
 		statusMessage: t('pages.cosmeticDetail.notFound'),
 	})
 }
-defineOgImage('CosmeticDetail.takumi', { slug: String(cosmeticId) }, { cacheMaxAgeSeconds: 604_800 })
+defineOgImage(
+	'CosmeticDetail.takumi',
+	{ slug: String(cosmeticId) },
+	{ cacheMaxAgeSeconds: 604_800 },
+)
 
 useSeoMeta({
 	title: () => t('pages.cosmeticDetail.seo.title', { id: cosmeticId }),

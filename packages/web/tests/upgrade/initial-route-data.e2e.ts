@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+
 import { test } from '../support/browser'
 
 test('initial HTML includes Time Attack results, archives, and season levels across formats', async ({

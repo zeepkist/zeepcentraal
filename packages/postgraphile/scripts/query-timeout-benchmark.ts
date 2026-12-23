@@ -1,10 +1,12 @@
 /** Explicit isolated benchmark. Never changes production data or shared role credentials. */
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
+
 import { parsePostgraphileConfig } from '@zeepkist/core/config/postgraphile'
 import { SQL } from 'bun'
 import { postgraphile } from 'postgraphile'
 import { printSchema } from 'postgraphile/graphql'
+
 import { elysiaGrafserv } from '../src/elysiaGrafserv'
 import { createPostGraphilePreset } from '../src/postgraphileOptions'
 import { loadOperationCatalog, printOperation } from './utils/webGraphqlSmoke'

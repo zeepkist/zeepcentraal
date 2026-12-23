@@ -1,4 +1,5 @@
 import type { RecordHistoryEntriesOrderBy } from '@zeepkist/graphql/generated'
+
 import type { RecordResultStatus } from '~/types/app'
 
 export const recordHistoryViews = ['recent', 'personal-bests', 'world-records'] as const

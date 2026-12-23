@@ -1,9 +1,3 @@
 {
-	"js/ts.experimental.useTsgo": true,
-	"editor.codeActionsOnSave": {
-		"source.organizeImports.biome": "explicit",
-		"source.noDuplicateClasses.biome": "explicit",
-		"source.useSortedInterfaceMembers.biome": "explicit",
-		"source.fixAll.biome": "explicit"
-	}
+	"js/ts.experimental.useTsgo": true
 }

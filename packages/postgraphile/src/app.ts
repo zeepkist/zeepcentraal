@@ -1,5 +1,6 @@
 import { Manifest } from 'elysia'
 import { buildSchema } from 'postgraphile/graphql'
+
 import type { ReadinessService } from './readiness'
 import { buildPostGraphileServer } from './server'
 

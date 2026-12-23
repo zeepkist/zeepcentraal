@@ -4,6 +4,7 @@ import {
 	Zc_AdventureLeaderboardLiveDocument,
 } from '@zeepkist/graphql/generated'
 import type { Ref } from 'vue'
+
 import type { CursorPage } from '~/types/app'
 
 export function useAdventureLeaderboard(

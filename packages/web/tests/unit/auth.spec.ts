@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+
 import { authRefreshUrl, discordRedirectUrl, steamRedirectUrl } from '../../app/utils/auth'
 
 describe('auth URL helpers', () => {

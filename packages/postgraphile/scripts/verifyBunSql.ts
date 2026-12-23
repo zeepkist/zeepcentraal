@@ -1,5 +1,6 @@
 /** Run explicitly against a disposable local sql_test database, outside unit-test preload. */
 import assert from 'node:assert/strict'
+
 import { SQL } from 'bun'
 import { postgraphile } from 'postgraphile'
 import { makePgService } from 'postgraphile/adaptors/pg'
@@ -9,6 +10,7 @@ import {
 	lexicographicSortSchema,
 	printSchema,
 } from 'postgraphile/graphql'
+
 import { makeBunPgService } from '../src/bunSqlAdaptor'
 import { BunSqlSubscriber } from '../src/bunSqlSubscriber'
 import { assertRestrictedGraphqlDatabaseRole } from '../src/databaseRoleAudit'

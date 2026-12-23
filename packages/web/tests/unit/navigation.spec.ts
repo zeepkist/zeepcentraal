@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, test } from 'vitest'
+
 import {
 	isNavigationTargetActive,
 	mainNav,
@@ -125,7 +127,8 @@ describe('navigation model', () => {
 	})
 
 	test('mounts mobile search only while drawer is open', () => {
-		expect(header).toContain('v-model:open="mobileDrawerOpen"')
+		expect(header).toContain(':open="mobileDrawerOpen"')
+		expect(header).toContain('@update:open="mobileDrawerOpen = $event ?? false"')
 		expect(header).toContain('v-if="mobileDrawerOpen"')
 	})
 

@@ -1,6 +1,8 @@
 import { onScopeDispose, type Ref, watch } from 'vue'
+
 import type { SessionUser } from '~/types/app'
 import { notifyWebAuthChange, webAuthChannel, withWebAuthLock } from '~/utils/authCoordination'
+
 import type { WebSession } from './useSessionRequest'
 
 type SessionState = {

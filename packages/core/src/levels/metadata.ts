@@ -34,8 +34,7 @@ export function countJsonCheckpointGroups(blocks: Array<Record<string, unknown>>
 	let budget = 100000
 	for (const [uid, { block }] of nodes) {
 		const data = block.d as
-			| { n?: Record<string, unknown>; t?: Record<string, unknown> }
-			| undefined
+			{ n?: Record<string, unknown>; t?: Record<string, unknown> } | undefined
 		const count = Number(data?.n?.id0 ?? 0)
 		if (!Number.isInteger(count) || count < 0 || count > 20000 || count > budget) continue
 		budget -= count

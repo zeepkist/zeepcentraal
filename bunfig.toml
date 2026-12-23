@@ -30,3 +30,72 @@ onlyFailures = true
 
 [test.reporter]
 #dots = true
+
+[fmt]
+useTabs = true
+tabWidth = 4
+printWidth = 100
+singleQuote = true
+semi = false
+sortImports = true
+ignorePatterns = [
+    "node_modules",
+    "target",
+    "vendor/steam-client-rs/target",
+    ".notes",
+    "docs/prototypes/time-attack/styles.css",
+    ".bun-cache",
+    ".data",
+    ".local/ghost-validation",
+    "coverage",
+    "dist",
+    "zeepcentraal-web",
+    "packages/graphql/schema.graphql",
+    "packages/graphql/schema.local.graphql",
+    "packages/web/.data",
+    "packages/web/.nuxt",
+    "packages/web/.output",
+    "packages/graphql/src/generated",
+    "docs/architecture/generated/**/*.svg",
+    "docs/architecture/mermaid/generated/**/*.svg",
+    "packages/web/public/assets/block-meshes",
+    "packages/web/test-results",
+    "*.md",
+    "*.mdx",
+    "*.yaml",
+    "*.yml",
+    "*.toml",
+]
+
+[lint]
+plugins = ["./scripts/source-rules.mjs"]
+ignorePatterns = [
+    "node_modules",
+    "target",
+    "vendor/steam-client-rs/target",
+    ".notes",
+    "docs/prototypes/time-attack/styles.css",
+    ".bun-cache",
+    ".data",
+    ".local/ghost-validation",
+    "coverage",
+    "dist",
+    "zeepcentraal-web",
+    "packages/graphql/schema.graphql",
+    "packages/graphql/schema.local.graphql",
+    "packages/web/.data",
+    "packages/web/.nuxt",
+    "packages/web/.output",
+    "packages/graphql/src/generated",
+    "docs/architecture/generated/**/*.svg",
+    "docs/architecture/mermaid/generated/**/*.svg",
+    "packages/web/public/assets/block-meshes",
+    "packages/web/test-results",
+]
+
+[lint.rules]
+"source/sorted-interface-members" = "error"
+no-param-reassign = "warn"
+prefer-arrow-callback = "warn"
+prefer-const = "error"
+"typescript/consistent-type-imports" = ["error", { disallowTypeAnnotations = false }]

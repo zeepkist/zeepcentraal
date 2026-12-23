@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+
 import { createReadinessService, type ReadinessAttempt, type ReadinessProbe } from './readiness'
 
 function controlledProbe() {

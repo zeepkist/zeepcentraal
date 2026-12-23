@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+
 import type { SessionUser } from '~/types/app'
 
 export const useSessionStore = defineStore('session', () => {

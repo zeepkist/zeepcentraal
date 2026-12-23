@@ -31,7 +31,9 @@
 					value-key="value"
 					multiple
 					clear
-					@update:model-value="$emit('update:tags', Array.isArray($event) ? $event.map(String) : [])"
+					@update:model-value="
+						$emit('update:tags', Array.isArray($event) ? $event.map(String) : [])
+					"
 				/>
 			</UFormField>
 			<USwitch

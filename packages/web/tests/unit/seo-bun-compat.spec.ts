@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+
 import { describe, expect, test } from 'vitest'
 
 const webRoot = fileURLToPath(new URL('../..', import.meta.url))

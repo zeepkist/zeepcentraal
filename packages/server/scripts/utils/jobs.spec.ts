@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
+
 import { collectJobOptions, jobChoices, jobPromptDefinitions } from './jobs'
 import type {
 	ConfirmPromptOptions,
@@ -50,11 +51,7 @@ class ScriptedPromptAdapter implements PromptAdapter {
 	readonly #confirmations: boolean[]
 	readonly #texts: string[]
 
-	constructor(options: {
-		selections?: unknown[]
-		confirmations?: boolean[]
-		texts?: string[]
-	}) {
+	constructor(options: { selections?: unknown[]; confirmations?: boolean[]; texts?: string[] }) {
 		this.#selections = [...(options.selections ?? [])]
 		this.#confirmations = [...(options.confirmations ?? [])]
 		this.#texts = [...(options.texts ?? [])]

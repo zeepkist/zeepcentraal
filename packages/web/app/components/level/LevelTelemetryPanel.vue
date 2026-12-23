@@ -13,8 +13,12 @@
 			>
 				<div class="flex items-start justify-between gap-2">
 					<div class="min-w-0">
-						<p class="truncate text-xs font-medium text-muted-foreground">{{ metric.label }}</p>
-						<p class="mt-1 text-xl font-black tabular-nums tracking-tight text-highlighted">
+						<p class="truncate text-xs font-medium text-muted-foreground">
+							{{ metric.label }}
+						</p>
+						<p
+							class="mt-1 text-xl font-black tabular-nums tracking-tight text-highlighted"
+						>
 							{{ metric.value }}
 						</p>
 					</div>
@@ -59,7 +63,10 @@
 					:ariaLabel="chart.title"
 					compact
 				/>
-				<div v-else class="flex min-h-40 items-center justify-center text-sm text-muted-foreground">
+				<div
+					v-else
+					class="flex min-h-40 items-center justify-center text-sm text-muted-foreground"
+				>
 					{{ model.emptyLabel }}
 				</div>
 			</UCard>

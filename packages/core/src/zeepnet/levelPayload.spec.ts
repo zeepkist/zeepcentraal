@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+
 import { decodeZeepkistLevelPayload, encodeZeepkistLevelPayload } from './levelPayload'
 
 describe('Zeepkist level payload encoding', () => {

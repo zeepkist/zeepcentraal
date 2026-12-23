@@ -31,13 +31,21 @@
 			v-if="rendererError"
 			class="absolute inset-0 grid place-items-center bg-default/90 p-6 text-center"
 		>
-			<UAlert color="error" :title="labels.unavailableTitle" :description="labels.unavailableDescription" />
+			<UAlert
+				color="error"
+				:title="labels.unavailableTitle"
+				:description="labels.unavailableDescription"
+			/>
 		</div>
 		<div
 			v-if="contextLost"
 			class="absolute inset-0 grid place-items-center bg-default/90 p-6 text-center"
 		>
-			<UAlert color="warning" :title="labels.contextLostTitle" :description="labels.contextLostDescription" />
+			<UAlert
+				color="warning"
+				:title="labels.contextLostTitle"
+				:description="labels.contextLostDescription"
+			/>
 		</div>
 	</div>
 </template>
@@ -51,6 +59,7 @@ import { Line2 } from 'three/addons/lines/Line2.js'
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js'
+
 import type {
 	GhostCameraMode,
 	GhostGridModel,
@@ -60,10 +69,7 @@ import type {
 import { GhostFrameScheduler } from '~/utils/ghostFrameScheduler'
 import { GhostLevelMeshRenderer } from '~/utils/ghostLevelMeshRenderer.client'
 import { GhostLightingRig } from '~/utils/ghostLighting.client'
-import {
-	GhostMeshBatchRenderer,
-	type GhostMeshDescriptor,
-} from '~/utils/ghostMeshBatch.client'
+import { GhostMeshBatchRenderer, type GhostMeshDescriptor } from '~/utils/ghostMeshBatch.client'
 import { GhostPostprocessing } from '~/utils/ghostPostprocessing.client'
 import {
 	buildGhostGrid,
@@ -99,46 +105,49 @@ type GhostVisual = {
 	trailTimes: number[]
 }
 
-const props = withDefaults(defineProps<{
-	ghosts: LoadedPlaybackGhost[]
-	levelId: number
-	levelBlocks: GhostLevelBlock[]
-	levelAssetUrl?: string
-	validationOverlays?: Array<{ uid: string; vertices: number[][]; color: string }>
-	paintMode?: 'physics' | 'material'
-	showLevelGeometry?: boolean
-	showGhostTrails?: boolean
-	labelRecordIds?: number[]
-	bulkMode?: boolean
-	bulkGhostCount?: number
-	sceneRevision?: number | string
-	currentTime: number
-	playing: boolean
-	playbackRate: number
-	loop: boolean
-	selectedRecordId: number | null
-	cameraMode: GhostCameraMode
-	following: boolean
-	frameRate: 30 | 60
-	quality: RenderQuality
-	labels: {
-		frameRate: (current: number, target: number) => string
-		approximateGeometry: string
-		emptyTitle: string
-		emptyDescription: string
-		contextLostTitle: string
-		contextLostDescription: string
-		unavailableTitle: string
-		unavailableDescription: string
-	}
-}>(), {
-	bulkMode: false,
-	sceneRevision: 0,
-	paintMode: 'material',
-	showLevelGeometry: true,
-	showGhostTrails: true,
-	validationOverlays: () => [],
-})
+const props = withDefaults(
+	defineProps<{
+		ghosts: LoadedPlaybackGhost[]
+		levelId: number
+		levelBlocks: GhostLevelBlock[]
+		levelAssetUrl?: string
+		validationOverlays?: Array<{ uid: string; vertices: number[][]; color: string }>
+		paintMode?: 'physics' | 'material'
+		showLevelGeometry?: boolean
+		showGhostTrails?: boolean
+		labelRecordIds?: number[]
+		bulkMode?: boolean
+		bulkGhostCount?: number
+		sceneRevision?: number | string
+		currentTime: number
+		playing: boolean
+		playbackRate: number
+		loop: boolean
+		selectedRecordId: number | null
+		cameraMode: GhostCameraMode
+		following: boolean
+		frameRate: 30 | 60
+		quality: RenderQuality
+		labels: {
+			frameRate: (current: number, target: number) => string
+			approximateGeometry: string
+			emptyTitle: string
+			emptyDescription: string
+			contextLostTitle: string
+			contextLostDescription: string
+			unavailableTitle: string
+			unavailableDescription: string
+		}
+	}>(),
+	{
+		bulkMode: false,
+		sceneRevision: 0,
+		paintMode: 'material',
+		showLevelGeometry: true,
+		showGhostTrails: true,
+		validationOverlays: () => [],
+	},
+)
 
 const emit = defineEmits<{
 	'update:currentTime': [value: number]
@@ -447,7 +456,13 @@ function configureReflections() {
 	lighting?.dispose()
 	lighting = null
 	if (scene) scene.fog = props.cameraMode === 'isometric' ? null : orbitFog
-	if (renderer && scene && canLoadProtectedMeshes.value && props.showLevelGeometry && props.paintMode === 'material') {
+	if (
+		renderer &&
+		scene &&
+		canLoadProtectedMeshes.value &&
+		props.showLevelGeometry &&
+		props.paintMode === 'material'
+	) {
 		lighting = new GhostLightingRig(renderer, scene, props.quality, legacyLights)
 		lighting.setLevel(levelMeshRenderer?.getLighting(), grid?.origin ?? { x: 0, y: 0, z: 0 })
 		reflections = new GhostPostprocessing(renderer, scene, props.quality)
@@ -514,7 +529,10 @@ function buildSceneGrid() {
 	if (props.bulkMode) {
 		if (props.levelBlocks.length > 0) {
 			return buildGhostGrid([
-				props.levelBlocks.map((block, index) => ({ time: index, position: block.position })),
+				props.levelBlocks.map((block, index) => ({
+					time: index,
+					position: block.position,
+				})),
 			])
 		}
 		const first = props.ghosts[0]
@@ -676,18 +694,23 @@ function createLevelGeometry() {
 	}
 	if (!grid) return
 	invalidateRender()
-	void levelMeshRenderer?.render(props.levelId, props.levelBlocks, grid.origin, props.levelAssetUrl).then(() => {
-		if (viewerMounted) {
-			configureReflections()
-			invalidateRender()
-		}
-	})
+	void levelMeshRenderer
+		?.render(props.levelId, props.levelBlocks, grid.origin, props.levelAssetUrl)
+		.then(() => {
+			if (viewerMounted) {
+				configureReflections()
+				invalidateRender()
+			}
+		})
 }
 
-watch(() => props.validationOverlays, () => {
-	createValidationGeometry()
-	invalidateRender()
-})
+watch(
+	() => props.validationOverlays,
+	() => {
+		createValidationGeometry()
+		invalidateRender()
+	},
+)
 
 function createValidationGeometry() {
 	if (validationGeometry) {
@@ -705,7 +728,10 @@ function createValidationGeometry() {
 		})
 		if (points.length < 4) continue
 		const hull = new ConvexGeometry(points)
-		const wire = new THREE.LineSegments(new THREE.WireframeGeometry(hull), new THREE.LineBasicMaterial({ color: overlay.color, transparent: true, opacity: 0.8 }))
+		const wire = new THREE.LineSegments(
+			new THREE.WireframeGeometry(hull),
+			new THREE.LineBasicMaterial({ color: overlay.color, transparent: true, opacity: 0.8 }),
+		)
 		hull.dispose()
 		wire.name = overlay.uid
 		validationGeometry.add(wire)
@@ -886,7 +912,11 @@ function renderLoop(timestamp: number) {
 	const shouldRender = requested || updateRequired || controlsChanged || props.playing
 	if (shouldRender && renderer && labelRenderer && scene && camera) {
 		levelMeshRenderer?.prepare(camera)
-		lighting?.prepare(camera, controls?.target ?? new THREE.Vector3(), levelMeshRenderer?.getBounds() ?? new THREE.Box3())
+		lighting?.prepare(
+			camera,
+			controls?.target ?? new THREE.Vector3(),
+			levelMeshRenderer?.getBounds() ?? new THREE.Box3(),
+		)
 		if (updateRequired || controlsChanged)
 			reflections?.markDirty(!props.playing && !controlsChanged)
 		if (reflections && lighting)
@@ -964,11 +994,7 @@ function updateGhosts(playbackTime: number) {
 				)
 				ragdollQuaternion.setFromEuler(ragdollEuler)
 			} else ragdollQuaternion.identity()
-			ragdollMatrix.compose(
-				visual.group.position,
-				ragdollQuaternion,
-				visual.group.scale,
-			)
+			ragdollMatrix.compose(visual.group.position, ragdollQuaternion, visual.group.scale)
 			currentRagdollMatrix = ragdollMatrix
 		}
 		ghostMeshBatch?.update(visual.ghost.record.recordId, {
@@ -1028,15 +1054,15 @@ function updateLabelPosition(visual: GhostVisual, position: { x: number; y: numb
 	const worldUnitsPerPixel =
 		camera instanceof THREE.PerspectiveCamera
 			? perspectiveWorldUnitsPerPixel(
-				camera.position.distanceTo(visual.group.position),
-				camera.fov,
-				viewportHeight,
-			)
+					camera.position.distanceTo(visual.group.position),
+					camera.fov,
+					viewportHeight,
+				)
 			: orthographicWorldUnitsPerPixel(
-				camera.top - camera.bottom,
-				camera.zoom,
-				viewportHeight,
-			)
+					camera.top - camera.bottom,
+					camera.zoom,
+					viewportHeight,
+				)
 	const offset = calculateGhostLabelWorldOffset(
 		worldUnitsPerPixel,
 		visual.labelHeight,
@@ -1050,7 +1076,11 @@ function updateSelection() {
 		const selected = visual.ghost.record.recordId === props.selectedRecordId
 		visual.group.scale.setScalar(selected ? 1.08 : 1)
 		if (visual.label) {
-			visual.label.style.zIndex = selected ? '3' : visual.ghost.identity.isWorldRecord ? '2' : '1'
+			visual.label.style.zIndex = selected
+				? '3'
+				: visual.ghost.identity.isWorldRecord
+					? '2'
+					: '1'
 			visual.label.style.boxShadow = selected
 				? `0 0 0 2px ${visual.ghost.identity.bodyColor}`
 				: ''
@@ -1073,8 +1103,7 @@ function frameSelected() {
 		orthographicVertical = 45
 		resize()
 		positionIsometricCamera(target)
-	}
-	else camera.position.copy(target).add(new THREE.Vector3(16, 10, 16))
+	} else camera.position.copy(target).add(new THREE.Vector3(16, 10, 16))
 	controls.update()
 	invalidateRender()
 }
@@ -1087,10 +1116,13 @@ function frameRoute() {
 	const depth = grid.maximumZ - grid.minimumZ
 	const distance = Math.max(width, depth, 80)
 	controls.target.set(0, 0, 0)
-	if (camera instanceof THREE.PerspectiveCamera) camera.position.set(distance * 0.55, distance * 0.4, distance * 0.55)
+	if (camera instanceof THREE.PerspectiveCamera)
+		camera.position.set(distance * 0.55, distance * 0.4, distance * 0.55)
 	else {
 		const host = canvasHost.value
-		const aspect = host ? Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight) : 16 / 9
+		const aspect = host
+			? Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight)
+			: 16 / 9
 		const routeHeight = grid.routeMaximum.y - grid.routeMinimum.y
 		const projectedVertical = (width + 2 * routeHeight + depth) / Math.sqrt(6)
 		orthographicVertical = Math.max(depth, width / aspect, projectedVertical, 80) * 1.2

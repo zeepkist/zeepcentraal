@@ -12,11 +12,12 @@ import {
 	Zc_UserResultsDocument,
 } from '@zeepkist/graphql/generated'
 import type { MaybeRefOrGetter } from 'vue'
+
 import type { UserProfileSummaryModel } from '~/composables/useUserProfileSummary'
 import type { CursorPage, RecordHistoryRow } from '~/types/app'
 import { getLevelDisplayName } from '~/utils/levelDisplay'
 import { resolveRecordPbOrWr } from '~/utils/levelRecordRows'
-import { MEDALS, type MedalFilter, normalizeMedalFilter } from '~/utils/medals'
+import { type MedalFilter, MEDALS, normalizeMedalFilter } from '~/utils/medals'
 import { type RecordHistorySort, recordHistorySorts } from '~/utils/recordHistory'
 
 const defaultSort = 'valuable-pbs'

@@ -11,7 +11,13 @@ defineProps<{ title?: string; icon?: TablerIconName; count?: string }>()
 				<TablerIcon v-if="icon" :name="icon" class="size-4 shrink-0 text-primary" />
 				{{ title }}
 			</h2>
-			<UBadge v-if="count" color="neutral" variant="subtle" class="max-w-full whitespace-normal">{{ count }}</UBadge>
+			<UBadge
+				v-if="count"
+				color="neutral"
+				variant="subtle"
+				class="max-w-full whitespace-normal"
+				>{{ count }}</UBadge
+			>
 		</div>
 		<slot />
 	</ShowcaseCard>

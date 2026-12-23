@@ -1,4 +1,5 @@
 import type { HeadTag } from '@unhead/vue/types'
+
 import {
 	buildDiscordEmbed,
 	DISCORD_EMBED_ID,

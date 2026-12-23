@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
 
 const page = readFileSync(
@@ -187,7 +188,7 @@ describe('compact level detail layout', () => {
 		expect(statisticsIndex).toBeGreaterThan(telemetryIndex)
 		expect(scoreIndex).toBeGreaterThan(statisticsIndex)
 		expect(page).toContain(':ref="levelData.statisticsTarget"')
-		expect(page).toContain(
+		expect(page.replace(/\s+/g, ' ')).toContain(
 			'!levelData.statisticsActive.value || levelData.statistics.fetching.value',
 		)
 	})

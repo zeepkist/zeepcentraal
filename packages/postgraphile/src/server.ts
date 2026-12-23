@@ -11,6 +11,7 @@ import {
 } from '@zeepkist/telemetry'
 import { Elysia } from 'elysia'
 import { websocket } from 'elysia/websocket'
+
 import { createPostGraphileCors } from './middleware/cors'
 import { serveGraphiql } from './middleware/serveGraphiql'
 import { createPostGraphileHandler } from './postgraphileOptions'

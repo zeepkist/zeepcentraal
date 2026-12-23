@@ -1,4 +1,5 @@
 import type { GhostEventKind } from '~/types/ghost'
+
 import type { TablerIconName } from './icons'
 import type { RecordCoachingSignal, RecordTelemetryMetricKey } from './recordGhostAnalysis'
 

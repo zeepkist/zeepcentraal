@@ -35,8 +35,7 @@ fragment ZC_UserLevelCard on Level {
 		totalCount
 	}
 	viewerFavourites: favourites(first: 0, filter: { userId: { equalTo: $viewerId } })
-		@include(if: $includeViewer)
-	{
+		@include(if: $includeViewer) {
 		totalCount
 	}
 	worldRecordGlobal {

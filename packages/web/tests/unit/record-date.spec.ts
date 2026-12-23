@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
+
 import {
 	getRecordDatePrimaryPercentage,
 	OLD_RECORD_AGE_MS,
@@ -52,7 +54,7 @@ describe('record date highlighting', () => {
 		const tournament = read('../../app/components/tournament/TournamentLeaderboardTable.vue')
 		const history = read('../../app/components/record/RecordHistoryTable.vue')
 
-		expect(tournament).toContain(
+		expect(tournament.replace(/\s+/g, ' ')).toContain(
 			'<RecordDate v-if="row.setAt" :datetime="row.setAt" :show-full-date="!active" tournament />',
 		)
 		expect(tournament).toContain("t('common.unavailable')")

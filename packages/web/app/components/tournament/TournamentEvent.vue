@@ -29,42 +29,76 @@
 				:back-to="tournamentPath(type)"
 			/>
 			<template v-else>
-				<TournamentPodium v-if="podium.length" :standings="podium" :supporters="supporters" />
+				<TournamentPodium
+					v-if="podium.length"
+					:standings="podium"
+					:supporters="supporters"
+				/>
 
-				<UAccordion v-if="showHowToJoin" :items="[{ label: t('tournaments.howToJoin.title') }]" :ui="{ item: 'rounded-xl border border-border bg-card px-4' }">
+				<UAccordion
+					v-if="showHowToJoin"
+					:items="[{ label: t('tournaments.howToJoin.title') }]"
+					:ui="{ item: 'rounded-xl border border-border bg-card px-4' }"
+				>
 					<template #content>
 						<TournamentHowToJoin :type="type" :slug="tournament.slug" compact />
 					</template>
 				</UAccordion>
 
 				<section class="space-y-4">
-					<SectionHeader :title="t(active ? 'tournaments.leaderboard' : 'tournaments.finalStandings')" :single-row="active">
-						<div v-if="active" class="flex shrink-0 items-center gap-2 whitespace-nowrap">
-							<UBadge :color="liveEnabled ? 'success' : 'neutral'" variant="soft" size="sm">
-								{{ liveEnabled ? t('tournaments.liveUpdates') : t('tournaments.livePaused') }}
+					<SectionHeader
+						:title="
+							t(active ? 'tournaments.leaderboard' : 'tournaments.finalStandings')
+						"
+						:single-row="active"
+					>
+						<div
+							v-if="active"
+							class="flex shrink-0 items-center gap-2 whitespace-nowrap"
+						>
+							<UBadge
+								:color="liveEnabled ? 'success' : 'neutral'"
+								variant="soft"
+								size="sm"
+							>
+								{{
+									liveEnabled
+										? t('tournaments.liveUpdates')
+										: t('tournaments.livePaused')
+								}}
 							</UBadge>
 							<UButton
 								color="neutral"
 								variant="soft"
 								size="sm"
-								:icon="sounds.enabled.value ? 'i-tabler-volume' : 'i-tabler-volume-off'"
+								:icon="
+									sounds.enabled.value ? 'i-tabler-volume' : 'i-tabler-volume-off'
+								"
 								@click="sounds.setEnabled(!sounds.enabled.value)"
 							>
-								{{ sounds.enabled.value ? t('tournaments.soundOn') : t('tournaments.soundOff') }}
+								{{
+									sounds.enabled.value
+										? t('tournaments.soundOn')
+										: t('tournaments.soundOff')
+								}}
 							</UButton>
 						</div>
 					</SectionHeader>
 					<DataState
 						render-pending
 						v-slot="{ pending: standingsPending }"
-						:pending="pagination.isInitialPending(result.fetching.value, standings.length)"
+						:pending="
+							pagination.isInitialPending(result.fetching.value, standings.length)
+						"
 						:error="result.error.value?.message"
 						:empty="standings.length === 0"
 						:loading-label="t('common.loading')"
 						:error-title="t('common.error')"
 						:empty-title="t('tournaments.noResults')"
 					>
-						<TournamentLeaderboardTable :pending="standingsPending" :supporters="supporters"
+						<TournamentLeaderboardTable
+							:pending="standingsPending"
+							:supporters="supporters"
 							:standings="standings"
 							:viewer-user-id="viewerId"
 							:fastest-time="podium[0]?.time"
@@ -143,9 +177,6 @@ const {
 	updateFeed,
 } = useTrackTournamentDetail(props.type, slug, viewerId, props.detailPage ?? false)
 
-
-
-
 watchEffect(() => {
 	if (!props.detailPage || result.fetching.value || result.data.value === undefined) return
 	if (!tournament.value) {
@@ -165,8 +196,11 @@ const headerTournament = computed(() => {
 })
 const periodLabel = computed(() =>
 	tournament.value
-		? formatTournamentPeriod(tournament.value.type, tournament.value.slug, locale.value, (period) =>
-				t('tournaments.weeklyPeriod', period),
+		? formatTournamentPeriod(
+				tournament.value.type,
+				tournament.value.slug,
+				locale.value,
+				(period) => t('tournaments.weeklyPeriod', period),
 			)
 		: '',
 )
@@ -190,17 +224,26 @@ useSeoMeta({
 	robots: () => (future.value ? 'noindex, nofollow' : 'index, follow'),
 })
 
-useDiscordComponentEmbed(() => props.detailPage && tournament.value ? {
-	title: `${tournament.value.level.name} | ${props.title}`,
-	description: `${periodLabel.value} | ${totalCount.value} competitors`,
-	image: tournament.value.level.imageUrl,
-	rows: result.error.value ? undefined : standings.value.filter((row) => !row.pinned).slice(0, 3).map(discordStandingRow),
-	links: [
-		{ label: 'Overall standings', url: tournamentPath(props.type, 'overall') },
-		{ label: 'View level', url: `/level/${tournament.value.level.xxHash}` },
-		{ label: 'Events', url: tournamentPath(props.type, 'archive') },
-	],
-} : undefined)
+useDiscordComponentEmbed(() =>
+	props.detailPage && tournament.value
+		? {
+				title: `${tournament.value.level.name} | ${props.title}`,
+				description: `${periodLabel.value} | ${totalCount.value} competitors`,
+				image: tournament.value.level.imageUrl,
+				rows: result.error.value
+					? undefined
+					: standings.value
+							.filter((row) => !row.pinned)
+							.slice(0, 3)
+							.map(discordStandingRow),
+				links: [
+					{ label: 'Overall standings', url: tournamentPath(props.type, 'overall') },
+					{ label: 'View level', url: `/level/${tournament.value.level.xxHash}` },
+					{ label: 'Events', url: tournamentPath(props.type, 'archive') },
+				],
+			}
+		: undefined,
+)
 const { supporters } = useSupporterBadges()
 
 await prefetch()

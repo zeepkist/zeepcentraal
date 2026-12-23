@@ -12,12 +12,30 @@ const emit = defineEmits<{ toggle: [levelId: number] }>()
 
 <template>
 	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-		<LevelCard v-for="level in levels" :key="level.id" :level="level" transition-scope="zsl-vote">
+		<LevelCard
+			v-for="level in levels"
+			:key="level.id"
+			:level="level"
+			transition-scope="zsl-vote"
+		>
 			<template #actions>
-				<UButton :variant="selected.includes(level.id) ? 'solid' : 'outline'" block
-					:disabled="ownLevels.has(level.id) || (!selected.includes(level.id) && selected.length >= maxPicks)"
-					:aria-pressed="selected.includes(level.id)" @click="emit('toggle', level.id)">
-					{{ ownLevels.has(level.id) ? 'Your level' : selected.includes(level.id) ? 'Selected' : 'Vote for level' }}
+				<UButton
+					:variant="selected.includes(level.id) ? 'solid' : 'outline'"
+					block
+					:disabled="
+						ownLevels.has(level.id) ||
+						(!selected.includes(level.id) && selected.length >= maxPicks)
+					"
+					:aria-pressed="selected.includes(level.id)"
+					@click="emit('toggle', level.id)"
+				>
+					{{
+						ownLevels.has(level.id)
+							? 'Your level'
+							: selected.includes(level.id)
+								? 'Selected'
+								: 'Vote for level'
+					}}
 				</UButton>
 			</template>
 		</LevelCard>

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+
 import { getHttpErrorStatus, isHttpNotFoundError } from './httpError'
 
 describe('HTTP error status metadata', () => {

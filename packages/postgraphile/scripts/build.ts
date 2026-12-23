@@ -1,4 +1,5 @@
 import { resolve } from 'node:path'
+
 import { aot } from 'elysia/plugin/aot/bun'
 
 process.env.NODE_ENV = 'production'
@@ -15,10 +16,10 @@ const result = await Bun.build({
 	entrypoints: [entry],
 	target: 'bun',
 	minify: true,
-	splitting: true,
 	plugins: [aot(appEntry, { target: 'bun' })],
 	compile: {
 		outfile,
+		aot: true,
 		execArgv: ['--smol', '--user-agent=ZeepCentraal'],
 	},
 })

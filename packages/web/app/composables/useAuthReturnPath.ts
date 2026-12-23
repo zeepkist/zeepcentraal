@@ -1,4 +1,5 @@
 import { StorageSerializers, useLocalStorage } from '@vueuse/core'
+
 import { AUTH_RETURN_PATH_STORAGE_KEY, resolveAuthReturnPath } from '~/utils/auth-return-path'
 
 export function useAuthReturnPath() {

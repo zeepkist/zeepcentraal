@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useMediaQuery, usePreferredReducedMotion } from '@vueuse/core'
+
 import { cssTimeToMilliseconds } from '~/utils/motion'
 
 const { t } = useAppI18n()
@@ -27,7 +28,8 @@ function cancelReveal() {
 async function selectPane(pane: 'playlist' | 'browser', event: MouseEvent) {
 	if (mobilePane.value === pane) return
 	cancelReveal()
-	if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus({ preventScroll: true })
+	if (event.currentTarget instanceof HTMLElement)
+		event.currentTarget.focus({ preventScroll: true })
 	mobilePane.value = pane
 	if (event.detail === 0 || !canReveal()) return
 	const pendingGeneration = generation
@@ -48,7 +50,12 @@ onScopeDispose(cancelReveal)
 
 <template>
 	<div class="playlist-workspace min-w-0 space-y-6">
-		<div v-if="!hydrated" class="space-y-6" role="status" :aria-label="t('playlist.persistence.loading')">
+		<div
+			v-if="!hydrated"
+			class="space-y-6"
+			role="status"
+			:aria-label="t('playlist.persistence.loading')"
+		>
 			<div class="playlist-pane-controls grid grid-cols-2 gap-2" aria-hidden="true">
 				<USkeleton class="h-11" /><USkeleton class="h-11" />
 			</div>
@@ -56,25 +63,33 @@ onScopeDispose(cancelReveal)
 				<div class="min-w-0 space-y-6">
 					<SidebarPanel>
 						<div class="@container/playlist-library space-y-4">
-							<div class="space-y-2"><USkeleton class="h-5 w-28" /><USkeleton class="h-11 w-full" /></div>
+							<div class="space-y-2">
+								<USkeleton class="h-5 w-28" /><USkeleton class="h-11 w-full" />
+							</div>
 							<div class="grid gap-2 @min-[22rem]/playlist-library:grid-cols-2">
 								<USkeleton v-for="index in 4" :key="index" class="h-11 w-full" />
 							</div>
 						</div>
 					</SidebarPanel>
 					<SidebarPanel>
-						<div class="space-y-2"><USkeleton class="h-5 w-28" /><USkeleton class="h-11 w-full" /></div>
+						<div class="space-y-2">
+							<USkeleton class="h-5 w-28" /><USkeleton class="h-11 w-full" />
+						</div>
 					</SidebarPanel>
 				</div>
 				<div class="playlist-pane-inactive @container/playlist-browser min-w-0">
-					<div class="grid gap-5 @min-[40rem]/playlist-browser:grid-cols-[17rem_minmax(0,1fr)]">
+					<div
+						class="grid gap-5 @min-[40rem]/playlist-browser:grid-cols-[17rem_minmax(0,1fr)]"
+					>
 						<SidebarPanel class="self-start">
 							<div class="space-y-3">
 								<USkeleton class="h-6 w-24" />
 								<USkeleton v-for="index in 5" :key="index" class="h-9 w-full" />
 							</div>
 						</SidebarPanel>
-						<div class="@container/playlist-results min-w-0"><LevelGridSkeleton container-responsive :count="3" /></div>
+						<div class="@container/playlist-results min-w-0">
+							<LevelGridSkeleton container-responsive :count="3" />
+						</div>
 					</div>
 				</div>
 			</div>
@@ -82,12 +97,24 @@ onScopeDispose(cancelReveal)
 		<div v-if="hydrated" class="playlist-pane-controls">
 			<SectionNavigation v-slot="{ listClass, itemClass }" :label="t('pages.playlist.title')">
 				<div :class="listClass">
-					<button type="button" :class="itemClass" class="min-h-11 flex-1 wrap-anywhere aria-pressed:border-primary aria-pressed:text-highlighted"
-						:aria-pressed="mobilePane === 'playlist'" aria-controls="playlist-editor-pane" @click="selectPane('playlist', $event)">
+					<button
+						type="button"
+						:class="itemClass"
+						class="min-h-11 flex-1 wrap-anywhere aria-pressed:border-primary aria-pressed:text-highlighted"
+						:aria-pressed="mobilePane === 'playlist'"
+						aria-controls="playlist-editor-pane"
+						@click="selectPane('playlist', $event)"
+					>
 						{{ t('playlist.tabs.playlist') }}
 					</button>
-					<button type="button" :class="itemClass" class="min-h-11 flex-1 wrap-anywhere aria-pressed:border-primary aria-pressed:text-highlighted"
-						:aria-pressed="mobilePane === 'browser'" aria-controls="playlist-browser-pane" @click="selectPane('browser', $event)">
+					<button
+						type="button"
+						:class="itemClass"
+						class="min-h-11 flex-1 wrap-anywhere aria-pressed:border-primary aria-pressed:text-highlighted"
+						:aria-pressed="mobilePane === 'browser'"
+						aria-controls="playlist-browser-pane"
+						@click="selectPane('browser', $event)"
+					>
 						{{ t('playlist.tabs.browser') }}
 					</button>
 				</div>
@@ -109,10 +136,21 @@ onScopeDispose(cancelReveal)
 				<UCard v-else class="border-dashed border-border bg-card/65">
 					<div class="grid min-h-72 place-items-center text-center">
 						<div>
-							<UIcon name="i-tabler-playlist" class="mx-auto size-12 text-muted-foreground" />
-							<h2 class="mt-4 text-xl font-bold text-highlighted">{{ t('playlist.empty.title') }}</h2>
-							<p class="mt-1 text-muted-foreground">{{ t('playlist.empty.description') }}</p>
-							<UButton class="mt-5" icon="i-tabler-plus" @click="store.createPlaylist()">
+							<UIcon
+								name="i-tabler-playlist"
+								class="mx-auto size-12 text-muted-foreground"
+							/>
+							<h2 class="mt-4 text-xl font-bold text-highlighted">
+								{{ t('playlist.empty.title') }}
+							</h2>
+							<p class="mt-1 text-muted-foreground">
+								{{ t('playlist.empty.description') }}
+							</p>
+							<UButton
+								class="mt-5"
+								icon="i-tabler-plus"
+								@click="store.createPlaylist()"
+							>
 								{{ t('playlist.actions.new') }}
 							</UButton>
 						</div>
@@ -154,7 +192,7 @@ onScopeDispose(cancelReveal)
 
 @media (any-pointer: coarse) {
 	.playlist-workspace :deep(input),
-	.playlist-workspace :deep([role="combobox"]) {
+	.playlist-workspace :deep([role='combobox']) {
 		font-size: 1rem;
 		min-height: 2.75rem;
 	}

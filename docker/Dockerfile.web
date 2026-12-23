@@ -9,8 +9,10 @@ WORKDIR /app
 
 # Keep dependencies and public assets reusable when only server code changes.
 COPY --link --chown=65532:65532 packages/web/.output/server/node_modules/ /app/.output/server/node_modules/
-COPY --link --chown=65532:65532 --exclude=public --exclude=server/node_modules packages/web/.output/ /app/.output/
+COPY --link --chown=65532:65532 --exclude=public --exclude=server/node_modules --exclude=server/zeepcentraal-web packages/web/.output/ /app/.output/
 COPY --link --chown=65532:65532 packages/web/.output/public/ /app/.output/public/
+
+COPY --link --chmod=755 packages/web/.output/server/zeepcentraal-web /app/.output/server/zeepcentraal-web
 
 ARG SERVICE_VERSION=dev
 ENV NODE_ENV=production
@@ -22,4 +24,5 @@ EXPOSE 4000
 
 USER 65532:65532
 
-ENTRYPOINT ["bun", "--bun", ".output/server/telemetry.mjs"]
+WORKDIR /app/.output/server
+ENTRYPOINT ["./zeepcentraal-web"]

@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
+
 import { resolveDashboardHeroState } from '../../app/utils/dashboardHero'
 
 describe('dashboard hero state', () => {

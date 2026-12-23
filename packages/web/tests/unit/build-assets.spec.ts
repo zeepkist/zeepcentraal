@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { getBuildAssetsDir, normalizeBuildRevision } from '../../config/buildAssets'
 
 describe('build asset namespace', () => {

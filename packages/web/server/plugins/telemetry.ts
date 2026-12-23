@@ -8,6 +8,7 @@ import {
 } from '@zeepkist/telemetry'
 import { getRequestHeaders, getRequestURL } from 'h3'
 import { defineNitroPlugin } from 'nitropack/runtime'
+
 import { shouldRecordWebError } from '../../runtime/telemetryPolicy'
 import { resolveTelemetryRoute } from '../utils/telemetryRoute'
 

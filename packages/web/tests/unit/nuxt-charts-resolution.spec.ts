@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url'
+
 import { expect, test } from 'vitest'
 
 test('v3 registers chart components and resolves enums without legacy aliases', async () => {

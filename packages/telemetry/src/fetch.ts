@@ -1,4 +1,5 @@
 import { SpanKind } from '@opentelemetry/api'
+
 import { getMeter, injectTraceHeaders, recordSpanFailure, withActiveSpan } from './span'
 
 let httpDuration: ReturnType<ReturnType<typeof getMeter>['createHistogram']> | undefined

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
 import { createImage } from '@nuxt/image/runtime'
 import createNoneProvider from '@nuxt/image/runtime/providers/none'
 import { describe, expect, it } from 'vitest'
@@ -72,7 +73,7 @@ describe('web performance contracts', () => {
 		expect(levelRoute).toContain('<LazyLevelGhostExplorerTab')
 		expect(levelGhosts).toContain('<LazyRecordReplayWorkspace')
 		expect(playback).toContain('active?: MaybeRefOrGetter<boolean>')
-		expect(playback).toContain("await import(\n\t\t\t\t'~/utils/ghostDownload.client'")
+		expect(playback).toMatch(/await import\(\s*'~\/utils\/ghostDownload\.client'/)
 		expect(comparisons).toContain('!active.value ||')
 		expect(urql).toContain('import type { Client as GraphqlWsClient')
 		expect(urql).toContain("import('graphql-ws')")

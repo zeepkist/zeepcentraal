@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, test } from 'vitest'
+
 import type { OmniSearchLevelResult, OmniSearchUserResult } from '../../app/types/app'
 import {
 	OMNI_SEARCH_DEBOUNCE_MS,

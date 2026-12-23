@@ -1,4 +1,5 @@
 import { createError, useRuntimeConfig } from 'nuxt/server'
+
 import type { ModDetail, ModSummary } from '../../app/types/mod'
 import { sanitizeModDescription } from './sanitizeModDescription'
 import { getSharedCached } from './sharedCache'

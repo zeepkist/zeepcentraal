@@ -1,4 +1,5 @@
 import { expect, mock, test } from 'bun:test'
+
 import { createGtrUpdateMessageProvider } from './gtrVersion'
 
 const headers = (version: string) => new Headers({ 'X-GTR-Version': version })
@@ -94,8 +95,8 @@ test.each(['exception', 'http', 'json', 'missing'])(
 	'lookup failure %s clears expired versions without rejecting request',
 	async (failure) => {
 		let now = 0
-		const handleGraphQLRequest = mock(
-			async (): Promise<Response | null> => Response.json(payload()),
+		const handleGraphQLRequest = mock(async (): Promise<Response | null> =>
+			Response.json(payload()),
 		)
 		const getMessage = createGtrUpdateMessageProvider({ handleGraphQLRequest }, () => now)
 		expect(await getMessage(headers('1.9.0'))).toBe('Update GTR to 1.11.0')

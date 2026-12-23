@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import dgram, { type Socket } from 'node:dgram'
+
 import { BitReader, BitWriter } from './binary'
 
 const MESSAGE_TYPE = {
@@ -30,11 +31,7 @@ const DISCONNECT_FLUSH_TIMEOUT_MS = 500
 const MAX_DISCONNECT_REASON_BYTES = 512
 
 export type LidgrenDisconnectCategory =
-	| 'afk'
-	| 'credential-expired'
-	| 'kicked'
-	| 'remote'
-	| 'timeout'
+	'afk' | 'credential-expired' | 'kicked' | 'remote' | 'timeout'
 
 export class LidgrenRemoteDisconnectError extends Error {
 	readonly category: LidgrenDisconnectCategory

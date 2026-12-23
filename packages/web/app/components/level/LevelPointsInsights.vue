@@ -1,12 +1,13 @@
 <template>
-	<div class="rounded-2xl border border-border bg-gradient-to-br from-card to-primary/5 p-3 sm:p-4">
+	<div
+		class="rounded-2xl border border-border bg-gradient-to-br from-card to-primary/5 p-3 sm:p-4"
+	>
 		<div class="relative h-[220px]">
 			<ChartLoadingSpinner v-if="pending" :label="t('common.loading')" />
 			<ClientOnly v-else>
 				<LineChart
 					:data="history"
 					:categories="categories"
-					:y-axis="['points']"
 					:y-domain="[LEVEL_POINTS_MIN, LEVEL_POINTS_MAX]"
 					:height="220"
 					:x-formatter="formatDateAtIndex"

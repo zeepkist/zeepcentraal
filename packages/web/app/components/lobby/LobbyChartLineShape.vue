@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Curve, type Point } from 'vccs'
+
 import { lobbyGapPath } from '~/utils/lobbyChart'
 
 const props = defineProps<{ points: readonly Point[]; stroke: string; step?: boolean }>()

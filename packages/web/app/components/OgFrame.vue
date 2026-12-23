@@ -1,7 +1,12 @@
 <template>
 	<div
 		class="relative flex size-full overflow-hidden bg-warm-neutral-950 text-warm-neutral-50"
-		style="font-family: DINish, sans-serif; font-style: normal; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1"
+		style="
+			font-family: DINish, sans-serif;
+			font-style: normal;
+			font-variant-numeric: tabular-nums;
+			font-feature-settings: 'tnum' 1;
+		"
 	>
 		<div class="absolute inset-x-0 top-0 h-2 bg-[#facc15]" />
 
@@ -38,13 +43,18 @@
 									: 'max-h-38 overflow-hidden text-[62px]'
 							"
 							class="m-0 font-black leading-[1.04] tracking-[-0.035em] tabular-nums"
-							style="font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1"
+							style="
+								font-variant-numeric: tabular-nums;
+								font-feature-settings: 'tnum' 1;
+							"
 						>
 							{{ title }}
 						</h1>
 						<p
 							v-if="description"
-							:class="dense ? 'mt-2 max-h-14 text-[22px]' : 'mt-4 max-h-21 text-[26px]'"
+							:class="
+								dense ? 'mt-2 max-h-14 text-[22px]' : 'mt-4 max-h-21 text-[26px]'
+							"
 							class="m-0 overflow-hidden leading-[1.3] text-warm-neutral-400"
 						>
 							{{ description }}
@@ -62,13 +72,19 @@
 					v-if="resolvedImageUrl"
 					class="flex w-100 shrink-0 overflow-hidden rounded-3xl border border-warm-neutral-700 bg-warm-neutral-900 p-2"
 				>
-					<img :src="resolvedImageUrl" alt="" class="size-full rounded-2xl object-cover" />
+					<img
+						:src="resolvedImageUrl"
+						alt=""
+						class="size-full rounded-2xl object-cover"
+					/>
 				</div>
 			</div>
 
 			<div :class="dense ? 'mt-5' : 'mt-7'" class="flex items-center gap-4">
 				<div class="h-1 flex-1 rounded-full bg-warm-neutral-800" />
-				<div class="text-[18px] font-bold tracking-[0.08em] text-warm-neutral-500">ZEEPKI.ST</div>
+				<div class="text-[18px] font-bold tracking-[0.08em] text-warm-neutral-500">
+					ZEEPKI.ST
+				</div>
 			</div>
 		</div>
 	</div>
@@ -76,6 +92,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+
 import { useAppI18n } from '~/composables/useAppI18n'
 import { normaliseOgImageUrl } from '~/utils/ogImage'
 

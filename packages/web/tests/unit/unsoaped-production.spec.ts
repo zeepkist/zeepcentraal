@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { decodeRecap } from '../../app/components/unsoaped/decode'
 import { formatMetric } from '../../app/components/unsoaped/format'
 import { rankAxis } from '../../app/components/unsoaped/rank-axis'

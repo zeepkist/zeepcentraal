@@ -38,13 +38,21 @@
 					<div class="rounded-xl border border-border bg-card/70 p-3">
 						<p class="text-xs text-muted-foreground">{{ labels.position }}</p>
 						<p class="mt-1 text-lg font-black tabular-nums text-highlighted">
-							{{ season.position == null ? labels.emptyValue : `#${number.format(season.position)}` }}
+							{{
+								season.position == null
+									? labels.emptyValue
+									: `#${number.format(season.position)}`
+							}}
 						</p>
 					</div>
 					<div class="rounded-xl border border-border bg-card/70 p-3">
 						<p class="text-xs text-muted-foreground">{{ labels.points }}</p>
 						<p class="mt-1 text-lg font-black tabular-nums text-highlighted">
-							{{ season.points == null ? labels.emptyValue : number.format(season.points) }}
+							{{
+								season.points == null
+									? labels.emptyValue
+									: number.format(season.points)
+							}}
 						</p>
 					</div>
 					<div class="rounded-xl border border-border bg-card/70 p-3">
@@ -55,26 +63,82 @@
 					</div>
 				</div>
 
-				<div v-if="season.schedule.length > 0" class="overflow-hidden rounded-xl border border-border">
+				<div
+					v-if="season.schedule.length > 0"
+					class="overflow-hidden rounded-xl border border-border"
+				>
 					<table class="w-full table-fixed text-xs" :aria-label="labels.roundResults">
-						<colgroup><col /><col :class="DETAIL_TABLE_WIDTHS.rank" /><col :class="DETAIL_TABLE_WIDTHS.points" /></colgroup>
+						<colgroup>
+							<col />
+							<col :class="DETAIL_TABLE_WIDTHS.rank" />
+							<col :class="DETAIL_TABLE_WIDTHS.points" />
+						</colgroup>
 						<thead class="bg-muted/60 text-muted-foreground">
-							<tr><th scope="col" class="p-2 text-left">{{ t('users.profile.superLeague.roundLabel') }}</th><th scope="col" class="p-2 text-right">{{ t('common.rank') }}</th><th scope="col" class="p-2 text-right">{{ t('common.points') }}</th></tr>
+							<tr>
+								<th scope="col" class="p-2 text-left">
+									{{ t('users.profile.superLeague.roundLabel') }}
+								</th>
+								<th scope="col" class="p-2 text-right">{{ t('common.rank') }}</th>
+								<th scope="col" class="p-2 text-right">{{ t('common.points') }}</th>
+							</tr>
 						</thead>
 						<tbody class="divide-y divide-border">
 							<tr v-for="round in season.schedule" :key="round.id">
 								<th scope="row" class="p-2 text-left">
-									<span class="block truncate font-semibold" :title="round.name">{{ round.name || labels.round(round.round) }}</span>
-									<span class="block font-normal text-muted-foreground"><NuxtTime v-if="round.eventDate" :datetime="round.eventDate" :locale="locale" day="numeric" month="short" year="numeric" /><template v-else>{{ labels.round(round.round) }}</template></span>
+									<span
+										class="block truncate font-semibold"
+										:title="round.name"
+										>{{ round.name || labels.round(round.round) }}</span
+									>
+									<span class="block font-normal text-muted-foreground"
+										><NuxtTime
+											v-if="round.eventDate"
+											:datetime="round.eventDate"
+											:locale="locale"
+											day="numeric"
+											month="short"
+											year="numeric"
+										/><template v-else>{{
+											labels.round(round.round)
+										}}</template></span
+									>
 								</th>
-								<td class="p-2 text-right tabular-nums">{{ round.position == null ? labels.emptyValue : `#${number.format(round.position)}` }}</td>
-								<td class="p-2 text-right tabular-nums" :class="{ 'font-bold': round.counted, 'text-muted-foreground': !round.counted }" :title="round.points != null && !round.counted ? labels.excluded(season.bestOf) : undefined">{{ round.points == null ? labels.emptyValue : number.format(round.points) }}</td>
+								<td class="p-2 text-right tabular-nums">
+									{{
+										round.position == null
+											? labels.emptyValue
+											: `#${number.format(round.position)}`
+									}}
+								</td>
+								<td
+									class="p-2 text-right tabular-nums"
+									:class="{
+										'font-bold': round.counted,
+										'text-muted-foreground': !round.counted,
+									}"
+									:title="
+										round.points != null && !round.counted
+											? labels.excluded(season.bestOf)
+											: undefined
+									"
+								>
+									{{
+										round.points == null
+											? labels.emptyValue
+											: number.format(round.points)
+									}}
+								</td>
 							</tr>
 						</tbody>
 					</table>
-					<p class="border-t border-border p-2 text-xs text-muted-foreground">{{ labels.bestOf(season.bestOf) }}</p>
+					<p class="border-t border-border p-2 text-xs text-muted-foreground">
+						{{ labels.bestOf(season.bestOf) }}
+					</p>
 				</div>
-				<div v-else class="rounded-xl border border-dashed border-border p-5 text-center text-sm text-muted-foreground">
+				<div
+					v-else
+					class="rounded-xl border border-dashed border-border p-5 text-center text-sm text-muted-foreground"
+				>
 					{{ labels.noResults }}
 				</div>
 			</div>

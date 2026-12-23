@@ -21,7 +21,10 @@ onMounted(async () => {
 			theme: 'auto',
 			size: 'flexible',
 			callback: (token: string) => emit('token', token),
-			'error-callback': () => { error.value = true; emit('token', null) },
+			'error-callback': () => {
+				error.value = true
+				emit('token', null)
+			},
 			'expired-callback': () => emit('token', null),
 		})
 	} catch {
@@ -36,7 +39,11 @@ onScopeDispose(() => {
 </script>
 
 <template>
-	<p v-if="local" class="text-sm text-muted-foreground">Voting requires verification on the hosted site.</p>
+	<p v-if="local" class="text-sm text-muted-foreground">
+		Voting requires verification on the hosted site.
+	</p>
 	<div v-else ref="widget" class="cf-turnstile min-h-16 max-w-96" />
-	<p v-if="error" role="alert" class="text-sm text-error">Verification unavailable. Reload page.</p>
+	<p v-if="error" role="alert" class="text-sm text-error">
+		Verification unavailable. Reload page.
+	</p>
 </template>

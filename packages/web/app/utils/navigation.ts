@@ -1,4 +1,5 @@
 import type { NavItem, PlaceholderPage } from '~/types/app'
+
 import type { TablerIconName } from './icons'
 
 export const navigationRouteFamilies: Readonly<Record<string, readonly string[]>> = {

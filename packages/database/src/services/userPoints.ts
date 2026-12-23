@@ -1,4 +1,5 @@
 import { inArray, sql } from 'drizzle-orm'
+
 import { arrayParam } from '../arrayParam'
 import { db } from '../client'
 import { discordActivityEvent, userPointContribution, userPoints } from '../schema'

@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
+
 import {
 	isTrustedModkistDownloadUrl,
-	MODKIST_RELEASES_URL,
 	mapGitHubModkistReleases,
+	MODKIST_RELEASES_URL,
 	resolveModkistDownloadUrl,
 } from '../../server/utils/githubModkist'
 

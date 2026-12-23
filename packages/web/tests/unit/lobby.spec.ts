@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, test } from 'vitest'
+
 import { isLobbySnapshot } from '../../app/composables/useLobbyFeed'
 
 const page = readFileSync(new URL('../../app/pages/lobby/index.vue', import.meta.url), 'utf8')

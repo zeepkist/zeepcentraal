@@ -1,5 +1,6 @@
 import { useClientHandle } from '@urql/vue'
 import { Zc_SupporterBadgesDocument, Zc_SupporterUsersDocument } from '@zeepkist/graphql/generated'
+
 import type { SupporterMap, SupporterStatus } from '~/utils/supporters'
 
 const BATCH_SIZE = 1000

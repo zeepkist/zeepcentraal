@@ -1,9 +1,5 @@
 <template>
-	<OgFrame
-		style="font-family: DINish, sans-serif"
-		eyebrow="Super League"
-		:title="title"
-	/>
+	<OgFrame style="font-family: DINish, sans-serif" eyebrow="Super League" :title="title" />
 </template>
 
 <script setup lang="ts">

@@ -1,5 +1,6 @@
 import urql, { cacheExchange, createClient, fetchExchange, ssrExchange } from '@urql/vue'
 import { tracedFetch } from '@zeepkist/telemetry'
+
 import { isWebErrorResponse, shouldRecordWebError } from '../../runtime/telemetryPolicy'
 import { useAuthRequestCookies } from '../composables/useAuthRequestCookies'
 

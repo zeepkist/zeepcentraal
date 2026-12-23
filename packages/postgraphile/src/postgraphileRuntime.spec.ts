@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test'
+
 import { postgraphileConfig } from '@zeepkist/core/config/postgraphile'
 import { buildSchema } from 'postgraphile/graphql'
+
 import { createPostGraphileRuntime, createRuntimeReadinessProbe } from './postgraphileRuntime'
 
 test('runtime readiness probe executes minimal query through Grafserv pool', async () => {

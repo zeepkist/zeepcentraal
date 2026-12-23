@@ -5,6 +5,7 @@ import type {
 } from '@zeepkist/graphql/generated'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, ref } from 'vue'
+
 import { useDashboardStatisticsModel } from '../../app/composables/useDashboardStatisticsModel'
 import { useRecordTelemetryModel } from '../../app/composables/useLevelTelemetryModel'
 import { useSingleRecordTelemetryModel } from '../../app/composables/useSingleRecordTelemetryModel'

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { lobbyGapPath } from '../../app/utils/lobbyChart'
 
 describe('lobby gap paths', () => {

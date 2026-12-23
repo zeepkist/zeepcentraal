@@ -25,6 +25,7 @@ import {
 	uniqueIndex,
 	varchar,
 } from 'drizzle-orm/pg-core'
+
 import { DEFAULT_VOTE_RATING } from './config'
 
 // Read-only projection for computed lobby filtering and sorting. Diesel owns SQL.
@@ -152,7 +153,9 @@ export const streamkistChannels = streamkist.table(
 		uniqueIndex('streamkist_channels_active')
 			.on(table.guildId, table.channelId, table.gameId)
 			.where(sql`${table.deletedAt} IS NULL`),
-		index('streamkist_channels_guild').on(table.guildId).where(sql`${table.deletedAt} IS NULL`),
+		index('streamkist_channels_guild')
+			.on(table.guildId)
+			.where(sql`${table.deletedAt} IS NULL`),
 	],
 )
 export const streamkistStreams = streamkist.table(
@@ -188,7 +191,9 @@ export const streamkistStreams = streamkist.table(
 	(table) => [
 		unique('streams_watch_id_stream_id_key').on(table.watchId, table.streamId),
 		check('streams_peak_viewers_check', sql`${table.peakViewers} >= 0`),
-		index('streamkist_streams_live').on(table.watchId).where(sql`${table.isLive}`),
+		index('streamkist_streams_live')
+			.on(table.watchId)
+			.where(sql`${table.isLive}`),
 		uniqueIndex('streamkist_streams_canonical')
 			.on(table.guildId, table.channelId, table.streamId)
 			.where(sql`${table.canonical}`),
@@ -262,7 +267,9 @@ export const zslTournamentState = zcPrivate.table('zsl_tournament_state', {
 		.references((): AnyPgColumn => zslRound.id),
 	owner: text('owner').notNull(),
 	leaseUntil: timestamp('lease_until', { withTimezone: true, mode: 'string' }).notNull(),
-	state: jsonb('state').notNull().default(sql`'{}'::jsonb`),
+	state: jsonb('state')
+		.notNull()
+		.default(sql`'{}'::jsonb`),
 	publishedAt: timestamp('published_at', { withTimezone: true, mode: 'string' }),
 	dateUpdated: timestamp('date_updated', { withTimezone: true, mode: 'string' })
 		.notNull()
@@ -630,7 +637,9 @@ export const levelItem = pgTable(
 		validationTimeBronze: real('validation_time_bronze').notNull(),
 		deleted: boolean().notNull(),
 		publiclyVisible: boolean('publicly_visible').notNull().default(false),
-		rtmSampleKey: doublePrecision('rtm_sample_key').notNull().default(sql`random()`),
+		rtmSampleKey: doublePrecision('rtm_sample_key')
+			.notNull()
+			.default(sql`random()`),
 		createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull(), // workshop level created at
 		updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' }).notNull(), // workshop level updated at
 		dateCreated: timestamp('date_created', { withTimezone: true, mode: 'string' })
@@ -1247,7 +1256,9 @@ export const record = pgTable(
 	},
 	(table) => [
 		unique('record_eligibility_identity').on(table.id, table.recordEligible),
-		index('records_eligible_id').using('btree', table.id).where(sql`${table.recordEligible}`),
+		index('records_eligible_id')
+			.using('btree', table.id)
+			.where(sql`${table.recordEligible}`),
 		index('records_eligible_date_level')
 			.using('btree', table.dateCreated.desc().nullsLast(), table.idLevel)
 			.where(sql`${table.recordEligible}`),
@@ -1719,7 +1730,9 @@ export const user = pgTable(
 	(table) => [
 		unique('UQ_user_steam_id').on(table.steamId),
 		check('CK_user_role', sql`${table.role} IN ('user', 'admin')`),
-		uniqueIndex('UQ_user_discord_id').on(table.discordId).where(sql`${table.discordId} > 0`),
+		uniqueIndex('UQ_user_discord_id')
+			.on(table.discordId)
+			.where(sql`${table.discordId} > 0`),
 		index('IX_user_steam_name_search').using('gin', table.steamName.op('gin_trgm_ops')),
 	],
 )
@@ -2257,7 +2270,10 @@ export const discordActivityEvent = pgTable(
 		idPreviousUser: integer('id_previous_user'),
 		idRecord: integer('id_record'),
 		idPreviousRecord: integer('id_previous_record'),
-		payload: jsonb().$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
+		payload: jsonb()
+			.$type<Record<string, unknown>>()
+			.notNull()
+			.default(sql`'{}'::jsonb`),
 		occurredAt: timestamp('occurred_at', { withTimezone: true, mode: 'string' })
 			.notNull()
 			.defaultNow(),
@@ -2346,7 +2362,9 @@ export const discordGuildFeed = zcPrivate.table(
 		kind: text().notNull(),
 		channelId: bigint('channel_id', { mode: 'bigint' }).notNull(),
 		enabled: boolean().notNull().default(true),
-		cursorEventId: bigint('cursor_event_id', { mode: 'bigint' }).notNull().default(sql`0`),
+		cursorEventId: bigint('cursor_event_id', { mode: 'bigint' })
+			.notNull()
+			.default(sql`0`),
 		dateCreated: timestamp('date_created', { withTimezone: true, mode: 'string' })
 			.notNull()
 			.defaultNow(),
@@ -2464,7 +2482,9 @@ export const discordWatch = zcPrivate.table(
 
 export const discordWorkerState = zcPrivate.table('discord_worker_state', {
 	key: text().primaryKey(),
-	cursorEventId: bigint('cursor_event_id', { mode: 'bigint' }).notNull().default(sql`0`),
+	cursorEventId: bigint('cursor_event_id', { mode: 'bigint' })
+		.notNull()
+		.default(sql`0`),
 	dateUpdated: timestamp('date_updated', { withTimezone: true, mode: 'string' })
 		.notNull()
 		.defaultNow(),
@@ -2956,7 +2976,9 @@ export const zslPlaylistRevision = zcPrivate.table(
 		kind: text().notNull(),
 		source: text(),
 		state: text().notNull().default('queued'),
-		diagnostics: jsonb().notNull().default(sql`'[]'::jsonb`),
+		diagnostics: jsonb()
+			.notNull()
+			.default(sql`'[]'::jsonb`),
 		bundle: jsonb(),
 		updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' })
 			.notNull()

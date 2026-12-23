@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
+
 import { createLevelRatingFormatter, isLevelRatingAvailable } from '../../app/utils/levelRating'
 
 const card = readFileSync(

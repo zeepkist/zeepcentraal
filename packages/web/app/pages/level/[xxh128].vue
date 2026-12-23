@@ -10,14 +10,28 @@
 		>
 			<template #pending>
 				<div v-if="transitionPreview" class="space-y-6">
-					<SharedDetailPreview entity="level" :entity-id="xxHash" :preview="transitionPreview" />
+					<SharedDetailPreview
+						entity="level"
+						:entity-id="xxHash"
+						:preview="transitionPreview"
+					/>
 					<DetailColumns v-if="transitionPreview.worldRecord">
 						<template #sidebar>
-							<LevelWorldRecordCard :record="transitionPreview.worldRecord" :transition-id="xxHash" :labels="heroLabels" />
+							<LevelWorldRecordCard
+								:record="transitionPreview.worldRecord"
+								:transition-id="xxHash"
+								:labels="heroLabels"
+							/>
 						</template>
 					</DetailColumns>
 				</div>
-				<ShowcaseHeaderSkeleton :facts="6" :fact-columns="3" :actions="3" description v-else />
+				<ShowcaseHeaderSkeleton
+					:facts="6"
+					:fact-columns="3"
+					:actions="3"
+					description
+					v-else
+				/>
 			</template>
 			<template v-if="summary">
 				<div class="space-y-6">
@@ -30,13 +44,35 @@
 
 					<DetailColumns>
 						<template #sidebar>
-							<LevelWorldRecordCard :record="levelData.worldRecord.value" :transition-id="xxHash" :labels="heroLabels" />
+							<LevelWorldRecordCard
+								:record="levelData.worldRecord.value"
+								:transition-id="xxHash"
+								:labels="heroLabels"
+							/>
 							<section aria-labelledby="medals-heading">
-								<SectionHeader id="medals-heading" :title="t('levels.detail.medals.title')" />
+								<SectionHeader
+									id="medals-heading"
+									:title="t('levels.detail.medals.title')"
+								/>
 								<MedalTimes :times="summary.medals ?? {}" :labels="medalLabels" />
 							</section>
 
-							<LevelRatingsPanel v-if="summary.publiclyVisible" :hash="summary.xxHash" :counts="levelData.voteDistribution.value" :key="summary.xxHash" :signed-in="viewerId != null" :eligible="Boolean(viewerRatingState?.personalBestGlobalByUserIdAndLevelId?.record)" :ready="Boolean(viewerRatingState)" :selected="viewerRatingState?.viewerVote?.value" @saved="refreshRatings" />
+							<LevelRatingsPanel
+								v-if="summary.publiclyVisible"
+								:hash="summary.xxHash"
+								:counts="levelData.voteDistribution.value"
+								:key="summary.xxHash"
+								:signed-in="viewerId != null"
+								:eligible="
+									Boolean(
+										viewerRatingState?.personalBestGlobalByUserIdAndLevelId
+											?.record,
+									)
+								"
+								:ready="Boolean(viewerRatingState)"
+								:selected="viewerRatingState?.viewerVote?.value"
+								@saved="refreshRatings"
+							/>
 							<section
 								v-if="levelData.tournamentFeatures.value.length"
 								aria-labelledby="level-tournaments-heading"
@@ -55,259 +91,308 @@
 								</div>
 							</section>
 
-							<LevelWorkshopSection v-if="summary.publiclyVisible" :level-id="summary.id" />
-						</template>
-					<DetailSectionTabs
-						v-model="activeDetailTab"
-						:items="detailTabs"
-						:label="t('levels.detail.tabs.label')"
-					>
-						<template #records>
-							<section aria-labelledby="level-points-heading">
-								<SectionHeader
-									id="level-points-heading"
-									:title="t('levels.detail.pointsHistory.title')"
-								/>
-								<DataState
-									:pending="
-										levelData.pointsHistoryQuery.fetching.value
-									"
-									:error="levelData.pointsHistoryQuery.error.value?.message"
-									:empty="
-										!levelData.pointsHistoryQuery.fetching.value &&
-										levelData.pointsHistory.value.length === 0
-									"
-									:loading-label="t('common.loading')"
-									:error-title="t('common.error')"
-									:empty-title="t('common.empty')"
-								>
-									<template #pending>
-										<LazyLevelPointsInsights :history="[]" :series-label="t('levels.detail.pointsHistory.series')" pending />
-									</template>
-									<LazyLevelPointsInsights
-										:history="levelData.pointsHistory.value"
-										:series-label="t('levels.detail.pointsHistory.series')"
-									/>
-								</DataState>
-							</section>
-
-							<AuthorLevelsCta
+							<LevelWorkshopSection
 								v-if="summary.publiclyVisible"
-								:author-id="summary.authorId"
-								:title="t('levels.detail.authorCta.title', { author: summary.authorName })"
-								:description="t('levels.detail.authorCta.description')"
-								:action="t('levels.detail.authorCta.action')"
+								:level-id="summary.id"
 							/>
+						</template>
+						<DetailSectionTabs
+							v-model="activeDetailTab"
+							:items="detailTabs"
+							:label="t('levels.detail.tabs.label')"
+						>
+							<template #records>
+								<section aria-labelledby="level-points-heading">
+									<SectionHeader
+										id="level-points-heading"
+										:title="t('levels.detail.pointsHistory.title')"
+									/>
+									<DataState
+										:pending="levelData.pointsHistoryQuery.fetching.value"
+										:error="levelData.pointsHistoryQuery.error.value?.message"
+										:empty="
+											!levelData.pointsHistoryQuery.fetching.value &&
+											levelData.pointsHistory.value.length === 0
+										"
+										:loading-label="t('common.loading')"
+										:error-title="t('common.error')"
+										:empty-title="t('common.empty')"
+									>
+										<template #pending>
+											<LazyLevelPointsInsights
+												:history="[]"
+												:series-label="
+													t('levels.detail.pointsHistory.series')
+												"
+												pending
+											/>
+										</template>
+										<LazyLevelPointsInsights
+											:history="levelData.pointsHistory.value"
+											:series-label="t('levels.detail.pointsHistory.series')"
+										/>
+									</DataState>
+								</section>
 
-							<section
-								aria-labelledby="personal-bests-heading"
-							>
-								<SectionHeader
-									id="personal-bests-heading"
-									:title="t('levels.detail.personalBests.title')"
+								<AuthorLevelsCta
+									v-if="summary.publiclyVisible"
+									:author-id="summary.authorId"
+									:title="
+										t('levels.detail.authorCta.title', {
+											author: summary.authorName,
+										})
+									"
+									:description="t('levels.detail.authorCta.description')"
+									:action="t('levels.detail.authorCta.action')"
 								/>
-								<DataState
-									:pending="
-										levelData.pbPagination.isInitialPending(
+
+								<section aria-labelledby="personal-bests-heading">
+									<SectionHeader
+										id="personal-bests-heading"
+										:title="t('levels.detail.personalBests.title')"
+									/>
+									<DataState
+										:pending="
+											levelData.pbPagination.isInitialPending(
+												levelData.personalBests.fetching.value ||
+													levelData.personalBestRanks.fetching.value ||
+													levelData.viewerBest.fetching.value,
+												levelData.personalBestRows.value.length,
+											)
+										"
+										:error="
+											levelData.personalBests.error.value?.message ||
+											levelData.personalBestRanks.error.value?.message ||
+											levelData.viewerBest.error.value?.message
+										"
+										:empty="levelData.personalBestRows.value.length === 0"
+										:loading-label="t('common.loading')"
+										:error-title="t('common.error')"
+										:empty-title="t('common.empty')"
+										render-pending
+									>
+										<template #default="{ pending }">
+											<LazyRecordHistoryTable
+												compact
+												:supporters="supporters"
+												:records="levelData.personalBestRows.value"
+												:pending-rows="pending ? 7 : undefined"
+												:labels="recordLabels"
+												:viewer-user-id="viewerId"
+												:show-level="false"
+												:transition-scope="`level-personal-bests-${xxHash}`"
+												live-update-label=""
+												rank-first
+												show-player
+												show-delta
+												:fastest-time="levelData.worldRecord.value?.time"
+												status-mode="none"
+											/>
+										</template>
+									</DataState>
+									<CursorPagination
+										class="mt-4"
+										:page="levelData.personalBestPage.value"
+										:can-go-previous="
+											levelData.pbPagination.canGoPrevious(
+												levelData.personalBestPage.value,
+											)
+										"
+										:can-go-next="
+											levelData.pbPagination.canGoNext(
+												levelData.personalBestPage.value,
+											)
+										"
+										:pending="
 											levelData.personalBests.fetching.value ||
-												levelData.personalBestRanks.fetching.value ||
-												levelData.viewerBest.fetching.value,
-											levelData.personalBestRows.value.length,
-										)
-									"
-									:error="levelData.personalBests.error.value?.message || levelData.personalBestRanks.error.value?.message || levelData.viewerBest.error.value?.message"
-									:empty="levelData.personalBestRows.value.length === 0"
-									:loading-label="t('common.loading')"
-									:error-title="t('common.error')"
-									:empty-title="t('common.empty')"
-									render-pending
-								>
-									<template #default="{ pending }">
-										<LazyRecordHistoryTable compact :supporters="supporters"
-											:records="levelData.personalBestRows.value"
-											:pending-rows="pending ? 7 : undefined"
-											:labels="recordLabels"
-											:viewer-user-id="viewerId"
-											:show-level="false"
-											:transition-scope="`level-personal-bests-${xxHash}`"
-											live-update-label=""
-											rank-first
-											show-player
-											show-delta
-											:fastest-time="levelData.worldRecord.value?.time"
-											status-mode="none"
-										/>
-									</template>
-								</DataState>
-								<CursorPagination
-									class="mt-4"
-									:page="levelData.personalBestPage.value"
-									:can-go-previous="
-										levelData.pbPagination.canGoPrevious(levelData.personalBestPage.value)
-									"
-									:can-go-next="
-										levelData.pbPagination.canGoNext(levelData.personalBestPage.value)
-									"
-									:pending="
-										levelData.personalBests.fetching.value ||
-										levelData.personalBestRanks.fetching.value
-									"
-									v-bind="paginationLabels"
-									@first="levelData.pbPagination.first()"
-									@previous="
-										levelData.pbPagination.previous(levelData.personalBestPage.value)
-									"
-									@next="levelData.pbPagination.next(levelData.personalBestPage.value)"
-									@last="levelData.pbPagination.last()"
-								/>
-							</section>
-
-							<section aria-labelledby="recent-records-heading">
-								<SectionHeader
-									id="recent-records-heading"
-									:title="t('levels.detail.recent.title')"
-								/>
-								<DataState
-									:pending="
-										levelData.recentPagination.isInitialPending(
-											levelData.recent.fetching.value,
-											levelData.recentRows.value.length,
-										)
-									"
-									:error="levelData.recent.error.value?.message"
-									:empty="levelData.recentRows.value.length === 0"
-									:loading-label="t('common.loading')"
-									:error-title="t('common.error')"
-									:empty-title="t('common.empty')"
-									render-pending
-								>
-									<template #default="{ pending }">
-										<LazyRecordHistoryTable compact :supporters="supporters"
-											:records="levelData.recentRows.value"
-											:pending-rows="pending ? 7 : undefined"
-											:labels="recordLabels"
-											:viewer-user-id="viewerId"
-											:show-level="false"
-											:transition-scope="`level-recent-records-${xxHash}`"
-											live-update-label=""
-											rank-first
-											show-player
-											status-mode="all"
-										/>
-									</template>
-								</DataState>
-								<CursorPagination
-									class="mt-4"
-									:page="levelData.recentPage.value"
-									:can-go-previous="
-										levelData.recentPagination.canGoPrevious(levelData.recentPage.value)
-									"
-									:can-go-next="
-										levelData.recentPagination.canGoNext(levelData.recentPage.value)
-									"
-									:pending="
-										levelData.recent.fetching.value
-									"
-									v-bind="paginationLabels"
-									@first="levelData.recentPagination.first()"
-									@previous="
-										levelData.recentPagination.previous(levelData.recentPage.value)
-									"
-									@next="levelData.recentPagination.next(levelData.recentPage.value)"
-									@last="levelData.recentPagination.last()"
-								/>
-							</section>
-							<LevelSimilarSection v-if="summary.publiclyVisible" :key="summary.xxHash" :xx-hash="summary.xxHash" :viewer-id="viewerId" />
-						</template>
-
-						<template #telemetry>
-							<section :ref="levelData.splitAnalysisTarget" aria-labelledby="split-analysis-heading">
-								<SectionHeader
-									id="split-analysis-heading"
-									:title="t('levels.detail.splitAnalysis.title')"
-									:description="t('levels.detail.splitAnalysis.description')"
-								>
-									<LevelSplitComparisonToggle
-										v-if="hasViewerSplitComparison"
-										v-model="showViewerSplitComparison"
-										:show-label="splitAnalysisLabels.showMyComparison"
-										:hide-label="splitAnalysisLabels.hideMyComparison"
+											levelData.personalBestRanks.fetching.value
+										"
+										v-bind="paginationLabels"
+										@first="levelData.pbPagination.first()"
+										@previous="
+											levelData.pbPagination.previous(
+												levelData.personalBestPage.value,
+											)
+										"
+										@next="
+											levelData.pbPagination.next(
+												levelData.personalBestPage.value,
+											)
+										"
+										@last="levelData.pbPagination.last()"
 									/>
-								</SectionHeader>
-								<DataState
-									:pending="
-										!levelData.splitAnalysisActive.value ||
-										levelData.splitAnalysisQuery.fetching.value
-									"
-									:error="levelData.splitAnalysisQuery.error.value?.message"
-									:empty="
-										levelData.splitAnalysisActive.value &&
-										!levelData.splitAnalysisQuery.fetching.value &&
-										levelData.splitAnalysis.value.series.length === 0
-									"
-									:loading-label="t('common.loading')"
-									:error-title="t('common.error')"
-									:empty-title="t('levels.detail.splitAnalysis.empty')"
-								>
-									<template #pending><LoadingStatus /></template>
-									<LazyLevelSplitAnalysis
-										:analysis="levelData.splitAnalysis.value"
-										:labels="splitAnalysisLabels"
-										:show-viewer-comparison="showViewerSplitComparison"
+								</section>
+
+								<section aria-labelledby="recent-records-heading">
+									<SectionHeader
+										id="recent-records-heading"
+										:title="t('levels.detail.recent.title')"
 									/>
-								</DataState>
-							</section>
-
-							<section :ref="levelData.statisticsTarget" aria-labelledby="level-stats-heading">
-								<SectionHeader
-									id="level-stats-heading"
-									:title="t('levels.detail.stats.title')"
-									:description="t('levels.detail.stats.description')"
-								/>
-								<DataState
-									:pending="
-										!levelData.statisticsActive.value || levelData.statistics.fetching.value
-									"
-									:error="levelData.statistics.error.value?.message"
-									:loading-label="t('common.loading')"
-									:error-title="t('common.error')"
-									:empty-title="t('common.empty')"
-								>
-									<LazyLevelTelemetryPanel
-										:model="telemetryModel"
-										:description="t('levels.detail.stats.telemetryDescription')"
+									<DataState
+										:pending="
+											levelData.recentPagination.isInitialPending(
+												levelData.recent.fetching.value,
+												levelData.recentRows.value.length,
+											)
+										"
+										:error="levelData.recent.error.value?.message"
+										:empty="levelData.recentRows.value.length === 0"
+										:loading-label="t('common.loading')"
+										:error-title="t('common.error')"
+										:empty-title="t('common.empty')"
+										render-pending
+									>
+										<template #default="{ pending }">
+											<LazyRecordHistoryTable
+												compact
+												:supporters="supporters"
+												:records="levelData.recentRows.value"
+												:pending-rows="pending ? 7 : undefined"
+												:labels="recordLabels"
+												:viewer-user-id="viewerId"
+												:show-level="false"
+												:transition-scope="`level-recent-records-${xxHash}`"
+												live-update-label=""
+												rank-first
+												show-player
+												status-mode="all"
+											/>
+										</template>
+									</DataState>
+									<CursorPagination
+										class="mt-4"
+										:page="levelData.recentPage.value"
+										:can-go-previous="
+											levelData.recentPagination.canGoPrevious(
+												levelData.recentPage.value,
+											)
+										"
+										:can-go-next="
+											levelData.recentPagination.canGoNext(
+												levelData.recentPage.value,
+											)
+										"
+										:pending="levelData.recent.fetching.value"
+										v-bind="paginationLabels"
+										@first="levelData.recentPagination.first()"
+										@previous="
+											levelData.recentPagination.previous(
+												levelData.recentPage.value,
+											)
+										"
+										@next="
+											levelData.recentPagination.next(
+												levelData.recentPage.value,
+											)
+										"
+										@last="levelData.recentPagination.last()"
 									/>
-								</DataState>
-							</section>
-
-							<section aria-labelledby="score-breakdown-heading">
-								<SectionHeader
-									id="score-breakdown-heading"
-									:title="t('levels.detail.scoreBreakdown.title')"
-									:description="t('levels.detail.scoreBreakdown.description')"
-								/>
-								<LazyLevelScoreBreakdown
-									:model="levelData.scoreInsights.value"
-									:points="summary.points"
-									:vote-counts="levelData.voteDistribution.value"
-									:labels="scoreBreakdownLabels"
-								/>
-							</section>
-						</template>
-
-						<template #ghosts>
-							<ClientOnly>
-								<LazyLevelGhostExplorerTab
-									:active="ghostExplorerActive"
-									:level-id="summary.id"
+								</section>
+								<LevelSimilarSection
+									v-if="summary.publiclyVisible"
+									:key="summary.xxHash"
+									:xx-hash="summary.xxHash"
 									:viewer-id="viewerId"
 								/>
-								<template #fallback>
-									<LoadingStatus />
-								</template>
-							</ClientOnly>
-						</template>
-					</DetailSectionTabs>
+							</template>
+
+							<template #telemetry>
+								<section
+									:ref="levelData.splitAnalysisTarget"
+									aria-labelledby="split-analysis-heading"
+								>
+									<SectionHeader
+										id="split-analysis-heading"
+										:title="t('levels.detail.splitAnalysis.title')"
+										:description="t('levels.detail.splitAnalysis.description')"
+									>
+										<LevelSplitComparisonToggle
+											v-if="hasViewerSplitComparison"
+											v-model="showViewerSplitComparison"
+											:show-label="splitAnalysisLabels.showMyComparison"
+											:hide-label="splitAnalysisLabels.hideMyComparison"
+										/>
+									</SectionHeader>
+									<DataState
+										:pending="
+											!levelData.splitAnalysisActive.value ||
+											levelData.splitAnalysisQuery.fetching.value
+										"
+										:error="levelData.splitAnalysisQuery.error.value?.message"
+										:empty="
+											levelData.splitAnalysisActive.value &&
+											!levelData.splitAnalysisQuery.fetching.value &&
+											levelData.splitAnalysis.value.series.length === 0
+										"
+										:loading-label="t('common.loading')"
+										:error-title="t('common.error')"
+										:empty-title="t('levels.detail.splitAnalysis.empty')"
+									>
+										<template #pending><LoadingStatus /></template>
+										<LazyLevelSplitAnalysis
+											:analysis="levelData.splitAnalysis.value"
+											:labels="splitAnalysisLabels"
+											:show-viewer-comparison="showViewerSplitComparison"
+										/>
+									</DataState>
+								</section>
+
+								<section
+									:ref="levelData.statisticsTarget"
+									aria-labelledby="level-stats-heading"
+								>
+									<SectionHeader
+										id="level-stats-heading"
+										:title="t('levels.detail.stats.title')"
+										:description="t('levels.detail.stats.description')"
+									/>
+									<DataState
+										:pending="
+											!levelData.statisticsActive.value ||
+											levelData.statistics.fetching.value
+										"
+										:error="levelData.statistics.error.value?.message"
+										:loading-label="t('common.loading')"
+										:error-title="t('common.error')"
+										:empty-title="t('common.empty')"
+									>
+										<LazyLevelTelemetryPanel
+											:model="telemetryModel"
+											:description="
+												t('levels.detail.stats.telemetryDescription')
+											"
+										/>
+									</DataState>
+								</section>
+
+								<section aria-labelledby="score-breakdown-heading">
+									<SectionHeader
+										id="score-breakdown-heading"
+										:title="t('levels.detail.scoreBreakdown.title')"
+										:description="t('levels.detail.scoreBreakdown.description')"
+									/>
+									<LazyLevelScoreBreakdown
+										:model="levelData.scoreInsights.value"
+										:points="summary.points"
+										:vote-counts="levelData.voteDistribution.value"
+										:labels="scoreBreakdownLabels"
+									/>
+								</section>
+							</template>
+
+							<template #ghosts>
+								<ClientOnly>
+									<LazyLevelGhostExplorerTab
+										:active="ghostExplorerActive"
+										:level-id="summary.id"
+										:viewer-id="viewerId"
+									/>
+									<template #fallback>
+										<LoadingStatus />
+									</template>
+								</ClientOnly>
+							</template>
+						</DetailSectionTabs>
 					</DetailColumns>
 				</div>
 			</template>
@@ -316,7 +401,7 @@
 </template>
 
 <script setup lang="ts">
-const route = useRoute()
+const route = useRoute('level-xxh128')
 const { t, locale } = useAppI18n()
 const session = useSessionStore()
 const user = computed(() => session.user)
@@ -335,14 +420,16 @@ function refreshRatings() {
 const summary = levelData.summary
 const viewerRatingState = computed(() => {
 	const variables = levelData.viewerBest.operation.value?.variables
-	if (viewerId.value != null && variables?.userId === viewerId.value && variables.levelId === summary.value?.id)
+	if (
+		viewerId.value != null &&
+		variables?.userId === viewerId.value &&
+		variables.levelId === summary.value?.id
+	)
 		return levelData.viewerBest.data.value
 	return undefined
 })
 const workshopUrl = computed(() =>
-	summary.value?.publiclyVisible
-		? steamWorkshopItemUrl(summary.value.workshopId)
-		: undefined,
+	summary.value?.publiclyVisible ? steamWorkshopItemUrl(summary.value.workshopId) : undefined,
 )
 const telemetryModel = useLevelTelemetryModel(levelData.statistics.data)
 const showViewerSplitComparison = ref(false)
@@ -355,8 +442,7 @@ const detailTabs = computed(() => [
 	{ value: 'ghosts' as const, label: t('levels.detail.tabs.ghosts') },
 ])
 const viewerSplitComparisonId = computed(
-	() =>
-		levelData.splitAnalysis.value.series.find((series) => series.viewerComparison)?.recordId,
+	() => levelData.splitAnalysis.value.series.find((series) => series.viewerComparison)?.recordId,
 )
 const hasViewerSplitComparison = computed(() => viewerSplitComparisonId.value !== undefined)
 watch(viewerSplitComparisonId, () => {
@@ -364,9 +450,9 @@ watch(viewerSplitComparisonId, () => {
 })
 
 useSeoMeta({
-	robots: () => (summary.value?.publiclyVisible === false ? 'noindex, nofollow' : 'index, follow'),
-	title: () =>
-		summary.value ? summary.value.name : t('pages.levels.seo.title'),
+	robots: () =>
+		summary.value?.publiclyVisible === false ? 'noindex, nofollow' : 'index, follow',
+	title: () => (summary.value ? summary.value.name : t('pages.levels.seo.title')),
 	description: () =>
 		summary.value
 			? t('levels.detail.seoDescription', { name: summary.value.name })

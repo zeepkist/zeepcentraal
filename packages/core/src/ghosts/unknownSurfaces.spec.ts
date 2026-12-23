@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+
 import { calculateGhostStatistics } from './statistics'
 import type { GhostFrame } from './types'
 

@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
+
 import { steamProfileUrl, steamWorkshopProfileUrl } from '../../app/utils/steamProfile'
 import {
 	buildUserCareerHistory,
@@ -115,7 +117,7 @@ describe('user profile overview', () => {
 		expect(careerComposable).toContain('function activateCareerSecondary()')
 		expect(careerComposable).not.toContain('pointsHistoryQuery.executeQuery()')
 		expect(careerComposable).toContain('secondaryPointsHistoryReady')
-		expect(page).toContain(':secondary-ready="data.secondaryPointsHistoryReady.value"')
+		expect(page).toMatch(/:secondary-ready="\s*data\.secondaryPointsHistoryReady\.value\s*"/)
 		expect(page).toContain('@activate-secondary="data.activateCareerSecondary"')
 		expect(page).not.toContain('pointsHistoryActive')
 		expect(page).not.toContain('worldRecordsActive')

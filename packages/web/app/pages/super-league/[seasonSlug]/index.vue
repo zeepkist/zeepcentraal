@@ -17,13 +17,24 @@
 				<ShowcaseHeaderSkeleton v-else />
 			</template>
 			<template v-if="season">
-				<ZslShowcase :title="season.name" :image-url="covers.seasons.value.get(parsedSeasonId)" :shared-transition="{ entity: 'zsl-season', id: parsedSeasonId }">
+				<ZslShowcase
+					:title="season.name"
+					:image-url="covers.seasons.value.get(parsedSeasonId)"
+					:shared-transition="{ entity: 'zsl-season', id: parsedSeasonId }"
+				>
 					<template #facts>
-						<ShowcaseFact :label="t('zsl.competitors')">{{ competitorCount }}</ShowcaseFact>
-						<ShowcaseFact :label="t('zsl.rounds')">{{ season.zslRounds.nodes.length }}</ShowcaseFact>
+						<ShowcaseFact :label="t('zsl.competitors')">{{
+							competitorCount
+						}}</ShowcaseFact>
+						<ShowcaseFact :label="t('zsl.rounds')">{{
+							season.zslRounds.nodes.length
+						}}</ShowcaseFact>
 					</template>
 					<template #actions>
-						<ContestLinks :round-ids="season.zslRounds.nodes.map(round => round.id)" :season-id="parsedSeasonId" />
+						<ContestLinks
+							:round-ids="season.zslRounds.nodes.map((round) => round.id)"
+							:season-id="parsedSeasonId"
+						/>
 					</template>
 				</ZslShowcase>
 				<ZslPodium :standings="podium" :supporters="supporters" />
@@ -52,7 +63,8 @@
 						:empty="standings.length === 0"
 						v-bind="stateLabels"
 					>
-						<ZslStandingsTable :supporters="supporters"
+						<ZslStandingsTable
+							:supporters="supporters"
 							:pending="pending"
 							:standings="standings"
 							:viewer-user-id="viewerId"
@@ -79,7 +91,7 @@
 </template>
 
 <script setup lang="ts">
-const route = useRoute()
+const route = useRoute('super-league-seasonSlug')
 const { t } = useAppI18n()
 const session = useSessionStore()
 const viewerId = computed(() => session.user?.id)

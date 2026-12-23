@@ -1,6 +1,7 @@
 import { useQuery } from '@urql/vue'
 import { Zc_UserFavouriteLevelsDocument } from '@zeepkist/graphql/generated'
 import type { MaybeRefOrGetter, Ref } from 'vue'
+
 import { mapUserLevel } from '~/composables/useUserLevels'
 import type { CursorPage, LevelSummary } from '~/types/app'
 

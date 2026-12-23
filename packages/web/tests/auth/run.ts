@@ -8,7 +8,7 @@ function docker(...args: string[]) {
 	if (result.status !== 0) throw new Error(result.stderr || 'Docker command failed')
 	return result.stdout.trim()
 }
-let exitCode = 1
+let exitCode: number
 try {
 	docker(
 		'run',

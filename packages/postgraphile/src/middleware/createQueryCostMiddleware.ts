@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer'
+
 import {
 	type ArgumentNode,
 	type DocumentNode,

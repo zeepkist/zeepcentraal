@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
 import { useLevelFavouriteState } from '../../app/composables/useLevelFavourite'
 import { runOptimisticFavouriteToggle } from '../../app/utils/favouriteState'
 

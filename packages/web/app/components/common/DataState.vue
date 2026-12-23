@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { usePreferredReducedMotion } from '@vueuse/core'
+
 import { cssTimeToMilliseconds } from '~/utils/motion'
 
 const props = withDefaults(
@@ -48,7 +49,8 @@ async function revealContent() {
 		bounds.right <= 0 ||
 		bounds.top >= window.innerHeight ||
 		bounds.left >= window.innerWidth
-	) return
+	)
+		return
 	const style = getComputedStyle(element)
 	const duration = cssTimeToMilliseconds(style.getPropertyValue('--duration-feedback'))
 	const easing = style.getPropertyValue('--ease-out').trim()
@@ -100,7 +102,10 @@ onScopeDispose(() => {
 		<UAlert v-else-if="error" color="error" :title="errorTitle" :description="error">
 			<template #icon><TablerIcon name="exclamation-circle" /></template>
 		</UAlert>
-		<div v-else-if="empty" class="grid place-items-center gap-3 rounded-xl border border-border p-8 text-center">
+		<div
+			v-else-if="empty"
+			class="grid place-items-center gap-3 rounded-xl border border-border p-8 text-center"
+		>
 			<TablerIcon name="ghost-2" class="size-8 text-muted-foreground" />
 			<p class="font-medium">{{ emptyTitle }}</p>
 		</div>

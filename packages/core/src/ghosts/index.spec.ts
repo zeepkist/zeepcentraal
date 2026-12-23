@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+
 import { V6SurfaceState } from './enums'
 import {
 	calculateGhostStatistics,

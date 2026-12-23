@@ -1,5 +1,6 @@
 import { Zc_AdventurePlayerLevelsDocument } from '@zeepkist/graphql/generated'
 import { createError, defineEventHandler, getQuery, getRequestHeader } from 'nuxt/server'
+
 import {
 	AdventurePlaylistError,
 	collectAdventurePlaylist,
@@ -17,9 +18,8 @@ export default defineEventHandler(async (event) => {
 		let viewerId = 0
 		if (request.missing) {
 			assertSameOrigin(event)
-			const { getRefreshableWebSession, getWebSession } = await import(
-				'@zeepkist/database/services'
-			)
+			const { getRefreshableWebSession, getWebSession } =
+				await import('@zeepkist/database/services')
 			const resolution = await resolveVerifiedSession(
 				getRequestHeader(event, 'cookie'),
 				getWebSession,

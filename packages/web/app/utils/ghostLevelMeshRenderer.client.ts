@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+
 import type { GhostLightingData } from '../../shared/ghostLighting'
 import type { ProtectedMeshMaterial } from '../../shared/protectedMeshFormat'
 import type { GhostLevelBlock, GhostVector3 } from '../types/ghost'

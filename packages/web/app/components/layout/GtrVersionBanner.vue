@@ -2,6 +2,7 @@
 import { useQuery } from '@urql/vue'
 import { useWindowScroll } from '@vueuse/core'
 import { Zc_GtrUpdateDocument } from '@zeepkist/graphql/generated'
+
 import { gtrUpdate } from '~/utils/gtrUpdate'
 
 const { t } = useAppI18n()
@@ -21,7 +22,9 @@ const notice = computed(() => {
 	return gtrUpdate(data?.records?.nodes[0]?.modVersion, data?.versions?.nodes[0])
 })
 const infoId = computed(() =>
-	notice.value?.severity === 'info' ? `gtr-update-${userId.value}-${notice.value.latest}` : undefined,
+	notice.value?.severity === 'info'
+		? `gtr-update-${userId.value}-${notice.value.latest}`
+		: undefined,
 )
 </script>
 
@@ -36,7 +39,10 @@ const infoId = computed(() =>
 		:close="notice.severity === 'info'"
 		:ui="{
 			root: 'z-40',
-			container: ['h-auto motion-safe:transition-[padding]', notice.severity === 'info' || compact ? 'py-1' : 'py-6'],
+			container: [
+				'h-auto motion-safe:transition-[padding]',
+				notice.severity === 'info' || compact ? 'py-1' : 'py-6',
+			],
 			center: 'flex-1 justify-center',
 			left: 'lg:flex-none',
 			right: 'lg:flex-none',
@@ -47,8 +53,15 @@ const infoId = computed(() =>
 		}"
 	>
 		<template #title>
-			{{ notice.severity === 'error' ? t('gtrUpdate.error', notice) : t('gtrUpdate.info', notice) }}
-			<ULink to="/wiki/setup-modkist" class="font-bold text-inherit underline underline-offset-2 hover:text-inherit">
+			{{
+				notice.severity === 'error'
+					? t('gtrUpdate.error', notice)
+					: t('gtrUpdate.info', notice)
+			}}
+			<ULink
+				to="/wiki/setup-modkist"
+				class="font-bold text-inherit underline underline-offset-2 hover:text-inherit"
+			>
 				{{ t('gtrUpdate.setup') }}
 			</ULink>
 		</template>

@@ -70,8 +70,7 @@ query ZC_LevelDetail($xxHash: String!, $now: Datetime!, $viewerId: Int!, $includ
 			totalCount
 		}
 		viewerFavourites: favourites(first: 0, filter: { userId: { equalTo: $viewerId } })
-			@include(if: $includeViewer)
-		{
+			@include(if: $includeViewer) {
 			totalCount
 		}
 		trackTournaments(

@@ -4,11 +4,13 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
 import { createSqlClient } from '@zeepkist/core/sql'
 import { eq, sql } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/bun-sql'
 import { migrate } from 'drizzle-orm/bun-sql/migrator'
 import { bigint, integer, jsonb, numeric, pgTable, timestamp } from 'drizzle-orm/pg-core'
+
 import { arrayParam } from '../arrayParam'
 import { createDatabaseClientOptions } from '../clientOptions'
 import { getPostgresSqlState } from '../migrationRetry'
@@ -60,9 +62,8 @@ try {
 		}
 		await migrate(db, { migrationsFolder })
 		await migrate(db, { migrationsFolder })
-		const { verifyGraphqlVisibility, verifyConcurrentRecordCounts } = await import(
-			'./verifyGraphqlVisibility'
-		)
+		const { verifyGraphqlVisibility, verifyConcurrentRecordCounts } =
+			await import('./verifyGraphqlVisibility')
 		await verifyGraphqlVisibility(url)
 		await verifyConcurrentRecordCounts(url)
 		// Exercise actual scoring services against the disposable migrated schema.
@@ -74,12 +75,10 @@ try {
 		const { closeDatabase } = await import('../client')
 		try {
 			const { updateLevelScoreBatch } = await import('../services/levelScore')
-			const { persistUserPointScore, syncUserPointContributionLevels } = await import(
-				'../services/userPointContribution'
-			)
-			const { rankActiveUsersByPoints, resetInactiveUserScores } = await import(
-				'../services/userPoints'
-			)
+			const { persistUserPointScore, syncUserPointContributionLevels } =
+				await import('../services/userPointContribution')
+			const { rankActiveUsersByPoints, resetInactiveUserScores } =
+				await import('../services/userPoints')
 			await updateLevelScoreBatch({ idLevels: [83915] })
 			await syncUserPointContributionLevels([83915, 83916])
 			await resetInactiveUserScores([1, 2, 9, 83])

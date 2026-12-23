@@ -1,4 +1,5 @@
 import { deleteCookie, getRequestURL, type RequestEvent } from 'nuxt/server'
+
 import { webAuthCookieNames } from '#shared/authCookies'
 
 export { webAuthCookieNames } from '#shared/authCookies'

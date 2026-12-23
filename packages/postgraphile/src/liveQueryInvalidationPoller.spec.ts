@@ -1,4 +1,5 @@
 import { expect, spyOn, test } from 'bun:test'
+
 import {
 	createLiveQueryInvalidationPoller,
 	type LiveQueryInvalidationStore,

@@ -1,5 +1,7 @@
 import type { Zc_LevelExplorerCardFragment } from '@zeepkist/graphql/generated'
+
 import type { LevelSummary } from '~/types/app'
+
 import { getLevelDisplayName } from './levelDisplay'
 
 export function mapLevelSummary(node: Zc_LevelExplorerCardFragment): LevelSummary {

@@ -1,5 +1,6 @@
 import { Zc_UnsoapedDocument } from '@zeepkist/graphql/generated'
 import { createError, defineEventHandler, getQuery } from 'nuxt/server'
+
 import { storedRecap } from '../../shared/unsoaped/stored'
 import { fetchGraphql } from '../utils/graphql'
 

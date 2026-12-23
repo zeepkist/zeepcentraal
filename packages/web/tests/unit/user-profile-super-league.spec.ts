@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
+
 import {
 	applySuperLeagueBestOf,
 	buildUserSuperLeagueSummary,
@@ -88,7 +90,7 @@ describe('user profile Super League panel', () => {
 		expect(component).toContain('<USelect')
 		expect(component).toContain('labels.emptyValue')
 		expect(component).toContain('v-for="round in season.schedule"')
-		expect(component).toContain(
+		expect(component.replace(/\s+/g, ' ')).toContain(
 			'round.points == null ? labels.emptyValue : number.format(round.points)',
 		)
 		expect(composable).toContain('Zc_UserSuperLeagueSeasonsDocument')

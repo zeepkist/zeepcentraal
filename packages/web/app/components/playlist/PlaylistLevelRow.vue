@@ -1,5 +1,4 @@
 <script setup lang="ts">
-
 import type { LocalPlaylistLevel } from '~/types/app'
 
 const { t } = useAppI18n()
@@ -34,19 +33,29 @@ defineEmits<{ move: [from: number, to: number]; remove: [uid: string] }>()
 				class="h-10 w-16 shrink-0 rounded-lg object-cover"
 				loading="lazy"
 			/>
-			<div v-else class="grid h-10 w-16 shrink-0 place-items-center rounded-lg bg-muted" aria-hidden="true">
+			<div
+				v-else
+				class="grid h-10 w-16 shrink-0 place-items-center rounded-lg bg-muted"
+				aria-hidden="true"
+			>
 				<UIcon name="i-tabler-photo-off" />
 			</div>
 			<div class="min-w-0">
-				<p class="line-clamp-2 font-semibold wrap-anywhere text-highlighted">{{ level.Name }}</p>
+				<p class="line-clamp-2 font-semibold wrap-anywhere text-highlighted">
+					{{ level.Name }}
+				</p>
 				<p class="truncate text-sm text-muted-foreground">{{ level.Author }}</p>
 			</div>
 		</NuxtLink>
 		<div v-else class="min-w-0">
-			<p class="line-clamp-2 font-semibold wrap-anywhere text-highlighted">{{ level.Name }}</p>
+			<p class="line-clamp-2 font-semibold wrap-anywhere text-highlighted">
+				{{ level.Name }}
+			</p>
 			<p class="truncate text-sm text-muted-foreground">{{ level.Author }}</p>
 		</div>
-		<div class="col-span-full flex flex-wrap items-center justify-end gap-1 @min-[24rem]/playlist-list:col-span-1">
+		<div
+			class="col-span-full flex flex-wrap items-center justify-end gap-1 @min-[24rem]/playlist-list:col-span-1"
+		>
 			<UButton
 				icon="i-tabler-arrow-up"
 				color="neutral"

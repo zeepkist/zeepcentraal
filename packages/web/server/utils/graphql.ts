@@ -1,6 +1,7 @@
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core'
 import { getOperationAST, print } from 'graphql'
 import { createError, useRuntimeConfig } from 'nuxt/server'
+
 import { tracedWebFetch } from './tracedFetch'
 
 export async function fetchGraphql<TData, TVariables>(

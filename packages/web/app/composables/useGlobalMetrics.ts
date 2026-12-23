@@ -1,5 +1,6 @@
 import { useClientHandle } from '@urql/vue'
 import { Zc_GlobalMetricsDocument } from '@zeepkist/graphql/generated'
+
 import { normalizeGlobalMetrics } from '~/utils/globalMetrics'
 
 /** One SSR fetch, reused during hydration. No subscription or automatic refresh. */

@@ -1,9 +1,9 @@
 import type { Option as ClackPromptOption } from '@clack/prompts'
 import {
 	confirm as clackConfirm,
+	isCancel,
 	select as clackSelect,
 	text as clackText,
-	isCancel,
 } from '@clack/prompts'
 
 export type PromptPrimitive = string | number | boolean

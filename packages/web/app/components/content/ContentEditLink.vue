@@ -22,6 +22,8 @@ const SAFE_CONTENT_PATH = /^wiki\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)*[a-z0-9]+(?:-[a
 
 const props = defineProps<{ path: string }>()
 const href = computed(() =>
-	SAFE_CONTENT_PATH.test(props.path) ? new URL(props.path, CONTENT_SOURCE_BASE_URL).toString() : null,
+	SAFE_CONTENT_PATH.test(props.path)
+		? new URL(props.path, CONTENT_SOURCE_BASE_URL).toString()
+		: null,
 )
 </script>

@@ -1,5 +1,6 @@
 import { MeshoptDecoder } from 'meshoptimizer/decoder'
 import * as THREE from 'three'
+
 import { type GhostLightingData, validateGhostLightingData } from '../../shared/ghostLighting'
 import {
 	GHOST_MODEL_SLOTS,

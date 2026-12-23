@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { formatAdventureTime } from '../../app/utils/adventureLeaderboard'
 
 describe('Adventure cumulative time', () => {

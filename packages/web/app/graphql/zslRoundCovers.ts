@@ -31,13 +31,21 @@ export const ZslRoundCoversDocument = gql<
 				zslRounds(first: 6, orderBy: [ROUND_ASC]) {
 					nodes {
 						id
-						zslRoundResults(first: 0) { totalCount }
+						zslRoundResults(first: 0) {
+							totalCount
+						}
 						zslLevels(first: 1, orderBy: [ID_ASC]) {
 							totalCount
 							nodes {
 								level {
-									levelItems(first: 1, filter: { deleted: { equalTo: false } }, orderBy: [UPDATED_AT_DESC]) {
-										nodes { imageUrl }
+									levelItems(
+										first: 1
+										filter: { deleted: { equalTo: false } }
+										orderBy: [UPDATED_AT_DESC]
+									) {
+										nodes {
+											imageUrl
+										}
 									}
 								}
 							}
@@ -61,15 +69,27 @@ export const ZslSeasonsShowcaseDocument = gql<
 		name
 		startDate
 		endDate
-		zslSeasonResults(first: 0) { totalCount }
-		zslRounds(first: 6, orderBy: [ROUND_ASC]) { nodes { id } }
+		zslSeasonResults(first: 0) {
+			totalCount
+		}
+		zslRounds(first: 6, orderBy: [ROUND_ASC]) {
+			nodes {
+				id
+			}
+		}
 		coverRound: zslRounds(first: 1, orderBy: [ROUND_ASC]) {
 			nodes {
 				zslLevels(first: 1, orderBy: [ID_ASC]) {
 					nodes {
 						level {
-							levelItems(first: 1, filter: { deleted: { equalTo: false } }, orderBy: [UPDATED_AT_DESC]) {
-								nodes { imageUrl }
+							levelItems(
+								first: 1
+								filter: { deleted: { equalTo: false } }
+								orderBy: [UPDATED_AT_DESC]
+							) {
+								nodes {
+									imageUrl
+								}
 							}
 						}
 					}
@@ -78,14 +98,37 @@ export const ZslSeasonsShowcaseDocument = gql<
 		}
 	}
 
-	query ZC_ZslSeasonsShowcase($first: Int, $after: Cursor, $last: Int, $before: Cursor, $includeLatest: Boolean!) {
-		zslSeasons(first: $first, after: $after, last: $last, before: $before, orderBy: [START_DATE_DESC]) {
-			edges { node { ...ZC_ZslSeasonShowcase } }
-			pageInfo { startCursor endCursor hasNextPage hasPreviousPage }
+	query ZC_ZslSeasonsShowcase(
+		$first: Int
+		$after: Cursor
+		$last: Int
+		$before: Cursor
+		$includeLatest: Boolean!
+	) {
+		zslSeasons(
+			first: $first
+			after: $after
+			last: $last
+			before: $before
+			orderBy: [START_DATE_DESC]
+		) {
+			edges {
+				node {
+					...ZC_ZslSeasonShowcase
+				}
+			}
+			pageInfo {
+				startCursor
+				endCursor
+				hasNextPage
+				hasPreviousPage
+			}
 			totalCount
 		}
 		latest: zslSeasons(first: 1, orderBy: [START_DATE_DESC]) @include(if: $includeLatest) {
-			nodes { ...ZC_ZslSeasonShowcase }
+			nodes {
+				...ZC_ZslSeasonShowcase
+			}
 		}
 	}
 `

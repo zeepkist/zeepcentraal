@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+
 import { LiveQueryCompatPlugin } from './LiveQueryCompatPlugin'
 
 type FieldsHook = (
@@ -10,8 +11,7 @@ type FieldsHook = (
 describe('LiveQueryCompatPlugin', () => {
 	test('mirrors root query fields onto root subscription and removes listen', () => {
 		const hook = LiveQueryCompatPlugin.schema?.hooks?.GraphQLObjectType_fields as
-			| FieldsHook
-			| undefined
+			FieldsHook | undefined
 		expect(hook).toBeFunction()
 
 		const build = {}

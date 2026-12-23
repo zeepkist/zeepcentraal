@@ -7,9 +7,20 @@ const emit = defineEmits<{ refresh: [] }>()
 </script>
 
 <template>
-	<ValidSubmissions v-if="overview?.contest" :contest="overview.contest" :overview="overview" :error="error"
-		:show-download="false" @refresh="emit('refresh')" />
+	<ValidSubmissions
+		v-if="overview?.contest"
+		:contest="overview.contest"
+		:overview="overview"
+		:error="error"
+		:show-download="false"
+		@refresh="emit('refresh')"
+	/>
 	<ContestSkeleton v-else-if="pending" variant="levels" :label="t('common.loading')" />
-	<UAlert v-else-if="error" color="error" :title="error" :actions="[{ label: 'Try again', onClick: () => emit('refresh') }]" />
+	<UAlert
+		v-else-if="error"
+		color="error"
+		:title="error"
+		:actions="[{ label: 'Try again', onClick: () => emit('refresh') }]"
+	/>
 	<p v-else>No current contest voting period.</p>
 </template>

@@ -12,6 +12,7 @@ import {
 	text,
 	timestamp,
 } from 'drizzle-orm/pg-core'
+
 import { record, zcPrivate, zeepCentraalGraphqlRole } from './schema'
 
 export const recordHistoryIndex = zcPrivate.table(

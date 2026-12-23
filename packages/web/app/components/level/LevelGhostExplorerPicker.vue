@@ -40,8 +40,14 @@
 							@update:model-value="$emit('update:search', String($event))"
 						/>
 					</UFormField>
-					<div v-if="searchPending" class="mt-3 flex items-center gap-2 text-sm text-muted">
-						<TablerIcon name="loader-2" class="size-4 animate-spin motion-reduce:animate-none" />
+					<div
+						v-if="searchPending"
+						class="mt-3 flex items-center gap-2 text-sm text-muted"
+					>
+						<TablerIcon
+							name="loader-2"
+							class="size-4 animate-spin motion-reduce:animate-none"
+						/>
 						{{ labels.searching }}
 					</div>
 					<div v-else-if="users.length" class="mt-3 grid gap-2 sm:grid-cols-2">
@@ -50,10 +56,14 @@
 							:key="candidate.id"
 							type="button"
 							class="flex items-center justify-between gap-3 rounded-xl border border-border bg-default/50 px-3 py-2 text-left transition hover:border-primary/50 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
-							:disabled="individualLocked || selectedIds.has(candidate.personalBest.recordId)"
+							:disabled="
+								individualLocked || selectedIds.has(candidate.personalBest.recordId)
+							"
 							@click="$emit('add', candidate.personalBest)"
 						>
-							<span class="truncate font-semibold text-highlighted">{{ candidate.name }}</span>
+							<span class="truncate font-semibold text-highlighted">{{
+								candidate.name
+							}}</span>
 							<span class="shrink-0 text-xs tabular-nums text-muted">
 								{{ formatTime(candidate.personalBest.time) }}
 							</span>
@@ -90,7 +100,11 @@
 							:disabled="presetPending !== null"
 							@click="$emit('loadPreset', preset.kind, presetCounts[preset.kind])"
 						>
-							{{ presetPending === preset.kind ? labels.loadingPreset : labels.loadPreset }}
+							{{
+								presetPending === preset.kind
+									? labels.loadingPreset
+									: labels.loadPreset
+							}}
 						</UButton>
 					</div>
 				</div>
@@ -130,7 +144,10 @@
 				{{ labels.followLimit }}
 			</p>
 
-			<div v-if="selected.length && !bulkLocked" class="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+			<div
+				v-if="selected.length && !bulkLocked"
+				class="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3"
+			>
 				<div
 					v-for="record in selected"
 					:key="record.recordId"
@@ -152,7 +169,10 @@
 					/>
 				</div>
 			</div>
-			<p v-else-if="!selected.length" class="mt-4 rounded-xl border border-dashed border-border p-4 text-sm text-muted">
+			<p
+				v-else-if="!selected.length"
+				class="mt-4 rounded-xl border border-dashed border-border p-4 text-sm text-muted"
+			>
 				{{ labels.noneSelected }}
 			</p>
 		</div>
@@ -227,7 +247,10 @@ const presetCounts = reactive<Record<LevelGhostPresetKind, LevelGhostPresetCount
 	'global-records': 10,
 	'viewer-records': 10,
 })
-const countOptions = LEVEL_GHOST_PRESET_COUNTS.map((count) => ({ label: String(count), value: count }))
+const countOptions = LEVEL_GHOST_PRESET_COUNTS.map((count) => ({
+	label: String(count),
+	value: count,
+}))
 const selectedIds = computed(() => new Set(props.selected.map(({ recordId }) => recordId)))
 const individualLocked = computed(() => props.bulkLocked || props.selected.length >= 10)
 

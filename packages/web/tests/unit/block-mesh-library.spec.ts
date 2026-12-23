@@ -1,9 +1,10 @@
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
 import { describe, expect, it, vi } from 'vitest'
+
 import {
-	ProtectedMeshLibrary,
 	parseProtectedGhostModelBundle,
 	parseProtectedLevelMeshBundle,
+	ProtectedMeshLibrary,
 } from '../../app/utils/protectedMeshLibrary.client'
 import {
 	GHOST_MODEL_SLOTS,

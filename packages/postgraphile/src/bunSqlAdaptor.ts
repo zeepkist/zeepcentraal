@@ -9,9 +9,10 @@ import type {
 	WithPgClient,
 } from 'postgraphile/@dataplan/pg'
 import type { GrafastSubscriber } from 'postgraphile/grafast'
+
 import { BunSqlSubscriber } from './bunSqlSubscriber'
 
-const ADAPTOR_NAME = 'zeepcentraal/bun-sql' as const
+type AdaptorName = 'zeepcentraal/bun-sql'
 
 type PoolOptions = {
 	application_name?: string
@@ -152,7 +153,7 @@ export class BunPgClient implements PgClient {
 	}
 }
 
-export const bunSqlAdaptor: PgAdaptor<typeof ADAPTOR_NAME> = {
+export const bunSqlAdaptor: PgAdaptor<AdaptorName> = {
 	createWithPgClient({ pool, superuserPool }, variant) {
 		const selected = variant === 'SUPERUSER' ? (superuserPool ?? pool) : pool
 		const withClient: WithPgClient<BunPgClient> = async (settings, callback) => {
@@ -183,7 +184,7 @@ export const bunSqlAdaptor: PgAdaptor<typeof ADAPTOR_NAME> = {
 
 export function makeBunPgService(
 	options: ServiceOptions,
-): GraphileConfig.PgServiceConfiguration<typeof ADAPTOR_NAME> {
+): GraphileConfig.PgServiceConfiguration<AdaptorName> {
 	const { poolConfig, pubsub = true } = options
 	if (pubsub && poolConfig.max < 2) {
 		throw new Error('PostGraphile Bun SQL requires pool max >= 2 for queries and LISTEN/NOTIFY')

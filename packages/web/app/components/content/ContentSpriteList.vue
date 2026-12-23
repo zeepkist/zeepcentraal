@@ -17,7 +17,9 @@ const { start: startResetTimer, stop: stopResetTimer } = useTimeoutFn(
 
 async function copyGrid() {
 	stopResetTimer()
-	const sprites = examples.value?.querySelector('pre code')?.textContent?.match(/<sprite\b[^>]*>/g)
+	const sprites = examples.value
+		?.querySelector('pre code')
+		?.textContent?.match(/<sprite\b[^>]*>/g)
 	if (!sprites?.length) {
 		copyState.value = 'failed'
 		return
@@ -54,13 +56,23 @@ async function copyGrid() {
 				type="button"
 				color="neutral"
 				variant="soft"
-				:label="copyState === 'copied' ? t('wikiContent.spriteGrid.copied') : t('wikiContent.spriteGrid.copy')"
+				:label="
+					copyState === 'copied'
+						? t('wikiContent.spriteGrid.copied')
+						: t('wikiContent.spriteGrid.copy')
+				"
 				:aria-label="t('wikiContent.spriteGrid.copyLabel', { sheet })"
 				:icon="copyState === 'copied' ? 'i-tabler-check' : 'i-tabler-copy'"
 				@click="copyGrid"
 			/>
 			<span role="status" :class="copyState === 'failed' ? 'text-sm text-error' : 'sr-only'">
-				{{ copyState === 'failed' ? t('wikiContent.spriteGrid.failed') : copyState === 'copied' ? t('wikiContent.spriteGrid.copied') : '' }}
+				{{
+					copyState === 'failed'
+						? t('wikiContent.spriteGrid.failed')
+						: copyState === 'copied'
+							? t('wikiContent.spriteGrid.copied')
+							: ''
+				}}
 			</span>
 		</div>
 	</fieldset>

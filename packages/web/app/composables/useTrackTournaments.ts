@@ -12,6 +12,7 @@ import {
 	Zc_TrackTournamentNavigationDocument,
 } from '@zeepkist/graphql/generated'
 import type { Ref } from 'vue'
+
 import type {
 	TournamentNavigation,
 	TournamentStanding,

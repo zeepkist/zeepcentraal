@@ -1,4 +1,5 @@
 import { createError, defineEventHandler } from 'nuxt/server'
+
 import type { SubmissionContest } from '../../../app/utils/superLeagueSubmission'
 import { getBackendBaseUrl } from '../../utils/backend'
 

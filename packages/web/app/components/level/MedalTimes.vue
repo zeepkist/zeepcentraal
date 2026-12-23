@@ -1,6 +1,10 @@
 <template>
 	<div class="grid grid-cols-2 gap-2">
-		<div v-for="medal in medals" :key="medal.key" class="flex min-w-0 items-center gap-2 rounded-xl border border-border bg-card p-2.5">
+		<div
+			v-for="medal in medals"
+			:key="medal.key"
+			class="flex min-w-0 items-center gap-2 rounded-xl border border-border bg-card p-2.5"
+		>
 			<NuxtImg
 				:src="medal.src"
 				:alt="`${medal.label} medal`"
@@ -12,7 +16,12 @@
 			/>
 			<div class="min-w-0">
 				<p class="text-sm text-muted-foreground">{{ medal.label }}</p>
-				<p class="font-bold tabular-nums" :class="{ 'text-xs text-muted-foreground': medal.time == null }">{{ medal.time == null ? pendingLabel : formatTime(medal.time) }}</p>
+				<p
+					class="font-bold tabular-nums"
+					:class="{ 'text-xs text-muted-foreground': medal.time == null }"
+				>
+					{{ medal.time == null ? pendingLabel : formatTime(medal.time) }}
+				</p>
 			</div>
 		</div>
 	</div>
@@ -20,6 +29,7 @@
 
 <script setup lang="ts">
 import { useIntervalFn } from '@vueuse/core'
+
 import type { MedalTimes } from '~/types/app'
 import { formatMedalSettlementDuration, MEDALS } from '~/utils/medals'
 
@@ -32,10 +42,14 @@ const { t } = useAppI18n()
 const initialNow = useState('medal-status-now', () => Date.now())
 const clock = shallowRef(initialNow.value)
 const remaining = computed(() => Date.parse(props.times.dueAt ?? '') - clock.value)
-const timer = useIntervalFn(() => {
-	clock.value = Date.now()
-	if (!(remaining.value > 0)) timer.pause()
-}, 1000, { immediate: false })
+const timer = useIntervalFn(
+	() => {
+		clock.value = Date.now()
+		if (!(remaining.value > 0)) timer.pause()
+	},
+	1000,
+	{ immediate: false },
+)
 
 function updateClock() {
 	clock.value = Date.now()
@@ -53,11 +67,16 @@ const pendingLabel = computed(() => {
 		? t('medals.settlesIn', { duration: formatMedalSettlementDuration(remaining.value, true) })
 		: t('medals.calculating')
 })
-const medals = computed(() => MEDALS.map(medal => ({
-	...medal,
-	label: medal.key === 'expert' || medal.key === 'apex' ? t(medal.labelKey) : props.labels[medal.key],
-	time: props.times[medal.key],
-})).filter(({ key, time }) => time != null || key === 'apex' || key === 'expert'))
+const medals = computed(() =>
+	MEDALS.map((medal) => ({
+		...medal,
+		label:
+			medal.key === 'expert' || medal.key === 'apex'
+				? t(medal.labelKey)
+				: props.labels[medal.key],
+		time: props.times[medal.key],
+	})).filter(({ key, time }) => time != null || key === 'apex' || key === 'expert'),
+)
 
 function formatTime(seconds: number) {
 	const minutes = Math.floor(seconds / 60)

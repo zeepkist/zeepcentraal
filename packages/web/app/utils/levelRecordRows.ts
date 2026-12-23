@@ -1,4 +1,5 @@
 import { calculatePlayerPointsDecayed, LEVEL_DECAY_FACTOR } from '@zeepkist/core/score'
+
 import type { RecordResultStatus } from '~/types/app'
 
 type RankAggregate = {

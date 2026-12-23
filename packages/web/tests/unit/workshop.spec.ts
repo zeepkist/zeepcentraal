@@ -3,6 +3,7 @@ import type {
 	Zc_WorkshopCardFragment,
 } from '@zeepkist/graphql/generated'
 import { describe, expect, it } from 'vitest'
+
 import { mapLevelSummary } from '../../app/utils/levelSummary'
 import {
 	buildWorkshopFilter,

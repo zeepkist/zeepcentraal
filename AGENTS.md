@@ -50,7 +50,7 @@ Do not run `lint:fix`/`format:fix` for inspection; they rewrite files.
 ## Code
 
 - ESM, strict TS, `noUncheckedIndexedAccess`.
-- Biome: tabs, width 100, single quotes, no unnecessary semicolons, organized imports.
+- Bun fmt and lint: tabs, width 100, single quotes, no unnecessary semicolons, organized imports.
 - Use `import type` for type-only imports.
 - Public workspace imports need `package.json` exports. Do not import unexported internals.
 - Keep service/util functions focused. Do not duplicate DB/scoring logic.

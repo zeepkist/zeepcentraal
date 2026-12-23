@@ -5,6 +5,7 @@ import {
 	Zc_LevelGhostUserSearchDocument,
 } from '@zeepkist/graphql/generated'
 import type { Ref } from 'vue'
+
 import type { GhostRecordSource } from '~/types/ghost'
 import type {
 	LevelGhostPresetCount,

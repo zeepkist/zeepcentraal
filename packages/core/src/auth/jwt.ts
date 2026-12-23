@@ -1,4 +1,5 @@
 import { createSigner, createVerifier } from 'fast-jwt'
+
 import { config } from '../config'
 
 export const jwtProvider = {

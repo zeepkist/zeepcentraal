@@ -22,7 +22,9 @@
 			@click="$emit('update:soundEnabled', !soundEnabled)"
 		>
 			<TablerIcon :name="soundEnabled ? 'volume' : 'volume-off'" class="size-4" />
-			<span class="hidden sm:inline">{{ soundEnabled ? labels.soundOn : labels.soundOff }}</span>
+			<span class="hidden sm:inline">{{
+				soundEnabled ? labels.soundOn : labels.soundOff
+			}}</span>
 		</UButton>
 		<USwitch
 			v-if="showOnlyMine"

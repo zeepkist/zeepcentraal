@@ -1,7 +1,11 @@
 <template>
 	<UCard
 		class="h-full overflow-hidden rounded-2xl"
-		:class="compact ? 'border-border/80 bg-linear-to-br from-card via-card to-primary/5 shadow-sm' : 'border border-border bg-card ring-0 shadow-none'"
+		:class="
+			compact
+				? 'border-border/80 bg-linear-to-br from-card via-card to-primary/5 shadow-sm'
+				: 'border border-border bg-card ring-0 shadow-none'
+		"
 		:ui="compact ? compactCardUi : undefined"
 	>
 		<template #header>
@@ -58,7 +62,10 @@
 					:class="compact ? 'p-3' : 'p-4'"
 				>
 					<TablerIcon :name="metric.icon" class="size-4 text-primary" />
-					<USkeleton v-if="pending" :class="compact ? 'mt-2 h-7 w-16' : 'mt-4 h-8 w-16'" />
+					<USkeleton
+						v-if="pending"
+						:class="compact ? 'mt-2 h-7 w-16' : 'mt-4 h-8 w-16'"
+					/>
 					<p
 						v-else
 						class="font-black tabular-nums text-highlighted"

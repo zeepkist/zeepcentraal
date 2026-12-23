@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
+
 import { buildAccountMenuItems } from '../../app/utils/account-menu'
 import { tablerIcons } from '../../app/utils/icons'
 

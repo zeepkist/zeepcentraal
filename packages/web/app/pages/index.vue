@@ -31,13 +31,25 @@
 		</section>
 
 		<section aria-labelledby="live-stats-heading" data-testid="homepage-metrics">
-			<SectionHeader id="live-stats-heading" :title="t('dashboard.liveStats.title')" :description="t('dashboard.liveStats.description')" />
+			<SectionHeader
+				id="live-stats-heading"
+				:title="t('dashboard.liveStats.title')"
+				:description="t('dashboard.liveStats.description')"
+			/>
 			<MetricGrid v-if="dashboard.metrics.value" :metrics="liveMetrics" :columns="3" />
-			<UAlert v-else-if="dashboard.metricsError.value" color="error" :title="t('dashboard.metrics.unavailable')" />
+			<UAlert
+				v-else-if="dashboard.metricsError.value"
+				color="error"
+				:title="t('dashboard.metrics.unavailable')"
+			/>
 		</section>
 
 		<section aria-labelledby="trending-levels-heading">
-			<SectionHeader id="trending-levels-heading" :title="t('dashboard.trendingLevels.title')" :description="t('dashboard.trendingLevels.description')" />
+			<SectionHeader
+				id="trending-levels-heading"
+				:title="t('dashboard.trendingLevels.title')"
+				:description="t('dashboard.trendingLevels.description')"
+			/>
 			<DataState
 				:pending="dashboard.criticalQuery.fetching.value"
 				:error="dashboard.criticalQuery.error.value?.message"
@@ -75,9 +87,16 @@
 		</section>
 
 		<section :ref="dashboard.popularLevelsTarget" aria-labelledby="popular-levels-heading">
-			<SectionHeader id="popular-levels-heading" :title="t('dashboard.popular.title')" :description="t('dashboard.popular.description')" />
+			<SectionHeader
+				id="popular-levels-heading"
+				:title="t('dashboard.popular.title')"
+				:description="t('dashboard.popular.description')"
+			/>
 			<DataState
-				:pending="!dashboard.popularLevelsActive.value || dashboard.popularLevelsQuery.fetching.value"
+				:pending="
+					!dashboard.popularLevelsActive.value ||
+					dashboard.popularLevelsQuery.fetching.value
+				"
 				:error="dashboard.popularLevelsQuery.error.value?.message"
 				:empty="dashboard.popularLevels.value.length === 0"
 				:loading-label="t('common.loading')"
@@ -97,24 +116,38 @@
 			aria-labelledby="distance-heading"
 			data-prefetch="dashboard-statistics"
 		>
-			<SectionHeader id="distance-heading" :title="t('dashboard.totals.title')" :description="t('dashboard.totals.description')" />
+			<SectionHeader
+				id="distance-heading"
+				:title="t('dashboard.totals.title')"
+				:description="t('dashboard.totals.description')"
+			/>
 			<DataState
-				:pending="!dashboard.statisticsActive.value || dashboard.statisticsQuery.fetching.value"
+				:pending="
+					!dashboard.statisticsActive.value || dashboard.statisticsQuery.fetching.value
+				"
 				:error="dashboard.statisticsQuery.error.value?.message"
 				:empty="!dashboard.statistics.value?.allTimeStatistics"
 				:loading-label="t('common.loading')"
 				:error-title="t('common.error')"
 				:empty-title="t('common.empty')"
 			>
-				<template #pending><DashboardStatisticsPanel :model="statisticsModel" pending /></template>
+				<template #pending
+					><DashboardStatisticsPanel :model="statisticsModel" pending
+				/></template>
 				<DashboardStatisticsPanel :model="statisticsModel" />
 			</DataState>
 		</section>
 
 		<section :ref="dashboard.hotLevelsTarget" aria-labelledby="hot-levels-heading">
-			<SectionHeader id="hot-levels-heading" :title="t('dashboard.hotLevels.title')" :description="t('dashboard.hotLevels.description')" />
+			<SectionHeader
+				id="hot-levels-heading"
+				:title="t('dashboard.hotLevels.title')"
+				:description="t('dashboard.hotLevels.description')"
+			/>
 			<DataState
-				:pending="!dashboard.hotLevelsActive.value || dashboard.hotLevelsQuery.fetching.value"
+				:pending="
+					!dashboard.hotLevelsActive.value || dashboard.hotLevelsQuery.fetching.value
+				"
 				:error="dashboard.hotLevelsQuery.error.value?.message"
 				:empty="dashboard.hotLevels.value.length === 0"
 				:loading-label="t('common.loading')"
@@ -122,17 +155,20 @@
 				:empty-title="t('common.empty')"
 			>
 				<template #pending><LevelGridSkeleton :columns="3" /></template>
-				<LevelGrid
-					:levels="dashboard.hotLevels.value"
-					transition-scope="dashboard-hot"
-				/>
+				<LevelGrid :levels="dashboard.hotLevels.value" transition-scope="dashboard-hot" />
 			</DataState>
 		</section>
 
 		<section v-if="user" :ref="dashboard.viewerTarget" aria-labelledby="viewer-levels-heading">
-			<SectionHeader id="viewer-levels-heading" :title="t('dashboard.viewerLevels.title')" :description="t('dashboard.viewerLevels.description')" />
+			<SectionHeader
+				id="viewer-levels-heading"
+				:title="t('dashboard.viewerLevels.title')"
+				:description="t('dashboard.viewerLevels.description')"
+			/>
 			<DataState
-				:pending="!dashboard.viewerActive.value || dashboard.viewerLevelsQuery.fetching.value"
+				:pending="
+					!dashboard.viewerActive.value || dashboard.viewerLevelsQuery.fetching.value
+				"
 				:error="dashboard.viewerLevelsQuery.error.value?.message"
 				:empty="dashboard.viewerLevels.value.length === 0"
 				:loading-label="t('common.loading')"
@@ -140,19 +176,17 @@
 				:empty-title="t('common.empty')"
 			>
 				<template #pending><LevelGridSkeleton :columns="3" /></template>
-				<LevelGrid :levels="dashboard.viewerLevels.value" transition-scope="dashboard-viewer" />
+				<LevelGrid
+					:levels="dashboard.viewerLevels.value"
+					transition-scope="dashboard-viewer"
+				/>
 			</DataState>
 		</section>
 	</ShowcasePage>
 </template>
 
 <script setup lang="ts">
-import type {
-	HeroAction,
-	HeroMetric,
-	HeroPanel,
-	StatisticMetric,
-} from '~/types/app'
+import type { HeroAction, HeroMetric, HeroPanel, StatisticMetric } from '~/types/app'
 
 type DashboardHeroModel = {
 	title: string
@@ -183,8 +217,14 @@ const viewerId = computed(() => user.value?.id)
 const dashboard = useDashboard(viewerId)
 useDiscordComponentEmbed(() => ({
 	title: 'ZeepCentraal',
-	description: dashboard.metrics.value ? `${dashboard.metrics.value.players} players | ${dashboard.metrics.value.levels} levels | ${dashboard.metrics.value.records} records` : t('pages.home.seo.description'),
-	links: [{ label: 'Levels', url: '/levels' }, { label: 'Player rankings', url: '/users' }, { label: 'Competitions', url: '/super-league' }],
+	description: dashboard.metrics.value
+		? `${dashboard.metrics.value.players} players | ${dashboard.metrics.value.levels} levels | ${dashboard.metrics.value.records} records`
+		: t('pages.home.seo.description'),
+	links: [
+		{ label: 'Levels', url: '/levels' },
+		{ label: 'Player rankings', url: '/users' },
+		{ label: 'Competitions', url: '/super-league' },
+	],
 }))
 
 const numberFormat = new Intl.NumberFormat()
@@ -457,7 +497,6 @@ const liveMetrics = computed<StatisticMetric[]>(() => {
 })
 
 const statisticsModel = useDashboardStatisticsModel(dashboard.statistics, currentMonth)
-
 
 await dashboard.prefetchCritical()
 </script>

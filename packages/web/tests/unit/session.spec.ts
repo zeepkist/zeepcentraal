@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
+
 import { resolveVerifiedSession } from '../../server/utils/session'
 import {
 	hasCompleteWebAuthCookieTuple,

@@ -1,4 +1,5 @@
 import type { MaybeRefOrGetter } from 'vue'
+
 import type {
 	GhostLoadState,
 	GhostRecordSource,
@@ -86,9 +87,8 @@ export function useGhostPlaybackSources(options: GhostPlaybackSourceOptions) {
 		if (!(await acquireLoadSlot())) return
 		try {
 			if (!isCurrent(source.recordId, key, generation)) return
-			const { loadGhostBinary, parseGhostCdnOrigins } = await import(
-				'~/utils/ghostDownload.client'
-			)
+			const { loadGhostBinary, parseGhostCdnOrigins } =
+				await import('~/utils/ghostDownload.client')
 			if (!isCurrent(source.recordId, key, generation)) return
 			const { parseGhostInWorker } = await import('~/composables/useGhostParserWorker.client')
 			if (!isCurrent(source.recordId, key, generation)) return

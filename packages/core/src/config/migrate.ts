@@ -1,5 +1,7 @@
 import { resolve } from 'node:path'
+
 import { z } from 'zod'
+
 import { getDatabaseUrlForTooling } from './database'
 import { type EnvSource, resolveConfiguredPath } from './shared'
 

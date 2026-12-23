@@ -32,19 +32,29 @@
 
 		<template #item="{ item }">
 			<div v-if="item.kind === 'user'" class="flex w-full items-center gap-2 px-2.5 py-1.5">
-				<span class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
+				<span
+					class="grid size-8 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"
+				>
 					<TablerIcon name="user" class="size-4" />
 				</span>
 				<div class="min-w-0 flex-1">
-					<p class="truncate text-sm font-semibold leading-tight text-highlighted">{{ item.name }}</p>
-					<p v-if="item.rank != null && item.rank > 0" class="text-xs text-muted-foreground">
+					<p class="truncate text-sm font-semibold leading-tight text-highlighted">
+						{{ item.name }}
+					</p>
+					<p
+						v-if="item.rank != null && item.rank > 0"
+						class="text-xs text-muted-foreground"
+					>
 						{{ labels.rank }} #{{ numberFormat.format(item.rank) }}
 					</p>
 				</div>
 				<TablerIcon name="chevron-right" class="size-3.5 text-muted-foreground" />
 			</div>
 
-			<div v-else-if="item.kind === 'level'" class="flex w-full items-center gap-2 px-2.5 py-1.5">
+			<div
+				v-else-if="item.kind === 'level'"
+				class="flex w-full items-center gap-2 px-2.5 py-1.5"
+			>
 				<div class="size-10 shrink-0 overflow-hidden rounded-md bg-muted">
 					<NuxtImg
 						v-if="item.imageUrl"
@@ -60,14 +70,20 @@
 					</span>
 				</div>
 				<div class="min-w-0 flex-1">
-					<p class="truncate text-sm font-semibold leading-tight text-highlighted">{{ item.name }}</p>
+					<p class="truncate text-sm font-semibold leading-tight text-highlighted">
+						{{ item.name }}
+					</p>
 					<p class="truncate text-xs text-muted-foreground">
 						{{ item.authorName ?? labels.unknownAuthor }}
 					</p>
 				</div>
 				<div class="shrink-0 text-right text-xs tabular-nums">
 					<p class="font-semibold text-highlighted">
-						{{ item.points == null ? labels.unavailable : numberFormat.format(item.points) }}
+						{{
+							item.points == null
+								? labels.unavailable
+								: numberFormat.format(item.points)
+						}}
 						<span class="text-muted-foreground">{{ labels.points }}</span>
 					</p>
 					<p class="text-muted-foreground">
@@ -86,7 +102,7 @@
 </template>
 
 <script setup lang="ts">
-import type { InputMenuItem } from '@nuxt/ui'
+import type { InputMenuItem } from '#ui/components/InputMenu.d.vue.ts'
 import type { OmniSearchLevelResult, OmniSearchResult, OmniSearchUserResult } from '~/types/app'
 import { getNumberFormatter } from '~/utils/intlFormatters'
 import { isLevelRatingAvailable } from '~/utils/levelRating'
@@ -142,9 +158,7 @@ const menuUi = computed(() => ({
 	],
 	group: [
 		'min-w-0 p-1',
-		hasBothGroups.value
-			? 'lg:p-2 lg:[&+&]:border-l lg:[&+&]:border-border/60'
-			: 'lg:p-2',
+		hasBothGroups.value ? 'lg:p-2 lg:[&+&]:border-l lg:[&+&]:border-border/60' : 'lg:p-2',
 	],
 	label: 'px-2.5 py-1.5 text-xs',
 	item: 'p-0 transition-none before:transition-none',
@@ -167,7 +181,11 @@ const items = computed<SearchMenuItem[][]>(() => {
 	if (props.levels.length > 0) {
 		groups.push([
 			{ type: 'label', label: props.labels.levels },
-			...props.levels.map((level) => ({ ...level, label: level.name, onSelect: onSelect(level) })),
+			...props.levels.map((level) => ({
+				...level,
+				label: level.name,
+				onSelect: onSelect(level),
+			})),
 		])
 	}
 	return groups

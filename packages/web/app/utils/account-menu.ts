@@ -1,4 +1,4 @@
-import type { DropdownMenuItem } from '@nuxt/ui'
+import type { DropdownMenuItem } from '#ui/components/DropdownMenu.d.vue.ts'
 import type { LocaleOption, SessionUser } from '~/types/app'
 
 export type AccountMenuLabels = {

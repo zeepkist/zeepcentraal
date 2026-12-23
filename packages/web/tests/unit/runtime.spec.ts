@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+
 import { resolveWebRuntimeDefaults } from '../../app/utils/runtime'
 
 describe('web runtime defaults', () => {

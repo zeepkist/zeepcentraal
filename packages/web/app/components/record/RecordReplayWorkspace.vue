@@ -1,14 +1,25 @@
 <template>
 	<div ref="workspace" class="ghost-replay-workspace space-y-4">
-		<div v-if="active && ghosts.length === 0" class="grid aspect-video min-h-80 place-items-center rounded-2xl border border-border bg-card/60 p-6 text-center">
+		<div
+			v-if="active && ghosts.length === 0"
+			class="grid aspect-video min-h-80 place-items-center rounded-2xl border border-border bg-card/60 p-6 text-center"
+		>
 			<div>
 				<TablerIcon
-					:class="loading ? 'animate-spin text-primary motion-reduce:animate-none' : 'text-muted'"
+					:class="
+						loading
+							? 'animate-spin text-primary motion-reduce:animate-none'
+							: 'text-muted'
+					"
 					:name="loading ? 'loader-2' : 'ghost-off'"
 					class="mx-auto size-10"
 				/>
-				<p class="mt-4 font-semibold text-highlighted">{{ loading ? labels.loadingTitle : labels.viewer.emptyTitle }}</p>
-				<p class="mt-1 text-sm text-muted">{{ loading ? labels.loadingDescription : labels.viewer.emptyDescription }}</p>
+				<p class="mt-4 font-semibold text-highlighted">
+					{{ loading ? labels.loadingTitle : labels.viewer.emptyTitle }}
+				</p>
+				<p class="mt-1 text-sm text-muted">
+					{{ loading ? labels.loadingDescription : labels.viewer.emptyDescription }}
+				</p>
 			</div>
 		</div>
 		<GhostPlaybackViewer
@@ -90,69 +101,69 @@ import type {
 	LoadedPlaybackGhost,
 	RecordReplayWorkspaceHandle,
 } from '~/types/ghost'
-import {
-	resolveGhostPlaybackStartTime,
-	resolveGhostSelectedRecordId,
-} from '~/utils/ghostScene'
+import { resolveGhostPlaybackStartTime, resolveGhostSelectedRecordId } from '~/utils/ghostScene'
 
-const props = withDefaults(defineProps<{
-	ghosts: LoadedPlaybackGhost[]
-	levelId: number
-	levelBlocks: GhostLevelBlock[]
-	paintMode?: 'physics' | 'material'
-	showLevelGeometry?: boolean
-	showGhostTrails?: boolean
-	states: Map<number, GhostLoadState>
-	primaryRecordId?: number | null
-	followRecordIds?: number[]
-	active?: boolean
-	bulkMode?: boolean
-	loadingWhenEmpty?: boolean
-	sceneRevision?: number | string
-	frameRate: 30 | 60
-	quality: 'performance' | 'balanced' | 'quality'
-	labels: {
-		loadingTitle: string
-		loadingDescription: string
-		failedTitle: string
-		failedDescription: (count: number) => string
-		retry: string
-		viewer: {
-			frameRate: (current: number, target: number) => string
-			approximateGeometry: string
-			emptyTitle: string
-			emptyDescription: string
-			contextLostTitle: string
-			contextLostDescription: string
-			unavailableTitle: string
-			unavailableDescription: string
+const props = withDefaults(
+	defineProps<{
+		ghosts: LoadedPlaybackGhost[]
+		levelId: number
+		levelBlocks: GhostLevelBlock[]
+		paintMode?: 'physics' | 'material'
+		showLevelGeometry?: boolean
+		showGhostTrails?: boolean
+		states: Map<number, GhostLoadState>
+		primaryRecordId?: number | null
+		followRecordIds?: number[]
+		active?: boolean
+		bulkMode?: boolean
+		loadingWhenEmpty?: boolean
+		sceneRevision?: number | string
+		frameRate: 30 | 60
+		quality: 'performance' | 'balanced' | 'quality'
+		labels: {
+			loadingTitle: string
+			loadingDescription: string
+			failedTitle: string
+			failedDescription: (count: number) => string
+			retry: string
+			viewer: {
+				frameRate: (current: number, target: number) => string
+				approximateGeometry: string
+				emptyTitle: string
+				emptyDescription: string
+				contextLostTitle: string
+				contextLostDescription: string
+				unavailableTitle: string
+				unavailableDescription: string
+			}
+			controls: {
+				play: string
+				pause: string
+				timeline: string
+				previousFrame: string
+				nextFrame: string
+				speed: string
+				loop: string
+				orbit: string
+				isometric: string
+				follow: string
+				frameRoute: string
+				fullScreen: string
+				exitFullScreen: string
+			}
 		}
-		controls: {
-			play: string
-			pause: string
-			timeline: string
-			previousFrame: string
-			nextFrame: string
-			speed: string
-			loop: string
-			orbit: string
-			isometric: string
-			follow: string
-			frameRoute: string
-			fullScreen: string
-			exitFullScreen: string
-		}
-	}
-}>(), {
-	active: true,
-	bulkMode: false,
-	loadingWhenEmpty: true,
-	primaryRecordId: null,
-	sceneRevision: 0,
-	paintMode: 'material',
-	showLevelGeometry: true,
-	showGhostTrails: true,
-})
+	}>(),
+	{
+		active: true,
+		bulkMode: false,
+		loadingWhenEmpty: true,
+		primaryRecordId: null,
+		sceneRevision: 0,
+		paintMode: 'material',
+		showLevelGeometry: true,
+		showGhostTrails: true,
+	},
+)
 
 const emit = defineEmits<{
 	retry: [recordIds: number[]]
@@ -182,13 +193,12 @@ const followGhosts = computed(() => {
 		.filter(({ record }) => !orderedIds.has(record.recordId))
 		.toSorted(
 			(left, right) =>
-				left.record.time - right.record.time || left.record.recordId - right.record.recordId,
+				left.record.time - right.record.time ||
+				left.record.recordId - right.record.recordId,
 		)
 	return [...ordered, ...remaining].slice(0, 12)
 })
-const labelRecordIdList = computed(() =>
-	followGhosts.value.map(({ record }) => record.recordId),
-)
+const labelRecordIdList = computed(() => followGhosts.value.map(({ record }) => record.recordId))
 const failedCount = computed(
 	() => [...props.states.values()].filter((state) => state.status === 'error').length,
 )

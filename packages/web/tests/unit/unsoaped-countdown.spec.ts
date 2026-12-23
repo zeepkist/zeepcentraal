@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+
 import { countdown } from '../../app/components/unsoaped/countdown'
 
 const launch = Date.parse('2027-01-01T00:01:00Z')

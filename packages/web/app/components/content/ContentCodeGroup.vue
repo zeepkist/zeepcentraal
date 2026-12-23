@@ -1,5 +1,7 @@
 <template>
-	<div class="not-prose my-6 min-w-0 max-w-full overflow-hidden rounded-xl border border-border bg-card/65">
+	<div
+		class="not-prose my-6 min-w-0 max-w-full overflow-hidden rounded-xl border border-border bg-card/65"
+	>
 		<UCollapsible :default-open="false" :unmount-on-hide="false">
 			<template #default="{ open }">
 				<UButton
@@ -8,7 +10,9 @@
 					class="w-full justify-start rounded-none px-4 py-3 text-left hover:bg-primary/5"
 				>
 					<TablerIcon name="code" class="size-5 shrink-0 text-primary" />
-					<span class="min-w-0 flex-1 truncate font-semibold text-highlighted">{{ title }}</span>
+					<span class="min-w-0 flex-1 truncate font-semibold text-highlighted">{{
+						title
+					}}</span>
 					<TablerIcon
 						name="chevron-right"
 						class="size-5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none"

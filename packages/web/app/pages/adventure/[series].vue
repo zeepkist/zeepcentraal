@@ -11,7 +11,7 @@
 <script setup lang="ts">
 import { findAdventureSeries } from '~/utils/adventureSeries'
 
-const route = useRoute()
+const route = useRoute('adventure-series')
 const { t } = useAppI18n()
 const initialSeries = findAdventureSeries(route.params.series)
 
@@ -20,7 +20,11 @@ if (!initialSeries) {
 }
 
 const series = computed(() => findAdventureSeries(route.params.series) ?? initialSeries)
-defineOgImage('AdventureSeries.takumi', { slug: computed(() => series.value.slug) }, { cacheMaxAgeSeconds: 604_800 })
+defineOgImage(
+	'AdventureSeries.takumi',
+	{ slug: computed(() => series.value.slug) },
+	{ cacheMaxAgeSeconds: 604_800 },
+)
 watch(
 	() => route.params.series,
 	(value) => {
@@ -29,5 +33,4 @@ watch(
 		}
 	},
 )
-
 </script>

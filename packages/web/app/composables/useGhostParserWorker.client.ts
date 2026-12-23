@@ -1,9 +1,9 @@
 import type { ParsedGhost } from '@zeepkist/core/ghosts/shared'
+
 import type { ParsedPlaybackGhost } from '~/types/ghost'
 
 type ParseResponse =
-	| { id: number; ok: true; ghost: ParsedGhost }
-	| { id: number; ok: false; error: string }
+	{ id: number; ok: true; ghost: ParsedGhost } | { id: number; ok: false; error: string }
 
 type PendingRequest = {
 	resolve: (ghost: ParsedPlaybackGhost) => void

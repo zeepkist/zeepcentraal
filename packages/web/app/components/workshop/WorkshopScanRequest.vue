@@ -44,7 +44,13 @@ async function submit() {
 </script>
 
 <template>
-	<UModal :open="open" :dismissible="!pending" :close="!pending" :title="t('workshop.scan.title')" @update:open="setOpen">
+	<UModal
+		:open="open"
+		:dismissible="!pending"
+		:close="!pending"
+		:title="t('workshop.scan.title')"
+		@update:open="setOpen"
+	>
 		<UButton block color="neutral" variant="outline">{{ t('workshop.scan.title') }}</UButton>
 		<template #body>
 			<div v-if="submittedId" class="space-y-4">
@@ -52,10 +58,22 @@ async function submit() {
 				<UButton :to="`/workshop/${submittedId}`">{{ t('workshop.scan.open') }}</UButton>
 			</div>
 			<form v-else class="space-y-4" novalidate @submit.prevent="submit">
-				<UFormField :label="t('workshop.scan.link')" :error="invalid ? t('workshop.scan.invalid') : undefined" required>
-					<UInput v-model="input" type="text" class="w-full" :disabled="pending" @update:model-value="invalid = false" />
+				<UFormField
+					:label="t('workshop.scan.link')"
+					:error="invalid ? t('workshop.scan.invalid') : undefined"
+					required
+				>
+					<UInput
+						v-model="input"
+						type="text"
+						class="w-full"
+						:disabled="pending"
+						@update:model-value="invalid = false"
+					/>
 				</UFormField>
-				<p v-if="failed" role="alert" class="text-sm text-error">{{ t('workshop.scan.failed') }}</p>
+				<p v-if="failed" role="alert" class="text-sm text-error">
+					{{ t('workshop.scan.failed') }}
+				</p>
 				<UButton type="submit" :loading="pending">{{ t('workshop.scan.submit') }}</UButton>
 			</form>
 		</template>

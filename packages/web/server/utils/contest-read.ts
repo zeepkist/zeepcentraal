@@ -1,4 +1,5 @@
 import { createError, getQuery, type RequestEvent } from 'nuxt/server'
+
 import { fetchAuthenticatedBackend } from './backend'
 import { assertSameOrigin } from './request'
 

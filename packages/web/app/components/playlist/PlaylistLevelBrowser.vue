@@ -55,11 +55,15 @@ const viewerFilterOptions = computed<SortOption<ViewerLevelFilter>[]>(() => [
 
 <template>
 	<section :aria-label="t('playlist.tabs.browser')" class="@container/playlist-browser min-w-0">
-		<div class="grid min-w-0 gap-5 @min-[40rem]/playlist-browser:grid-cols-[17rem_minmax(0,1fr)]">
+		<div
+			class="grid min-w-0 gap-5 @min-[40rem]/playlist-browser:grid-cols-[17rem_minmax(0,1fr)]"
+		>
 			<LevelFilterPanel
 				class="min-w-0 self-start"
 				:title="t('levels.filters.title')"
-				:result-count-label="t('levels.results', { count: result.data.value?.levels?.totalCount ?? 0 })"
+				:result-count-label="
+					t('levels.results', { count: result.data.value?.levels?.totalCount ?? 0 })
+				"
 				:search="search"
 				:author="author"
 				:author-suggestions="authorSuggestions"
@@ -108,7 +112,11 @@ const viewerFilterOptions = computed<SortOption<ViewerLevelFilter>[]>(() => [
 					:empty-title="t('common.empty')"
 				>
 					<template #pending><LevelGridSkeleton container-responsive /></template>
-					<LevelGrid :levels="levels" container-responsive transition-scope="playlist-browser" />
+					<LevelGrid
+						:levels="levels"
+						container-responsive
+						transition-scope="playlist-browser"
+					/>
 				</DataState>
 				<CursorPagination
 					container-responsive

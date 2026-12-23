@@ -12,5 +12,6 @@
 const props = defineProps<{ slug: string }>()
 const data = await useOgSuperLeagueLevelData(props.slug)
 const item = data.item
-const roundLabel = data.roundNumber === null ? data.roundName : `Round ${data.roundNumber}: ${data.roundName}`
+const roundLabel =
+	data.roundNumber === null ? data.roundName : `Round ${data.roundNumber}: ${data.roundName}`
 </script>

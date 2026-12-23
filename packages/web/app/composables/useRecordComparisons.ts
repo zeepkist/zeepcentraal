@@ -5,6 +5,7 @@ import {
 	Zc_RecordComparisonUserSearchDocument,
 } from '@zeepkist/graphql/generated'
 import type { MaybeRefOrGetter, Ref } from 'vue'
+
 import type { GhostRecordSource } from '~/types/ghost'
 import type { RecordComparisonCatalog, RecordComparisonUser } from '~/types/recordDetail'
 import { mapGhostRecordSource } from '~/utils/ghostRecordSource'

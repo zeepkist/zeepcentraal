@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { version } from 'vue'
+
 import { webAuthChannel } from '../../app/utils/authCoordination'
 import { ghostPlaybackLzma } from '../fixtures/ghostPlayback'
 import { test } from '../support/browser'

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import type { GhostRecordSource } from '../../app/types/ghost'
 import {
 	buildGhostVisualIdentities,

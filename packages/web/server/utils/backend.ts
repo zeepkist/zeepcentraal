@@ -1,5 +1,7 @@
 import { createError, getRequestHeader, type RequestEvent, useRuntimeConfig } from 'nuxt/server'
+
 import { webAuthCookieNames } from '#shared/authCookies'
+
 import { authRefreshUrl } from '../../app/utils/auth'
 import { mergeRequestCookies } from '../../app/utils/requestCookies'
 import { readWebResponse, tracedWebFetchRaw } from './tracedFetch'

@@ -1,5 +1,6 @@
 import { MeshoptDecoder } from 'meshoptimizer/decoder'
 import * as THREE from 'three'
+
 import { composeProtectedMeshMatrix } from '../../app/utils/ghostLevelMeshRenderer.client'
 import { type GhostLightingQuality, GhostLightingRig } from '../../app/utils/ghostLighting.client'
 import { hideGhostLightingHelpers } from '../../app/utils/ghostLightingPasses.client'
@@ -31,10 +32,10 @@ let scene: THREE.Scene,
 	camera: THREE.PerspectiveCamera | THREE.OrthographicCamera,
 	rig: GhostLightingRig,
 	pipeline: GhostPostprocessing
-let bounds = new THREE.Box3(),
-	target = new THREE.Vector3(),
+const bounds = new THREE.Box3(),
 	cameraHomeTarget = new THREE.Vector3(),
-	cameraHomeOffset = new THREE.Vector3(),
+	cameraHomeOffset = new THREE.Vector3()
+let target = new THREE.Vector3(),
 	timestamp = 0
 const resources = new Set<THREE.BufferGeometry | THREE.Material>()
 

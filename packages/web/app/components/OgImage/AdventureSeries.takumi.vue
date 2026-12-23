@@ -15,5 +15,7 @@ const props = defineProps<{ slug: string }>()
 const { t } = useAppI18n()
 const series = findAdventureSeries(props.slug)
 const title = series ? t('adventure.series', { series: series.key }) : t('pages.adventure.title')
-const cover = series ? `assets/thumbnails/1/levels/${series.key}/${series.prefix}01.avif` : undefined
+const cover = series
+	? `assets/thumbnails/1/levels/${series.key}/${series.prefix}01.avif`
+	: undefined
 </script>

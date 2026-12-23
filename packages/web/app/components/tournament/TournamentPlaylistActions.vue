@@ -33,7 +33,9 @@ const props = defineProps<{
 }>()
 const { t } = useAppI18n()
 const primaryPath = computed(() =>
-	props.slug ? tournamentPlaylistPath(props.type, props.slug) : tournamentPlaylistPath(props.type),
+	props.slug
+		? tournamentPlaylistPath(props.type, props.slug)
+		: tournamentPlaylistPath(props.type),
 )
 const primaryLabel = computed(() =>
 	props.slug
@@ -45,7 +47,9 @@ const items = computed(() => [
 		...(props.slug
 			? [
 					{
-						label: t('tournaments.playlists.downloadFormat', { format: props.formatName }),
+						label: t('tournaments.playlists.downloadFormat', {
+							format: props.formatName,
+						}),
 						icon: 'i-tabler-download',
 						to: tournamentPlaylistPath(props.type),
 						external: true,

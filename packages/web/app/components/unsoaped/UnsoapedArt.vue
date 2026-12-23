@@ -3,7 +3,13 @@ import type { FeaturedTrack, TrackPhoto } from './featured-tracks'
 import type { UnsoapedChapter } from './story-schema'
 
 const featuredTracks = inject<FeaturedTrack[]>('unsoapedTracks', [])
-const props = defineProps<{ art: Exclude<UnsoapedChapter['art'], 'medals' | 'none'>; photo?: boolean; alternate?: boolean; eager?: boolean; track?: TrackPhoto }>()
+const props = defineProps<{
+	art: Exclude<UnsoapedChapter['art'], 'medals' | 'none'>
+	photo?: boolean
+	alternate?: boolean
+	eager?: boolean
+	track?: TrackPhoto
+}>()
 const track = computed(() => props.track ?? featuredTracks[props.alternate ? 1 : 0])
 </script>
 
@@ -25,6 +31,15 @@ const track = computed(() => props.track ?? featuredTracks[props.alternate ? 1 :
 </template>
 
 <style scoped>
-.scene-art { display: grid; place-items: center; width: 100%; color: var(--scene-fg); }
-.scene-icon { width: min(31vw, 19rem); height: min(31vw, 19rem); opacity: .8; }
+.scene-art {
+	display: grid;
+	place-items: center;
+	width: 100%;
+	color: var(--scene-fg);
+}
+.scene-icon {
+	width: min(31vw, 19rem);
+	height: min(31vw, 19rem);
+	opacity: 0.8;
+}
 </style>

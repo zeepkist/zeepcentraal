@@ -1,4 +1,5 @@
 import type { SQL } from 'bun'
+
 import { getMeter } from './span'
 
 let databaseDuration: ReturnType<ReturnType<typeof getMeter>['createHistogram']> | undefined

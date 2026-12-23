@@ -12,8 +12,7 @@ fragment ZC_AdventurePlayerLevel on AdventureLevelMembership {
 		id
 		xxHash
 		personalBestGlobals(first: 1, filter: { userId: { equalTo: $playerId } })
-			@include(if: $includePlayer)
-		{
+			@include(if: $includePlayer) {
 			nodes {
 				record {
 					id

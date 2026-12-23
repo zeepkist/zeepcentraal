@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { PlaylistImportReport } from '~/types/app'
 import {
-	downloadPlaylist,
 	importPlaylistText,
 	isPlaylistDownloadable,
 	PLAYLIST_MAX_FILE_SIZE,
 } from '~/utils/playlist'
+import { downloadPlaylist } from '~/utils/playlistDownload'
 
 const store = usePlaylistsStore()
 const { activePlaylist, activePlaylistId, persistenceError, persistenceStatus, playlists } =
@@ -67,9 +67,7 @@ function reportDescription(report: PlaylistImportReport) {
 		report.skippedDuplicates.length
 			? t('playlist.import.duplicates', { count: report.skippedDuplicates.length })
 			: '',
-		report.skippedInvalid
-			? t('playlist.import.invalid', { count: report.skippedInvalid })
-			: '',
+		report.skippedInvalid ? t('playlist.import.invalid', { count: report.skippedInvalid }) : '',
 		report.truncatedOverflow
 			? t('playlist.import.truncated', { count: report.truncatedOverflow })
 			: '',
@@ -148,7 +146,14 @@ function dropFile(event: DragEvent) {
 				/>
 			</UFormField>
 			<div class="grid gap-2 @min-[22rem]/playlist-library:grid-cols-2">
-				<UButton class="min-h-11 min-w-0 wrap-anywhere" icon="i-tabler-plus" color="primary" variant="soft" block @click="store.createPlaylist()">
+				<UButton
+					class="min-h-11 min-w-0 wrap-anywhere"
+					icon="i-tabler-plus"
+					color="primary"
+					variant="soft"
+					block
+					@click="store.createPlaylist()"
+				>
 					{{ t('playlist.actions.new') }}
 				</UButton>
 				<UButton
@@ -162,7 +167,13 @@ function dropFile(event: DragEvent) {
 				>
 					{{ t('playlist.actions.duplicate') }}
 				</UButton>
-				<UButton class="motion-press motion-feedback min-h-11 min-w-0 wrap-anywhere" icon="i-tabler-download" block :disabled="!downloadable" @click="download">
+				<UButton
+					class="motion-press motion-feedback min-h-11 min-w-0 wrap-anywhere"
+					icon="i-tabler-download"
+					block
+					:disabled="!downloadable"
+					@click="download"
+				>
 					{{ t('playlist.actions.download') }}
 				</UButton>
 				<UButton
@@ -192,7 +203,9 @@ function dropFile(event: DragEvent) {
 					>
 						{{ t('playlist.actions.import') }}
 					</UButton>
-					<span class="min-w-0 text-sm wrap-anywhere text-muted-foreground">{{ t('playlist.import.drop') }}</span>
+					<span class="min-w-0 text-sm wrap-anywhere text-muted-foreground">{{
+						t('playlist.import.drop')
+					}}</span>
 				</div>
 				<input
 					ref="fileInput"
@@ -200,14 +213,17 @@ function dropFile(event: DragEvent) {
 					accept=".zeeplist,application/json"
 					class="hidden"
 					@change="importFile"
-				>
+				/>
 			</div>
 			<div class="space-y-3 pt-4 text-sm">
 				<div class="flex items-center gap-2 text-muted-foreground">
 					<UIcon
 						:name="statusIcon"
 						class="size-4 shrink-0"
-						:class="{ 'animate-spin': persistenceStatus === 'saving' || persistenceStatus === 'loading' }"
+						:class="{
+							'animate-spin':
+								persistenceStatus === 'saving' || persistenceStatus === 'loading',
+						}"
 					/>
 					<span class="min-w-0 wrap-anywhere">{{ statusLabel }}</span>
 				</div>
@@ -239,7 +255,12 @@ function dropFile(event: DragEvent) {
 	>
 		<template #footer>
 			<div class="flex w-full flex-wrap justify-end gap-2">
-				<UButton class="min-h-11" color="neutral" variant="ghost" @click="deleteOpen = false">
+				<UButton
+					class="min-h-11"
+					color="neutral"
+					variant="ghost"
+					@click="deleteOpen = false"
+				>
 					{{ t('playlist.actions.cancel') }}
 				</UButton>
 				<UButton class="min-h-11" color="error" @click="removePlaylist">

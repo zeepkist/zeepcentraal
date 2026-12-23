@@ -62,7 +62,6 @@ async function verify(token: string) {
 		if (widgetId && window.turnstile) window.turnstile.reset(widgetId)
 	}
 }
-
 </script>
 
 <template>

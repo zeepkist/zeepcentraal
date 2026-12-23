@@ -14,7 +14,13 @@ const levelsPlayed = computed(() => {
 
 <template>
 	<dl v-if="room.isPublic" class="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
-		<div><dt class="sr-only">{{ t('lobby.analytics.roundLength') }}</dt><dd>{{ length ?? t('common.unavailable') }}</dd></div>
-		<div><dt class="sr-only">{{ t('lobby.analytics.levelsPlayedLabel') }}</dt><dd>{{ levelsPlayed }}</dd></div>
+		<div>
+			<dt class="sr-only">{{ t('lobby.analytics.roundLength') }}</dt>
+			<dd>{{ length ?? t('common.unavailable') }}</dd>
+		</div>
+		<div>
+			<dt class="sr-only">{{ t('lobby.analytics.levelsPlayedLabel') }}</dt>
+			<dd>{{ levelsPlayed }}</dd>
+		</div>
 	</dl>
 </template>

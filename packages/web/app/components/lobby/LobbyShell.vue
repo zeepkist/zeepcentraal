@@ -3,11 +3,13 @@ import { lobbyLabel } from '~/utils/lobbyLabels'
 
 const { t } = useAppI18n()
 const route = useRoute()
-const links = computed(() => [
-	{ to: '/lobby', key: 'live' },
-	{ to: '/lobby/stats', key: 'statistics' },
-	{ to: '/lobby/history', key: 'history' },
-].map(({ to, key }) => ({ to, label: t(lobbyLabel(key)), active: route.path === to })))
+const links = computed(() =>
+	[
+		{ to: '/lobby', key: 'live' },
+		{ to: '/lobby/stats', key: 'statistics' },
+		{ to: '/lobby/history', key: 'history' },
+	].map(({ to, key }) => ({ to, label: t(lobbyLabel(key)), active: route.path === to })),
+)
 </script>
 
 <template>

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+
 import { sparseLobbyStatistics } from '../fixtures/lobby-performance'
 
 test.skip(

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+
 import type { TournamentStanding } from '../../app/types/tournament'
 import {
 	formatTournamentDelta,

@@ -16,11 +16,23 @@
 			color="warning"
 		/>
 		<div class="flex flex-wrap gap-2">
-			<UButton :to="sourceUrl" target="_blank" rel="noopener noreferrer" color="neutral" variant="soft">
+			<UButton
+				:to="sourceUrl"
+				target="_blank"
+				rel="noopener noreferrer"
+				color="neutral"
+				variant="soft"
+			>
 				<TablerIcon name="brand-github" class="size-4" />
 				{{ t('wikiContent.modkist.source') }}
 			</UButton>
-			<UButton :to="releasesUrl" target="_blank" rel="noopener noreferrer" color="neutral" variant="ghost">
+			<UButton
+				:to="releasesUrl"
+				target="_blank"
+				rel="noopener noreferrer"
+				color="neutral"
+				variant="ghost"
+			>
 				<TablerIcon name="external-link" class="size-4" />
 				{{ t('wikiContent.modkist.allReleases') }}
 			</UButton>
@@ -29,7 +41,6 @@
 </template>
 
 <script setup lang="ts">
-
 import { MODKIST_RELEASES_URL, MODKIST_SOURCE_URL } from '~/types/modkist'
 
 const { t } = useAppI18n()

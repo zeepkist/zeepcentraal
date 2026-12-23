@@ -15,7 +15,14 @@
 					:entity-id="recordId"
 					:preview="transitionPreview"
 				/>
-				<ShowcaseHeaderSkeleton v-else context description :facts="5" fact-columns="responsive" :actions="1" />
+				<ShowcaseHeaderSkeleton
+					v-else
+					context
+					description
+					:facts="5"
+					fact-columns="responsive"
+					:actions="1"
+				/>
 			</template>
 			<div v-if="record && source && record.level" class="space-y-6">
 				<RecordDetailHero
@@ -50,7 +57,11 @@
 							:title="t('pages.recordDetail.replay.title')"
 							:description="t('pages.recordDetail.replay.description')"
 						/>
-						<USkeleton class="aspect-video min-h-80 rounded-2xl" role="status" :aria-label="t('common.loading')" />
+						<USkeleton
+							class="aspect-video min-h-80 rounded-2xl"
+							role="status"
+							:aria-label="t('common.loading')"
+						/>
 					</section>
 				</div>
 			</div>
@@ -63,7 +74,7 @@ import { getLevelDisplayName } from '~/utils/levelDisplay'
 
 definePageMeta({ key: (route) => route.path })
 
-const route = useRoute()
+const route = useRoute('record-recordId')
 const { t } = useAppI18n()
 const rawRecordId = route.params.recordId
 const parsedRecordId =
@@ -80,7 +91,6 @@ const transitionPreview = computed(() => transition.preview('record', recordId))
 const record = recordData.record
 const source = recordData.hero
 const levelItem = recordData.levelItem
-
 
 const contribution = computed(() => record.value?.userPointContributions.nodes[0] ?? null)
 const publicLevelItem = computed(() =>

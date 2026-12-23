@@ -3,6 +3,7 @@ import type {
 	Zc_RecordDetailQuery,
 	Zc_RecordStatisticFragment,
 } from '@zeepkist/graphql/generated'
+
 import type { GhostRecordSource } from '~/types/ghost'
 
 export type RecordDetailRecord = NonNullable<Zc_RecordDetailQuery['record']>

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, ref } from 'vue'
+
 import { useUserProfileSummary } from '../../app/composables/useUserProfileSummary'
 
 const query = vi.hoisted(() => ({ result: {} as { data: unknown } }))

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+
 import type { GhostRecordSource, ParsedPlaybackGhost } from '../../app/types/ghost'
 import { clearGhostBinaryCache, putGhostBinary } from '../../app/utils/ghostBinaryCache.client'
 import {

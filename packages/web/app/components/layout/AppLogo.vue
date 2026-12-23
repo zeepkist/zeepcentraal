@@ -13,7 +13,7 @@
 			class="text-highlighted"
 			:class="{
 				'text-lg font-bold': large,
-				'text-sm font-semibold': !large
+				'text-sm font-semibold': !large,
 			}"
 		>
 			ZeepCentraal

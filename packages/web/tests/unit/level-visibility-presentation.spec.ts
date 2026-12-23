@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
+
 import { getLevelDisplayName, LEVEL_HASH_DISPLAY_LENGTH } from '../../app/utils/levelDisplay'
 
 const query = (name: string) =>

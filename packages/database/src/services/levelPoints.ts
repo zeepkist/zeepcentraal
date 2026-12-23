@@ -1,4 +1,5 @@
-import { eq, getTableColumns, inArray, type SQLWrapper, sql } from 'drizzle-orm'
+import { eq, getTableColumns, inArray, sql, type SQLWrapper } from 'drizzle-orm'
+
 import { type DatabaseExecutor, db } from '../client'
 import { levelPoints, levelPointsHistory } from '../schema'
 import { sanitizeLevelPointRealValues } from './levelPointRealValues'
@@ -51,13 +52,15 @@ export async function getChangedLevelPointsPaginated(offset: number, limit: numb
 	const latestHistory = db
 		.select({ ...getTableColumns(levelPointsHistory) })
 		.from(levelPointsHistory)
-		.where(sql`
+		.where(
+			sql`
 			(${levelPointsHistory.idLevel}, ${levelPointsHistory.dateCreated}) IN (
 				SELECT ${levelPointsHistory.idLevel}, MAX(${levelPointsHistory.dateCreated})
 				FROM ${levelPointsHistory}
 				GROUP BY ${levelPointsHistory.idLevel}
 			)
-		`)
+		`,
+		)
 		.as(LATEST_HISTORY_ALIAS)
 
 	return db
@@ -74,13 +77,15 @@ export async function getChangedLevelPointIds(): Promise<number[]> {
 	const latestHistory = db
 		.select({ ...getTableColumns(levelPointsHistory) })
 		.from(levelPointsHistory)
-		.where(sql`
+		.where(
+			sql`
 			(${levelPointsHistory.idLevel}, ${levelPointsHistory.dateCreated}) IN (
 				SELECT ${levelPointsHistory.idLevel}, MAX(${levelPointsHistory.dateCreated})
 				FROM ${levelPointsHistory}
 				GROUP BY ${levelPointsHistory.idLevel}
 			)
-		`)
+		`,
+		)
 		.as(LATEST_HISTORY_ALIAS)
 
 	const rows = await db

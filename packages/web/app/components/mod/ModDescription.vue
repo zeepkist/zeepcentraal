@@ -1,10 +1,7 @@
 <template>
 	<section>
 		<SectionHeader :title="title" />
-		<ShowcaseCard
-			v-if="descriptionHtml"
-			class="p-5 sm:p-7"
-		>
+		<ShowcaseCard v-if="descriptionHtml" class="p-5 sm:p-7">
 			<div class="mod-description text-foreground" v-html="descriptionHtml" />
 		</ShowcaseCard>
 		<ShowcaseCard v-else class="p-8 text-center text-muted-foreground">
@@ -26,19 +23,46 @@ defineProps<{ title: string; emptyLabel: string; descriptionHtml: string }>()
 	color: var(--ui-text-highlighted);
 }
 
-.mod-description h2 { font-size: 1.5rem; }
-.mod-description h3 { font-size: 1.25rem; }
+.mod-description h2 {
+	font-size: 1.5rem;
+}
+.mod-description h3 {
+	font-size: 1.25rem;
+}
 .mod-description p,
 .mod-description ul,
 .mod-description ol,
 .mod-description blockquote,
-.mod-description pre { margin-block: 0.85rem; }
-.mod-description ul { list-style: disc; padding-left: 1.5rem; }
-.mod-description ol { list-style: decimal; padding-left: 1.5rem; }
-.mod-description a { color: var(--ui-primary); text-decoration: underline; }
-.mod-description blockquote { border-left: 3px solid var(--ui-primary); padding-left: 1rem; color: var(--ui-text-muted); }
+.mod-description pre {
+	margin-block: 0.85rem;
+}
+.mod-description ul {
+	list-style: disc;
+	padding-left: 1.5rem;
+}
+.mod-description ol {
+	list-style: decimal;
+	padding-left: 1.5rem;
+}
+.mod-description a {
+	color: var(--ui-primary);
+	text-decoration: underline;
+}
+.mod-description blockquote {
+	border-left: 3px solid var(--ui-primary);
+	padding-left: 1rem;
+	color: var(--ui-text-muted);
+}
 .mod-description code,
-.mod-description pre { border-radius: 0.5rem; background: var(--ui-bg-muted); }
-.mod-description code { padding: 0.1rem 0.3rem; }
-.mod-description pre { overflow-x: auto; padding: 1rem; }
+.mod-description pre {
+	border-radius: 0.5rem;
+	background: var(--ui-bg-muted);
+}
+.mod-description code {
+	padding: 0.1rem 0.3rem;
+}
+.mod-description pre {
+	overflow-x: auto;
+	padding: 1rem;
+}
 </style>

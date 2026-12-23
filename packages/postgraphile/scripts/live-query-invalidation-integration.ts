@@ -1,6 +1,8 @@
 /** Run explicitly with BUN_SQL_TEST_URL pointing at a disposable local sql_test database. */
 import assert from 'node:assert/strict'
+
 import { SQL } from 'bun'
+
 import { createLiveQueryInvalidationPoller } from '../src/liveQueryInvalidationPoller'
 
 const url = process.env.BUN_SQL_TEST_URL

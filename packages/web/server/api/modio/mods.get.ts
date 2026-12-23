@@ -1,8 +1,9 @@
 import { createError, defineEventHandler, getQuery } from 'nuxt/server'
+
 import type { ModListResponse, ModSort, ModSummary } from '../../../app/types/mod'
 import {
-	GTR_MOD_SLUG,
 	getModPageWindow,
+	GTR_MOD_SLUG,
 	MOD_PAGE_SIZE,
 	MODIO_SORTS,
 	normalizeEssentialsOnly,
@@ -14,10 +15,10 @@ import {
 import {
 	findModBySlug,
 	getModioTagOptions,
+	mapModioMod,
 	MODIO_GAME_ID,
 	type ModioListResponse,
 	type ModioMod,
-	mapModioMod,
 	requestModio,
 } from '../../utils/modio'
 import { assertSameOrigin } from '../../utils/request'

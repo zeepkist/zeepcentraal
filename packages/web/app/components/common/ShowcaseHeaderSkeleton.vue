@@ -1,17 +1,22 @@
 <script setup lang="ts">
-withDefaults(defineProps<{
-	facts?: number
-	factColumns?: 2 | 3 | 'responsive'
-	actions?: number
-	context?: boolean
-	description?: boolean
-	hideMedia?: boolean
-}>(), { facts: 2, actions: 0 })
+withDefaults(
+	defineProps<{
+		facts?: number
+		factColumns?: 2 | 3 | 'responsive'
+		actions?: number
+		context?: boolean
+		description?: boolean
+		hideMedia?: boolean
+	}>(),
+	{ facts: 2, actions: 0 },
+)
 </script>
 
 <template>
 	<ShowcaseHeader :hide-media="hideMedia" :fact-columns="factColumns" aria-hidden="true">
-		<template v-if="!hideMedia" #media><USkeleton class="absolute inset-0 rounded-none" /></template>
+		<template v-if="!hideMedia" #media
+			><USkeleton class="absolute inset-0 rounded-none"
+		/></template>
 		<USkeleton v-if="context" class="mb-2 h-5 w-24" />
 		<USkeleton class="h-9 w-4/5 sm:h-12 xl:h-15" />
 		<USkeleton v-if="description" class="mt-2 h-5 w-3/5" />

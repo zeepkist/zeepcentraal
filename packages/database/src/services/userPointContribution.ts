@@ -1,5 +1,6 @@
 import { LEVEL_DECAY_FACTOR, MIN_PERSISTED_DECAYED_POINTS } from '@zeepkist/core/score'
 import { asc, eq, inArray, sql } from 'drizzle-orm'
+
 import { arrayParam } from '../arrayParam'
 import { type DatabaseTransaction, db } from '../client'
 import {

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+
 import type { SubmissionContest } from '../../app/utils/superLeagueSubmission'
 
 const contest: SubmissionContest = {

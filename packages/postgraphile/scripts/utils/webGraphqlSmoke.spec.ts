@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { fileURLToPath } from 'node:url'
+
 import { type DocumentNode, Kind, parse, print, validate, visit } from 'postgraphile/graphql'
+
 import { createQueryCostEvaluator } from '../../src/middleware/createQueryCostMiddleware'
 import {
 	DEFAULT_GRAPHQL_SMOKE_URL,
@@ -9,9 +11,9 @@ import {
 	loadOperationCatalog,
 	loadPublishedSchema,
 	operationDocument,
-	PRODUCTION_GRAPHQL_SMOKE_URL,
 	parseSmokeCliArguments,
 	printOperation,
+	PRODUCTION_GRAPHQL_SMOKE_URL,
 	requestGraphql,
 	validateOperationCatalog,
 	ZRTM_RLS_SMOKE_QUERY,

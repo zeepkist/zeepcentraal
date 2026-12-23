@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+
 import { enforceCacheBudget } from './cache-budget.mjs'
 import { checkVersionInfo, highestRequiredGlibc } from './check-rust-abi.mjs'
 import { analyzeCommits, generateNotes } from './impact.mjs'
@@ -28,7 +29,7 @@ test('release config accepts every registered target and rejects unknown targets
 		assert.equal(result.status, 0, result.stderr)
 		const config = JSON.parse(result.stdout)
 		assert.deepEqual(config.branches, ['develop'])
-		// biome-ignore lint/suspicious/noTemplateCurlyInString: semantic-release syntax
+		// semantic-release syntax
 		assert.equal(config.tagFormat, target === 'ts' ? '${version}' : `${target}@\${version}`)
 	}
 	for (const target of ['zc-unknown', 'constructor', '__proto__']) {
@@ -47,51 +48,55 @@ function git(cwd, ...args) {
 	return result.stdout.trim()
 }
 
-test('release notes render with installed preset and exclude unrelated targets', {
-	timeout: 30_000,
-}, async () => {
-	const root = mkdtempSync(join(tmpdir(), 'zc-release-notes-'))
-	const previousTarget = process.env.RELEASE_TARGET
-	try {
-		git(root, 'init', '-q')
-		git(root, 'config', 'user.name', 'Release Test')
-		git(root, 'config', 'user.email', 'release@example.test')
-		mkdirSync(join(root, 'packages/web'), { recursive: true })
-		writeFileSync(join(root, 'packages/web/feature.ts'), 'export const feature = true\n')
-		git(root, 'add', '.')
-		const message = 'feat(web): add release note coverage'
-		git(root, 'commit', '-qm', message)
-		const feature = { hash: git(root, 'rev-parse', 'HEAD'), message }
-		mkdirSync(join(root, 'crates/server'), { recursive: true })
-		writeFileSync(join(root, 'crates/server/feature.rs'), '// unrelated Rust change\n')
-		git(root, 'add', '.')
-		git(root, 'commit', '-qm', 'fix(server): unrelated server fix')
-		const unrelated = {
-			hash: git(root, 'rev-parse', 'HEAD'),
-			message: 'fix(server): unrelated server fix',
+test(
+	'release notes render with installed preset and exclude unrelated targets',
+	{
+		timeout: 30_000,
+	},
+	async () => {
+		const root = mkdtempSync(join(tmpdir(), 'zc-release-notes-'))
+		const previousTarget = process.env.RELEASE_TARGET
+		try {
+			git(root, 'init', '-q')
+			git(root, 'config', 'user.name', 'Release Test')
+			git(root, 'config', 'user.email', 'release@example.test')
+			mkdirSync(join(root, 'packages/web'), { recursive: true })
+			writeFileSync(join(root, 'packages/web/feature.ts'), 'export const feature = true\n')
+			git(root, 'add', '.')
+			const message = 'feat(web): add release note coverage'
+			git(root, 'commit', '-qm', message)
+			const feature = { hash: git(root, 'rev-parse', 'HEAD'), message }
+			mkdirSync(join(root, 'crates/server'), { recursive: true })
+			writeFileSync(join(root, 'crates/server/feature.rs'), '// unrelated Rust change\n')
+			git(root, 'add', '.')
+			git(root, 'commit', '-qm', 'fix(server): unrelated server fix')
+			const unrelated = {
+				hash: git(root, 'rev-parse', 'HEAD'),
+				message: 'fix(server): unrelated server fix',
+			}
+			process.env.RELEASE_TARGET = 'ts'
+			const notes = await generateNotes(
+				{},
+				{
+					cwd: root,
+					commits: [feature, unrelated],
+					lastRelease: { version: '1.0.0', gitTag: '1.0.0', gitHead: feature.hash },
+					nextRelease: { version: '1.1.0', gitTag: '1.1.0', gitHead: unrelated.hash },
+					options: { repositoryUrl: 'https://github.com/example/project.git' },
+					logger: { log() {} },
+				},
+			)
+			assert.match(notes, /Features/)
+			assert.match(notes, /add release note coverage/)
+			assert.match(notes, /1\.1\.0/)
+			assert.doesNotMatch(notes, /unrelated server fix/)
+		} finally {
+			if (previousTarget === undefined) delete process.env.RELEASE_TARGET
+			else process.env.RELEASE_TARGET = previousTarget
+			rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
 		}
-		process.env.RELEASE_TARGET = 'ts'
-		const notes = await generateNotes(
-			{},
-			{
-				cwd: root,
-				commits: [feature, unrelated],
-				lastRelease: { version: '1.0.0', gitTag: '1.0.0', gitHead: feature.hash },
-				nextRelease: { version: '1.1.0', gitTag: '1.1.0', gitHead: unrelated.hash },
-				options: { repositoryUrl: 'https://github.com/example/project.git' },
-				logger: { log() {} },
-			},
-		)
-		assert.match(notes, /Features/)
-		assert.match(notes, /add release note coverage/)
-		assert.match(notes, /1\.1\.0/)
-		assert.doesNotMatch(notes, /unrelated server fix/)
-	} finally {
-		if (previousTarget === undefined) delete process.env.RELEASE_TARGET
-		else process.env.RELEASE_TARGET = previousTarget
-		rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
-	}
-})
+	},
+)
 
 test('cache budget survives shutdown timeout but rejects failed or incomplete GC', () => {
 	const report = {
@@ -147,104 +152,113 @@ test('cache budget survives shutdown timeout but rejects failed or incomplete GC
 	)
 })
 
-test('publisher keeps planned tags and notes after develop advances, and retries safely', {
-	timeout: 30_000,
-}, () => {
-	const root = mkdtempSync(join(tmpdir(), 'zc-release-publish-'))
-	const cwd = join(root, 'checkout')
-	const remote = join(root, 'origin.git')
-	try {
-		git(root, 'init', '--bare', '-q', remote)
-		git(root, 'init', '-q', cwd)
-		git(cwd, 'config', 'user.name', 'Release Test')
-		git(cwd, 'config', 'user.email', 'release@example.test')
-		git(cwd, 'remote', 'add', 'origin', remote)
-		writeFileSync(join(cwd, 'source.txt'), 'planned\n')
-		git(cwd, 'add', 'source.txt')
-		git(cwd, 'commit', '-qm', 'feat: planned release')
-		const sha = git(cwd, 'rev-parse', 'HEAD')
-		git(cwd, 'push', 'origin', 'HEAD:refs/heads/develop')
-		writeFileSync(join(cwd, 'source.txt'), 'newer\n')
-		git(cwd, 'commit', '-qam', 'fix: newer change')
-		const newer = git(cwd, 'rev-parse', 'HEAD')
-		git(cwd, 'push', 'origin', 'HEAD:refs/heads/develop')
-		git(cwd, 'checkout', '--detach', sha)
-		const releases = [
-			{
-				target: 'ts',
-				version: '3.14.0',
-				tag: '3.14.0',
-				notes: '## Planned notes\n\nOriginal content.\n',
-			},
-			{
-				target: 'zc-server',
-				version: '3.0.1',
-				tag: 'zc-server@3.0.1',
-				notes: 'Server fix.\n',
-			},
-		]
-		const plan = { sha, releases }
-		const published = new Set()
-		const created = []
-		let failServerOnce = true
-		const run = (command, args, options) => {
-			assert.equal(command, 'gh')
-			if (args[1] === 'view') return { status: published.has(args[2]) ? 0 : 1 }
-			assert.equal(args[1], 'create')
-			assert.deepEqual(args.slice(3), ['--target', sha, '--notes-file', '-'])
-			if (args[2] === 'zc-server@3.0.1' && failServerOnce) {
-				failServerOnce = false
-				return { status: 1 }
+test(
+	'publisher keeps planned tags and notes after develop advances, and retries safely',
+	{
+		timeout: 30_000,
+	},
+	() => {
+		const root = mkdtempSync(join(tmpdir(), 'zc-release-publish-'))
+		const cwd = join(root, 'checkout')
+		const remote = join(root, 'origin.git')
+		try {
+			git(root, 'init', '--bare', '-q', remote)
+			git(root, 'init', '-q', cwd)
+			git(cwd, 'config', 'user.name', 'Release Test')
+			git(cwd, 'config', 'user.email', 'release@example.test')
+			git(cwd, 'remote', 'add', 'origin', remote)
+			writeFileSync(join(cwd, 'source.txt'), 'planned\n')
+			git(cwd, 'add', 'source.txt')
+			git(cwd, 'commit', '-qm', 'feat: planned release')
+			const sha = git(cwd, 'rev-parse', 'HEAD')
+			git(cwd, 'push', 'origin', 'HEAD:refs/heads/develop')
+			writeFileSync(join(cwd, 'source.txt'), 'newer\n')
+			git(cwd, 'commit', '-qam', 'fix: newer change')
+			const newer = git(cwd, 'rev-parse', 'HEAD')
+			git(cwd, 'push', 'origin', 'HEAD:refs/heads/develop')
+			git(cwd, 'checkout', '--detach', sha)
+			const releases = [
+				{
+					target: 'ts',
+					version: '3.14.0',
+					tag: '3.14.0',
+					notes: '## Planned notes\n\nOriginal content.\n',
+				},
+				{
+					target: 'zc-server',
+					version: '3.0.1',
+					tag: 'zc-server@3.0.1',
+					notes: 'Server fix.\n',
+				},
+			]
+			const plan = { sha, releases }
+			const published = new Set()
+			const created = []
+			let failServerOnce = true
+			const run = (command, args, options) => {
+				assert.equal(command, 'gh')
+				if (args[1] === 'view') return { status: published.has(args[2]) ? 0 : 1 }
+				assert.equal(args[1], 'create')
+				assert.deepEqual(args.slice(3), ['--target', sha, '--notes-file', '-'])
+				if (args[2] === 'zc-server@3.0.1' && failServerOnce) {
+					failServerOnce = false
+					return { status: 1 }
+				}
+				created.push({ tag: args[2], notes: options.input })
+				published.add(args[2])
+				return { status: 0 }
 			}
-			created.push({ tag: args[2], notes: options.input })
-			published.add(args[2])
-			return { status: 0 }
-		}
-		assert.throws(
-			() => publishPlan(plan, { cwd, run }),
-			/GitHub release creation failed: zc-server@3\.0\.1/,
-		)
-		assert.equal(created.length, 1)
-		publishPlan(plan, { cwd, run })
-		assert.deepEqual(
-			created,
-			releases.map(({ tag, notes }) => ({ tag, notes })),
-		)
-		for (const release of releases) {
-			assert.equal(git(remote, 'rev-list', '-n', '1', release.tag), sha)
-		}
-		assert.equal(git(remote, 'rev-parse', 'refs/heads/develop'), newer)
-		publishPlan(plan, { cwd, run })
-		assert.equal(created.length, 2)
+			assert.throws(
+				() => publishPlan(plan, { cwd, run }),
+				/GitHub release creation failed: zc-server@3\.0\.1/,
+			)
+			assert.equal(created.length, 1)
+			publishPlan(plan, { cwd, run })
+			assert.deepEqual(
+				created,
+				releases.map(({ tag, notes }) => ({ tag, notes })),
+			)
+			for (const release of releases) {
+				assert.equal(git(remote, 'rev-list', '-n', '1', release.tag), sha)
+			}
+			assert.equal(git(remote, 'rev-parse', 'refs/heads/develop'), newer)
+			publishPlan(plan, { cwd, run })
+			assert.equal(created.length, 2)
 
-		// Validate every tag before creating any tag or GitHub release.
-		git(cwd, 'tag', 'zc-jobs@3.0.1', newer)
-		const conflict = {
-			sha,
-			releases: [
-				{ target: 'ts', version: '3.15.0', tag: '3.15.0', notes: 'Unpublished.' },
-				{ target: 'zc-jobs', version: '3.0.1', tag: 'zc-jobs@3.0.1', notes: 'Conflict.' },
-			],
+			// Validate every tag before creating any tag or GitHub release.
+			git(cwd, 'tag', 'zc-jobs@3.0.1', newer)
+			const conflict = {
+				sha,
+				releases: [
+					{ target: 'ts', version: '3.15.0', tag: '3.15.0', notes: 'Unpublished.' },
+					{
+						target: 'zc-jobs',
+						version: '3.0.1',
+						tag: 'zc-jobs@3.0.1',
+						notes: 'Conflict.',
+					},
+				],
+			}
+			assert.throws(
+				() => publishPlan(conflict, { cwd, run }),
+				/Tag zc-jobs@3\.0\.1 points elsewhere/,
+			)
+			assert.equal(git(cwd, 'tag', '--list', '3.15.0'), '')
+			assert.equal(created.length, 2)
+			assert.throws(() => publishPlan({ ...plan, sha: newer }, { cwd, run }), /SHA differs/)
+			assert.throws(
+				() =>
+					publishPlan(
+						{ sha, releases: [{ ...releases[0], notes: undefined }] },
+						{ cwd, run },
+					),
+				/Release plan has no notes for ts/,
+			)
+		} finally {
+			rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
 		}
-		assert.throws(
-			() => publishPlan(conflict, { cwd, run }),
-			/Tag zc-jobs@3\.0\.1 points elsewhere/,
-		)
-		assert.equal(git(cwd, 'tag', '--list', '3.15.0'), '')
-		assert.equal(created.length, 2)
-		assert.throws(() => publishPlan({ ...plan, sha: newer }, { cwd, run }), /SHA differs/)
-		assert.throws(
-			() =>
-				publishPlan(
-					{ sha, releases: [{ ...releases[0], notes: undefined }] },
-					{ cwd, run },
-				),
-			/Release plan has no notes for ts/,
-		)
-	} finally {
-		rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
-	}
-})
+	},
+)
 
 test('release paths separate retained TypeScript services from Rust services', () => {
 	assert.equal(Object.keys(rustTargets).length, 7)

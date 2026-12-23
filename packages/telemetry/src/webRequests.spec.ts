@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
+
 import { trace } from '@opentelemetry/api'
 import { logs } from '@opentelemetry/api-logs'
 import {

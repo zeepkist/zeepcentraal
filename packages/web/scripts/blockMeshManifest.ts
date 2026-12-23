@@ -1,6 +1,8 @@
 import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
+
 import * as THREE from 'three'
+
 import type { GhostEnvironment, ProtectedLightDefinition } from '../shared/ghostLighting'
 import type {
 	ProtectedMeshMaterial,

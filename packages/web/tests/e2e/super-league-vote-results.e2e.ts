@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+
 import { test } from '../support/browser'
 
 const roundPath = '/super-league/season-8/round-1'

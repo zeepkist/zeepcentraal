@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+
 import { test } from '../support/browser'
 
 for (const [path, classes] of [

@@ -1,5 +1,7 @@
 <template>
-	<div class="overflow-hidden rounded-2xl border border-border bg-linear-to-br from-card to-primary/5">
+	<div
+		class="overflow-hidden rounded-2xl border border-border bg-linear-to-br from-card to-primary/5"
+	>
 		<div v-if="resolvedInsights.length > 0" class="grid gap-3 p-4 lg:grid-cols-2">
 			<button
 				v-for="insight in resolvedInsights"
@@ -19,7 +21,9 @@
 					<TablerIcon :name="insight.icon" class="size-5" />
 				</span>
 				<span class="min-w-0">
-					<span class="block text-sm font-bold text-highlighted">{{ insight.title }}</span>
+					<span class="block text-sm font-bold text-highlighted">{{
+						insight.title
+					}}</span>
 					<span class="mt-1 block text-xs leading-relaxed text-muted-foreground">
 						{{ insight.description }}
 					</span>
@@ -38,7 +42,10 @@
 			</button>
 		</div>
 
-		<div v-else class="grid min-h-40 place-items-center px-6 text-center text-sm text-muted-foreground">
+		<div
+			v-else
+			class="grid min-h-40 place-items-center px-6 text-center text-sm text-muted-foreground"
+		>
 			{{ labels.emptyLabel }}
 		</div>
 	</div>

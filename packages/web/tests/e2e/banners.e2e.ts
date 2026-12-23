@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+
 import { test } from '../support/browser'
 
 test('GTR notices follow the player and sticky banners shrink together', async ({ page }) => {

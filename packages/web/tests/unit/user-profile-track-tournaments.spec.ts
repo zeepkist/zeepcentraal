@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs'
+
 import type { Zc_UserTrackTournamentResultsQuery } from '@zeepkist/graphql/generated'
 import { buildSchema, Kind, parse, validate, valueFromASTUntyped, visit } from 'graphql'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { EffectScope, Ref } from 'vue'
 import { computed, effectScope, nextTick, reactive, ref, toValue, watch } from 'vue'
+
 import { useCursorPagination } from '../../app/composables/useCursorPagination'
 import type { UserProfileSummaryModel } from '../../app/composables/useUserProfileSummary'
 import { useUserTrackTournaments } from '../../app/composables/useUserTrackTournaments'

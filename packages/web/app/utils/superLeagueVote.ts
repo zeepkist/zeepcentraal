@@ -1,5 +1,5 @@
-import type { SuperLeagueVoteCandidate } from '~/composables/useSuperLeagueVote'
 import type { LevelSummary } from '~/types/app'
+import type { SuperLeagueVoteCandidate } from '~/types/superLeagueVote'
 import { normaliseOgImageUrl } from '~/utils/ogImage'
 
 export function voteCandidateLevel(candidate: SuperLeagueVoteCandidate): LevelSummary {

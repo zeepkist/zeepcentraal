@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
+
 import type { LobbyPacket, WireLobby } from '@zeepkist/core/zeepnet'
 import type { SQL } from 'drizzle-orm'
 import { PgDialect } from 'drizzle-orm/pg-core'
+
 import { lobby, lobbyHistory, lobbyStats } from '../schema'
 
 const selectResults: unknown[][] = []
@@ -28,7 +30,7 @@ function createSelectBuilder() {
 		where: mock(() => builder),
 		orderBy: mock(() => builder),
 		limit: mock(() => builder),
-		// biome-ignore lint/suspicious/noThenProperty: Drizzle query builders are thenable.
+		// Drizzle query builders are thenable.
 		then: mock((resolve: (rows: unknown[]) => unknown) =>
 			Promise.resolve(resolve(selectResults.shift() ?? [])),
 		),
@@ -49,7 +51,7 @@ function createInsertBuilder(table: unknown) {
 			return builder
 		}),
 		returning: mock(async () => returningResults.shift() ?? []),
-		// biome-ignore lint/suspicious/noThenProperty: Drizzle query builders are thenable.
+		// Drizzle query builders are thenable.
 		then: mock((resolve: (value: undefined) => unknown) => Promise.resolve(resolve(undefined))),
 	}
 	return builder
@@ -67,7 +69,7 @@ function createUpdateBuilder(table: unknown) {
 			record.where = condition
 			return builder
 		}),
-		// biome-ignore lint/suspicious/noThenProperty: Drizzle query builders are thenable.
+		// Drizzle query builders are thenable.
 		then: mock((resolve: (value: undefined) => unknown) => Promise.resolve(resolve(undefined))),
 	}
 	return builder
@@ -215,8 +217,7 @@ describe('lobby packet persistence', () => {
 		await persistLobbyPacket({ type: 'update', operation: 'updated', lobby: entry }, observedAt)
 
 		const conflict = insertFor(lobby)?.conflict as
-			| { set: { peakPlayers: SQL; peakTime: SQL } }
-			| undefined
+			{ set: { peakPlayers: SQL; peakTime: SQL } } | undefined
 		const dialect = new PgDialect()
 		expect(conflict?.set).not.toHaveProperty('firstSeen')
 		expect(dialect.sqlToQuery(conflict?.set.peakPlayers as SQL).sql).toContain(

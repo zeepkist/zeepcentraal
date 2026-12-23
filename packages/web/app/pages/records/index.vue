@@ -33,7 +33,9 @@
 		/>
 
 		<DataState
-			:pending="data.pagination.isInitialPending(data.result.fetching.value, data.rows.value.length)"
+			:pending="
+				data.pagination.isInitialPending(data.result.fetching.value, data.rows.value.length)
+			"
 			:error="data.result.error.value?.message"
 			:empty="data.rows.value.length === 0"
 			:loading-label="t('common.loading')"
@@ -42,7 +44,8 @@
 			render-pending
 		>
 			<template #default="{ pending }">
-				<RecordHistoryTable :supporters="supporters"
+				<RecordHistoryTable
+					:supporters="supporters"
 					:records="data.rows.value"
 					:pending-rows="pending ? 6 : undefined"
 					compact
@@ -92,17 +95,17 @@ usePageSeo('records')
 useRecordsOgImage()
 useDiscordComponentEmbed(() => ({
 	title: t('pages.records.seo.title'),
-	rows: data.result.error.value ? undefined : data.rows.value.slice(0, 3).map((row) => ({
-		name: `${row.userName ?? row.userSteamId ?? 'Unknown player'} | ${row.levelName}`,
-		url: `/record/${row.id}`,
-		rank: row.levelPosition,
-		value: formatOgTime(row.time),
-	})),
+	rows: data.result.error.value
+		? undefined
+		: data.rows.value.slice(0, 3).map((row) => ({
+				name: `${row.userName ?? row.userSteamId ?? 'Unknown player'} | ${row.levelName}`,
+				url: `/record/${row.id}`,
+				rank: row.levelPosition,
+				value: formatOgTime(row.time),
+			})),
 }))
 
-const tabOptions = computed<
-	Array<{ value: RecordHistoryView; label: string }>
->(() => [
+const tabOptions = computed<Array<{ value: RecordHistoryView; label: string }>>(() => [
 	{ value: 'recent' as const, label: t('pages.records.tabs.recent') },
 	{
 		value: 'personal-bests' as const,

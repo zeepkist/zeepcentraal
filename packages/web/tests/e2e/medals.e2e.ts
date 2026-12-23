@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+
 import { MEDALS } from '../../app/utils/medals'
 import { test } from '../support/browser'
 

@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
 
 const page = readFileSync(new URL('../../app/pages/user/[steamid].vue', import.meta.url), 'utf8')

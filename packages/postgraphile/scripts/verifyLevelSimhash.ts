@@ -1,6 +1,8 @@
 /** Read-only GraphQL checks against fixture created by Rust level_simhash integration test. */
 import assert from 'node:assert/strict'
+
 import { postgraphile } from 'postgraphile'
+
 import { elysiaGrafserv } from '../src/elysiaGrafserv'
 import { createPostGraphilePreset } from '../src/postgraphileOptions'
 

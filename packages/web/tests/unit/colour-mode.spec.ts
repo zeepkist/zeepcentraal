@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
+
 import { resolveInitialColourMode } from '../../app/utils/colourMode'
 
 const themeCss = readFileSync(new URL('../../app/assets/css/tailwind.css', import.meta.url), 'utf8')

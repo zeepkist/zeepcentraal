@@ -3,6 +3,7 @@ import type {
 	Zc_DashboardV6StatisticAggregatesFragment,
 } from '@zeepkist/graphql/generated'
 import type { Ref } from 'vue'
+
 import type {
 	DashboardChartEntry,
 	DashboardStatisticsMetric,

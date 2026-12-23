@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
 
 const card = readFileSync(new URL('../../app/components/zsl/ZslCard.vue', import.meta.url), 'utf8')

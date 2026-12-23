@@ -1,12 +1,14 @@
 import { describe, expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+
 import {
 	buildSchema,
 	isObjectType,
 	lexicographicSortSchema,
 	printSchema,
 } from 'postgraphile/graphql'
+
 import { createPostGraphileHandler } from './postgraphileOptions'
 
 function normalizeSchema(schema: string) {

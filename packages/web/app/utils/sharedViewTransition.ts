@@ -11,14 +11,7 @@ export const SHARED_VIEW_TRANSITION_PARTS = {
 export type SharedViewTransitionPart = keyof typeof SHARED_VIEW_TRANSITION_PARTS
 
 export type SharedViewTransitionEntity =
-	| 'level'
-	| 'mod'
-	| 'tournament'
-	| 'user'
-	| 'record'
-	| 'zsl-season'
-	| 'zsl-round'
-	| 'zsl-level'
+	'level' | 'mod' | 'tournament' | 'user' | 'record' | 'zsl-season' | 'zsl-round' | 'zsl-level'
 
 export type SharedViewTransitionPreview = {
 	title: string

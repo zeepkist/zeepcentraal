@@ -1,6 +1,7 @@
 <template>
 	<USidebar
-		v-model:open="open"
+		:open="open"
+		@update:open="open = $event ?? false"
 		collapsible="icon"
 		rail
 		class="[--sidebar-width:17rem]"
@@ -12,7 +13,10 @@
 	>
 		<template #header="{ state }">
 			<AppLogo v-if="state === 'expanded'" />
-			<UTooltip :text="t(open ? 'actions.sidebarCollapse' : 'actions.sidebarExpand')" :content="{ side: 'right' }">
+			<UTooltip
+				:text="t(open ? 'actions.sidebarCollapse' : 'actions.sidebarExpand')"
+				:content="{ side: 'right' }"
+			>
 				<button
 					type="button"
 					class="grid size-9 shrink-0 place-items-center rounded-md text-muted-foreground transition motion-feedback hover:bg-muted hover:text-foreground"
@@ -43,7 +47,9 @@
 						'justify-center px-2': state === 'collapsed',
 						'bg-muted text-primary': isNavigationTargetActive(route.path, item.to),
 					}"
-					:aria-current="isNavigationTargetActive(route.path, item.to) ? 'location' : undefined"
+					:aria-current="
+						isNavigationTargetActive(route.path, item.to) ? 'location' : undefined
+					"
 				>
 					<TablerIcon :name="item.icon ?? 'dashboard'" class="size-5 shrink-0" />
 					<span v-if="state === 'expanded'" class="min-w-0">
@@ -56,7 +62,6 @@
 </template>
 
 <script setup lang="ts">
-
 import { isNavigationTargetActive, mainNav } from '~/utils/navigation'
 import { parseSidebarOpenPreference } from '~/utils/sidebarPreference'
 

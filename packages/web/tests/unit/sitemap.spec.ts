@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
+
 import { Kind, parse } from 'graphql'
 import { describe, expect, test } from 'vitest'
+
 import {
 	isSitemapGroup,
 	parseSitemapPage,

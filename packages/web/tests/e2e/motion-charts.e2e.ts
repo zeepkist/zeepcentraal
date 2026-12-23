@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+
 import { test } from '../support/browser'
 
 test('mounted charts follow live reduced motion while period data changes', async ({ page }) => {

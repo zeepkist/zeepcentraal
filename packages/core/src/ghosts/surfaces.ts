@@ -1,4 +1,5 @@
 import { addActiveSpanEvent } from '@zeepkist/telemetry'
+
 import type { KnownSurface } from './surfaceState'
 import { KNOWN_SURFACES } from './surfaceState'
 

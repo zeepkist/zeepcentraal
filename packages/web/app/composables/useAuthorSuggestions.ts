@@ -1,6 +1,7 @@
 import { useQuery } from '@urql/vue'
 import { Zc_UserSuggestionsDocument } from '@zeepkist/graphql/generated'
 import type { Ref } from 'vue'
+
 import type { SortOption } from '~/types/app'
 
 export function useAuthorSuggestions(author: Ref<string>) {

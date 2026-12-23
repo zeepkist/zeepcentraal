@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, test } from 'bun:test'
+
 import { InMemoryLogRecordExporter, SimpleLogRecordProcessor } from '@opentelemetry/sdk-logs'
 import {
 	AggregationTemporality,
@@ -7,6 +8,7 @@ import {
 } from '@opentelemetry/sdk-metrics'
 import { NodeSDK } from '@opentelemetry/sdk-node'
 import { InMemorySpanExporter, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base'
+
 import { emitTelemetryLog } from './logger'
 import { getMeter, injectTraceCarrier, startActiveSpan } from './span'
 

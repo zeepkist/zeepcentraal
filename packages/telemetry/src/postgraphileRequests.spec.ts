@@ -1,7 +1,9 @@
 import { afterAll, expect, test } from 'bun:test'
+
 import { trace } from '@opentelemetry/api'
 import { NodeSDK } from '@opentelemetry/sdk-node'
 import { InMemorySpanExporter, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base'
+
 import { buildPostGraphileServer } from '../../postgraphile/src/server'
 
 const exporter = new InMemorySpanExporter()

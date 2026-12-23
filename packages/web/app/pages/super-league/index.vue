@@ -4,7 +4,9 @@
 			v-if="latest"
 			:title="t('pages.zsl.title')"
 			:context="t('zsl.currentSeason', { season: latest.name })"
-			:image-url="latest.coverRound.nodes[0]?.zslLevels.nodes[0]?.level?.levelItems.nodes[0]?.imageUrl"
+			:image-url="
+				latest.coverRound.nodes[0]?.zslLevels.nodes[0]?.level?.levelItems.nodes[0]?.imageUrl
+			"
 		>
 			<template #facts>
 				<ShowcaseFact :label="t('zsl.seasonDates')">
@@ -12,10 +14,14 @@
 					<span aria-hidden="true"> – </span>
 					<NuxtTime :datetime="String(latest.endDate)" date-style="medium" />
 				</ShowcaseFact>
-				<ShowcaseFact :label="t('zsl.competitors')">{{ latest.zslSeasonResults.totalCount }}</ShowcaseFact>
+				<ShowcaseFact :label="t('zsl.competitors')">{{
+					latest.zslSeasonResults.totalCount
+				}}</ShowcaseFact>
 			</template>
 			<template #actions>
-				<UButton :to="superLeagueSeasonPath(latest.id)" icon="i-tabler-trophy">{{ t('zsl.viewSeason', { season: latest.name }) }}</UButton>
+				<UButton :to="superLeagueSeasonPath(latest.id)" icon="i-tabler-trophy">{{
+					t('zsl.viewSeason', { season: latest.name })
+				}}</UButton>
 			</template>
 		</ZslShowcase>
 		<ShowcaseHeaderSkeleton v-else-if="result.fetching.value" context :actions="1" />
@@ -58,12 +64,17 @@ const { latest, page, pagination, result, seasons } = useZslSeasons()
 
 useDiscordComponentEmbed(() => ({
 	title: t('pages.zsl.seo.title'),
-	rows: result.error.value ? undefined : seasons.value.slice(0, 3).map((season) => ({
-		name: season.name,
-		url: superLeagueSeasonPath(season.id),
-		value: `${season.zslSeasonResults.totalCount} competitors`,
-	})),
-	links: [{ label: 'Vote', url: '/super-league/vote' }, { label: 'Submit level', url: '/super-league/submit-level' }],
+	rows: result.error.value
+		? undefined
+		: seasons.value.slice(0, 3).map((season) => ({
+				name: season.name,
+				url: superLeagueSeasonPath(season.id),
+				value: `${season.zslSeasonResults.totalCount} competitors`,
+			})),
+	links: [
+		{ label: 'Vote', url: '/super-league/vote' },
+		{ label: 'Submit level', url: '/super-league/submit-level' },
+	],
 }))
 const roundsLabel = (count: number) => t('zsl.roundCount', { count })
 const competitorsLabel = (count: number) => t('zsl.competitorCount', { count })

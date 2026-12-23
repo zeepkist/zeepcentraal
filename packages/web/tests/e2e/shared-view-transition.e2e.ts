@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+
 import { test } from '../support/browser'
 
 const imageUrl = '/android-chrome-512x512.png'

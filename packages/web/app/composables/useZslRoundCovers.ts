@@ -1,5 +1,6 @@
 import { useQuery } from '@urql/vue'
 import type { Ref } from 'vue'
+
 import { type RoundCover, ZslRoundCoversDocument } from '~/graphql/zslRoundCovers'
 
 function imageUrl(round?: RoundCover) {

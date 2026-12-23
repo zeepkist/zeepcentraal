@@ -19,5 +19,4 @@ const { data: document } = await useAsyncData('legal-terms', () =>
 if (!document.value) {
 	throw createError({ statusCode: 404, statusMessage: t('pages.terms.notFound') })
 }
-
 </script>

@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test'
+
 import type { Meter } from '@opentelemetry/api'
+
 import {
-	RUNTIME_MEMORY_METRICS,
 	readRuntimeMemoryMetrics,
 	registerRuntimeMemoryMetrics,
+	RUNTIME_MEMORY_METRICS,
 } from './runtimeMetrics'
 
 describe('runtime memory metrics', () => {

@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+
 import { BitReader, BitWriter } from './binary'
 import {
 	changeLobbyLevelsPacket,

@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+
 import { MeshoptEncoder } from 'meshoptimizer/encoder'
 import { MeshoptSimplifier } from 'meshoptimizer/simplifier'
 import * as THREE from 'three'
+
 import { GHOST_SOAPBOX_AXLE_POSITIONS } from '../app/utils/ghostSoapbox'
 import {
 	PROTECTED_MESH_CORPUS_VERSION,

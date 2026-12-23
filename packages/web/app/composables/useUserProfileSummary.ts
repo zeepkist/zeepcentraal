@@ -1,5 +1,6 @@
 import { useQuery } from '@urql/vue'
 import { Zc_UserProfileDocument } from '@zeepkist/graphql/generated'
+
 import type { UserProfileSummary } from '~/types/app'
 import { mapMedalCounts } from '~/utils/medals'
 import { buildVoteDistributionCounts } from '~/utils/voteDistribution'

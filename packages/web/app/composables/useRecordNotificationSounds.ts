@@ -1,4 +1,5 @@
 import type { Ref } from 'vue'
+
 import type { RecordHistoryUpdate } from '~/types/app'
 import { RECORD_NOTIFICATION_TONES, selectRecordNotificationKind } from '~/utils/recordNotification'
 

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
+
 import { postgraphileConfig } from '@zeepkist/core/config/postgraphile'
 import { SQL } from 'bun'
 import { isObjectType } from 'postgraphile/graphql'
+
 import { createPostGraphileHandler } from '../src/postgraphileOptions'
 import { buildPostGraphileServer } from '../src/server'
 

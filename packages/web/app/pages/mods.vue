@@ -72,6 +72,7 @@
 <script setup lang="ts">
 import { useQuery } from '@urql/vue'
 import { Zc_MyRecordCountDocument } from '@zeepkist/graphql/generated'
+
 import { MOD_SORTS, type ModSort } from '~/types/mod'
 import { shouldShowModkistPromo } from '~/utils/modkistPromo'
 
@@ -86,13 +87,8 @@ const recordCountQuery = useQuery({
 	pause: computed(() => viewerId.value === undefined),
 })
 
-
-
 const showModkistPromo = computed(() =>
-	shouldShowModkistPromo(
-		session.user !== null,
-		recordCountQuery.data.value?.records?.totalCount,
-	),
+	shouldShowModkistPromo(session.user !== null, recordCountQuery.data.value?.records?.totalCount),
 )
 const {
 	applyFilters,
@@ -115,7 +111,13 @@ useDiscordComponentEmbed(() => ({
 	title: t('pages.mods.seo.title'),
 	description: data.value ? `${data.value.total} mods` : undefined,
 	image: data.value?.items[0]?.imageUrl,
-	rows: error.value ? undefined : data.value?.items.slice(0, 3).map((mod) => ({ name: mod.name, url: `/mod/${mod.slug}`, value: `${mod.downloads} downloads` })),
+	rows: error.value
+		? undefined
+		: data.value?.items.slice(0, 3).map((mod) => ({
+				name: mod.name,
+				url: `/mod/${mod.slug}`,
+				value: `${mod.downloads} downloads`,
+			})),
 }))
 
 const sortOptions = computed(() => [

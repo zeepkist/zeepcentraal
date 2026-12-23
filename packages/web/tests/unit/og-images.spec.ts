@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
 import { describe, expect, test } from 'vitest'
 
 const webRoot = fileURLToPath(new URL('../..', import.meta.url))
@@ -163,7 +164,7 @@ describe('OG image component contracts', () => {
 		expect(frame).toContain("import { computed } from 'vue'")
 		expect(css).toContain('--font-sans: "DINish", sans-serif;')
 		expect(css).toMatch(
-			/@font-face\s*\{[\s\S]*?font-family:\s*"DINish";[\s\S]*?font-style:\s*normal;/,
+			/@font-face\s*\{[\s\S]*?font-family:\s*["']DINish["'];[\s\S]*?font-style:\s*normal;/,
 		)
 
 		for (const numericPrimitive of [metrics, podium]) {

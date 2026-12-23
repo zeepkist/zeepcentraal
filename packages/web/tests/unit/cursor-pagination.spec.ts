@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
+
 import {
-	type CursorKeys,
 	canNavigateNext,
 	canNavigatePrevious,
+	type CursorKeys,
 	getCursorVariables,
 	isFirstCursorPage,
 	isInitialPagePending,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { parseLevelGeometryBlocks } from '../../app/utils/ghostLevelGeometry'
 
 describe('parseLevelGeometryBlocks', () => {

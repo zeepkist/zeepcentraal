@@ -6,5 +6,7 @@ useFitText(heading, () => props.name)
 </script>
 
 <template>
-	<h3 ref="heading" class="min-w-0 overflow-hidden font-black whitespace-nowrap text-highlighted">{{ name }}</h3>
+	<h3 ref="heading" class="min-w-0 overflow-hidden font-black whitespace-nowrap text-highlighted">
+		{{ name }}
+	</h3>
 </template>

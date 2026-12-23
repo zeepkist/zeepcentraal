@@ -4,6 +4,7 @@ import {
 	type UserPointsOrderBy,
 	Zc_UsersDocument,
 } from '@zeepkist/graphql/generated'
+
 import type { CursorPage, UserSummary } from '~/types/app'
 import { mapMedalCounts } from '~/utils/medals'
 

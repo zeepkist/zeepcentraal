@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+
 import type { SQL } from 'bun'
 
 // Only callers guarded to the dedicated loopback fixture database may use these.
@@ -19,8 +20,12 @@ export async function restoreHistoryPreparation(sql: SQL): Promise<boolean> {
 }
 
 export async function retireHistoryFixture(sql: SQL) {
-	while (Number((await sql`select zc_private.backfill_history_fact(1000) as n`)[0].n)) {}
-	while (Number((await sql`select zc_private.verify_history_fact(1000) as n`)[0].n)) {}
+	while (Number((await sql`select zc_private.backfill_history_fact(1000) as n`)[0].n)) {
+		// Each query processes one batch until no rows remain.
+	}
+	while (Number((await sql`select zc_private.verify_history_fact(1000) as n`)[0].n)) {
+		// Each query processes one batch until no rows remain.
+	}
 	const up = await readFile(new URL('up.sql', migration), 'utf8')
 	await sql.begin((tx) => tx.unsafe(up))
 }

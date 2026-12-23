@@ -4,7 +4,7 @@ definePageMeta({
 	middleware: 'unsoaped-launch',
 	key: (route) => route.path + String(route.query.year ?? ''),
 })
-const route = useRoute()
+const route = useRoute('unsoaped-steamid')
 </script>
 
 <template>

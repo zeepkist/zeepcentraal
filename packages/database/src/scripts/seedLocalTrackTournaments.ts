@@ -1,5 +1,6 @@
 import { databaseConfig } from '@zeepkist/core/config/database'
 import { eq } from 'drizzle-orm'
+
 import { closeDatabase, db } from '../client'
 import { level } from '../schema'
 import { seedLocalTrackTournaments } from '../services/trackTournament'

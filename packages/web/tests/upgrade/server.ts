@@ -1,4 +1,5 @@
 import { Kind, parse } from 'graphql'
+
 import { applyDiscordFixtures, previewContest } from './discord-fixtures'
 import { applyMedalFixtures } from './medal-fixtures'
 import { applyRedesignFixtures } from './redesign-fixtures'

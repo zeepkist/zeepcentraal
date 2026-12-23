@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useMounted } from '@vueuse/core'
+
 import { useRecordDateNow } from '~/composables/useRecordDateNow'
 import { getRecordDatePrimaryPercentage } from '~/utils/recordDate'
 
@@ -21,16 +22,16 @@ const timestamp = computed(() => {
 	const date = new Date(props.datetime)
 	return Number.isFinite(date.getTime()) ? date.toISOString() : null
 })
-const timestampFormatter = computed(() => new Intl.DateTimeFormat('sv-SE', {
-	dateStyle: 'short',
-	timeStyle: 'short',
-	timeZone: mounted.value ? undefined : 'UTC',
-}))
+const timestampFormatter = computed(
+	() =>
+		new Intl.DateTimeFormat('sv-SE', {
+			dateStyle: 'short',
+			timeStyle: 'short',
+			timeZone: mounted.value ? undefined : 'UTC',
+		}),
+)
 const dateStyle = computed(() => {
-	const primaryPercentage = getRecordDatePrimaryPercentage(
-		props.datetime,
-		now.value.getTime(),
-	)
+	const primaryPercentage = getRecordDatePrimaryPercentage(props.datetime, now.value.getTime())
 	return {
 		color: `color-mix(in oklab, var(--primary) ${primaryPercentage}%, var(--foreground))`,
 	}

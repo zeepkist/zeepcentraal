@@ -3,6 +3,7 @@ import type {
 	Zc_AdventureStandingFragment,
 } from '@zeepkist/graphql/generated'
 import { describe, expect, it } from 'vitest'
+
 import {
 	adventureRecordMilliseconds,
 	formatAdventureDelta,

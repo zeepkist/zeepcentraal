@@ -11,11 +11,7 @@ export {
 export { normalizeGhostColor } from './metadata'
 export { normalizeQuaternion, unityEulerToQuaternion } from './orientation'
 export type { DecodedProtobufGhost } from './protobuf'
-export {
-	decodeProtobufGhostPayload,
-	readProtobufFrames,
-	readProtobufMetadata,
-} from './protobuf'
+export { decodeProtobufGhostPayload, readProtobufFrames, readProtobufMetadata } from './protobuf'
 export { parseDecodedV5, parseDecodedV6, parseDecodedV7 } from './protobufVersions'
 export type {
 	GhostCapabilities,

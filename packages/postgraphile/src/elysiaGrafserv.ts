@@ -1,11 +1,12 @@
 import { Buffer } from 'node:buffer'
+
 import { getActiveSpan, recordSpanFailure } from '@zeepkist/telemetry'
 import {
 	convertHandlerResultToResult,
+	getBodyFromFrameworkBody,
 	GrafservBase,
 	type GrafservBody,
 	type GrafservConfig,
-	getBodyFromFrameworkBody,
 	normalizeRequest,
 	processHeaders,
 	type Result,

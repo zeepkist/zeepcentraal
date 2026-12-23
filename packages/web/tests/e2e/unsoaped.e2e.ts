@@ -1,5 +1,7 @@
 import { readFile } from 'node:fs/promises'
+
 import { expect, type Page, test } from '@playwright/test'
+
 import { unsoapedSnapshot } from '../../shared/unsoaped/data'
 import { unsoapedFixture } from '../unsoaped/fixture'
 

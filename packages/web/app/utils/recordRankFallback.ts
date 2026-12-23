@@ -3,6 +3,7 @@ import {
 	calculatePlayerPointsDecayed,
 	LEVEL_DECAY_FACTOR,
 } from '@zeepkist/core/score'
+
 import type { RecordHistoryRow } from '~/types/app'
 
 export type RecordRankLookup = {

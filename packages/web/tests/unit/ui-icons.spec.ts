@@ -1,5 +1,6 @@
 import { icons as tablerIconSet } from '@iconify-json/tabler'
 import { describe, expect, it } from 'vitest'
+
 import { bundledUiIcons, uiIconClientBundle, uiIcons } from '../../config/uiIcons'
 
 const nuxtUiIconKeys = [

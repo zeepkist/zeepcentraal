@@ -1,5 +1,6 @@
 import type { Zc_GlobalMetricsFragment } from '@zeepkist/graphql/generated'
 import { describe, expect, it } from 'vitest'
+
 import { normalizeGlobalMetrics } from '../../app/utils/globalMetrics'
 
 const fields = [

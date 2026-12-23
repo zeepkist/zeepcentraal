@@ -1,6 +1,7 @@
 import { Zc_SimilarLevelsDocument } from '@zeepkist/graphql/generated'
 import { afterEach, expect, it, vi } from 'vitest'
 import { computed, reactive, ref, shallowRef } from 'vue'
+
 import { useCursorPagination } from '../../app/composables/useCursorPagination'
 import { useLevelSimilar } from '../../app/composables/useLevelSimilar'
 

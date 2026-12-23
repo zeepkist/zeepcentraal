@@ -1,6 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, ref } from 'vue'
+
 import { useAccountActions } from '../../app/composables/useAccountActions'
 import { useSessionRecovery } from '../../app/composables/useSessionRecovery'
 import { useSessionStore } from '../../app/stores/session'

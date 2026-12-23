@@ -1,21 +1,64 @@
 <template>
 	<ShowcaseHeader :hide-media="!level.publiclyVisible" :fact-columns="3">
-		<UBadge v-if="level.adventure" class="mb-2" color="primary" variant="soft" to="/adventure">{{ labels.adventure }}</UBadge>
+		<UBadge
+			v-if="level.adventure"
+			class="mb-2"
+			color="primary"
+			variant="soft"
+			to="/adventure"
+			>{{ labels.adventure }}</UBadge
+		>
 		<ShowcaseTitle :title="level.name" />
 		<p v-if="level.publiclyVisible" class="mt-2 text-sm text-muted-foreground">
-			<NuxtLink v-if="level.authorId" :to="`/user/${level.authorId}`" class="hover:text-primary">{{ level.authorName ?? labels.unknownAuthor }}</NuxtLink>
+			<NuxtLink
+				v-if="level.authorId"
+				:to="`/user/${level.authorId}`"
+				class="hover:text-primary"
+				>{{ level.authorName ?? labels.unknownAuthor }}</NuxtLink
+			>
 			<template v-else>{{ level.authorName ?? labels.unknownAuthor }}</template>
 		</p>
 		<template #media>
-			<ShowcaseMedia :image-url="level.imageUrl" :image-alt="level.name" priority class="rounded-t-2xl lg:rounded-l-2xl lg:rounded-tr-none" :style="transition.targetStyle('level', transitionId, 'media')" data-shared-transition-target="media" />
+			<ShowcaseMedia
+				:image-url="level.imageUrl"
+				:image-alt="level.name"
+				priority
+				class="rounded-t-2xl lg:rounded-l-2xl lg:rounded-tr-none"
+				:style="transition.targetStyle('level', transitionId, 'media')"
+				data-shared-transition-target="media"
+			/>
 		</template>
 		<template #facts>
-			<ShowcaseFact v-for="metric in metrics" :key="metric.label" :label="metric.label" compact>{{ metric.value }}</ShowcaseFact>
-			<ShowcaseFact v-if="level.publiclyVisible && level.dateCreated" :label="labels.published" compact><NuxtTime :datetime="level.dateCreated" :locale="locale" day="numeric" month="short" year="numeric" /></ShowcaseFact>
+			<ShowcaseFact
+				v-for="metric in metrics"
+				:key="metric.label"
+				:label="metric.label"
+				compact
+				>{{ metric.value }}</ShowcaseFact
+			>
+			<ShowcaseFact
+				v-if="level.publiclyVisible && level.dateCreated"
+				:label="labels.published"
+				compact
+				><NuxtTime
+					:datetime="level.dateCreated"
+					:locale="locale"
+					day="numeric"
+					month="short"
+					year="numeric"
+			/></ShowcaseFact>
 		</template>
 		<template #actions>
 			<div class="flex flex-wrap items-center gap-2">
-				<UButton v-if="level.publiclyVisible && workshopUrl" :to="workshopUrl" size="lg" target="_blank" rel="noopener" icon="i-tabler-brand-steam">{{ labels.workshopAction }}</UButton>
+				<UButton
+					v-if="level.publiclyVisible && workshopUrl"
+					:to="workshopUrl"
+					size="lg"
+					target="_blank"
+					rel="noopener"
+					icon="i-tabler-brand-steam"
+					>{{ labels.workshopAction }}</UButton
+				>
 				<PlaylistAddButton :level="level" size="lg" />
 				<FavouriteLevelButton :level="level" size="lg" showcase />
 			</div>
@@ -81,5 +124,4 @@ function formatDistance(value: number | null | undefined) {
 	if (value >= 1000) return `${distanceFormat.value.format(value / 1000)} km`
 	return `${distanceFormat.value.format(value)} m`
 }
-
 </script>

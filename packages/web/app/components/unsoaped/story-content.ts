@@ -1,10 +1,8 @@
 import type { UnsoapedSnapshot } from '../../../shared/unsoaped/schema'
 import type { FeaturedTrack } from './featured-tracks'
-
 import { formatMetric } from './format'
 import { gameName } from './game-names'
 import { lobbyActivity } from './lobby-activity'
-
 import {
 	communitySchema,
 	playerSchema,

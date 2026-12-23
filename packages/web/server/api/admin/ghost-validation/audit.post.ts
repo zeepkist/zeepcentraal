@@ -1,4 +1,5 @@
 import { defineEventHandler, readBody } from 'nuxt/server'
+
 import { fetchAuthenticatedBackend } from '../../../utils/backend'
 import { assertSameOrigin } from '../../../utils/request'
 

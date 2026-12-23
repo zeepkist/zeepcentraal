@@ -7,6 +7,7 @@ import {
 	readBody,
 	setResponseStatus,
 } from 'nuxt/server'
+
 import { mergeRequestCookies } from '../../../app/utils/requestCookies'
 import { fetchAuthenticatedBackend, refreshWebAuth } from '../../utils/backend'
 import { fetchGraphql } from '../../utils/graphql'

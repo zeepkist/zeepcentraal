@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test'
+
 import type { SQL } from 'bun'
+
 import { BunSqlSubscriber } from './bunSqlSubscriber'
 
 test('delivers notifications and closes waiting iterators on release', async () => {

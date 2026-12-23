@@ -1,6 +1,8 @@
 import { useQuery } from '@urql/vue'
+
 import { seasonLevelsDocument } from '~/graphql/tournamentSeasonLevels'
 import type { TrackTournamentType } from '~/types/tournament'
+
 import { mapTournament } from './useTrackTournaments'
 
 export function useTournamentSeasonLevels(

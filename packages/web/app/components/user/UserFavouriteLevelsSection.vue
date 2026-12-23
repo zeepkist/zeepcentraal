@@ -41,11 +41,7 @@ defineEmits<{ first: []; previous: []; next: []; last: [] }>()
 			<template #pending>
 				<LevelGridSkeleton :columns="3" />
 			</template>
-			<LevelGrid
-				:levels="levels"
-				:transition-scope="transitionScope"
-				:columns="3"
-			/>
+			<LevelGrid :levels="levels" :transition-scope="transitionScope" :columns="3" />
 		</DataState>
 		<CursorPagination
 			class="mt-4"

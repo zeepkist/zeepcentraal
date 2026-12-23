@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+
 import { stopServerWithEscalation } from './processLifecycle'
 
 describe('stopServerWithEscalation', () => {
@@ -48,6 +49,6 @@ describe('stopServerWithEscalation', () => {
 			},
 		}
 
-		expect(stopServerWithEscalation(server, 100, 100)).rejects.toThrow('shutdown failed')
+		await expect(stopServerWithEscalation(server, 100, 100)).rejects.toThrow('shutdown failed')
 	})
 })

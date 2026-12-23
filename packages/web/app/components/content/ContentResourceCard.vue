@@ -8,7 +8,9 @@
 			class="h-full p-4 transition motion-hover motion-feedback group-hover:border-primary/50 motion-safe:group-hover:-translate-y-1 sm:p-5"
 		>
 			<div class="flex h-full items-start gap-4">
-				<span class="grid size-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/20">
+				<span
+					class="grid size-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/20"
+				>
 					<TablerIcon :name="icon" class="size-6" />
 				</span>
 				<div class="min-w-0 flex-1">
@@ -40,8 +42,6 @@ const props = defineProps<{
 
 const component = computed(() => (props.external ? 'a' : NuxtLink))
 const linkProps = computed(() =>
-	props.external
-		? { href: props.to, rel: 'noopener', target: '_blank' }
-		: { to: props.to },
+	props.external ? { href: props.to, rel: 'noopener', target: '_blank' } : { to: props.to },
 )
 </script>

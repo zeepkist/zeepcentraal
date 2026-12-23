@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const route = useRoute()
+const route = useRoute('super-league-seasonSlug-roundSlug-votes')
 const { t } = useAppI18n()
 const seasonId = parseSuperLeagueSlug(route.params.seasonSlug, 'season')
 const roundNumber = parseSuperLeagueSlug(route.params.roundSlug, 'round')

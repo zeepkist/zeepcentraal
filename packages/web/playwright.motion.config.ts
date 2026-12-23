@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+
 import upgrade from './playwright.upgrade.config'
 
 const channel =

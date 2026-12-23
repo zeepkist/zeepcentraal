@@ -10,7 +10,7 @@ const bootstraps = [
 	[
 		'web',
 		new URL('../../web/runtime/telemetryBootstrap.ts', import.meta.url),
-		"import(new URL('./index.mjs'",
+		"import('./index.mjs')",
 	],
 ] as const
 

@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "@nuxt/ui";
+@import 'tailwindcss';
+@import '@nuxt/ui';
 
 @theme static {
 	--font-sans: "DINish", sans-serif;
@@ -41,12 +41,12 @@
 	}
 
 	.motion-press:active:not(
-		:focus-visible,
-		:disabled,
-		[aria-disabled="true"],
-		[aria-busy="true"],
-		[data-loading="true"]
-	) {
+			:focus-visible,
+			:disabled,
+			[aria-disabled='true'],
+			[aria-busy='true'],
+			[data-loading='true']
+		) {
 		scale: 0.97;
 		transition-duration: var(--duration-press);
 	}
@@ -194,11 +194,11 @@
 	body {
 		background: var(--background);
 		color: var(--foreground);
-		font-family: "DINish", sans-serif;
+		font-family: 'DINish', sans-serif;
 	}
 
 	button:not(:disabled),
-	[role="button"]:not(:disabled) {
+	[role='button']:not(:disabled) {
 		cursor: pointer;
 	}
 }
@@ -336,8 +336,8 @@ html:active-view-transition-type(detail-back)::view-transition-image-pair(tourna
 }
 
 @font-face {
-	font-family: "DINish";
-	src: url("/fonts/DINish.woff2") format("woff2");
+	font-family: 'DINish';
+	src: url('/fonts/DINish.woff2') format('woff2');
 	font-style: normal;
 	font-weight: 300 900;
 	font-display: swap;

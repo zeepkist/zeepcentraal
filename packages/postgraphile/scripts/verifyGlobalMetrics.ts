@@ -1,9 +1,11 @@
 /** Isolated PostgreSQL fixture only. Never accepts production database names. */
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
+
 import { SQL } from 'bun'
 import { postgraphile } from 'postgraphile'
 import { printType } from 'postgraphile/graphql'
+
 import { elysiaGrafserv } from '../src/elysiaGrafserv'
 import { createPostGraphilePreset } from '../src/postgraphileOptions'
 import { verifyHistoryFactMigration } from './historyFactMigrationChecks'
@@ -372,8 +374,12 @@ try {
 		9,
 	)
 	await sql`update public.record set time=10 where id=1`
-	while (Number((await sql`select zc_private.backfill_history_fact(1) as n`)[0].n) > 0) {}
-	while (Number((await sql`select zc_private.verify_history_fact(1) as n`)[0].n) > 0) {}
+	while (Number((await sql`select zc_private.backfill_history_fact(1) as n`)[0].n) > 0) {
+		// Each query processes one batch until no rows remain.
+	}
+	while (Number((await sql`select zc_private.verify_history_fact(1) as n`)[0].n) > 0) {
+		// Each query processes one batch until no rows remain.
+	}
 	await assert.rejects(sql`select zc_private.cutover_history_fact(false,true)`, /Paused writers/)
 	await assert.rejects(
 		sql.begin(async (tx) => {

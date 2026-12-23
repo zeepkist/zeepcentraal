@@ -1,7 +1,10 @@
 <template>
 	<nav
 		class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-3"
-		:class="{ '@max-[30rem]/playlist-results:grid-cols-[auto_minmax(0,1fr)_auto]': containerResponsive }"
+		:class="{
+			'@max-[30rem]/playlist-results:grid-cols-[auto_minmax(0,1fr)_auto]':
+				containerResponsive,
+		}"
 		:aria-label="label"
 	>
 		<div class="flex items-center gap-2 justify-self-start">
@@ -14,7 +17,11 @@
 				@click="first"
 			>
 				<TablerIcon name="chevrons-left" class="size-4" />
-				<span v-if="containerResponsive" class="hidden @min-[30rem]/playlist-results:inline">{{ firstLabel }}</span>
+				<span
+					v-if="containerResponsive"
+					class="hidden @min-[30rem]/playlist-results:inline"
+					>{{ firstLabel }}</span
+				>
 				<template v-else>{{ firstLabel }}</template>
 			</UButton>
 			<UButton
@@ -26,7 +33,11 @@
 				@click="previous"
 			>
 				<TablerIcon name="chevron-left" class="size-4" />
-				<span v-if="containerResponsive" class="hidden @min-[30rem]/playlist-results:inline">{{ previousLabel }}</span>
+				<span
+					v-if="containerResponsive"
+					class="hidden @min-[30rem]/playlist-results:inline"
+					>{{ previousLabel }}</span
+				>
 				<template v-else>{{ previousLabel }}</template>
 			</UButton>
 		</div>
@@ -50,7 +61,11 @@
 				:disabled="mounted && (!canGoNext || pending)"
 				@click="next"
 			>
-				<span v-if="containerResponsive" class="hidden @min-[30rem]/playlist-results:inline">{{ nextLabel }}</span>
+				<span
+					v-if="containerResponsive"
+					class="hidden @min-[30rem]/playlist-results:inline"
+					>{{ nextLabel }}</span
+				>
 				<template v-else>{{ nextLabel }}</template>
 				<TablerIcon name="chevron-right" class="size-4" />
 			</UButton>
@@ -62,7 +77,11 @@
 				:disabled="mounted && (!canGoNext || pending)"
 				@click="last"
 			>
-				<span v-if="containerResponsive" class="hidden @min-[30rem]/playlist-results:inline">{{ lastLabel }}</span>
+				<span
+					v-if="containerResponsive"
+					class="hidden @min-[30rem]/playlist-results:inline"
+					>{{ lastLabel }}</span
+				>
 				<template v-else>{{ lastLabel }}</template>
 				<TablerIcon name="chevrons-right" class="size-4" />
 			</UButton>

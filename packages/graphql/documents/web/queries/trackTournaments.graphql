@@ -187,9 +187,10 @@ query ZC_TrackTournamentDetail(
 			}
 			totalCount
 		}
-		viewerStanding: trackTournamentResults(first: 1, filter: { userId: { equalTo: $viewerId } })
-			@include(if: $includeViewer)
-		{
+		viewerStanding: trackTournamentResults(
+			first: 1
+			filter: { userId: { equalTo: $viewerId } }
+		) @include(if: $includeViewer) {
 			nodes {
 				...ZC_TrackTournamentStanding
 			}
@@ -275,9 +276,10 @@ subscription ZC_TrackTournamentLive($id: Int!, $viewerId: Int!, $includeViewer: 
 			}
 			totalCount
 		}
-		viewerStanding: trackTournamentResults(first: 1, filter: { userId: { equalTo: $viewerId } })
-			@include(if: $includeViewer)
-		{
+		viewerStanding: trackTournamentResults(
+			first: 1
+			filter: { userId: { equalTo: $viewerId } }
+		) @include(if: $includeViewer) {
 			nodes {
 				...ZC_TrackTournamentStanding
 			}

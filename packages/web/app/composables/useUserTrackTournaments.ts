@@ -1,6 +1,7 @@
 import { useClientHandle } from '@urql/vue'
 import { Zc_UserTrackTournamentResultsDocument } from '@zeepkist/graphql/generated'
 import type { MaybeRefOrGetter, Ref } from 'vue'
+
 import type { UserProfileSummaryModel } from '~/composables/useUserProfileSummary'
 import type { CursorPage } from '~/types/app'
 import type { TrackTournamentType, UserTrackTournamentResult } from '~/types/tournament'

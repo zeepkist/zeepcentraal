@@ -59,6 +59,7 @@ Web gates use the existing Windows Bun installation when invoked from WSL:
 ```sh
 bun.exe run test:web
 bun.exe run typecheck:web
-bun.exe x --no-install biome check packages/web
+bun.exe lint packages/web
+bun.exe fmt --check packages/web
 bun.exe run build:web
 ```

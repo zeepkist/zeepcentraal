@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { formatMedalSettlementDuration } from '../../app/utils/medals'
 
 describe('medal settlement duration', () => {

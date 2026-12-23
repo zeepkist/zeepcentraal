@@ -1,7 +1,9 @@
 /** Isolated fixture only. Exercise actual PostGraphile cursors and viewer lookup. */
 import assert from 'node:assert/strict'
+
 import { parsePostgraphileConfig } from '@zeepkist/core/config/postgraphile'
 import { SQL } from 'bun'
+
 import { elysiaGrafserv } from '../src/elysiaGrafserv'
 import { prepareLiveQuery } from '../src/liveQueryOperation'
 import { createPostGraphileHandler } from '../src/postgraphileOptions'

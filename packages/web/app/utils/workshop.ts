@@ -3,6 +3,7 @@ import type {
 	WorkshopItemsOrderBy,
 	Zc_WorkshopCardFragment,
 } from '@zeepkist/graphql/generated'
+
 import type { CursorPage, WorkshopSummary } from '~/types/app'
 
 export { isWorkshopId } from '#shared/workshopId'

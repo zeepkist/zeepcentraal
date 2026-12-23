@@ -5,7 +5,10 @@ const route = useRoute()
 useSeoMeta({ title: 'Your Zeepkist Unsoaped', robots: 'noindex' })
 watchEffect(() => {
 	if (import.meta.client && session.user?.steamId)
-		void navigateTo({ path: `/unsoaped/${session.user.steamId}`, query: route.query, hash: route.hash }, { replace: true })
+		void navigateTo(
+			{ path: `/unsoaped/${session.user.steamId}`, query: route.query, hash: route.hash },
+			{ replace: true },
+		)
 })
 </script>
 

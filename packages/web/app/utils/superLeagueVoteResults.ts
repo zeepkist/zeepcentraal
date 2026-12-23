@@ -1,4 +1,5 @@
-import type { SuperLeagueVoteSnapshot } from '~/composables/useSuperLeagueVote'
+import type { SuperLeagueVoteSnapshot } from '~/types/superLeagueVote'
+
 import type { SubmissionContest } from './superLeagueSubmission'
 
 export function publishedVoteContests(contests: SubmissionContest[]) {

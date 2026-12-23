@@ -14,7 +14,10 @@
 			:key="entry.key"
 			class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 py-1.5 first:pt-0 last:pb-0"
 		>
-			<span class="size-2.5 shrink-0 rounded-full" :style="{ backgroundColor: entry.color }" />
+			<span
+				class="size-2.5 shrink-0 rounded-full"
+				:style="{ backgroundColor: entry.color }"
+			/>
 			<span class="truncate text-sm font-semibold text-highlighted">{{ entry.label }}</span>
 			<span class="text-right">
 				<span class="block text-sm font-bold tabular-nums text-highlighted">

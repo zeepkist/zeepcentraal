@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+
 import { gtrUpdate } from '../../app/utils/gtrUpdate'
 
 const versions = { minimum: '2.9.0', latest: '2.10.0' }

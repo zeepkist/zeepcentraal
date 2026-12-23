@@ -1,6 +1,7 @@
 <template>
 	<UHeader
-		v-model:open="mobileDrawerOpen"
+		:open="mobileDrawerOpen"
+		@update:open="mobileDrawerOpen = $event ?? false"
 		:mode="'drawer'"
 		data-testid="app-header"
 		:ui="{ root: 'bg-warm-neutral-900/75 backdrop-blur' }"
@@ -45,7 +46,13 @@
 				:options="localeOptions"
 				@select="selectLocale"
 			/>
-			<UButton to="/support" icon="i-tabler-tip-jar-euro" color="neutral" variant="ghost" :aria-label="t('nav.support')" />
+			<UButton
+				to="/support"
+				icon="i-tabler-tip-jar-euro"
+				color="neutral"
+				variant="ghost"
+				:aria-label="t('nav.support')"
+			/>
 			<ThemeToggle />
 			<AuthMenu
 				:user="session.user"

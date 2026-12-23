@@ -1,5 +1,4 @@
 <script setup lang="ts">
-
 import type { LocalPlaylist } from '~/types/app'
 import {
 	PLAYLIST_MAX_ROUND_LENGTH,
@@ -31,7 +30,12 @@ function setRoundLength(value: number | undefined) {
 	<SidebarPanel :title="t('playlist.settings.title')">
 		<div class="grid min-w-0 gap-5">
 			<UFormField :label="t('playlist.settings.name')">
-				<UInput :model-value="playlist.name" class="w-full" :ui="{ base: 'min-h-11' }" @change="rename" />
+				<UInput
+					:model-value="playlist.name"
+					class="w-full"
+					:ui="{ base: 'min-h-11' }"
+					@change="rename"
+				/>
 			</UFormField>
 			<UFormField
 				:label="t('playlist.settings.roundLength')"
@@ -48,14 +52,16 @@ function setRoundLength(value: number | undefined) {
 					@update:model-value="setRoundLength"
 				/>
 			</UFormField>
-			<div
-				class="rounded-xl border border-border bg-muted/35 p-3"
-			>
+			<div class="rounded-xl border border-border bg-muted/35 p-3">
 				<USwitch
 					:model-value="playlist.shufflePlaylist"
 					:label="t('playlist.settings.shuffle')"
 					:description="t('playlist.settings.shuffleHint')"
-					:ui="{ root: 'min-h-11 items-center', container: 'shrink-0', wrapper: 'min-w-0 wrap-anywhere' }"
+					:ui="{
+						root: 'min-h-11 items-center',
+						container: 'shrink-0',
+						wrapper: 'min-w-0 wrap-anywhere',
+					}"
 					@update:model-value="store.setShuffle(playlist.id, $event)"
 				/>
 			</div>

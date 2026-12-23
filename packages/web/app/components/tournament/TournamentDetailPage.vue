@@ -1,9 +1,18 @@
 <template>
 	<ShowcasePage>
-		<TournamentFormatNavigation :type="type" :title="title" :view="fromOverall ? 'overall' : 'archive'" />
+		<TournamentFormatNavigation
+			:type="type"
+			:title="title"
+			:view="fromOverall ? 'overall' : 'archive'"
+		/>
 		<TournamentEvent :type="type" :slug="slug" :title="title" detail-page>
 			<template #actions>
-				<UButton :to="tournamentPath(type, fromOverall ? 'overall' : 'archive')" color="neutral" variant="ghost" icon="i-tabler-chevron-left">
+				<UButton
+					:to="tournamentPath(type, fromOverall ? 'overall' : 'archive')"
+					color="neutral"
+					variant="ghost"
+					icon="i-tabler-chevron-left"
+				>
 					{{ t(fromOverall ? 'tournaments.overall.title' : 'tournaments.history') }}
 				</UButton>
 			</template>
@@ -21,8 +30,6 @@ const { t } = useAppI18n()
 const fromOverall = computed(() => route.query.from === 'overall')
 const rawSlug = route.params.slug
 const slug =
-	typeof rawSlug === 'string' && validTournamentSlug(props.type, rawSlug)
-		? rawSlug
-		: null
+	typeof rawSlug === 'string' && validTournamentSlug(props.type, rawSlug) ? rawSlug : null
 if (!slug) throw createError({ statusCode: 404, statusMessage: 'Tournament not found' })
 </script>

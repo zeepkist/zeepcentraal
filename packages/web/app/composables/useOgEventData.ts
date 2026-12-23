@@ -6,6 +6,7 @@ import {
 	Zc_OgZslRoundDocument,
 	Zc_OgZslSeasonDocument,
 } from '@zeepkist/graphql/generated'
+
 import type { TrackTournamentType } from '~/types/tournament'
 import { parseSuperLeagueSlug } from '~/utils/superLeagueRoutes'
 import { formatTournamentPeriod, validTournamentSlug } from '~/utils/tournament'

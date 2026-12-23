@@ -1,5 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { appendFileSync, writeFileSync } from 'node:fs'
+
 import { rustTargets } from './targets.mjs'
 
 const outputPath = process.argv[2]
@@ -83,7 +84,7 @@ const images = releases.flatMap((release) => {
 				dockerfile: 'docker/Dockerfile.web',
 				artifact: 'package-output-web',
 				downloadPath: 'packages/web/.output',
-				expectedPath: 'packages/web/.output/server/index.mjs',
+				expectedPath: 'packages/web/.output/server/zeepcentraal-web',
 			},
 		]
 	}

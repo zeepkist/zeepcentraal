@@ -15,6 +15,7 @@ import {
 	Zc_LevelViewerBestDocument,
 } from '@zeepkist/graphql/generated'
 import type { Ref } from 'vue'
+
 import type {
 	CursorPage,
 	LevelSummary,

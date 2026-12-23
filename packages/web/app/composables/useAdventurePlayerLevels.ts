@@ -5,6 +5,7 @@ import {
 	Zc_AdventurePlayerLevelsLiveDocument,
 } from '@zeepkist/graphql/generated'
 import type { Ref } from 'vue'
+
 import { mapAdventurePlayerLevels } from '~/utils/adventurePlayerLevels'
 
 export function useAdventurePlayerLevels(series: Ref<string | undefined>, playerId: Ref<number>) {

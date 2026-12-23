@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
 const appRoot = resolve(import.meta.dirname, '../../app')
@@ -11,7 +12,10 @@ async function appSource(path: string) {
 
 describe('playlist integration contracts', () => {
 	it('keeps LevelCard link and playlist control as sibling interactions', async () => {
-		const source = await appSource('components/level/LevelCard.vue')
+		const source = (await appSource('components/level/LevelCard.vue')).replace(
+			/<\/NuxtLink\s*>/g,
+			'</NuxtLink>',
+		)
 		const linkEnd = source.indexOf('</NuxtLink>')
 		const lastLinkEnd = source.lastIndexOf('</NuxtLink>')
 		const addButton = source.indexOf('<PlaylistAddButton')

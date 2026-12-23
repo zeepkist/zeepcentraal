@@ -1,4 +1,5 @@
 import { Elysia, StatusMap } from 'elysia'
+
 import { localConsole } from './logger'
 
 export type RequestLogLevel = 'ERROR' | 'WARNING' | 'INFO'

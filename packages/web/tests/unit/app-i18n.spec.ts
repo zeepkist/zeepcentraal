@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed, getCurrentInstance, ref } from 'vue'
+
 import { useAppI18n } from '../../app/composables/useAppI18n'
 
 afterEach(() => vi.unstubAllGlobals())

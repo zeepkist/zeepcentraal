@@ -11,16 +11,17 @@ import {
 	type Zc_RecordHistoryRowFragment,
 } from '@zeepkist/graphql/generated'
 import type { Ref } from 'vue'
+
 import { useRecordRankFallback } from '~/composables/useRecordRankFallback'
 import type { CursorPage, RecordHistoryRow, RecordHistoryUpdate } from '~/types/app'
 import { getLevelDisplayName } from '~/utils/levelDisplay'
 import {
 	getNewRecordIds,
 	getRecordResultStatus,
-	type RecordHistorySort,
-	type RecordHistoryView,
 	recordHistoryFilter,
 	recordHistoryOrder,
+	type RecordHistorySort,
+	type RecordHistoryView,
 } from '~/utils/recordHistory'
 
 function pageInfo(

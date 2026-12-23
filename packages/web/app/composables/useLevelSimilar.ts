@@ -1,6 +1,7 @@
 import { useQuery } from '@urql/vue'
 import { Zc_SimilarLevelsDocument } from '@zeepkist/graphql/generated'
 import type { Ref } from 'vue'
+
 import { mapLevelSummary } from '~/utils/levelSummary'
 import { mapWorkshopPage } from '~/utils/workshop'
 

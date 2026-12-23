@@ -11,7 +11,9 @@ defineOgImage('Settings.takumi', { slug: 'settings' }, { cacheMaxAgeSeconds: 604
 		<UCard class="rounded-2xl border-border/80 bg-card/90">
 			<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<div class="flex items-start gap-3">
-					<div class="flex size-10 items-center justify-center rounded-xl bg-[#5865F2]/12 text-[#5865F2]">
+					<div
+						class="flex size-10 items-center justify-center rounded-xl bg-[#5865F2]/12 text-[#5865F2]"
+					>
 						<TablerIcon name="brand-discord" class="size-6" />
 					</div>
 					<div>

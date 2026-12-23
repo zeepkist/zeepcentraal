@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
+
 import { getTableConfig, getViewConfig, PgDialect } from 'drizzle-orm/pg-core'
+
 import { recordHistoryIndex } from './legacyRecordHistoryFixture'
 import { recordHistoryEntry } from './schema'
 

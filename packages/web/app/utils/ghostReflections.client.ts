@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 import { SSRPass } from 'three/addons/postprocessing/SSRPass.js'
+
 import { GhostMaterialContributionPass } from './ghostLightingPasses.client'
 
 export type GhostReflectionQuality = 'performance' | 'balanced' | 'quality'
@@ -166,8 +167,7 @@ class MaterialSSRPass extends SSRPass {
 		let mask = this.masks.get(material)
 		if (!mask) {
 			const finish = material.userData.reflection as
-				| { color: THREE.Color; roughness: number }
-				| undefined
+				{ color: THREE.Color; roughness: number } | undefined
 			mask = new THREE.ShaderMaterial({
 				uniforms: {
 					finish: {

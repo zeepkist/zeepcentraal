@@ -1,10 +1,12 @@
 import { afterAll, describe, expect, test } from 'bun:test'
+
 import { trace } from '@opentelemetry/api'
 import {
 	BasicTracerProvider,
 	InMemorySpanExporter,
 	SimpleSpanProcessor,
 } from '@opentelemetry/sdk-trace-base'
+
 import { isWebErrorResponse, shouldRecordWebError } from '../../web/runtime/telemetryPolicy'
 import { tracedWebFetchRaw } from '../../web/server/utils/tracedFetch'
 import { sanitizeUrl, tracedFetch } from './fetch'

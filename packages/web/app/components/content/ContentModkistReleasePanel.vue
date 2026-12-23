@@ -37,9 +37,13 @@
 			>
 				<TablerIcon name="download" class="size-4" />
 				<span class="truncate">{{ t(`wikiContent.modkist.formats.${format}`) }}</span>
-				<span v-if="release?.assets[format]" class="ml-auto text-xs opacity-70" :class="{
-					'font-black': format === 'msi',
-				}">
+				<span
+					v-if="release?.assets[format]"
+					class="ml-auto text-xs opacity-70"
+					:class="{
+						'font-black': format === 'msi',
+					}"
+				>
 					{{ formatSize(release.assets[format].size) }}
 				</span>
 			</UButton>

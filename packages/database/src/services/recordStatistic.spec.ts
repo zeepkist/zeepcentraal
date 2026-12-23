@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
+
 import type { SQL } from 'drizzle-orm'
 import { PgDialect } from 'drizzle-orm/pg-core'
 
@@ -40,9 +41,8 @@ const db = {
 
 mock.module('../client', () => ({ db }))
 
-const { getRecordMediaForStatisticBackfill, upsertRecordStatistic } = await import(
-	'./recordStatistic'
-)
+const { getRecordMediaForStatisticBackfill, upsertRecordStatistic } =
+	await import('./recordStatistic')
 
 describe('record statistic backfill selection', () => {
 	beforeEach(() => {

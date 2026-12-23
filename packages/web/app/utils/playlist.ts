@@ -79,13 +79,13 @@ export function normalizePlaylistFilename(name: string): string {
 export function isPlaylistDownloadable(playlist: LocalPlaylist | null | undefined): boolean {
 	return Boolean(
 		playlist?.name.trim() &&
-			playlist.levels.length > 0 &&
-			playlist.levels.length <= PLAYLIST_MAX_LEVELS &&
-			playlist.roundLength >= PLAYLIST_MIN_ROUND_LENGTH &&
-			playlist.roundLength <= PLAYLIST_MAX_ROUND_LENGTH &&
-			playlist.levels.every(
-				(level) => level.UID && parseSafeWorkshopId(level.WorkshopID) !== null,
-			),
+		playlist.levels.length > 0 &&
+		playlist.levels.length <= PLAYLIST_MAX_LEVELS &&
+		playlist.roundLength >= PLAYLIST_MIN_ROUND_LENGTH &&
+		playlist.roundLength <= PLAYLIST_MAX_ROUND_LENGTH &&
+		playlist.levels.every(
+			(level) => level.UID && parseSafeWorkshopId(level.WorkshopID) !== null,
+		),
 	)
 }
 
@@ -230,14 +230,4 @@ export async function importPlaylistText(
 		},
 		report,
 	}
-}
-
-export function downloadPlaylist(playlist: LocalPlaylist) {
-	const blob = new Blob([serializePlaylist(playlist)], { type: 'application/json;charset=utf-8' })
-	const url = URL.createObjectURL(blob)
-	const link = document.createElement('a')
-	link.href = url
-	link.download = normalizePlaylistFilename(playlist.name)
-	link.click()
-	URL.revokeObjectURL(url)
 }

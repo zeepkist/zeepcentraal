@@ -1,6 +1,3 @@
 <template>
-	<OgFrame
-		style="font-family: DINish, sans-serif"
-		title="Super League"
-	/>
+	<OgFrame style="font-family: DINish, sans-serif" title="Super League" />
 </template>

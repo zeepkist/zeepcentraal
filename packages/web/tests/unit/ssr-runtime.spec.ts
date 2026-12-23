@@ -1,9 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
 import { describe, expect, it } from 'vitest'
 import { version } from 'vue'
-import { version as compilerVersion, compileScript, parse } from 'vue/compiler-sfc'
+import { compileScript, parse, version as compilerVersion } from 'vue/compiler-sfc'
+
 import { NUXT_RUNTIME_INLINE } from '../../config/nuxtRuntime'
 
 describe('stable SSR runtime', () => {

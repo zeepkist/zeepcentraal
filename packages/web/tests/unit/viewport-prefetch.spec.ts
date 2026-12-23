@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+
 import { observeViewportPrefetch } from '../../app/composables/useViewportPrefetch'
 
 describe('viewport prefetch observer', () => {

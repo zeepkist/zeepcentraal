@@ -1,9 +1,12 @@
 <script setup lang="ts">
-withDefaults(defineProps<{
-	cells: { width: string; class?: string }[]
-	rows?: number
-	cellClass?: string
-}>(), { rows: 6, cellClass: 'px-4 py-3' })
+withDefaults(
+	defineProps<{
+		cells: { width: string; class?: string }[]
+		rows?: number
+		cellClass?: string
+	}>(),
+	{ rows: 6, cellClass: 'px-4 py-3' },
+)
 </script>
 
 <template>

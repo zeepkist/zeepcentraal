@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
+
 import { parse, print, visit } from 'graphql'
 import { describe, expect, it } from 'vitest'
+
 import {
 	buildVoteDistributionCounts,
 	voteDistributionTotal,

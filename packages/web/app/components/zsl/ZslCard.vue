@@ -10,13 +10,22 @@
 			:style="sourceStyle('media')"
 			data-shared-transition-source="media"
 		>
-			<ShowcaseMedia :image-url="imageSrc" :image-alt="imageAlt" sizes="100vw sm:50vw lg:33vw" lazy />
+			<ShowcaseMedia
+				:image-url="imageSrc"
+				:image-alt="imageAlt"
+				sizes="100vw sm:50vw lg:33vw"
+				lazy
+			/>
 		</div>
 		<div class="flex flex-1 items-center justify-between gap-3 p-3">
 			<div class="min-w-0 flex-1">
 				<slot name="eyebrow" />
-				<div :style="sourceStyle('title')" data-shared-transition-source="title"><slot name="title" /></div>
-				<div v-if="$slots.meta" class="mt-1 text-sm text-muted-foreground"><slot name="meta" /></div>
+				<div :style="sourceStyle('title')" data-shared-transition-source="title">
+					<slot name="title" />
+				</div>
+				<div v-if="$slots.meta" class="mt-1 text-sm text-muted-foreground">
+					<slot name="meta" />
+				</div>
 				<div v-if="$slots.footer" class="mt-1 text-sm"><slot name="footer" /></div>
 			</div>
 			<TablerIcon name="chevron-right" class="size-4 shrink-0 text-muted-foreground" />

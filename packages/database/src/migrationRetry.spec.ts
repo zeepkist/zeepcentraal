@@ -1,4 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test'
+
 import {
 	describeMigrationError,
 	getMigrationRetryDelayMs,
@@ -84,7 +85,7 @@ describe('runMigrationWithRetry', () => {
 		})
 		const sleep = mock(async (_delayMs: number) => {})
 
-		expect(runMigrationWithRetry(operation, { sleep })).rejects.toThrow()
+		await expect(runMigrationWithRetry(operation, { sleep })).rejects.toThrow()
 		expect(operation).toHaveBeenCalledTimes(1)
 		expect(sleep).not.toHaveBeenCalled()
 	})
@@ -95,7 +96,7 @@ describe('runMigrationWithRetry', () => {
 		})
 		const sleep = mock(async (_delayMs: number) => {})
 
-		expect(
+		await expect(
 			runMigrationWithRetry(operation, {
 				maxAttempts: 3,
 				random: () => 0,
@@ -106,10 +107,10 @@ describe('runMigrationWithRetry', () => {
 		expect(sleep).toHaveBeenCalledTimes(2)
 	})
 
-	test('rejects invalid attempt limits', () => {
-		expect(runMigrationWithRetry(async () => undefined, { maxAttempts: 0 })).rejects.toThrow(
-			'Migration max attempts must be a positive safe integer',
-		)
+	test('rejects invalid attempt limits', async () => {
+		await expect(
+			runMigrationWithRetry(async () => undefined, { maxAttempts: 0 }),
+		).rejects.toThrow('Migration max attempts must be a positive safe integer')
 	})
 })
 

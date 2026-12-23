@@ -1,4 +1,5 @@
 import type { Ref } from 'vue'
+
 import type { TournamentStanding } from '~/types/tournament'
 import {
 	selectTournamentNotificationKind,

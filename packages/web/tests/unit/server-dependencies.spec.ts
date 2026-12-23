@@ -1,7 +1,9 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
 import { expect, test } from 'vitest'
+
 import { verifyServerDependencies } from '../../scripts/verifyServerDependencies'
 
 test('Nitro output must provide its own scoped and unscoped dependencies', async () => {

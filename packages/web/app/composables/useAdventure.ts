@@ -5,6 +5,7 @@ import {
 	Zc_AdventureSeriesDocument,
 } from '@zeepkist/graphql/generated'
 import type { InjectionKey, Ref } from 'vue'
+
 import type { LevelSummary } from '~/types/app'
 import {
 	ADVENTURE_SERIES,
@@ -130,10 +131,10 @@ export function useAdventure(
 		const operationMatches = seriesQuery.operation.value?.variables.series === series?.slug
 		return Boolean(
 			series &&
-				!cache.has(series.slug) &&
-				(!operationMatches ||
-					seriesQuery.fetching.value ||
-					seriesQuery.data.value === undefined),
+			!cache.has(series.slug) &&
+			(!operationMatches ||
+				seriesQuery.fetching.value ||
+				seriesQuery.data.value === undefined),
 		)
 	})
 	const selectedError = computed(() => {

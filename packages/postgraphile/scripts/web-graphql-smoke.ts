@@ -1,5 +1,7 @@
 import { fileURLToPath } from 'node:url'
+
 import { parse, validate } from 'postgraphile/graphql'
+
 import type { OperationCatalog, SmokeCliOptions } from './utils/webGraphqlSmoke'
 import {
 	GraphqlSmokeError,

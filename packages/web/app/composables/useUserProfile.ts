@@ -1,4 +1,5 @@
 import type { MaybeRefOrGetter, Ref } from 'vue'
+
 import type { UserProfileSummaryModel } from '~/composables/useUserProfileSummary'
 
 export type UseUserProfileOptions = {

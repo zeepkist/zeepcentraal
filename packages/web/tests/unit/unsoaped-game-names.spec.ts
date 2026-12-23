@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { gameName, splitGameName } from '../../app/components/unsoaped/game-names'
 
 describe('Unsoaped game names', () => {

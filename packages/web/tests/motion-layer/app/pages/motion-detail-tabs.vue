@@ -28,25 +28,41 @@ const items = computed(() =>
 <template>
 	<UContainer class="py-4">
 		<template v-if="view === 'detail'">
-		<button type="button" @click="active = 'favourites'">Select favourites externally</button>
-		<button type="button" @click="longLabels = !longLabels">Toggle long labels</button>
-		<DetailSectionTabs v-model="active" :items="items" label="Profile sections">
-			<template v-for="item in items" :key="item.value" #[item.value]>
-				<label>{{ item.value }} input <input :aria-label="`${item.value} input`" /></label>
-			</template>
-		</DetailSectionTabs>
+			<button type="button" @click="active = 'favourites'">
+				Select favourites externally
+			</button>
+			<button type="button" @click="longLabels = !longLabels">Toggle long labels</button>
+			<DetailSectionTabs v-model="active" :items="items" label="Profile sections">
+				<template v-for="item in items" :key="item.value" #[item.value]>
+					<label
+						>{{ item.value }} input <input :aria-label="`${item.value} input`"
+					/></label>
+				</template>
+			</DetailSectionTabs>
 		</template>
-		<RecordAnalysisTabs v-else-if="view === 'analysis'" v-model="analysisTab" :labels="{
-			label: 'Record analysis', telemetry: 'Telemetry', charts: 'Telemetry Charts',
-			analysis: 'Detailed Analysis', improvement: 'Improvement Suggestions',
-		}">
+		<RecordAnalysisTabs
+			v-else-if="view === 'analysis'"
+			v-model="analysisTab"
+			:labels="{
+				label: 'Record analysis',
+				telemetry: 'Telemetry',
+				charts: 'Telemetry Charts',
+				analysis: 'Detailed Analysis',
+				improvement: 'Improvement Suggestions',
+			}"
+		>
 			<template #telemetry><input aria-label="Telemetry input" /></template>
 			<template #charts><p>Charts panel</p></template>
 			<template #analysis><p>Analysis panel</p></template>
 			<template #improvement><p>Improvement panel</p></template>
 		</RecordAnalysisTabs>
-		<ContentCodeGroup v-else-if="view === 'code'" title="Code examples"
-			curl-label="cURL command" typescript-label="TypeScript / JavaScript" python-label="Python example">
+		<ContentCodeGroup
+			v-else-if="view === 'code'"
+			title="Code examples"
+			curl-label="cURL command"
+			typescript-label="TypeScript / JavaScript"
+			python-label="Python example"
+		>
 			<template #curl><input aria-label="cURL input" /></template>
 			<template #typescript><p>TypeScript panel</p></template>
 			<template #python><p>Python panel</p></template>

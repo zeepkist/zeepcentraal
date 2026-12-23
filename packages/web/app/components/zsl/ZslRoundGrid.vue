@@ -8,8 +8,16 @@
 			:context="t('zsl.roundNumber', { round: round.round })"
 			:image-url="round.cover?.imageUrl"
 			:start-date="round.eventDate ? String(round.eventDate) : undefined"
-			:count-label="round.cover ? t('zsl.levelCount', { count: round.cover.levelCount }, round.cover.levelCount) : undefined"
-			:competitors-label="round.cover ? t('zsl.competitorCount', { count: round.cover.competitorCount }) : undefined"
+			:count-label="
+				round.cover
+					? t('zsl.levelCount', { count: round.cover.levelCount }, round.cover.levelCount)
+					: undefined
+			"
+			:competitors-label="
+				round.cover
+					? t('zsl.competitorCount', { count: round.cover.competitorCount })
+					: undefined
+			"
 			:entity-id="`${seasonId}:${round.round}`"
 			:transition-scope="transitionScope"
 			heading="h3"
@@ -29,5 +37,7 @@ const props = defineProps<{
 	transitionScope: string
 }>()
 
-const cards = computed(() => props.rounds.map(round => ({ ...round, cover: props.covers?.get(round.id) })))
+const cards = computed(() =>
+	props.rounds.map((round) => ({ ...round, cover: props.covers?.get(round.id) })),
+)
 </script>

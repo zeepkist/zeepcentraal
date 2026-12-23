@@ -2,8 +2,14 @@
 	<SidebarPanel icon="adjustments" :title="title" :count="resultCountLabel">
 		<div class="grid gap-4">
 			<UFormField :label="searchLabel">
-				<UInput :model-value="search" class="w-full" @update:model-value="$emit('update:search', String($event))">
-					<template #leading><TablerIcon name="search" class="size-4 text-muted-foreground" /></template>
+				<UInput
+					:model-value="search"
+					class="w-full"
+					@update:model-value="$emit('update:search', String($event))"
+				>
+					<template #leading
+						><TablerIcon name="search" class="size-4 text-muted-foreground"
+					/></template>
 				</UInput>
 			</UFormField>
 			<UFormField :label="authorLabel">
@@ -21,13 +27,22 @@
 				/>
 			</UFormField>
 			<UFormField :label="adventureLabel">
-				<USelect :model-value="adventure" :items="adventureOptions" class="w-full" @update:model-value="$emit('update:adventure', String($event) as LevelTypeFilter)" />
+				<USelect
+					:model-value="adventure"
+					:items="adventureOptions"
+					class="w-full"
+					@update:model-value="
+						$emit('update:adventure', String($event) as LevelTypeFilter)
+					"
+				/>
 			</UFormField>
 			<UFormField>
 				<template #label>
 					<div class="flex w-full items-center justify-between gap-3">
 						<span>{{ pointsLabel }}</span>
-						<span class="text-xs tabular-nums text-muted-foreground">{{ formatRange(points) }}</span>
+						<span class="text-xs tabular-nums text-muted-foreground">{{
+							formatRange(points)
+						}}</span>
 					</div>
 				</template>
 				<USlider
@@ -44,7 +59,9 @@
 				<template #label>
 					<div class="flex w-full items-center justify-between gap-3">
 						<span>{{ ratingLabel }}</span>
-						<span class="text-xs tabular-nums text-muted-foreground">{{ formatRatingRange(rating) }}</span>
+						<span class="text-xs tabular-nums text-muted-foreground">{{
+							formatRatingRange(rating)
+						}}</span>
 					</div>
 				</template>
 				<USlider
@@ -63,7 +80,9 @@
 					:items="viewerFilterOptions"
 					:disabled="viewerFiltersDisabled"
 					class="w-full"
-					@update:model-value="$emit('update:personalBest', String($event) as ViewerLevelFilter)"
+					@update:model-value="
+						$emit('update:personalBest', String($event) as ViewerLevelFilter)
+					"
 				/>
 			</UFormField>
 			<UFormField :label="worldRecordLabel">
@@ -72,14 +91,21 @@
 					:items="viewerFilterOptions"
 					:disabled="viewerFiltersDisabled"
 					class="w-full"
-					@update:model-value="$emit('update:worldRecord', String($event) as ViewerLevelFilter)"
+					@update:model-value="
+						$emit('update:worldRecord', String($event) as ViewerLevelFilter)
+					"
 				/>
 			</UFormField>
 			<p v-if="viewerFiltersDisabled" class="-mt-2 text-xs text-muted-foreground">
 				{{ viewerFiltersDisabledLabel }}
 			</p>
 			<UFormField :label="sortLabel">
-				<USelect :model-value="sort" :items="sortOptions" class="w-full" @update:model-value="$emit('update:sort', String($event) as LevelSort)" />
+				<USelect
+					:model-value="sort"
+					:items="sortOptions"
+					class="w-full"
+					@update:model-value="$emit('update:sort', String($event) as LevelSort)"
+				/>
 			</UFormField>
 			<UButton color="primary" block @click="$emit('apply')">{{ applyLabel }}</UButton>
 		</div>
@@ -142,5 +168,4 @@ const formatRange = (range: [number, number]) =>
 	`${numberFormat.value.format(range[0])}–${numberFormat.value.format(range[1])}`
 const formatRatingRange = (range: [number, number]) =>
 	`${numberFormat.value.format(range[0])}%–${numberFormat.value.format(range[1])}%`
-
 </script>

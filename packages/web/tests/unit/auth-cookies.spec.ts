@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+
 import { webAuthCookieDomain, webAuthCookieNames } from '../../server/utils/auth-cookies'
 
 describe('web logout cookies', () => {

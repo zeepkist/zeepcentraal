@@ -9,12 +9,23 @@
 		</div>
 		<div class="grid gap-4">
 			<UFormField :label="searchLabel">
-				<UInput :model-value="search" class="w-full" @update:model-value="$emit('update:search', String($event))">
-					<template #leading><TablerIcon name="search" class="size-4 text-muted-foreground" /></template>
+				<UInput
+					:model-value="search"
+					class="w-full"
+					@update:model-value="$emit('update:search', String($event))"
+				>
+					<template #leading
+						><TablerIcon name="search" class="size-4 text-muted-foreground"
+					/></template>
 				</UInput>
 			</UFormField>
 			<UFormField :label="sortLabel">
-				<USelect :model-value="sort" :items="sortOptions" class="w-full" @update:model-value="$emit('update:sort', String($event))" />
+				<USelect
+					:model-value="sort"
+					:items="sortOptions"
+					class="w-full"
+					@update:model-value="$emit('update:sort', String($event))"
+				/>
 			</UFormField>
 			<UButton color="primary" block @click="$emit('apply')">{{ applyLabel }}</UButton>
 		</div>

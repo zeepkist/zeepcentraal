@@ -39,32 +39,40 @@
 		"db:inspect-history": "cargo run --locked -p zc-migrate --bin zeepcentraal-migrate -- inspect-history",
 		"db:generate-adventure-environment": "cargo run --locked -p zc-migrate --bin zeepcentraal-migrate -- generate-adventure-environment",
 		"prepare": "git config --local core.hooksPath .githooks || true",
-		"typecheck": "golar",
+		"typecheck": "bun check",
 		"typecheck:web": "bun --cwd=packages/web run typecheck",
 		"test": "cargo test --locked --workspace",
 		"test:bun": "bun test --isolate",
 		"test:discord": "bun --cwd=packages/discord run test",
 		"test:server:differential": "bun packages/server/scripts/differential-contract.ts",
 		"test:web": "bun --cwd=packages/web run test",
-		"lint": "biome check .",
-		"lint:fix": "biome check --write .",
+		"lint": "bun lint --no-script && bun run lint:vue",
+		"lint:fix": "bun lint --no-script --fix && bun run lint:vue",
 		"lint:staged": "lint-staged",
-		"format": "biome format .",
-		"format:fix": "biome format --write .",
+		"lint:vue": "bun run lint:vue:files packages/web/app",
+		"lint:vue:files": "bun lint --no-script -c scripts/vue-lint.mjs --rule 'prefer-const: off' --rule '@typescript-eslint/consistent-type-imports: off' --no-warn-ignored",
+		"check:services": "bun lint --no-script packages/postgraphile packages/web packages/telemetry packages/database/src/telemetry.ts && bun run lint:vue && bun fmt --check packages/postgraphile packages/web packages/telemetry packages/database/src/telemetry.ts",
+		"format": "bun fmt --check",
+		"format:fix": "bun fmt",
 		"skill:add": "skills add"
 	},
 	"lint-staged": {
-		"*": "biome check --write --no-errors-on-unmatched"
+		"*.vue": [
+			"bun run lint:vue:files",
+			"bun fmt --ignore-unknown"
+		],
+		"!(*.vue)": [
+			"bun lint --no-script --fix --no-warn-ignored",
+			"bun fmt --ignore-unknown --no-error-on-unmatched-pattern"
+		]
 	},
 	"devDependencies": {
-		"@biomejs/biome": "~2.6.8",
 		"@clack/prompts": "~1.9.0",
 		"@semantic-release/commit-analyzer": "~14.0.0",
 		"@semantic-release/github": "~13.0.0",
 		"@semantic-release/release-notes-generator": "~15.0.0",
 		"@types/bun": "~1.5.0",
 		"conventional-changelog-conventionalcommits": "~8.0.0",
-		"golar": "~0.1.10",
 		"lint-staged": "~17.7.0",
 		"pele": "^1.3.0",
 		"semantic-release": "~26.0.0",

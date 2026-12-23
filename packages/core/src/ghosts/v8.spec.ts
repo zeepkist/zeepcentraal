@@ -1,10 +1,12 @@
 import { expect, test } from 'bun:test'
+
 import { decompress } from '@napi-rs/lzma/lzma'
+
 import fixture from '../../../../test/fixtures/ghost-v8.json'
 import { parseGhostBrowser } from './browser'
 import { parseGhost } from './index'
 import { parseDecodedV8 } from './protobufVersions'
-import { type RunEvidence, readRunEvidence } from './v8Evidence'
+import { readRunEvidence, type RunEvidence } from './v8Evidence'
 
 test('shared V8 wire fixture preserves identity, timestamps, telemetry and evidence', async () => {
 	const bytes = Uint8Array.fromHex(fixture.lzmaHex)

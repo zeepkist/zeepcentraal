@@ -1,13 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed, effectScope, nextTick, ref, shallowRef, toValue, watch } from 'vue'
+
 import type { SuperLeagueVoteSnapshot } from '../../app/composables/useSuperLeagueVote'
 import { useSuperLeagueVoteResults } from '../../app/composables/useSuperLeagueVoteResults'
 import {
 	nextContestDeadline,
-	type VoteResultLevel,
-	type VoteResultsSnapshot,
 	voteResultChartData,
+	type VoteResultLevel,
 	voteResultMarkers,
+	type VoteResultsSnapshot,
 } from '../../app/utils/superLeagueVoteResults'
 
 const level = (id: number, votes: number): VoteResultLevel => ({

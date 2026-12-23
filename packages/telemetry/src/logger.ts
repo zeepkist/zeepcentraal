@@ -1,5 +1,7 @@
 import { format } from 'node:util'
+
 import { logs, SeverityNumber } from '@opentelemetry/api-logs'
+
 import type { TelemetryAttributes } from './span'
 
 let loggerProvider: ReturnType<typeof logs.getLoggerProvider> | undefined

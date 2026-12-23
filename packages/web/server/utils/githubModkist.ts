@@ -1,4 +1,5 @@
 import { createError, useRuntimeConfig } from 'nuxt/server'
+
 import type {
 	ModkistRelease,
 	ModkistReleaseAsset,

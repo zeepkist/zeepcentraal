@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+
 import { describe, expect, test } from 'vitest'
 
 const layout = readFileSync(new URL('../../app/layouts/default.vue', import.meta.url), 'utf8')

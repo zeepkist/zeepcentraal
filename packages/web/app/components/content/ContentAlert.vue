@@ -10,7 +10,9 @@
 			<TablerIcon :name="variant.icon" class="size-5" />
 		</template>
 		<template #description>
-			<div class="space-y-2 [&_a]:font-semibold [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_p]:m-0">
+			<div
+				class="space-y-2 [&_a]:font-semibold [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_p]:m-0"
+			>
 				<slot />
 			</div>
 		</template>
@@ -27,10 +29,11 @@ const props = defineProps<{
 	type: AlertType
 }>()
 
-const variants: Record<AlertType, { color: 'info' | 'warning' | 'primary'; icon: TablerIconName }> = {
-	notice: { color: 'info', icon: 'info-circle' },
-	important: { color: 'warning', icon: 'alert-triangle' },
-	reminder: { color: 'primary', icon: 'bell' },
-}
+const variants: Record<AlertType, { color: 'info' | 'warning' | 'primary'; icon: TablerIconName }> =
+	{
+		notice: { color: 'info', icon: 'info-circle' },
+		important: { color: 'warning', icon: 'alert-triangle' },
+		reminder: { color: 'primary', icon: 'bell' },
+	}
 const variant = computed(() => variants[props.type])
 </script>

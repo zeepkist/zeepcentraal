@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSSRApp, h, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
+
 import { useLobbyFeed } from '../../app/composables/useLobbyFeed'
 
 afterEach(() => {

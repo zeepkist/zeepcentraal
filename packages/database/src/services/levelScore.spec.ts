@@ -1,4 +1,5 @@
 import { beforeEach, expect, mock, test } from 'bun:test'
+
 import { VOTE_RATING_MATURITY_MS } from '@zeepkist/core/score'
 import type { SQL } from 'drizzle-orm'
 import { PgDialect } from 'drizzle-orm/pg-core'

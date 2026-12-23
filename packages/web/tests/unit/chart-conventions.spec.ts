@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
 import { describe, expect, test } from 'vitest'
 
 const pagesDir = fileURLToPath(new URL('../../app/pages', import.meta.url))

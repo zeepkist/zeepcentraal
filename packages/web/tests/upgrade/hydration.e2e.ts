@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+
 import { test } from '../support/browser'
 
 test('playlist actions stay disabled before client hydration', async ({ browser, baseURL }) => {

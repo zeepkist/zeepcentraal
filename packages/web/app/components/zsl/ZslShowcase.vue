@@ -20,10 +20,19 @@ function targetStyle(part: 'media' | 'title') {
 <template>
 	<ShowcaseHeader data-zsl-showcase :fact-columns="factColumns">
 		<template #media>
-			<ShowcaseMedia :image-url="imageUrl" priority :style="targetStyle('media')" data-shared-transition-target="media" />
+			<ShowcaseMedia
+				:image-url="imageUrl"
+				priority
+				:style="targetStyle('media')"
+				data-shared-transition-target="media"
+			/>
 		</template>
 		<p v-if="context" class="mb-2 text-sm font-bold text-muted-foreground">{{ context }}</p>
-		<ShowcaseTitle :title="title" :style="targetStyle('title')" data-shared-transition-target="title" />
+		<ShowcaseTitle
+			:title="title"
+			:style="targetStyle('title')"
+			data-shared-transition-target="title"
+		/>
 		<p v-if="description" class="mt-2 text-sm text-muted-foreground">{{ description }}</p>
 		<template v-if="$slots.facts" #facts><slot name="facts" /></template>
 		<template v-if="$slots.actions" #actions>

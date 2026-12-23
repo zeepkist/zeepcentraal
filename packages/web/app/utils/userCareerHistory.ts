@@ -1,4 +1,5 @@
 import type { UserCareerHistoryPoint, UserCareerSecondaryHistoryPoint } from '~/types/app'
+
 import { getEvenlySpacedYAxis, getLineChartYDomain } from './lineChartDomain'
 
 type HistoryValue = {

@@ -26,11 +26,7 @@
 						<stop offset="1" stop-color="var(--ui-primary)" stop-opacity="0.3" />
 					</linearGradient>
 				</defs>
-				<path
-					class="reactor-path"
-					pathLength="1"
-					d="M100 92 C100 196 300 190 300 310"
-				/>
+				<path class="reactor-path" pathLength="1" d="M100 92 C100 196 300 190 300 310" />
 				<path class="reactor-path" pathLength="1" d="M300 92 L300 310" />
 				<path class="reactor-path" pathLength="1" d="M100 310 H1100" />
 			</svg>
@@ -156,15 +152,22 @@
 			:aria-labelledby="`${inspectorId}-title`"
 			aria-live="polite"
 		>
-			<div class="grid gap-4 lg:grid-cols-[minmax(12rem,0.8fr)_minmax(0,2fr)] lg:items-center">
+			<div
+				class="grid gap-4 lg:grid-cols-[minmax(12rem,0.8fr)_minmax(0,2fr)] lg:items-center"
+			>
 				<div>
 					<p class="text-xs font-bold uppercase tracking-[0.2em] text-primary">
 						{{ labels.inspector }}
 					</p>
-					<h3 :id="`${inspectorId}-title`" class="mt-1 text-lg font-black text-highlighted">
+					<h3
+						:id="`${inspectorId}-title`"
+						class="mt-1 text-lg font-black text-highlighted"
+					>
 						{{ selectedStage.title }}
 					</h3>
-					<p class="mt-1 text-sm text-muted-foreground">{{ selectedStage.description }}</p>
+					<p class="mt-1 text-sm text-muted-foreground">
+						{{ selectedStage.description }}
+					</p>
 				</div>
 				<dl
 					v-if="hasAvailableMetric(selectedStage.metrics)"
@@ -175,7 +178,9 @@
 						:key="metric.key"
 						class="border-l-2 border-primary/25 pl-3"
 					>
-						<dt class="text-xs font-medium text-muted-foreground">{{ metric.label }}</dt>
+						<dt class="text-xs font-medium text-muted-foreground">
+							{{ metric.label }}
+						</dt>
 						<dd class="mt-0.5 font-black tabular-nums text-highlighted">
 							{{ formatMetric(metric) }}
 						</dd>
@@ -195,7 +200,9 @@
 						<h3 :id="`${inspectorId}-votes`" class="font-black text-highlighted">
 							{{ labels.votes.title }}
 						</h3>
-						<p class="mt-1 text-sm text-muted-foreground">{{ labels.votes.description }}</p>
+						<p class="mt-1 text-sm text-muted-foreground">
+							{{ labels.votes.description }}
+						</p>
 					</div>
 				</div>
 				<div class="mt-3">
@@ -208,6 +215,7 @@
 
 <script setup lang="ts">
 import { MAX_LEVEL_POINTS } from '@zeepkist/core/score'
+
 import type { LevelScoreInsights } from '~/types/app'
 import type { TablerIconName } from '~/utils/icons'
 import type { VoteDistributionCounts } from '~/utils/voteDistribution'
@@ -275,11 +283,16 @@ const inspectorId = useId()
 let observer: IntersectionObserver | undefined
 
 const { locale } = useAppI18n()
-const numberFormat = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }))
-const factorFormat = computed(
-	() => new Intl.NumberFormat(locale.value, { minimumFractionDigits: 2, maximumFractionDigits: 3 }),
+const numberFormat = computed(
+	() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }),
 )
-const integerFormat = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 0 }))
+const factorFormat = computed(
+	() =>
+		new Intl.NumberFormat(locale.value, { minimumFractionDigits: 2, maximumFractionDigits: 3 }),
+)
+const integerFormat = computed(
+	() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 0 }),
+)
 const percentageFormat = computed(
 	() => new Intl.NumberFormat(locale.value, { style: 'percent', maximumFractionDigits: 1 }),
 )
@@ -427,9 +440,7 @@ function findStage(key: StageKey) {
 	return stage
 }
 
-function isAvailable(
-	value: number | boolean | null | undefined,
-): value is number | boolean {
+function isAvailable(value: number | boolean | null | undefined): value is number | boolean {
 	return typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value))
 }
 
@@ -484,8 +495,16 @@ function formatMetric(metric: MetricDefinition) {
 
 .reactor-grid {
 	background-image:
-		linear-gradient(to right, color-mix(in oklab, var(--ui-border) 45%, transparent) 1px, transparent 1px),
-		linear-gradient(to bottom, color-mix(in oklab, var(--ui-border) 45%, transparent) 1px, transparent 1px);
+		linear-gradient(
+			to right,
+			color-mix(in oklab, var(--ui-border) 45%, transparent) 1px,
+			transparent 1px
+		),
+		linear-gradient(
+			to bottom,
+			color-mix(in oklab, var(--ui-border) 45%, transparent) 1px,
+			transparent 1px
+		);
 	background-size: 2.5rem 2.5rem;
 	mask-image: linear-gradient(to bottom, black, transparent 78%);
 }
@@ -541,7 +560,11 @@ function formatMetric(metric: MetricDefinition) {
 	width: clamp(6.5rem, 17vw, 8rem);
 	aspect-ratio: 1;
 	border-radius: 9999px;
-	background: radial-gradient(circle, var(--ui-bg-elevated), color-mix(in oklab, var(--ui-bg) 88%, transparent));
+	background: radial-gradient(
+		circle,
+		var(--ui-bg-elevated),
+		color-mix(in oklab, var(--ui-bg) 88%, transparent)
+	);
 	transition: box-shadow 180ms ease;
 }
 
@@ -597,7 +620,11 @@ function formatMetric(metric: MetricDefinition) {
 	border: 1px solid color-mix(in oklab, var(--ui-primary) 35%, var(--ui-border));
 	border-radius: 9999px;
 	background:
-		radial-gradient(circle at 50% 28%, color-mix(in oklab, var(--ui-primary) 15%, transparent), transparent 55%),
+		radial-gradient(
+			circle at 50% 28%,
+			color-mix(in oklab, var(--ui-primary) 15%, transparent),
+			transparent 55%
+		),
 		var(--ui-bg-elevated);
 	box-shadow:
 		inset 0 0 1.5rem color-mix(in oklab, var(--ui-primary) 8%, transparent),
@@ -679,7 +706,7 @@ function formatMetric(metric: MetricDefinition) {
 
 .reactor-path {
 	fill: none;
-	stroke: url("#reactor-line-gradient");
+	stroke: url('#reactor-line-gradient');
 	stroke-width: 2;
 	stroke-dasharray: 1;
 	stroke-dashoffset: 1;
@@ -691,11 +718,16 @@ function formatMetric(metric: MetricDefinition) {
 }
 
 .reactor-inspector {
-	background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--ui-primary) 5%, transparent), transparent);
+	background: linear-gradient(
+		90deg,
+		transparent,
+		color-mix(in oklab, var(--ui-primary) 5%, transparent),
+		transparent
+	);
 }
 
 .vote-branch::before {
-	content: "";
+	content: '';
 	position: absolute;
 	top: -1.75rem;
 	left: 1.15rem;
@@ -727,7 +759,7 @@ function formatMetric(metric: MetricDefinition) {
 	}
 
 	.reactor-quality::before {
-		content: "";
+		content: '';
 		position: absolute;
 		top: -2.75rem;
 		left: 50%;
@@ -743,7 +775,7 @@ function formatMetric(metric: MetricDefinition) {
 
 @media (max-width: 63.999rem) {
 	.reactor-factor-rail::before {
-		content: "";
+		content: '';
 		position: absolute;
 		top: 4.5rem;
 		bottom: 5rem;

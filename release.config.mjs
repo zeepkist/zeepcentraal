@@ -8,7 +8,7 @@ if (target !== 'ts' && !Object.hasOwn(rustTargets, target)) {
 
 export default {
 	branches: ['develop'],
-	// biome-ignore lint/suspicious/noTemplateCurlyInString: semantic-release syntax
+	// semantic-release syntax
 	tagFormat: target === 'ts' ? '${version}' : `${target}@\${version}`,
 	plugins: [
 		'./scripts/release/impact.mjs',
@@ -16,7 +16,7 @@ export default {
 			'@semantic-release/github',
 			{
 				releasedLabels: [
-					// biome-ignore lint/suspicious/noTemplateCurlyInString: semantic-release syntax
+					// semantic-release syntax
 					'released<%= nextRelease.channel ? ` on @${nextRelease.channel}` : "" %> from <%= branch.name %>',
 				],
 			},

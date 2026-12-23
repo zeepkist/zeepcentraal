@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+
 import { createError } from 'nuxt/server'
 import * as THREE from 'three'
+
 import type { GhostLevelBlock, GhostVector3 } from '../../app/types/ghost'
 import {
 	type GhostLightingData,
@@ -29,8 +31,7 @@ type Corpus = {
 }
 
 type CorpusSource =
-	| { kind: 'local'; directory: string }
-	| { kind: 'remote'; baseUrl: URL; referer: string }
+	{ kind: 'local'; directory: string } | { kind: 'remote'; baseUrl: URL; referer: string }
 
 type BundleGroup = {
 	payload: Uint8Array

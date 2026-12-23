@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+
 import { BitReader, BitWriter } from './binary'
 import { LOBBY_PACKET_ID, parseLobbyPacket } from './lobbyPackets'
 

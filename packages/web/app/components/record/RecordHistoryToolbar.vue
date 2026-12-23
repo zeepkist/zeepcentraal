@@ -7,7 +7,10 @@
 			@update:model-value="$emit('update:view', $event)"
 		/>
 		<div class="min-w-56">
-			<p :id="`${sortId}-label`" class="mb-1.5 block text-sm font-medium text-muted-foreground">
+			<p
+				:id="`${sortId}-label`"
+				class="mb-1.5 block text-sm font-medium text-muted-foreground"
+			>
 				{{ sortLabel }}
 			</p>
 			<USelect

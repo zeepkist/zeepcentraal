@@ -1,5 +1,6 @@
 /** Requires the disposable sql_test schema bootstrapped by verifyBunSql.ts. */
 import assert from 'node:assert/strict'
+
 import { SQL } from 'bun'
 
 const url = process.argv[2]

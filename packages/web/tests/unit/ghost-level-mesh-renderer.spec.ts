@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
+
 import type { GhostLevelBlock } from '../../app/types/ghost'
 import {
 	composeProtectedMeshMatrix,

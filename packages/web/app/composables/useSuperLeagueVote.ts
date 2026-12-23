@@ -1,33 +1,5 @@
-export type SuperLeagueVoteCandidate = {
-	levelId: number
-	workshopId: number
-	xxHash: string
-	adventure: boolean
-	dateCreated: string
-	name: string | null
-	imageUrl: string | null
-	authorName: string | null
-	points: number | null
-	rating: number | null
-	recordCount: number
-	personalBestCount: number
-	voteCount: number
-	selfAuthored: boolean
-}
-
-export type SuperLeagueVoteSnapshot = {
-	roundId: number
-	contestId: number | null
-	submissionStart: string | null
-	submissionEnd: string | null
-	zslVoteEnd: string | null
-	cosmeticVoteEnd: string | null
-	submissionsOpen: boolean
-	votingPending: boolean
-	openTypes: number[]
-	candidates: SuperLeagueVoteCandidate[]
-	votes: number[][]
-}
+import type { SuperLeagueVoteSnapshot } from '~/types/superLeagueVote'
+export type { SuperLeagueVoteCandidate, SuperLeagueVoteSnapshot } from '~/types/superLeagueVote'
 
 export function useSuperLeagueVote(
 	roundId: MaybeRef<number | undefined> = undefined,

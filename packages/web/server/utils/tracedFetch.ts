@@ -6,10 +6,11 @@ import {
 	type TelemetryAttributes,
 	withActiveSpan,
 } from '@zeepkist/telemetry'
+
 import { isWebErrorResponse, shouldRecordWebError } from '../../runtime/telemetryPolicy'
 
 export type WebFetchOptions = Omit<RequestInit, 'body'> & {
-	body?: BodyInit | Record<string, unknown> | null
+	body?: RequestInit['body'] | Record<string, unknown>
 	query?: Record<string, string>
 	timeout?: number
 	retry?: number | false
@@ -46,7 +47,7 @@ async function tracedWebRequest<T>(
 		if (!headers.has('content-type')) headers.set('content-type', 'application/json')
 		if (!headers.has('accept')) headers.set('accept', 'application/json')
 	}
-	const requestBody = json ? JSON.stringify(body) : (body as BodyInit | null | undefined)
+	const requestBody = json ? JSON.stringify(body) : (body as RequestInit['body'])
 	const retries = retry === false ? 0 : (retry ?? (['GET', 'HEAD'].includes(method) ? 1 : 0))
 	return withActiveSpan(
 		telemetry?.name ?? `${method} ${url.hostname}`,

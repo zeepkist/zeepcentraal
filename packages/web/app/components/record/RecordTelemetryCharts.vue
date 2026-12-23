@@ -10,7 +10,9 @@
 				<div class="flex items-start justify-between gap-3">
 					<div class="min-w-0">
 						<h3 class="font-bold text-highlighted">{{ chart.config.title }}</h3>
-						<p class="mt-1 text-xs text-muted-foreground">{{ chart.config.description }}</p>
+						<p class="mt-1 text-xs text-muted-foreground">
+							{{ chart.config.description }}
+						</p>
 					</div>
 					<span class="shrink-0 rounded-lg bg-primary/10 p-1.5 text-primary">
 						<TablerIcon :name="chart.config.icon" class="size-4" />
@@ -21,7 +23,6 @@
 			<LineChart
 				:data="chart.data"
 				:categories="categories(chart)"
-				:y-axis="chart.seriesKeys"
 				:y-domain="chart.domain"
 				:y-explicit-ticks="yExplicitTicks(chart)"
 				:height="chartHeight"
@@ -41,10 +42,7 @@
 				</template>
 			</LineChart>
 			<ul class="mt-2 flex flex-wrap gap-2" :aria-label="chart.config.title">
-				<li
-					v-for="series in chart.series"
-					:key="series.key"
-				>
+				<li v-for="series in chart.series" :key="series.key">
 					<button
 						type="button"
 						class="flex items-center gap-2 rounded-lg border px-2.5 py-1 text-xs transition-[background-color,border-color,color,opacity] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -83,7 +81,8 @@ import {
 	type RecordTelemetryChartData,
 } from '~/utils/recordGhostAnalysis'
 
-type RecordTelemetryChartConfig = RecordAnalysisLabels['telemetry']['config'][keyof RecordAnalysisLabels['telemetry']['config']]
+type RecordTelemetryChartConfig =
+	RecordAnalysisLabels['telemetry']['config'][keyof RecordAnalysisLabels['telemetry']['config']]
 
 type VisibleChart = RecordTelemetryChartData & {
 	config: RecordTelemetryChartConfig
@@ -149,7 +148,6 @@ watch(charts, (nextCharts) => {
 		focusedSeriesKey.value = null
 	}
 })
-
 
 function categories(chart: VisibleChart) {
 	return Object.fromEntries(
@@ -251,10 +249,10 @@ function tooltipEntries(values: unknown, chart: VisibleChart): DashboardChartEnt
 				label: series.label,
 				value,
 				color: series.color,
-				formattedValue: `${numberFormat(chart.config).format(value)} ${chart.config.unit}`.trim(),
+				formattedValue:
+					`${numberFormat(chart.config).format(value)} ${chart.config.unit}`.trim(),
 			},
 		]
 	})
 }
-
 </script>

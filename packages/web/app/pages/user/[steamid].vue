@@ -18,253 +18,343 @@
 			</template>
 			<template v-if="user && summary">
 				<div class="space-y-6">
-					<UserDetailHero :supporter="data.user.value ? supporters[data.user.value.id] : undefined"
+					<UserDetailHero
+						:supporter="data.user.value ? supporters[data.user.value.id] : undefined"
 						:user="summary"
 						:profile-url="profileUrl"
 						:workshop-url="workshopProfileUrl"
-						:labels="heroLabels" :metrics="metrics"
+						:labels="heroLabels"
+						:metrics="metrics"
 					/>
 
 					<DetailColumns content-first>
 						<template #sidebar>
 							<div :ref="data.competitionTarget" class="space-y-6">
-								<section aria-labelledby="profile-voting-distribution" class="space-y-3">
-									<SectionHeader id="profile-voting-distribution" :title="t('users.profile.votingDistribution.title')" />
+								<section
+									aria-labelledby="profile-voting-distribution"
+									class="space-y-3"
+								>
+									<SectionHeader
+										id="profile-voting-distribution"
+										:title="t('users.profile.votingDistribution.title')"
+									/>
 									<RatingDistribution :counts="data.voteDistribution.value" />
 								</section>
-								<UserMedalDistribution v-if="summary.medals" :counts="summary.medals" />
+								<UserMedalDistribution
+									v-if="summary.medals"
+									:counts="summary.medals"
+								/>
 								<section aria-labelledby="profile-tournaments" class="space-y-3">
-									<h2 id="profile-tournaments" class="text-xl font-black">{{ t('users.profile.trackTournaments.title') }}</h2>
-									<TournamentFormatSwitcher v-model="tournamentFormat" full-width />
+									<h2 id="profile-tournaments" class="text-xl font-black">
+										{{ t('users.profile.trackTournaments.title') }}
+									</h2>
+									<TournamentFormatSwitcher
+										v-model="tournamentFormat"
+										full-width
+									/>
 									<UserTrackTournamentPanel
 										:results="selectedTournament.results.value"
 										:pending="selectedTournament.pending.value"
 										:error="selectedTournament.error.value"
-										:can-go-previous="selectedTournament.pagination.canGoPrevious(selectedTournament.page.value)"
-										:can-go-next="selectedTournament.pagination.canGoNext(selectedTournament.page.value)"
-										@previous="selectedTournament.pagination.previous(selectedTournament.page.value)"
-										@next="selectedTournament.pagination.next(selectedTournament.page.value)"
+										:can-go-previous="
+											selectedTournament.pagination.canGoPrevious(
+												selectedTournament.page.value,
+											)
+										"
+										:can-go-next="
+											selectedTournament.pagination.canGoNext(
+												selectedTournament.page.value,
+											)
+										"
+										@previous="
+											selectedTournament.pagination.previous(
+												selectedTournament.page.value,
+											)
+										"
+										@next="
+											selectedTournament.pagination.next(
+												selectedTournament.page.value,
+											)
+										"
 									/>
 								</section>
-									<LazyUserSuperLeaguePanel
-										id="profile-super-league"
-										:selected-season-id="data.selectedSuperLeagueSeasonId.value"
-										:seasons="superLeagueSeasonOptions"
-										:season="data.superLeagueSeason.value"
-										:standings-to="superLeagueStandingsUrl"
-										:pending="superLeaguePending"
-										:error="superLeagueError"
-										:labels="superLeagueLabels"
-										@update:selected-season-id="data.selectedSuperLeagueSeasonId.value = $event"
-									/>
+								<LazyUserSuperLeaguePanel
+									id="profile-super-league"
+									:selected-season-id="data.selectedSuperLeagueSeasonId.value"
+									:seasons="superLeagueSeasonOptions"
+									:season="data.superLeagueSeason.value"
+									:standings-to="superLeagueStandingsUrl"
+									:pending="superLeaguePending"
+									:error="superLeagueError"
+									:labels="superLeagueLabels"
+									@update:selected-season-id="
+										data.selectedSuperLeagueSeasonId.value = $event
+									"
+								/>
 							</div>
 						</template>
-					<DetailSectionTabs
-						v-model="activeTab"
-						:items="profileTabs"
-						:label="t('users.profile.tabs.label')"
-					>
-						<template #career>
-							<div :ref="data.careerTarget" class="space-y-6">
-							<section aria-labelledby="profile-history">
-								<SectionHeader
-									id="profile-history"
-									:title="t('users.profile.history.title')"
-								/>
-								<DataState
-									:pending="pointsHistoryPending"
-									:error="data.pointsHistoryQuery.error.value?.message"
-									:empty="data.pointsHistory.value.length === 0"
-									v-bind="stateLabels"
-								>
-									<template #pending>
-										<LazyUserCareerHistory :history="[]" :secondary-history="[]" :secondary-pending="false" :secondary-ready="false" :labels="historyLabels" pending />
-									</template>
-									<LazyUserCareerHistory
-										:history="data.pointsHistory.value"
-										:secondary-history="data.secondaryPointsHistory.value"
-										:secondary-pending="
-											data.careerSecondaryActive.value &&
-											!data.secondaryPointsHistoryReady.value
-										"
-										:secondary-ready="data.secondaryPointsHistoryReady.value"
-										:labels="historyLabels"
-										@activate-secondary="data.activateCareerSecondary"
+						<DetailSectionTabs
+							v-model="activeTab"
+							:items="profileTabs"
+							:label="t('users.profile.tabs.label')"
+						>
+							<template #career>
+								<div :ref="data.careerTarget" class="space-y-6">
+									<section aria-labelledby="profile-history">
+										<SectionHeader
+											id="profile-history"
+											:title="t('users.profile.history.title')"
+										/>
+										<DataState
+											:pending="pointsHistoryPending"
+											:error="data.pointsHistoryQuery.error.value?.message"
+											:empty="data.pointsHistory.value.length === 0"
+											v-bind="stateLabels"
+										>
+											<template #pending>
+												<LazyUserCareerHistory
+													:history="[]"
+													:secondary-history="[]"
+													:secondary-pending="false"
+													:secondary-ready="false"
+													:labels="historyLabels"
+													pending
+												/>
+											</template>
+											<LazyUserCareerHistory
+												:history="data.pointsHistory.value"
+												:secondary-history="
+													data.secondaryPointsHistory.value
+												"
+												:secondary-pending="
+													data.careerSecondaryActive.value &&
+													!data.secondaryPointsHistoryReady.value
+												"
+												:secondary-ready="
+													data.secondaryPointsHistoryReady.value
+												"
+												:labels="historyLabels"
+												@activate-secondary="data.activateCareerSecondary"
+											/>
+										</DataState>
+									</section>
+
+									<section
+										:ref="data.statisticsTarget"
+										aria-labelledby="profile-telemetry"
+									>
+										<SectionHeader
+											id="profile-telemetry"
+											:title="t('users.profile.telemetry.title')"
+										>
+											<RecordTelemetryPeriodSelect
+												v-model="data.telemetryPeriod.value"
+												:label="t('users.profile.telemetry.period')"
+												:items="telemetryPeriodOptions"
+											/>
+										</SectionHeader>
+										<DataState
+											:pending="
+												!data.statisticsActive.value ||
+												data.statistics.fetching.value
+											"
+											:error="data.statistics.error.value?.message"
+											v-bind="stateLabels"
+										>
+											<LazyRecordTelemetryPanel
+												:model="telemetryModel"
+												:description="
+													t(
+														'users.profile.telemetry.telemetryDescription',
+													)
+												"
+											/>
+										</DataState>
+									</section>
+									<UserAchievementShowcase
+										id="profile-achievements"
+										:achievements="achievementPreviews"
+										:labels="achievementLabels"
 									/>
-								</DataState>
-							</section>
 
-							<section
-								:ref="data.statisticsTarget"
-								aria-labelledby="profile-telemetry"
-							>
-								<SectionHeader
-									id="profile-telemetry"
-									:title="t('users.profile.telemetry.title')"
-								>
-									<RecordTelemetryPeriodSelect
-										v-model="data.telemetryPeriod.value"
-										:label="t('users.profile.telemetry.period')"
-										:items="telemetryPeriodOptions"
+									<UserCosmeticsShowcase
+										id="profile-cosmetics"
+										:progress="cosmeticsPreview"
+										:labels="cosmeticsLabels"
 									/>
-								</SectionHeader>
-								<DataState
-									:pending="!data.statisticsActive.value || data.statistics.fetching.value"
-									:error="data.statistics.error.value?.message"
-									v-bind="stateLabels"
-								>
-									<LazyRecordTelemetryPanel
-										:model="telemetryModel"
-										:description="t('users.profile.telemetry.telemetryDescription')"
-									/>
-								</DataState>
-							</section>
-							<UserAchievementShowcase
-								id="profile-achievements"
-								:achievements="achievementPreviews"
-								:labels="achievementLabels"
-							/>
+								</div>
+							</template>
 
-							<UserCosmeticsShowcase
-								id="profile-cosmetics"
-								:progress="cosmeticsPreview"
-								:labels="cosmeticsLabels"
-							/>
-							</div>
-						</template>
-
-						<template #records>
-							<div class="space-y-8 lg:space-y-10">
-								<LazyUserResultsSection
-									id="profile-world-records"
-									transition-scope="user-world-records"
-									:title="t('users.profile.worldRecords.title')"
-									:records="data.wrRows.value"
-									:supporters="supporters"
-									:sort="data.wrSort.value"
-									:medal="data.wrMedal.value"
-									:pending="wrPending"
-									:error="data.wrResult.value.error.value?.message"
-									:page="data.wrPage.value"
-									:can-go-previous="data.wrPagination.canGoPrevious(data.wrPage.value)"
-									:can-go-next="data.wrPagination.canGoNext(data.wrPage.value)"
-									:labels="resultLabels"
-									:sort-label="t('levels.filters.sort')"
-									:sort-options="resultSortOptions"
-									:pagination-labels="paginationLabels"
-									status-mode="none"
-									@update:sort="data.setWrSort"
-									@update:medal="data.setWrMedal"
-									@first="data.wrPagination.first()"
-									@previous="data.wrPagination.previous(data.wrPage.value)"
-									@next="data.wrPagination.next(data.wrPage.value)"
-									@last="data.wrPagination.last()"
-								/>
-
-								<div :ref="data.personalBestsTarget">
+							<template #records>
+								<div class="space-y-8 lg:space-y-10">
 									<LazyUserResultsSection
-										id="profile-personal-bests"
-										transition-scope="user-personal-bests"
-										:title="t('users.profile.personalBests.title')"
-										:records="data.pbRows.value"
+										id="profile-world-records"
+										transition-scope="user-world-records"
+										:title="t('users.profile.worldRecords.title')"
+										:records="data.wrRows.value"
 										:supporters="supporters"
-										:sort="data.pbSort.value"
-										:medal="data.pbMedal.value"
-										:sort-label="t('levels.filters.sort')"
-										:pending="pbPending"
-										:error="data.pbResult.value.error.value?.message"
-										:page="data.pbPage.value"
-										:can-go-previous="data.pbPagination.canGoPrevious(data.pbPage.value)"
-										:can-go-next="data.pbPagination.canGoNext(data.pbPage.value)"
+										:sort="data.wrSort.value"
+										:medal="data.wrMedal.value"
+										:pending="wrPending"
+										:error="data.wrResult.value.error.value?.message"
+										:page="data.wrPage.value"
+										:can-go-previous="
+											data.wrPagination.canGoPrevious(data.wrPage.value)
+										"
+										:can-go-next="
+											data.wrPagination.canGoNext(data.wrPage.value)
+										"
 										:labels="resultLabels"
+										:sort-label="t('levels.filters.sort')"
 										:sort-options="resultSortOptions"
 										:pagination-labels="paginationLabels"
-										status-mode="world-record-only"
-										@update:sort="data.setPbSort"
-										@update:medal="data.setPbMedal"
-										@first="data.pbPagination.first()"
-										@previous="data.pbPagination.previous(data.pbPage.value)"
-										@next="data.pbPagination.next(data.pbPage.value)"
-										@last="data.pbPagination.last()"
+										status-mode="none"
+										@update:sort="data.setWrSort"
+										@update:medal="data.setWrMedal"
+										@first="data.wrPagination.first()"
+										@previous="data.wrPagination.previous(data.wrPage.value)"
+										@next="data.wrPagination.next(data.wrPage.value)"
+										@last="data.wrPagination.last()"
 									/>
-								</div>
 
-								<div :ref="data.recentTarget">
-									<LazyUserResultsSection
-										id="profile-recent"
-										transition-scope="user-recent-records"
-										:title="t('users.profile.recent.title')"
-										:records="data.recentRows.value"
-										:supporters="supporters"
-										:medal="data.recentMedal.value"
-										:pending="recentPending"
-										:error="data.recent.error.value?.message"
-										:page="data.recentPage.value"
-										:can-go-previous="data.recentPagination.canGoPrevious(data.recentPage.value)"
-										:can-go-next="data.recentPagination.canGoNext(data.recentPage.value)"
-										:labels="resultLabels"
-										:pagination-labels="paginationLabels"
-										status-mode="all"
-										@update:medal="data.setRecentMedal"
-										@first="data.recentPagination.first()"
-										@previous="data.recentPagination.previous(data.recentPage.value)"
-										@next="data.recentPagination.next(data.recentPage.value)"
-										@last="data.recentPagination.last()"
-									/>
-								</div>
-							</div>
-						</template>
+									<div :ref="data.personalBestsTarget">
+										<LazyUserResultsSection
+											id="profile-personal-bests"
+											transition-scope="user-personal-bests"
+											:title="t('users.profile.personalBests.title')"
+											:records="data.pbRows.value"
+											:supporters="supporters"
+											:sort="data.pbSort.value"
+											:medal="data.pbMedal.value"
+											:sort-label="t('levels.filters.sort')"
+											:pending="pbPending"
+											:error="data.pbResult.value.error.value?.message"
+											:page="data.pbPage.value"
+											:can-go-previous="
+												data.pbPagination.canGoPrevious(data.pbPage.value)
+											"
+											:can-go-next="
+												data.pbPagination.canGoNext(data.pbPage.value)
+											"
+											:labels="resultLabels"
+											:sort-options="resultSortOptions"
+											:pagination-labels="paginationLabels"
+											status-mode="world-record-only"
+											@update:sort="data.setPbSort"
+											@update:medal="data.setPbMedal"
+											@first="data.pbPagination.first()"
+											@previous="
+												data.pbPagination.previous(data.pbPage.value)
+											"
+											@next="data.pbPagination.next(data.pbPage.value)"
+											@last="data.pbPagination.last()"
+										/>
+									</div>
 
-						<template #workshop>
-							<div class="space-y-8 lg:space-y-10">
-								<div :ref="data.levelsTarget">
+									<div :ref="data.recentTarget">
+										<LazyUserResultsSection
+											id="profile-recent"
+											transition-scope="user-recent-records"
+											:title="t('users.profile.recent.title')"
+											:records="data.recentRows.value"
+											:supporters="supporters"
+											:medal="data.recentMedal.value"
+											:pending="recentPending"
+											:error="data.recent.error.value?.message"
+											:page="data.recentPage.value"
+											:can-go-previous="
+												data.recentPagination.canGoPrevious(
+													data.recentPage.value,
+												)
+											"
+											:can-go-next="
+												data.recentPagination.canGoNext(
+													data.recentPage.value,
+												)
+											"
+											:labels="resultLabels"
+											:pagination-labels="paginationLabels"
+											status-mode="all"
+											@update:medal="data.setRecentMedal"
+											@first="data.recentPagination.first()"
+											@previous="
+												data.recentPagination.previous(
+													data.recentPage.value,
+												)
+											"
+											@next="
+												data.recentPagination.next(data.recentPage.value)
+											"
+											@last="data.recentPagination.last()"
+										/>
+									</div>
+								</div>
+							</template>
+
+							<template #workshop>
+								<div class="space-y-8 lg:space-y-10">
+									<div :ref="data.levelsTarget">
+										<LazyUserLevelCollection
+											id="profile-popular-levels"
+											:title="t('users.profile.levels.popularTitle')"
+											:action-label="t('users.profile.levels.viewAll')"
+											:action-to="levelsUrl"
+											:levels="data.popularLevels.value"
+											:pending="levelsPending"
+											:error="data.levelsQuery.error.value?.message"
+											:labels="levelCollectionLabels"
+											transition-scope="user-popular-levels"
+										/>
+									</div>
+
 									<LazyUserLevelCollection
-										id="profile-popular-levels"
-										:title="t('users.profile.levels.popularTitle')"
+										id="profile-recent-levels"
+										:title="t('users.profile.levels.recentTitle')"
 										:action-label="t('users.profile.levels.viewAll')"
-										:action-to="levelsUrl"
-										:levels="data.popularLevels.value"
+										:action-to="recentLevelsUrl"
+										:levels="data.recentLevels.value"
 										:pending="levelsPending"
 										:error="data.levelsQuery.error.value?.message"
 										:labels="levelCollectionLabels"
-										transition-scope="user-popular-levels"
+										transition-scope="user-recent-levels"
 									/>
 								</div>
+							</template>
 
-								<LazyUserLevelCollection
-									id="profile-recent-levels"
-									:title="t('users.profile.levels.recentTitle')"
-									:action-label="t('users.profile.levels.viewAll')"
-									:action-to="recentLevelsUrl"
-									:levels="data.recentLevels.value"
-									:pending="levelsPending"
-									:error="data.levelsQuery.error.value?.message"
-									:labels="levelCollectionLabels"
-									transition-scope="user-recent-levels"
+							<template #favourites>
+								<LazyUserFavouriteLevelsSection
+									id="profile-favourite-levels"
+									:title="t('users.profile.favourites.title')"
+									:levels="data.favouriteLevels.value"
+									:pending="favouritesPending"
+									:pagination-pending="data.favouritesQuery.fetching.value"
+									:error="data.favouritesQuery.error.value?.message"
+									:page="data.favouritesPage.value"
+									:can-go-previous="
+										data.favouritesPagination.canGoPrevious(
+											data.favouritesPage.value,
+										)
+									"
+									:can-go-next="
+										data.favouritesPagination.canGoNext(
+											data.favouritesPage.value,
+										)
+									"
+									:labels="favouriteLevelLabels"
+									transition-scope="user-favourite-levels"
+									@first="data.favouritesPagination.first()"
+									@previous="
+										data.favouritesPagination.previous(
+											data.favouritesPage.value,
+										)
+									"
+									@next="
+										data.favouritesPagination.next(data.favouritesPage.value)
+									"
+									@last="data.favouritesPagination.last()"
 								/>
-							</div>
-						</template>
-
-						<template #favourites>
-							<LazyUserFavouriteLevelsSection
-								id="profile-favourite-levels"
-								:title="t('users.profile.favourites.title')"
-								:levels="data.favouriteLevels.value"
-								:pending="favouritesPending"
-								:pagination-pending="data.favouritesQuery.fetching.value"
-								:error="data.favouritesQuery.error.value?.message"
-								:page="data.favouritesPage.value"
-								:can-go-previous="data.favouritesPagination.canGoPrevious(data.favouritesPage.value)"
-								:can-go-next="data.favouritesPagination.canGoNext(data.favouritesPage.value)"
-								:labels="favouriteLevelLabels"
-								transition-scope="user-favourite-levels"
-								@first="data.favouritesPagination.first()"
-								@previous="data.favouritesPagination.previous(data.favouritesPage.value)"
-								@next="data.favouritesPagination.next(data.favouritesPage.value)"
-								@last="data.favouritesPagination.last()"
-							/>
-						</template>
-					</DetailSectionTabs>
+							</template>
+						</DetailSectionTabs>
 					</DetailColumns>
 				</div>
 			</template>
@@ -282,7 +372,7 @@ import type { TrackTournamentType } from '~/types/tournament'
 import { getDateTimeFormatter, getNumberFormatter } from '~/utils/intlFormatters'
 import { preserveOgStringProp } from '~/utils/ogImage'
 
-const route = useRoute()
+const route = useRoute('user-steamid')
 const { t } = useAppI18n()
 const session = useSessionStore()
 const viewerId = computed(() => session.user?.id)
@@ -325,9 +415,7 @@ const number = computed(() => getNumberFormatter(locale.value, 'one-decimal'))
 const profileUrl = computed(() => steamProfileUrl(steamId.value))
 const workshopProfileUrl = computed(() => steamWorkshopProfileUrl(steamId.value))
 const levelsUrl = computed(() => `/levels?author=${steamId.value}`)
-const recentLevelsUrl = computed(
-	() => `/levels?author=${steamId.value}&sort=DATE_CREATED_DESC`,
-)
+const recentLevelsUrl = computed(() => `/levels?author=${steamId.value}&sort=DATE_CREATED_DESC`)
 const telemetryModel = useRecordTelemetryModel(data.selectedStatistics, 'user')
 const profileTabs = computed<Array<{ label: string; value: UserProfileTab }>>(() => [
 	{ label: t('users.profile.tabs.career'), value: 'career' },
@@ -338,9 +426,7 @@ const profileTabs = computed<Array<{ label: string; value: UserProfileTab }>>(()
 
 useSeoMeta({
 	title: () =>
-		user.value
-			? user.value.steamName ?? steamId.value
-			: t('pages.users.seo.title'),
+		user.value ? (user.value.steamName ?? steamId.value) : t('pages.users.seo.title'),
 	description: () =>
 		user.value
 			? t('users.profile.seoDescription', { name: user.value.steamName ?? steamId.value })
@@ -385,7 +471,11 @@ const achievementPreviews = computed<UserAchievementPreviewItem[]>(() => [
 		label: t('users.profile.achievements.items.worldRecords'),
 		icon: 'trophy',
 	},
-	{ key: 'fastest-speed', label: t('users.profile.achievements.items.fastestSpeed'), icon: 'gauge' },
+	{
+		key: 'fastest-speed',
+		label: t('users.profile.achievements.items.fastestSpeed'),
+		icon: 'gauge',
+	},
 	{ key: 'levels', label: t('users.profile.achievements.items.levels'), icon: 'map' },
 	{
 		key: 'super-league',
@@ -479,7 +569,15 @@ const cosmeticsLabels = computed(() => ({
 	comingSoon: t('users.profile.cosmetics.comingSoon'),
 	unavailable: t('users.profile.cosmetics.unavailable'),
 }))
-const heroLabels = computed(() => ({ joined: t('users.profile.joined'), globalRank: t('users.profile.globalRank'), rankedPoints: t('users.profile.rankedPoints'), totalPoints: t('users.profile.totalPoints'), unranked: t('users.profile.unranked'), steamProfile: t('users.profile.steamProfile'), steamWorkshop: t('users.profile.steamWorkshop') }))
+const heroLabels = computed(() => ({
+	joined: t('users.profile.joined'),
+	globalRank: t('users.profile.globalRank'),
+	rankedPoints: t('users.profile.rankedPoints'),
+	totalPoints: t('users.profile.totalPoints'),
+	unranked: t('users.profile.unranked'),
+	steamProfile: t('users.profile.steamProfile'),
+	steamWorkshop: t('users.profile.steamWorkshop'),
+}))
 const historyLabels = computed(() => ({
 	rankedPoints: t('users.profile.history.rankedPoints'),
 	rankedPointsDescription: t('users.profile.history.rankedPointsDescription'),

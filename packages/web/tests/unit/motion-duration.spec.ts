@@ -1,6 +1,7 @@
 import { usePreferredReducedMotion } from '@vueuse/core'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, onMounted, shallowRef } from 'vue'
+
 import { useMotionDuration } from '../../app/composables/useMotionDuration'
 
 vi.mock('@vueuse/core', () => ({ usePreferredReducedMotion: vi.fn() }))

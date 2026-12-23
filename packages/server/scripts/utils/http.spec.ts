@@ -1,4 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test'
+
 import {
 	buildJobTriggerUrl,
 	JobTriggerHttpError,
@@ -176,7 +177,7 @@ describe('sendJobTriggerRequest', () => {
 	test('rejects empty trigger token before sending', async () => {
 		const fetchImpl = mock(async () => new Response(null, { status: 200 }))
 
-		expect(
+		await expect(
 			sendJobTriggerRequest({
 				url: 'http://localhost:5000/job/trigger',
 				token: ' ',

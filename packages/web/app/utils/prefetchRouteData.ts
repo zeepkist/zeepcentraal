@@ -20,6 +20,7 @@ import {
 	Zc_ZslSeasonResultsDocument,
 } from '@zeepkist/graphql/generated'
 import type { RouteLocationResolved } from 'vue-router'
+
 import { getRouteCursorVariables } from '~/composables/useCursorPagination'
 import { ZslSeasonsShowcaseDocument } from '~/graphql/zslRoundCovers'
 import type { TrackTournamentType } from '~/types/tournament'

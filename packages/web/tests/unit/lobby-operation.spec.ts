@@ -1,6 +1,7 @@
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed, nextTick, shallowRef } from 'vue'
+
 import { useLobbyOperation } from '../../app/composables/useLobbyOperation'
 
 const mocks = vi.hoisted(() => ({ query: vi.fn(), subscription: vi.fn() }))

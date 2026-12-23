@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+
 import { AUTH_RETURN_PATH_STORAGE_KEY } from '../../app/utils/auth-return-path'
 import { test } from '../support/browser'
 

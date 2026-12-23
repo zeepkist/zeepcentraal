@@ -14,7 +14,9 @@
 				<p class="text-xs font-semibold leading-tight text-highlighted">
 					{{ achievement.label }}
 				</p>
-				<p class="mt-1 text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground">
+				<p
+					class="mt-1 text-[0.625rem] font-medium uppercase tracking-wide text-muted-foreground"
+				>
 					{{ labels.comingSoon }}
 				</p>
 			</div>

@@ -1,5 +1,6 @@
 import { createHead, renderSSRHead } from '@unhead/vue/server'
 import { afterEach, expect, test, vi } from 'vitest'
+
 import { buildDiscordEmbed } from '../../app/utils/discordPreview'
 
 afterEach(() => vi.unstubAllGlobals())

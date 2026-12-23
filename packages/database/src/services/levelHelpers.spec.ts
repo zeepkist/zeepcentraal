@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
+
 import { resolveAdventureStatus } from './levelHelpers'
 
 const levelServiceSource = readFileSync(new URL('./level.ts', import.meta.url), 'utf8')

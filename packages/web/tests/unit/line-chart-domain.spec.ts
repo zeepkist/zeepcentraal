@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { getEvenlySpacedYAxis, getLineChartYDomain } from '../../app/utils/lineChartDomain'
 import { getUserCareerPointsAxis, getUserCareerRankAxis } from '../../app/utils/userCareerHistory'
 

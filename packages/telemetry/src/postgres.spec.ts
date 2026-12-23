@@ -1,4 +1,5 @@
 import { beforeEach, expect, mock, test } from 'bun:test'
+
 import type { SQL } from 'bun'
 
 const measurements: Record<string, string>[] = []
@@ -35,7 +36,7 @@ function fixture(fail = false) {
 			values() {
 				return query
 			},
-			// biome-ignore lint/suspicious/noThenProperty: Simulates Bun's lazy thenable query.
+			// Simulates Bun's lazy thenable query.
 			then(resolve: (value: unknown) => unknown, reject: (error: unknown) => unknown) {
 				executions++
 				return (

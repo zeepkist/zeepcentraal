@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import dgram from 'node:dgram'
+
 import { BitReader, BitWriter } from './binary'
 import {
 	LidgrenClient,
