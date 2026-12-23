@@ -39,7 +39,7 @@
 		"db:inspect-history": "cargo run --locked -p zc-migrate --bin zeepcentraal-migrate -- inspect-history",
 		"db:generate-adventure-environment": "cargo run --locked -p zc-migrate --bin zeepcentraal-migrate -- generate-adventure-environment",
 		"prepare": "git config --local core.hooksPath .githooks || true",
-		"typecheck": "bun check",
+		"typecheck": "bun check && bun typecheck:web",
 		"typecheck:web": "bun --cwd=packages/web run typecheck",
 		"test": "cargo test --locked --workspace",
 		"test:bun": "bun test --isolate",

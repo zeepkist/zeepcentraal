@@ -126,7 +126,6 @@ These commands start individual components; running a full local stack also requ
 
 ```bash
 bun run typecheck
-bun run typecheck:web
 bun run test
 bun run lint
 bun run format

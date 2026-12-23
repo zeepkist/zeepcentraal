@@ -8,7 +8,6 @@ staged_crates=$(git diff --cached --name-only --no-renames -- crates/)
 
 if [ -n "$staged_packages" ]; then
 	bun run typecheck
-	bun run typecheck:web
 
 	bun run test:bun &
 	root_test_pid=$!
