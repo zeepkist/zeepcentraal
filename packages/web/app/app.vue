@@ -10,6 +10,11 @@
 import { resolveInitialColourMode } from '~/utils/colourMode'
 
 const colourMode = useColorMode()
+const { locale, localeProperties } = useI18n()
+
+useHead(() => ({
+	htmlAttrs: { lang: localeProperties.value.language ?? locale.value },
+}))
 
 if (import.meta.server) {
 	useHead({

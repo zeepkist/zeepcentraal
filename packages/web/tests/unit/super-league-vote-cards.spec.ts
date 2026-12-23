@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { SuperLeagueVoteCandidate } from '../../app/composables/useSuperLeagueVote'
+import type { SuperLeagueVoteCandidate } from '../../app/types/superLeagueVote'
 import { voteCandidateLevel } from '../../app/utils/superLeagueVote'
 
 const candidate: SuperLeagueVoteCandidate = {

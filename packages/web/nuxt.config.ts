@@ -384,7 +384,6 @@ export default defineNuxtConfig({
 		buildAssetsDir: getBuildAssetsDir(process.env.NUXT_BUILD_REVISION),
 		head: {
 			title: 'ZeepCentraal',
-			htmlAttrs: { lang: 'en' },
 			link: [
 				{
 					rel: 'preload',

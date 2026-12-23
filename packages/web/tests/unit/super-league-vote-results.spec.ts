@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed, effectScope, nextTick, ref, shallowRef, toValue, watch } from 'vue'
 
-import type { SuperLeagueVoteSnapshot } from '../../app/composables/useSuperLeagueVote'
 import { useSuperLeagueVoteResults } from '../../app/composables/useSuperLeagueVoteResults'
+import type { SuperLeagueVoteSnapshot } from '../../app/types/superLeagueVote'
 import {
 	nextContestDeadline,
 	voteResultChartData,

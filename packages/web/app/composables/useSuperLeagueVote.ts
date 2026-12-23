@@ -1,5 +1,4 @@
 import type { SuperLeagueVoteSnapshot } from '~/types/superLeagueVote'
-export type { SuperLeagueVoteCandidate, SuperLeagueVoteSnapshot } from '~/types/superLeagueVote'
 
 export function useSuperLeagueVote(
 	roundId: MaybeRef<number | undefined> = undefined,
