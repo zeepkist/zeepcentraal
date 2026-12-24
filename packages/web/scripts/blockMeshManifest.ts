@@ -400,7 +400,9 @@ export function parseBlockPrefab(
 				gameObjects.set(document.id, {
 					id: document.id,
 					name: readScalar(document.body, 'm_Name') ?? '',
-					active: readScalar(document.body, 'm_IsActive') !== '0',
+					active:
+						readScalar(document.body, 'm_IsActive') !== '0' &&
+						readScalar(document.body, 'm_TagString') !== 'EditorOnly',
 				})
 				break
 			}
@@ -721,11 +723,55 @@ function parsePrefabGameplay(
 		}
 	}
 	for (const { body } of behaviours.values()) {
+		if (readScalar(body, 'm_Enabled') === '0') continue
+		const name = scriptName(body)
+		if (!name) continue
+		// Some helpers disable themselves in Awake/Start, outside propertyScripts.
+		// Resolve references to the owning GameObject so children disappear too.
+		const hide = (id: string | null | undefined) => {
+			if (id && id !== '0') setState(id, { visible: false, conditions: [] }, name)
+		}
 		if (
-			scriptName(body) !== 'EnableDisableOtherGameObjects' ||
-			readScalar(body, 'm_Enabled') === '0'
+			name.startsWith('ConnectorHub_') ||
+			name === 'DeleteHelper' ||
+			name === 'DestroyOnStart' ||
+			name === 'SpawnAnimals' ||
+			name === 'SpawnCosmetics'
 		)
-			continue
+			hide(readFileId(body, 'm_GameObject'))
+		switch (name) {
+			case 'BlockEdit_DynamicBlockWithColors':
+				hide(readFileId(body, 'selectionHelper'))
+				break
+			case 'BlockEdit_DynamicColorSelector':
+				// The same list includes driver and passenger templates cloned at runtime.
+				for (const id of readFileIdList(body, 'alwaysDisableEditor'))
+					if (gameObjects.get(id)?.name === 'SelectionBox') hide(id)
+				break
+			case 'v16BallLogicBrain':
+				for (const id of readFileIdList(body, 'fieldSelectors')) hide(id)
+				break
+			case 'ObjectShooter':
+				hide(readFileId(body, 'arrow'))
+				break
+			case 'BlockEdit_Gifts':
+				hide(renderers.get(readFileId(body, 'editorThing') ?? '')?.gameObjectId)
+				break
+			case 'LogicScript_Cannon':
+				hide(transformsById.get(readFileId(body, 'spawnLocation') ?? '')?.gameObjectId)
+				break
+			case 'LogicScript_DynamicMover':
+				hide(renderers.get(readFileId(body, 'targetMeshRenderer') ?? '')?.gameObjectId)
+				hide(transformsById.get(readFileId(body, 'targetPointerLine') ?? '')?.gameObjectId)
+				hide(readFileId(body, 'selector'))
+				break
+			case 'SimpleRotator':
+			case 'LogicScript_DynamicRotator':
+			case 'LogicScript_AdvancedMover':
+				hide(readFileId(body, 'selector'))
+				break
+		}
+		if (name !== 'EnableDisableOtherGameObjects') continue
 		const sourceId = readFileId(body, 'm_GameObject') ?? ''
 		if (!gameObjects.has(sourceId)) {
 			invalidReasons.push(`follower source GameObject ${sourceId} missing`)

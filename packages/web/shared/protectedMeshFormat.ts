@@ -117,3 +117,8 @@ export type ProtectedMeshCorpusIndex = {
 	common: Record<'axles' | 'body' | 'character' | 'wheel', string>
 	skyProfiles?: Record<string, GhostEnvironment>
 }
+
+export type ProtectedCheckpoint = {
+	vertices: [number, number, number][]
+	matrices: ProtectedMeshMatrix[]
+}

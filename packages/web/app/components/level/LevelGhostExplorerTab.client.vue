@@ -50,6 +50,7 @@
 				:paint-mode="ghostPerformance.preferences.value.paintMode"
 				:show-level-geometry="ghostPerformance.preferences.value.showLevelGeometry"
 				:show-ghost-trails="ghostPerformance.preferences.value.showGhostTrails"
+				:overlays="ghostPerformance.preferences.value"
 				:states="ghostPlayback.states"
 				:primary-record-id="ghostFollowRecordIds[0] ?? null"
 				:follow-record-ids="ghostFollowRecordIds"
@@ -62,8 +63,9 @@
 				:labels="ghostReplayLabels"
 				@retry="$event.forEach(ghostPlayback.retry)"
 			>
-				<template #settings>
+				<template #settings="{ portal }">
 					<GhostPerformanceSettings
+						:portal="portal"
 						:preferences="ghostPerformance.preferences.value"
 						:cache-stats="ghostPerformance.cacheStats.value"
 						:cache-pending="ghostPerformance.cachePending.value"
@@ -73,6 +75,7 @@
 						@update:paint-mode="ghostPerformance.setPaintMode"
 						@update:show-level-geometry="ghostPerformance.setShowLevelGeometry"
 						@update:show-ghost-trails="ghostPerformance.setShowGhostTrails"
+						@update:overlay="ghostPerformance.setOverlay"
 						@clear-cache="ghostPerformance.clearCache"
 					/>
 				</template>
@@ -245,8 +248,8 @@ const ghostPerformanceLabels = computed(() => ({
 	performance: t('pages.recordDetail.performance.performance'),
 	balanced: t('pages.recordDetail.performance.balanced'),
 	qualityHigh: t('pages.recordDetail.performance.qualityHigh'),
-	realMaterialColours: t('pages.recordDetail.performance.realMaterialColours'),
-	levelGeometry: t('pages.recordDetail.performance.levelGeometry'),
+	physicsSurfaces: t('pages.recordDetail.performance.physicsSurfaces'),
+	blockGeometry: t('pages.recordDetail.performance.blockGeometry'),
 	ghostTrails: t('pages.recordDetail.performance.ghostTrails'),
 	cache: t('pages.recordDetail.performance.cache'),
 	cacheValue: (entries: string, size: string) =>

@@ -1,9 +1,12 @@
+import { Color, Matrix4, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 
-import type { GhostPlaybackFrame } from '../../app/types/ghost'
+import type { GhostPlaybackFrame, LoadedPlaybackGhost } from '../../app/types/ghost'
+import { crossingMarkers } from '../../app/utils/ghostCheckpoints.client'
 import {
 	buildGhostGrid,
 	calculateGhostLabelWorldOffset,
+	calculateGhostOrbitNear,
 	calculateIsometricCameraDepth,
 	interpolateGhostFrame,
 	orthographicWorldUnitsPerPixel,
@@ -22,6 +25,16 @@ import {
 } from '../../app/utils/ghostScene'
 
 describe('ghost scene', () => {
+	it('preserves close-ups and resolves distant paint separation in 24-bit orbit depth', () => {
+		expect(calculateGhostOrbitNear(2)).toBe(0.1)
+		expect(calculateGhostOrbitNear(2000)).toBe(5)
+		const far = 5000
+		for (const distance of [100, 300, 500, 800]) {
+			const near = calculateGhostOrbitNear(distance)
+			const depth = (z: number) => (far / (far - near)) * (1 - near / z)
+			expect((depth(distance) - depth(distance - 0.015)) * (2 ** 24 - 1)).toBeGreaterThan(1)
+		}
+	})
 	it('selects WebGL power and antialiasing options by quality', () => {
 		expect(resolveGhostRendererOptions('performance')).toEqual({
 			antialias: false,
@@ -308,4 +321,31 @@ describe('ghost scene', () => {
 			retain: [1],
 		})
 	})
+})
+
+it('places only recorded crossings on each visible path in ghost colours', () => {
+	const source = (color: string, splits?: Array<number | null>) =>
+		({
+			identity: { bodyColor: color },
+			record: { splits },
+			ghost: {
+				frames: [
+					{ time: 0, position: { x: 10, y: 1, z: 6 } },
+					{ time: 2, position: { x: 14, y: 1, z: 10 } },
+				],
+			},
+		}) as LoadedPlaybackGhost
+	const origin = { x: 10, y: 0, z: 6 }
+	const markers = crossingMarkers(
+		[source('#ff0000', [1, null, 3]), source('#aaaaaa'), source('#00ff00', [1.5])],
+		origin,
+	)
+	expect(markers?.count).toBe(2)
+	const matrix = new Matrix4(),
+		color = new Color()
+	markers?.getMatrixAt(0, matrix)
+	expect(new Vector3().setFromMatrixPosition(matrix).toArray()).toEqual([2, 1, -2])
+	markers?.getColorAt(1, color)
+	expect(color.getHex()).toBe(0x00ff00)
+	expect(crossingMarkers([source('#aaaaaa')], origin)).toBeNull()
 })

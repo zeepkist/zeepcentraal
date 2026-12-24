@@ -181,7 +181,7 @@ describe('ghost soapbox model', () => {
 		const wheels = mesh(scene, 'ghost-model-regular-wheels')
 		const matrix = new THREE.Matrix4()
 		wheels.getMatrixAt(0, matrix)
-		expect(matrix.determinant()).not.toBe(0)
+		expect(matrix.determinant()).toBeGreaterThan(0)
 		wheels.getMatrixAt(1, matrix)
 		expect(matrix.determinant()).toBe(0)
 		const color = new THREE.Color()

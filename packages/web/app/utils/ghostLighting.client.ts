@@ -48,20 +48,21 @@ export function selectGhostLights(
 		new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
 	)
 	const position = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld)
-	return lights
-		.map((light) => {
-			const center = new THREE.Vector3(...light.position)
-			const visible = frustum.intersectsSphere(new THREE.Sphere(center, light.range))
-			const distance = center.distanceTo(position)
-			// Unity lamps use range-relative attenuation, rather than SI candela.
-			const score = visible
-				? ((light.intensity * Math.max(...light.color)) /
-						(1 + (25 * distance ** 2) / light.range ** 2)) *
-					(previous.has(light.id) ? 1.2 : 1)
-				: 0
-			return { light, score }
-		})
-		.filter((entry) => entry.score > 0)
+	const sphere = new THREE.Sphere()
+	const candidates: Array<{ light: GhostLight; score: number }> = []
+	for (const light of lights) {
+		sphere.center.fromArray(light.position)
+		sphere.radius = light.range
+		if (!frustum.intersectsSphere(sphere)) continue
+		const distanceSquared = sphere.center.distanceToSquared(position)
+		// Unity lamps use range-relative attenuation.
+		const score =
+			((light.intensity * Math.max(...light.color)) /
+				(1 + (25 * distanceSquared) / light.range ** 2)) *
+			(previous.has(light.id) ? 1.2 : 1)
+		if (score > 0) candidates.push({ light, score })
+	}
+	return candidates
 		.sort(
 			(left, right) =>
 				right.score - left.score || left.light.id.localeCompare(right.light.id),
@@ -146,13 +147,26 @@ export class GhostLightingRig {
 	private environment: THREE.WebGLRenderTarget | null = null
 	private sky: THREE.DataTexture | null = null
 	private generator: THREE.PMREMGenerator
+	private readonly lastView = new THREE.Matrix4()
+	private readonly lastProjection = new THREE.Matrix4()
+	private lastCamera: THREE.Camera | null = null
+	private readonly lastTarget = new THREE.Vector3()
+	private readonly lastBounds = new THREE.Box3()
+	private beams: GhostLight[] = []
+	private readonly sunBox = new THREE.Box3()
+	private readonly sunCenter = new THREE.Vector3()
+	private readonly sunDirection = new THREE.Vector3()
+	private readonly sunBasis = new THREE.Matrix4()
+	private readonly inverseBasis = new THREE.Matrix4()
+	private readonly extentSize = new THREE.Vector3()
+	private shadowExtent = 0
 	private readonly coverage = new THREE.Box3()
 	private disposed = false
 
 	constructor(
 		private readonly renderer: THREE.WebGLRenderer,
 		private readonly scene: THREE.Scene,
-		quality: GhostLightingQuality,
+		private readonly quality: GhostLightingQuality,
 		private readonly legacyLights: THREE.Group,
 	) {
 		this.settings = resolveGhostLightingQuality(quality)
@@ -222,12 +236,17 @@ export class GhostLightingRig {
 		this.scene.fog = profile.fog.enabled
 			? new THREE.FogExp2(linearColor(profile.fog.color), profile.fog.density)
 			: null
+		this.lastCamera = null
+		this.shadowExtent = 0
+		this.sunDirection.fromArray(profile.sun.direction).normalize()
+		this.sunBasis.lookAt(this.sunDirection.clone().negate(), new THREE.Vector3(), this.sun.up)
+		this.inverseBasis.copy(this.sunBasis).invert()
 		this.coverage.makeEmpty()
 		this.markDirty()
 	}
 
 	get volumetricLights() {
-		return this.activeLights.filter((light) => light.volumetric)
+		return this.beams
 	}
 	get environmentSettings() {
 		return this.data.environment
@@ -250,6 +269,23 @@ export class GhostLightingRig {
 
 	prepare(camera: THREE.Camera, target: THREE.Vector3, bounds: THREE.Box3) {
 		camera.updateMatrixWorld()
+		const changed =
+			camera !== this.lastCamera ||
+			!this.lastView.equals(camera.matrixWorldInverse) ||
+			!this.lastProjection.equals(camera.projectionMatrix)
+		if (changed) {
+			this.lastCamera = camera
+			this.lastView.copy(camera.matrixWorldInverse)
+			this.lastProjection.copy(camera.projectionMatrix)
+			this.updateLights(camera)
+		}
+		if (changed || !target.equals(this.lastTarget) || !bounds.equals(this.lastBounds)) {
+			this.lastTarget.copy(target)
+			this.lastBounds.copy(bounds)
+			this.fitSun(camera, target, bounds)
+		}
+	}
+	private updateLights(camera: THREE.Camera) {
 		if (camera instanceof THREE.OrthographicCamera) {
 			// Parallel rays sample one sky direction. Three's unit background cube cannot fill an orthographic viewport.
 			const profile = this.data.environment.sky
@@ -310,7 +346,9 @@ export class GhostLightingRig {
 		}
 		this.selected = next
 		this.activeLights = active
-		this.fitSun(camera, target, bounds)
+		const { volumetrics, fog } = this.data.environment
+		const density = volumetrics.density + (fog.enabled ? fog.density : 0)
+		this.beams = density > 0 ? active.filter((light) => light.volumetric) : []
 	}
 
 	private fitSun(camera: THREE.Camera, target: THREE.Vector3, bounds: THREE.Box3) {
@@ -318,27 +356,32 @@ export class GhostLightingRig {
 		const radius = orthographic
 			? Math.min(500, Math.max(40, (camera.top - camera.bottom) / camera.zoom))
 			: 180
-		const box = new THREE.Box3(
-			target.clone().addScalar(-radius),
-			target.clone().addScalar(radius),
-		)
+		const box = this.sunBox
+		box.min.copy(target).addScalar(-radius)
+		box.max.copy(target).addScalar(radius)
 		if (!bounds.isEmpty()) box.intersect(bounds)
 		if (box.isEmpty()) return
-		const center = box.getCenter(new THREE.Vector3())
-		const extent =
-			Math.ceil(Math.max(20, box.getSize(new THREE.Vector3()).length() / 2) / 10) * 10
-		const direction = new THREE.Vector3(...this.data.environment.sun.direction).normalize()
-		const basis = new THREE.Matrix4().lookAt(
-			direction.clone().negate(),
-			new THREE.Vector3(),
-			new THREE.Vector3(0, 1, 0),
+		const center = box.getCenter(this.sunCenter)
+		const required = Math.max(20, box.getSize(this.extentSize).length() / 2)
+		const extentStep = 10
+		// Avoid repeated shadow rescaling near a quantisation boundary. Expand immediately.
+		if (
+			this.quality !== 'quality' ||
+			required > this.shadowExtent ||
+			required < this.shadowExtent - 2 * extentStep
 		)
-		const lightCenter = center.clone().applyMatrix4(basis.clone().invert())
+			this.shadowExtent = Math.ceil(required / extentStep) * extentStep
+		const extent = this.shadowExtent
+		const direction = this.sunDirection
+		const lightCenter = center.applyMatrix4(this.inverseBasis)
 		const texel = (2 * extent) / this.settings.sunSize
 		lightCenter.x = Math.round(lightCenter.x / texel) * texel
 		lightCenter.y = Math.round(lightCenter.y / texel) * texel
 		lightCenter.z = Math.round(lightCenter.z / texel) * texel
-		center.copy(lightCenter.applyMatrix4(basis))
+		lightCenter.applyMatrix4(this.sunBasis)
+		box.min.copy(center).addScalar(-extent)
+		box.max.copy(center).addScalar(extent)
+		if (this.coverage.equals(box)) return
 		this.sun.position.copy(center).addScaledVector(direction, -(2 * extent + 100))
 		this.sun.target.position.copy(center)
 		this.sun.updateMatrixWorld()
@@ -350,11 +393,8 @@ export class GhostLightingRig {
 		shadow.top = extent
 		shadow.far = 4 * extent + 200
 		shadow.updateProjectionMatrix()
-		box.set(center.clone().addScalar(-extent), center.clone().addScalar(extent))
-		if (!this.coverage.equals(box)) {
-			this.coverage.copy(box)
-			this.markDirty()
-		}
+		this.coverage.copy(box)
+		this.markDirty()
 	}
 
 	private clearLights() {
@@ -366,6 +406,7 @@ export class GhostLightingRig {
 		this.lights.clear()
 		this.selected.clear()
 		this.activeLights = []
+		this.beams = []
 	}
 
 	dispose() {

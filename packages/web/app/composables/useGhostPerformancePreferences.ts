@@ -17,6 +17,9 @@ const DEFAULT_PREFERENCES: GhostPerformancePreferences = {
 	renderQuality: 'auto',
 	showLevelGeometry: true,
 	showGhostTrails: true,
+	checkpointVolumes: false,
+	crossingMarkers: true,
+	cameraCutout: true,
 }
 
 export function useGhostPerformancePreferences() {
@@ -101,6 +104,9 @@ export function useGhostPerformancePreferences() {
 		setRenderQuality,
 		setShowLevelGeometry,
 		setShowGhostTrails,
+		setOverlay(key: 'checkpointVolumes' | 'crossingMarkers' | 'cameraCutout', value: boolean) {
+			cookie.value = { ...preferences.value, [key]: value }
+		},
 		refreshCacheStats,
 		clearCache,
 	}
@@ -139,5 +145,8 @@ export function sanitizeGhostPerformancePreferences(value: unknown): GhostPerfor
 		renderQuality,
 		showLevelGeometry: candidate.showLevelGeometry !== false,
 		showGhostTrails: candidate.showGhostTrails !== false,
+		checkpointVolumes: candidate.checkpointVolumes === true,
+		crossingMarkers: candidate.crossingMarkers !== false,
+		cameraCutout: candidate.cameraCutout !== false,
 	}
 }

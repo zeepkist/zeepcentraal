@@ -242,7 +242,8 @@ describe('level bulk ghost rendering', () => {
 		expect(workspace).toContain('element.requestFullscreen()')
 		expect(workspace).toContain('document.exitFullscreen()')
 		for (const context of [recordExperience, levelExplorer, tournamentExplorer]) {
-			expect(context).toContain('<template #settings>')
+			expect(context).toContain('<template #settings="{ portal }">')
+			expect(context).toContain(':portal="portal"')
 			expect(context).toContain('<GhostPerformanceSettings')
 			expect(context).toContain(':show-level-geometry=')
 			expect(context).toContain(':show-ghost-trails=')

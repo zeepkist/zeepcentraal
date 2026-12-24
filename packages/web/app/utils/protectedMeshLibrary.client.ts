@@ -2,6 +2,7 @@ import { MeshoptDecoder } from 'meshoptimizer/decoder'
 import * as THREE from 'three'
 
 import { type GhostLightingData, validateGhostLightingData } from '../../shared/ghostLighting'
+import type { ProtectedCheckpoint } from '../../shared/protectedMeshFormat'
 import {
 	GHOST_MODEL_SLOTS,
 	type GhostModelSlot,
@@ -19,6 +20,7 @@ export type ProtectedMeshPrimitive = {
 	geometry: THREE.BufferGeometry
 	matrix: THREE.Matrix4
 	nativeOnly?: boolean
+	paintOffset?: THREE.Vector3Tuple
 }
 
 export type ProtectedMeshGroup = {
@@ -36,6 +38,7 @@ export type GhostSoapboxGeometries = {
 }
 
 export type ProtectedLevelMeshBundle = {
+	checkpoints?: ProtectedCheckpoint[]
 	groups: ProtectedMeshGroup[]
 	fallbackMatrices: THREE.Matrix4[]
 	lighting?: GhostLightingData
@@ -152,6 +155,7 @@ export function parseProtectedLevelMeshBundle(bytes: Uint8Array): ProtectedLevel
 		groups: parsed.groups,
 		fallbackMatrices: parsed.fallbackMatrices,
 		lighting: parsed.lighting,
+		checkpoints: parsed.checkpoints,
 	}
 }
 
@@ -275,16 +279,35 @@ function parseProtectedBundle(bytes: Uint8Array) {
 			common.set(slot, primitive.geometry)
 		}
 		let lighting: GhostLightingData | undefined
+		let checkpoints: ProtectedCheckpoint[] = []
 		if (version === PROTECTED_MESH_BUNDLE_VERSION) {
 			const trailer = JSON.parse(new TextDecoder().decode(reader.bytes(reader.length()))) as {
 				lighting?: GhostLightingData
+				checkpoints?: ProtectedCheckpoint[]
+				paintOffsets?: THREE.Vector3Tuple[][]
 				surfaces?: Array<Array<ProtectedMeshMaterial['surface'] | null>>
 				emissions?: Array<Array<[number, number, number]>>
 			}
+			if (Array.isArray(trailer.checkpoints)) checkpoints = trailer.checkpoints
 			if (trailer.lighting) lighting = validateGhostLightingData(trailer.lighting)
 			if (!Array.isArray(trailer.emissions) || trailer.emissions.length !== groups.length)
 				throw new Error('Protected emission group count mismatch')
 			for (const [index, group] of groups.entries()) {
+				const offsets = trailer.paintOffsets?.[index]
+				if (offsets) {
+					if (offsets.length !== group.primitives.length)
+						throw new Error('Protected paint offset count mismatch')
+					for (const [slot, primitive] of group.primitives.entries()) {
+						const offset = offsets[slot]
+						if (
+							!Array.isArray(offset) ||
+							offset.length !== 3 ||
+							!offset.every(Number.isFinite)
+						)
+							throw new Error('Invalid protected paint offset')
+						primitive.paintOffset = offset
+					}
+				}
 				const emissions = trailer.emissions[index]
 				if (!emissions || emissions.length !== group.materials.length)
 					throw new Error('Protected emission slot count mismatch')
@@ -305,7 +328,7 @@ function parseProtectedBundle(bytes: Uint8Array) {
 			...common.values(),
 		])
 		for (const geometry of allocated) if (!retained.has(geometry)) geometry.dispose()
-		return { groups, fallbackMatrices, common, version, lighting }
+		return { groups, fallbackMatrices, common, version, lighting, checkpoints }
 	} catch (error) {
 		for (const geometry of allocated) geometry.dispose()
 		throw error

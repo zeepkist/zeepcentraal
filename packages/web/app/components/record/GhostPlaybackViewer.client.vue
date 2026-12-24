@@ -1,7 +1,7 @@
 <template>
 	<div
 		ref="container"
-		class="ghost-viewer relative aspect-video min-h-80 w-full overflow-hidden rounded-2xl border border-border bg-default shadow-sm"
+		class="ghost-viewer relative isolate aspect-video min-h-80 w-full overflow-hidden rounded-2xl border border-border bg-default shadow-sm"
 	>
 		<div ref="canvasHost" class="absolute inset-0" />
 		<div ref="labelHost" class="pointer-events-none absolute inset-0 overflow-hidden" />
@@ -16,6 +16,16 @@
 			>
 				{{ labels.approximateGeometry }}
 			</UBadge>
+		</div>
+		<div
+			v-if="telemetry && showGhostTrails && ghosts.length"
+			class="pointer-events-none absolute bottom-2 left-2 right-2 flex w-fit max-w-[95%] flex-wrap gap-x-3 gap-y-1 rounded-lg bg-black/80 px-3 py-1.5 text-xs font-medium text-white"
+		>
+			<span v-for="(colour, key) in trailColours" :key="key" class="flex items-center gap-1.5"
+				><span class="h-1 w-4 rounded-full" :style="{ backgroundColor: colour }" />{{
+					t('pages.recordDetail.replay.telemetry.' + key)
+				}}</span
+			>
 		</div>
 		<div
 			v-if="ghosts.length === 0"
@@ -64,8 +74,11 @@ import type {
 	GhostCameraMode,
 	GhostGridModel,
 	GhostLevelBlock,
+	GhostPerformancePreferences,
 	LoadedPlaybackGhost,
 } from '~/types/ghost'
+import { BroadcastCamera, followDirection } from '~/utils/ghostCamera.client'
+import { checkpointVolumes, crossingMarkers } from '~/utils/ghostCheckpoints.client'
 import { GhostFrameScheduler } from '~/utils/ghostFrameScheduler'
 import { GhostLevelMeshRenderer } from '~/utils/ghostLevelMeshRenderer.client'
 import { GhostLightingRig } from '~/utils/ghostLighting.client'
@@ -74,6 +87,7 @@ import { GhostPostprocessing } from '~/utils/ghostPostprocessing.client'
 import {
 	buildGhostGrid,
 	calculateGhostLabelWorldOffset,
+	calculateGhostOrbitNear,
 	calculateIsometricCameraDepth,
 	interpolateGhostFrame,
 	orthographicWorldUnitsPerPixel,
@@ -87,11 +101,20 @@ import {
 	simplifyGhostTrailFrames,
 } from '~/utils/ghostScene'
 import { resolveGhostWheelColor } from '~/utils/ghostSoapbox'
+import {
+	placeTelemetryLabel,
+	type TelemetryLabelBox,
+	telemetryReading,
+} from '~/utils/ghostTelemetry'
+import { telemetryTrail, trailColours } from '~/utils/ghostTrailTelemetry.client'
 import { ProtectedMeshLibrary } from '~/utils/protectedMeshLibrary.client'
 
 type RenderQuality = 'performance' | 'balanced' | 'quality'
 
+const { t } = useI18n()
 type GhostVisual = {
+	stripes?: ReturnType<typeof telemetryTrail>
+
 	ghost: LoadedPlaybackGhost
 	revision: string
 	group: THREE.Group
@@ -115,7 +138,12 @@ const props = withDefaults(
 		paintMode?: 'physics' | 'material'
 		showLevelGeometry?: boolean
 		showGhostTrails?: boolean
+		overlays?: Pick<
+			GhostPerformancePreferences,
+			'checkpointVolumes' | 'cameraCutout' | 'crossingMarkers'
+		>
 		labelRecordIds?: number[]
+		telemetry?: { armsUp: string; braking: string; unit: string }
 		bulkMode?: boolean
 		bulkGhostCount?: number
 		sceneRevision?: number | string
@@ -179,6 +207,8 @@ let scene: THREE.Scene | null = null
 let orbitFog: THREE.Fog | null = null
 let perspectiveCamera: THREE.PerspectiveCamera | null = null
 let orthographicCamera: THREE.OrthographicCamera | null = null
+const broadcast = new BroadcastCamera()
+const dynamicCamera = () => props.cameraMode === 'strict' || props.cameraMode === 'broadcast'
 let controls: OrbitControls | null = null
 let resizeObserver: ResizeObserver | null = null
 let frameScheduler: GhostFrameScheduler | null = null
@@ -296,6 +326,7 @@ watch(
 watch(canLoadProtectedMeshes, (canLoad) => {
 	configureReflections()
 	if (!canLoad) {
+		void refreshVolumes()
 		levelMeshRenderer?.clear()
 		invalidateRender()
 		return
@@ -330,6 +361,24 @@ watch(
 	},
 )
 
+watch(
+	() => props.telemetry,
+	() => {
+		syncStripes()
+		labelHeightsDirty = true
+		for (const visual of visuals.values())
+			if (visual.label) {
+				visual.label.textContent = visual.ghost.identity.label
+				visual.label.className = ghostLabelClass()
+				if (visual.labelObject) {
+					visual.labelObject.center.set(0.5, 0.5)
+					visual.labelObject.visible = true
+				}
+			}
+		invalidateGhostState()
+	},
+)
+watch(() => props.overlays?.cameraCutout, invalidateRender)
 watch(
 	() => props.showGhostTrails,
 	() => syncGhostTrailVisibility(),
@@ -464,7 +513,12 @@ function configureReflections() {
 	) {
 		lighting = new GhostLightingRig(renderer, scene, props.quality, legacyLights)
 		lighting.setLevel(levelMeshRenderer?.getLighting(), grid?.origin ?? { x: 0, y: 0, z: 0 })
-		reflections = new GhostPostprocessing(renderer, scene, props.quality)
+		reflections = new GhostPostprocessing(
+			renderer,
+			scene,
+			props.quality,
+			levelMeshRenderer?.cutout,
+		)
 	}
 }
 
@@ -476,6 +530,8 @@ function configureControls() {
 	if (!camera || !canvas) return
 	if (scene && !lighting) scene.fog = props.cameraMode === 'isometric' ? null : orbitFog
 	controls = new OrbitControls(camera, canvas)
+	broadcast.reset()
+	controls.enabled = !dynamicCamera()
 	controls.enableDamping = true
 	controls.dampingFactor = 0.08
 	controls.maxDistance = 1_200
@@ -610,6 +666,7 @@ function addGhostVisual(loaded: LoadedPlaybackGhost, visualIndex: number) {
 		trailMaterial: material,
 		trailTimes: times,
 	})
+	syncStripe(visuals.get(loaded.record.recordId)!)
 	if (label) labelHeightsDirty = true
 }
 
@@ -620,6 +677,31 @@ function configureGhostMeshes() {
 		isWorldRecord: identity.isWorldRecord,
 	}))
 	ghostMeshBatch?.configure(descriptors)
+	refreshCrossings()
+}
+
+function clearStripe(visual: GhostVisual) {
+	const stripes = visual.stripes
+	if (stripes) {
+		stripes.removeFromParent()
+		stripes.geometry.dispose()
+		stripes.material.dispose()
+	}
+	visual.stripes = undefined
+}
+
+function syncStripe(visual: GhostVisual) {
+	if (!props.telemetry || !props.showGhostTrails || !visual.label || !grid) {
+		clearStripe(visual)
+		return
+	}
+	if (visual.stripes !== undefined) return
+	visual.stripes = telemetryTrail(visual.ghost.ghost.frames, visual.trailTimes, grid.origin)
+	if (visual.stripes) visual.trail.add(visual.stripes)
+}
+
+function syncStripes() {
+	for (const visual of visuals.values()) syncStripe(visual)
 }
 
 function refreshGhostTrails() {
@@ -633,16 +715,26 @@ function refreshGhostTrails() {
 		visual.trailGeometry = geometry
 		visual.trailMaterial = material
 		visual.trailTimes = times
+		clearStripe(visual)
+		syncStripe(visual)
 		scene.add(trail)
 	}
 	resize()
 	invalidateGhostState()
 }
 
+function ghostLabelClass() {
+	const text = props.telemetry
+		? 'whitespace-pre max-w-[218px] overflow-hidden text-ellipsis text-center tabular-nums'
+		: 'whitespace-nowrap'
+	return (
+		text +
+		' pointer-events-none rounded-md border bg-default/90 px-2 py-1 text-xs font-bold text-highlighted shadow-sm backdrop-blur'
+	)
+}
 function createGhostLabel(loaded: LoadedPlaybackGhost) {
 	const label = document.createElement('div')
-	label.className =
-		'pointer-events-none whitespace-nowrap rounded-md border bg-default/90 px-2 py-1 text-xs font-bold text-highlighted shadow-sm backdrop-blur'
+	label.className = ghostLabelClass()
 	label.textContent = loaded.identity.label
 	label.style.borderColor = loaded.identity.bodyColor
 	return label
@@ -668,6 +760,7 @@ function syncGhostLabels() {
 			visual.label = null
 			visual.labelObject = null
 		}
+		syncStripe(visual)
 	}
 	invalidateGhostState()
 }
@@ -684,7 +777,40 @@ function visualRevision(loaded: LoadedPlaybackGhost) {
 	].join(':')
 }
 
+function refreshCrossings() {
+	removeNamedObject('crossing-markers')
+	if (scene && grid && props.overlays?.crossingMarkers !== false) {
+		const markers = crossingMarkers(props.ghosts, grid.origin)
+		if (markers) scene.add(markers)
+	}
+	invalidateRender()
+}
+
+let volumeRevision = 0
+async function refreshVolumes() {
+	const revision = ++volumeRevision
+	removeNamedObject('checkpoint-volumes')
+	invalidateRender()
+	if (
+		!props.overlays?.checkpointVolumes ||
+		!canLoadProtectedMeshes.value ||
+		!protectedMeshLibrary ||
+		!grid ||
+		!props.levelBlocks.length
+	)
+		return
+	const bundle = await protectedMeshLibrary
+		.load(props.levelId, props.levelAssetUrl)
+		.catch(() => null)
+	if (!bundle?.checkpoints?.length || !scene || revision !== volumeRevision) return
+	scene.add(checkpointVolumes(bundle.checkpoints, grid.origin))
+	invalidateRender()
+}
+watch(() => props.overlays?.checkpointVolumes, refreshVolumes)
+watch(() => props.overlays?.crossingMarkers, refreshCrossings)
+
 function createLevelGeometry() {
+	void refreshVolumes()
 	createValidationGeometry()
 	if (!canLoadProtectedMeshes.value || !props.showLevelGeometry) {
 		levelMeshRenderer?.clear()
@@ -750,6 +876,7 @@ function loadProtectedGhostModels() {
 }
 
 function syncGhostTrailVisibility() {
+	syncStripes()
 	for (const visual of visuals.values()) {
 		visual.trail.visible = props.showGhostTrails
 		if (!props.showGhostTrails) visual.trailGeometry.instanceCount = 0
@@ -876,7 +1003,7 @@ function renderLoop(timestamp: number) {
 
 	const requested = renderRequested
 	renderRequested = false
-	const controlsChanged = controls?.update() ?? false
+	const controlsChanged = dynamicCamera() ? false : (controls?.update() ?? false)
 	let playbackTime = props.currentTime
 	if (props.playing) {
 		const delta = Math.min(
@@ -905,6 +1032,38 @@ function renderLoop(timestamp: number) {
 	const camera = activeCamera()
 	const shouldRender = requested || updateRequired || controlsChanged || props.playing
 	if (shouldRender && renderer && labelRenderer && scene && camera) {
+		const selected = visuals.get(props.selectedRecordId ?? -1) ?? visuals.values().next().value
+		const pack: THREE.Vector3[] = []
+		if (camera instanceof THREE.PerspectiveCamera && controls) {
+			if (dynamicCamera() && selected) {
+				const position = selected.group.position
+				if (props.cameraMode === 'strict') {
+					const direction = followDirection(selected.ghost.ghost.frames, playbackTime)
+					camera.position.copy(position).addScaledVector(direction, -8)
+					camera.position.y += 3.2
+					controls.target.copy(position).addScaledVector(direction, 2)
+					controls.target.y += 0.9
+					camera.lookAt(controls.target)
+				} else {
+					for (const { group, ghost } of visuals.values()) {
+						if (playbackTime <= ghost.record.time && ghost.ghost.frames.length)
+							pack.push(group.position)
+					}
+					if (!pack.length) pack.push(position)
+					broadcast.frame(camera, controls.target, pack, playbackTime)
+				}
+				updateGhostLabelPositions()
+			}
+
+			const near = calculateGhostOrbitNear(camera.position.distanceTo(controls.target))
+			if (Math.abs(camera.near - near) > 1e-6) {
+				camera.near = near
+				camera.updateProjectionMatrix()
+			}
+		}
+		if (props.overlays?.cameraCutout === false) levelMeshRenderer?.cutout.update()
+		else if (pack.length) levelMeshRenderer?.cutout.updateGroup(pack, camera)
+		else levelMeshRenderer?.cutout.update(selected?.group.position)
 		levelMeshRenderer?.prepare(camera)
 		lighting?.prepare(
 			camera,
@@ -915,6 +1074,7 @@ function renderLoop(timestamp: number) {
 		if (reflections && lighting)
 			reflections.render(camera, controls?.target ?? new THREE.Vector3(), timestamp, lighting)
 		else renderer.render(scene, camera)
+		if (props.telemetry) arrangeTelemetryLabels(camera, labelRenderer.getSize())
 		labelRenderer.render(scene, camera)
 		if (labelHeightsDirty && syncGhostLabelHeights()) {
 			updateGhostLabelPositions()
@@ -954,6 +1114,24 @@ function updateGhosts(playbackTime: number) {
 		if (!frame) {
 			ghostMeshBatch?.hide(visual.ghost.record.recordId)
 			continue
+		}
+		if (visual.label && props.telemetry) {
+			const reading = telemetryReading(frame, playbackTime, visual.ghost)
+			const text = [
+				reading?.speed != null
+					? Math.round(reading.speed) + ' ' + props.telemetry.unit
+					: '',
+				reading?.armsUp ? props.telemetry.armsUp : '',
+				reading?.braking ? props.telemetry.braking : '',
+			]
+				.filter(Boolean)
+				.join(' · ')
+			const next = visual.ghost.identity.label + (text ? '\n' + text : '')
+			if (visual.label.textContent !== next) {
+				if (visual.label.textContent?.includes('\n') !== Boolean(text))
+					labelHeightsDirty = true
+				visual.label.textContent = next
+			}
 		}
 		const ragdollActive = frame.ragdoll === true
 		const displayPosition = resolveGhostDisplayPosition(frame)
@@ -1001,7 +1179,10 @@ function updateGhosts(playbackTime: number) {
 			wheelColor: resolveGhostWheelColor(frame),
 		})
 		if (props.showGhostTrails) {
-			const segments = upperBound(visual.trailTimes, playbackTime)
+			const segments =
+				visual.stripes !== undefined
+					? visual.trailTimes.length
+					: upperBound(visual.trailTimes, playbackTime)
 			visual.trailGeometry.instanceCount = Math.max(0, segments - 1)
 		} else visual.trailGeometry.instanceCount = 0
 		if (selected) {
@@ -1014,10 +1195,44 @@ function updateGhosts(playbackTime: number) {
 		}
 	}
 	ghostMeshBatch?.commitFrame()
-	if (props.following && hasSelectedDelta && controls && activeCamera()) {
+	if (!dynamicCamera() && props.following && hasSelectedDelta && controls && activeCamera()) {
 		activeCamera()?.position.add(selectedDelta)
 		controls.target.add(selectedDelta)
 	}
+}
+
+const labelProjection = new THREE.Vector3()
+const occupiedLabels: TelemetryLabelBox[] = []
+function arrangeTelemetryLabels(
+	camera: THREE.Camera,
+	{ width, height }: { width: number; height: number },
+) {
+	occupiedLabels.length = 0
+	const selected = visuals.get(props.selectedRecordId ?? -1)
+	function place(visual: GhostVisual) {
+		const label = visual.labelObject
+		if (!label) return
+		const point = labelProjection.copy(visual.group.position).project(camera)
+		const x = ((1 + point.x) * width) / 2,
+			carY = ((1 - point.y) * height) / 2
+		if (point.z < -1 || point.z > 1 || x < 0 || x > width || carY < 0 || carY > height) {
+			label.visible = false
+			return
+		}
+		const y = ((1 - labelProjection.copy(label.position).project(camera).y) * height) / 2
+		const top = placeTelemetryLabel(
+			occupiedLabels,
+			x,
+			y - visual.labelHeight / 2,
+			carY,
+			visual.labelHeight,
+			height,
+		)
+		label.visible = top !== null
+		if (top !== null) label.center.y = (y - top) / visual.labelHeight
+	}
+	if (selected) place(selected)
+	for (const visual of visuals.values()) if (visual !== selected) place(visual)
 }
 
 function updateGhostLabelPositions() {
@@ -1087,6 +1302,10 @@ function followSelected() {
 }
 
 function frameSelected() {
+	if (dynamicCamera()) {
+		invalidateRender()
+		return
+	}
 	const selected = visuals.get(props.selectedRecordId ?? -1)
 	const camera = activeCamera()
 	if (!selected || !camera || !controls) return
@@ -1102,6 +1321,11 @@ function frameSelected() {
 }
 
 function frameRoute() {
+	if (dynamicCamera()) {
+		broadcast.reset()
+		invalidateRender()
+		return
+	}
 	if (!grid || !controls) return
 	const camera = activeCamera()
 	if (!camera) return
@@ -1169,6 +1393,7 @@ function removeNamedObject(name: string) {
 }
 
 function disposeVisual(visual: GhostVisual) {
+	clearStripe(visual)
 	visual.trailGeometry.dispose()
 	visual.trailMaterial.dispose()
 	visual.label?.remove()
@@ -1177,6 +1402,7 @@ function disposeVisual(visual: GhostVisual) {
 }
 
 function disposeObject(object: THREE.Object3D) {
+	if (object instanceof THREE.InstancedMesh) object.dispose()
 	if (object instanceof THREE.Mesh || object instanceof THREE.LineSegments) {
 		object.geometry.dispose()
 		const materials = Array.isArray(object.material) ? object.material : [object.material]
@@ -1185,6 +1411,9 @@ function disposeObject(object: THREE.Object3D) {
 }
 
 function disposeScene() {
+	volumeRevision++
+	removeNamedObject('crossing-markers')
+	removeNamedObject('checkpoint-volumes')
 	validationGeometry = null
 	reflections?.dispose()
 	reflections = null

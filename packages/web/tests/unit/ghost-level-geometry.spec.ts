@@ -146,3 +146,11 @@ describe('parseLevelGeometryBlocks', () => {
 		expect(parseLevelGeometryBlocks('[not-json')).toEqual([])
 	})
 })
+
+it('recognises checkpoint gates in JSON and legacy CSV', () => {
+	const blocks = parseLevelGeometryBlocks([
+		{ i: 1607, p: [0, 0, 0], d: { n: { ch5: 1 } } },
+		{ Id: 1608, Position: { X: 0, Y: 0, Z: 0 }, Options: [0, 0, 0, 0, 0, 1] },
+	])
+	expect(blocks.map((block) => block.checkpointGate)).toEqual([true, true])
+})

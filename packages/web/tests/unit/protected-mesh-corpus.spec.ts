@@ -6,9 +6,11 @@ import { MeshoptDecoder } from 'meshoptimizer/decoder'
 import * as THREE from 'three'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { composeProtectedMeshMatrix } from '../../app/utils/ghostLevelMeshRenderer.client'
 import {
 	parseProtectedGhostModelBundle,
 	parseProtectedLevelMeshBundle,
+	type ProtectedMeshGroup,
 } from '../../app/utils/protectedMeshLibrary.client'
 import { compileProtectedBlockMeshCorpus } from '../../scripts/protectedBlockMeshCorpus'
 import {
@@ -24,6 +26,17 @@ import type {
 	ProtectedMeshMatrix,
 } from '../../shared/protectedMeshFormat'
 
+function renderedMatrix(
+	group: ProtectedMeshGroup | undefined,
+	instance = 0,
+	slot = 0,
+	origin = new THREE.Matrix4(),
+) {
+	const matrix = group?.matrices[instance]
+	const primitive = group?.primitives[slot]
+	if (!matrix || !primitive) throw new Error('Expected painted mesh')
+	return composeProtectedMeshMatrix(origin, matrix, primitive)
+}
 const temporaryDirectories: string[] = []
 const sourceGuid = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 const originalFetch = globalThis.fetch
@@ -41,6 +54,72 @@ afterEach(async () => {
 })
 
 describe('protected mesh corpus compiler', () => {
+	it('includes only active checkpoint colliders and preserves their transforms', async () => {
+		const root = await mkdtemp(join(tmpdir(), 'checkpoint-'))
+		temporaryDirectories.push(root)
+		const output = join(root, 'output')
+		await mkdir(output)
+		await writeFile(
+			join(output, 'index.json'),
+			JSON.stringify({
+				version: 6,
+				digest: '1'.repeat(64),
+				blocks: {},
+				paints: {},
+				materials: {},
+				paintMaterials: {},
+				primitiveSlots: {},
+				common: {},
+				skyProfiles: {},
+			}),
+		)
+		const shape = {
+			convex: true,
+			attributes: [],
+			vertices: [
+				[0, 0, 0],
+				[1, 0, 0],
+				[0, 1, 0],
+				[0, 0, 1],
+			],
+		}
+		const gate = { colliders: [shape] }
+		await writeFile(
+			join(root, 'validation-v18.11.json'),
+			JSON.stringify({
+				blocks: {
+					2: gate,
+					22: gate,
+					1607: gate,
+					1615: { colliders: [{ ...shape, attributes: ['a1'] }] },
+				},
+			}),
+		)
+		const block = {
+			id: 22,
+			position: { x: 3, y: 4, z: 5 },
+			rotation: { x: 0, y: 0, z: 0 },
+			scale: { x: 1, y: 2, z: 3 },
+			attributes: {},
+			paints: {},
+		}
+		const bundle = parseProtectedLevelMeshBundle(
+			await buildProtectedLevelMeshBundle(output, [
+				block,
+				{ ...block, id: 2 },
+				{ ...block, id: 1607 },
+				{ ...block, id: 1607, checkpointGate: true },
+				{ ...block, id: 1615 },
+				{ ...block, id: 1615, attributes: { 1: 1 } },
+			]),
+		)
+		expect(bundle.checkpoints).toHaveLength(3)
+		for (const group of bundle.checkpoints ?? []) {
+			expect(group.matrices).toHaveLength(1)
+			expect(group.matrices[0]?.slice(12, 15)).toEqual([3, 4, -5])
+		}
+	})
+
 	it('maps Unity submeshes independently of GLB material indices and retains saved finishes', async () => {
 		const root = await mkdtemp(join(tmpdir(), 'protected-native-material-'))
 		temporaryDirectories.push(root)
@@ -121,6 +200,26 @@ describe('protected mesh corpus compiler', () => {
 		expect(new DataView(bytes.buffer).getUint16(4, true)).toBe(5)
 		const parsed = parseProtectedLevelMeshBundle(bytes)
 		expect(parsed.groups).toHaveLength(2)
+		// Paint IDs 403 and 404 share RGB, and trade slots on the second instance.
+		const offset = (group: number, slot: number) =>
+			new THREE.Vector3().setFromMatrixPosition(renderedMatrix(parsed.groups[group], 0, slot))
+		expect(offset(0, 0)).toEqual(offset(1, 1))
+		expect(offset(0, 1)).toEqual(offset(1, 0))
+		expect(offset(0, 2)).toEqual(offset(0, 0))
+		for (const axis of ['x', 'y', 'z'] as const)
+			expect(offset(0, 0)[axis]).not.toEqual(offset(0, 1)[axis])
+		const distant = parseProtectedLevelMeshBundle(
+			await buildProtectedLevelMeshBundle(output, [
+				{ ...block, position: { x: 1000000, y: 0, z: 0 } },
+			]),
+		)
+		const rebased = renderedMatrix(
+			distant.groups[0],
+			0,
+			0,
+			new THREE.Matrix4().makeTranslation(-1000000, 0, 0),
+		)
+		expect(new THREE.Vector3().setFromMatrixPosition(rebased)).toEqual(offset(0, 0))
 		expect(parsed.fallbackMatrices).toHaveLength(0)
 		expect(parsed.groups[0]?.materials[0]?.surface).toBe('brick')
 		expect(parsed.groups[1]?.materials[1]?.surface).toBe('brick')
@@ -157,6 +256,45 @@ describe('protected mesh corpus compiler', () => {
 			}),
 		).rejects.toThrow('Ambiguous Unity/GLB submesh mapping')
 	})
+	it('omits the checkpoint editor sphere but keeps gameplay and paintable meshes', () => {
+		const material = '87e6c30eaf74f2e42955c9b7206d5fdd'
+		const sphere = { mesh: 'sphere', matrix: identity(), materials: [{ material }] }
+		const frame = { mesh: 'frame', matrix: identity(), materials: [] }
+		const decoration = { ...sphere, materials: [{ material: 'glass' }] }
+		const paintable = { ...sphere, materials: [{ material, paintIndex: 0 }] }
+		const parts = [frame, sphere, decoration, paintable]
+		expect(selectProtectedMeshParts({ parts }, { attributes: {} })).toEqual([
+			frame,
+			decoration,
+			paintable,
+		])
+	})
+
+	it('filters legacy connector and mover helpers while preserving shared gameplay geometry', () => {
+		const gizmo = {
+			mesh: '317a5c779d9c4bfc905d68ea1aebb69e.zcp',
+			matrix: identity(),
+			materials: [{ material: 'paint' }],
+		}
+		const hub = {
+			...gizmo,
+			mesh: 'sphere',
+			materials: [{ material: 'b151452f34ce7284db8971240e8af245' }],
+		}
+		const target = {
+			...gizmo,
+			mesh: 'mover',
+			materials: Array(3).fill({ material: '30943ea4f0e304246a7f1269fe210500' }),
+		}
+		const mover = { ...target, materials: [{ material: 'paint' }] }
+		const parts = [gizmo, hub, target, mover]
+		expect(selectProtectedMeshParts({ parts }, { id: 2451, attributes: {} })).toEqual([mover])
+		expect(selectProtectedMeshParts({ parts }, { id: 2487, attributes: {} })).toEqual([
+			gizmo,
+			mover,
+		])
+	})
+
 	it('loads saved attributes without applying editor toggle constraints', () => {
 		const parts = [
 			{ materials: [], mesh: 'uncontrolled', matrix: identity() },
@@ -580,22 +718,13 @@ describe('protected mesh corpus compiler', () => {
 		const neutralGroup = jitterBundle.groups.find((group) => group.color === null)
 		const sameColorGroup = tarmacGroups.find((group) => group.matrices.length === 2)
 		const reflectedGroup = tarmacGroups.find((group) => group.matrices.length === 1)
-		const firstMatrix = sameColorGroup?.matrices[0]
-		const transformedMatrix = sameColorGroup?.matrices[1]
-		const overrideMatrix = overrideGroup?.matrices[0]
-		const neutralMatrix = neutralGroup?.matrices[0]
-		const reflectedMatrix = reflectedGroup?.matrices[0]
+		const firstMatrix = renderedMatrix(sameColorGroup, 0)
+		const transformedMatrix = renderedMatrix(sameColorGroup, 1)
+		const overrideMatrix = renderedMatrix(overrideGroup, 0)
+		const neutralMatrix = renderedMatrix(neutralGroup, 0)
+		const reflectedMatrix = renderedMatrix(reflectedGroup, 0)
 		const fallbackMatrix = jitterBundle.fallbackMatrices[0]
-		if (
-			!firstMatrix ||
-			!transformedMatrix ||
-			!overrideMatrix ||
-			!neutralMatrix ||
-			!reflectedMatrix ||
-			!fallbackMatrix
-		) {
-			throw new Error('Expected deterministic jitter fixture matrices')
-		}
+		if (!fallbackMatrix) throw new Error('Expected fallback matrix')
 		const position = (matrix: THREE.Matrix4) =>
 			new THREE.Vector3().setFromMatrixPosition(matrix)
 		const firstJitter = position(firstMatrix)
@@ -603,12 +732,12 @@ describe('protected mesh corpus compiler', () => {
 		const overrideJitter = position(overrideMatrix)
 		const neutralJitter = position(neutralMatrix)
 		const reflectedJitter = position(reflectedMatrix).sub(new THREE.Vector3(20, 6, -9))
-		expect(firstJitter.length()).toBeCloseTo(0.01, 6)
+		expect(firstJitter.length()).toBeCloseTo(0.015, 6)
 		expect(transformedJitter.distanceTo(firstJitter)).toBeLessThan(1e-6)
 		expect(reflectedJitter.distanceTo(firstJitter)).toBeLessThan(1e-6)
-		expect(overrideJitter.length()).toBeCloseTo(0.01, 6)
+		expect(overrideJitter.length()).toBeCloseTo(0.015, 6)
 		expect(overrideJitter.distanceTo(firstJitter)).toBeGreaterThan(0.001)
-		expect(neutralJitter.length()).toBeCloseTo(0.01, 6)
+		expect(neutralJitter.length()).toBeCloseTo(0.015, 6)
 		expect(neutralJitter.distanceTo(firstJitter)).toBeGreaterThan(0.001)
 		expect(reflectedMatrix.determinant()).toBeGreaterThan(0)
 		expect(position(fallbackMatrix).toArray()).toEqual([40, 2, -3])

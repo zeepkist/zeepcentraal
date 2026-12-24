@@ -189,3 +189,46 @@ test('resize, renderer replacement and physics restoration release lighting stat
 	})
 	expect(errors).toEqual([])
 })
+
+for (const orthographic of [false, true])
+	test('foreground cut-out ' + (orthographic ? 'isometric' : 'orbit'), async ({ page }) => {
+		await page.goto('/')
+		await page.waitForFunction(() => 'ghostLightingHarness' in window)
+		const { disabled, enabled, restored, road, ramp, ceiling } = await page.evaluate(
+			(value) => window.ghostLightingHarness.testCutout(value),
+			orthographic,
+		)
+		expect(disabled.slice(0, 3)).toEqual([255, 0, 255])
+		expect(enabled.slice(0, 3)).toEqual([0, 255, 255])
+		expect(enabled[3]).toBeGreaterThan(0)
+		expect(enabled[3]).toBeLessThan(50)
+		expect(enabled[4]).toBe(22)
+		expect(restored).toEqual(disabled)
+		expect(road.slice(0, 2)).toEqual([255, 0])
+		expect(ramp.slice(0, 2)).toEqual([255, 0])
+		expect(ceiling.slice(0, 2)).toEqual([0, 255])
+	})
+
+for (const quality of ['performance', 'balanced', 'quality'] as const)
+	test(quality + ' skips off-screen reflection work', async ({ page }) => {
+		const errors: string[] = []
+		page.on('pageerror', (error) => errors.push(error.message))
+		page.on('console', (message) => {
+			if (message.type() === 'error') errors.push(message.text())
+		})
+		await page.goto('/')
+		await page.waitForFunction(() => 'ghostLightingHarness' in window)
+		const frames = await page.evaluate(async (quality) => {
+			const harness = window.ghostLightingHarness
+			await harness.load({ quality, camera: 'orbit', beams: true })
+			return harness.measureGhostDraws()
+		}, quality)
+		console.log(quality, frames)
+		expect(errors).toEqual([])
+		expect(frames.visible.mean).toBeGreaterThan(5)
+		expect(frames.offscreen).toEqual(frames.hidden)
+		expect(frames.returned).toEqual(frames.visible)
+		expect(frames.visible.calls - frames.offscreen.calls).toBeGreaterThan(
+			quality === 'performance' ? 0 : 10,
+		)
+	})

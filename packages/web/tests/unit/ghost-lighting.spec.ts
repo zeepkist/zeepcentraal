@@ -358,7 +358,7 @@ describe('lighting budgets and lifecycle', () => {
 			fog = new THREE.Fog(0, 1, 100)
 		scene.fog = fog
 		try {
-			const rig = new GhostLightingRig(renderer, scene, 'balanced', legacy)
+			const rig = new GhostLightingRig(renderer, scene, 'quality', legacy)
 			rig.setLevel(undefined, { x: 0, y: 0, z: 0 })
 			const camera = new THREE.PerspectiveCamera()
 			camera.position.set(0, 20, 30)
@@ -368,9 +368,11 @@ describe('lighting budgets and lifecycle', () => {
 				new THREE.Vector3(1000, 1000, 1000),
 			)
 			rig.prepare(camera, new THREE.Vector3(), bounds)
+			const beams = rig.volumetricLights
 			const position = rig.sun.position.clone()
 			renderer.shadowMap.needsUpdate = false
 			rig.prepare(camera, new THREE.Vector3(0.00001, 0, 0), bounds)
+			expect(rig.volumetricLights).toBe(beams)
 			expect(rig.sun.position.distanceTo(position)).toBeLessThan(1e-8)
 			expect(renderer.shadowMap.needsUpdate).toBe(false)
 			const orthographic = new THREE.OrthographicCamera(-40, 40, 20, -20, 0.1, 1000)
@@ -380,6 +382,19 @@ describe('lighting budgets and lifecycle', () => {
 			expect(scene.background).toBeInstanceOf(THREE.Color)
 			rig.prepare(camera, new THREE.Vector3(), bounds)
 			expect(scene.background).toBeInstanceOf(THREE.Texture)
+			// Cross a 10-unit boundary twice. Grow immediately, defer small contractions.
+			for (const [radius, expected] of [
+				[39, 40],
+				[41, 50],
+				[39, 50],
+				[29, 30],
+			] as const) {
+				const half = radius / Math.sqrt(3)
+				bounds.min.setScalar(-half)
+				bounds.max.setScalar(half)
+				rig.prepare(camera, new THREE.Vector3(), bounds)
+				expect(rig.sun.shadow.camera.right).toBe(expected)
+			}
 			rig.dispose()
 			rig.dispose()
 			expect(scene.fog).toBe(fog)

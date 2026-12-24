@@ -18,6 +18,7 @@ import {
 	PROTECTED_MESH_BUNDLE_VERSION,
 	PROTECTED_MESH_CORPUS_VERSION,
 	PROTECTED_MESH_GROUP_FLAGS,
+	type ProtectedCheckpoint,
 	type ProtectedMeshColor,
 	type ProtectedMeshCorpusIndex,
 	type ProtectedMeshMaterial,
@@ -28,6 +29,7 @@ import { applyGhostPaints } from './ghostPaint'
 
 type Corpus = {
 	index: ProtectedMeshCorpusIndex
+	checkpoints?: Promise<CheckpointManifest>
 	source: CorpusSource
 }
 
@@ -36,6 +38,7 @@ type CorpusSource =
 
 type BundleGroup = {
 	payload: Uint8Array
+	paintOffsets: THREE.Vector3Tuple[]
 	matrices: ProtectedMeshMatrix[]
 	primitiveIndices: number[]
 	materials: Array<ProtectedMeshMaterial | null>
@@ -56,8 +59,7 @@ const BLOCK_CORPUS_REFERER_PREFIX = 'https://zeepki.st/server/block-corpus/'
 const MATRIX_DETERMINANT_EPSILON = 1e-12
 const CORPUS_VERSION_ERROR =
 	'Protected mesh corpus version 5 or 6 required; regenerate from raw exports'
-const BLOCK_POSITION_JITTER_MAGNITUDE = 0.01
-const blockPositionJitterMatrices = new Map<string, THREE.Matrix4>()
+const BLOCK_POSITION_JITTER_MAGNITUDE = 0.015
 
 export async function buildProtectedLevelMeshBundle(
 	corpusLocation: string,
@@ -82,17 +84,11 @@ async function buildProtectedLevelMeshBundleUncached(
 	environment: unknown,
 	skybox: number,
 ) {
-	const groups = new Map<
-		string,
-		{
-			file: string
-			primitiveIndices: number[]
-			materials: Array<ProtectedMeshMaterial | null>
-			color: ProtectedMeshColor | null
-			reflectX: boolean
-			matrices: ProtectedMeshMatrix[]
-		}
-	>()
+	const groups = new Map<string, Omit<BundleGroup, 'payload'> & { file: string }>()
+	const defaultPaints = new Map(
+		Object.entries(corpus.index.paintMaterials).map(([id, material]) => [material, Number(id)]),
+	)
+	const offsets = new Map<number | undefined, THREE.Vector3Tuple>()
 	const fallbackMatrices: ProtectedMeshMatrix[] = []
 	for (const block of blocks) {
 		const definition = block.id === null ? undefined : corpus.index.blocks[String(block.id)]
@@ -120,12 +116,23 @@ async function buildProtectedLevelMeshBundleUncached(
 			const reflectX = determinant < 0
 			if (reflectX) matrix.multiply(REFLECT_X_MATRIX)
 			const sourceSlots = corpus.index.primitiveSlots[part.mesh] ?? []
+			const paintIds: Array<number | undefined> = []
 			const resolveMaterial = (slot: number) => {
 				const assignment = part.materials[Math.min(slot, part.materials.length - 1)]
 				const savedPaint =
 					assignment?.paintIndex === undefined
 						? undefined
 						: block.paints[assignment.paintIndex]
+				const slotDefault =
+					assignment?.paintIndex === part.paint?.index ? paintId : undefined
+				paintIds.push(
+					savedPaint ??
+						slotDefault ??
+						(assignment?.material
+							? defaultPaints.get(assignment.material)
+							: undefined) ??
+						paintId,
+				)
 				const guid =
 					(savedPaint === undefined
 						? undefined
@@ -144,10 +151,11 @@ async function buildProtectedLevelMeshBundleUncached(
 				materials.push(resolveMaterial(slot))
 			}
 			const colorKey = protectedMeshColorKey(color)
-			matrix.premultiply(blockPositionJitterMatrix(colorKey))
-			const key = `${part.mesh}:${colorKey}:${reflectX ? 1 : 0}:${JSON.stringify(materials)}`
+
+			const key = `${part.mesh}:${colorKey}:${reflectX ? 1 : 0}:${JSON.stringify([paintIds, materials])}`
 			const group = groups.get(key) ?? {
 				file: part.mesh,
+				paintOffsets: paintIds.map((id) => paintOffset(id, offsets)),
 				primitiveIndices,
 				materials,
 				color,
@@ -160,33 +168,73 @@ async function buildProtectedLevelMeshBundleUncached(
 	}
 	const files = new Map<string, Promise<Uint8Array>>()
 	const bundleGroups: BundleGroup[] = await Promise.all(
-		[...groups.values()].map(
-			async ({ file, color, reflectX, matrices, materials, primitiveIndices }) => ({
-				payload: await readCorpusFile(corpus, files, file),
-				primitiveIndices,
-				materials,
-				color,
-				reflectX,
-				matrices,
-			}),
-		),
+		[...groups.values()].map(async ({ file, ...group }) => ({
+			...group,
+			payload: await readCorpusFile(corpus, files, file),
+		})),
 	)
 	const resolvedEnvironment = resolveGhostEnvironment(
 		environment,
 		skybox,
 		corpus.index.skyProfiles,
 	)
-	return serializeBundle(corpus.index.digest, bundleGroups, fallbackMatrices, [], {
-		environment: resolvedEnvironment,
-		lights: resolveGhostLights(blocks, corpus.index.blocks, resolvedEnvironment),
-	})
+	return serializeBundle(
+		corpus.index.digest,
+		bundleGroups,
+		fallbackMatrices,
+		[],
+		{
+			environment: resolvedEnvironment,
+			lights: resolveGhostLights(blocks, corpus.index.blocks, resolvedEnvironment),
+		},
+		await checkpointGroups(corpus, blocks),
+	)
 }
+
+// Existing v5/v6 bundles lack Unity component references. Match dedicated helper
+// materials, and scope shared assets to the exact prefabs that disable them.
+const editorMaterials = new Set([
+	'87e6c30eaf74f2e42955c9b7206d5fdd', // Checkpoint connector
+	'9c62a9dd5d329f24cbb071b2ae7a431c', // Template connector
+	'b151452f34ce7284db8971240e8af245', // Logic input
+	'7bb8e2e2ca9ae6048b3750aa056e0f1e', // Logic output
+	'3c5749885ad8cf147bf6bb7df5c38773', // Selection boxes and fields
+	'30943ea4f0e304246a7f1269fe210500', // Mover target, pointer and selector
+	'96bfc2a9cbfdec3448b6c1bddc2d63ef', // Text placement guide
+])
+const shooterArrow = 'fa8a308e75049b0fb0a62f39660d67de.zcp'
+const editorMeshByBlock = new Map<number, string>([
+	[42, '6f6c9df2d86539810a2b1601f458a7c4.zcp'], // Animal spawner
+	[53, shooterArrow],
+	[54, shooterArrow],
+	[281, shooterArrow],
+	[1158, shooterArrow],
+	[1462, '4fd64329a5a2182e72f917a4a90cdaa5.zcp'], // Ghost holder selector
+	[2264, '9cf1d83344e61773e11f214317c5df7e.zcp'], // Gift placement floor
+	[2289, 'f4c888b1cd8237875cf4d1798693d3bc.zcp'], // Cosmetic spawner
+	[2451, '317a5c779d9c4bfc905d68ea1aebb69e.zcp'], // Cannon spawn axes
+])
 
 export function selectProtectedMeshParts(
 	definition: ProtectedMeshCorpusIndex['blocks'][string],
-	block: Pick<GhostLevelBlock, 'attributes' | 'meshVariant' | 'hideLogicBlock' | 'hideTrigger'>,
+	block: Pick<
+		GhostLevelBlock,
+		'attributes' | 'meshVariant' | 'hideLogicBlock' | 'hideTrigger'
+	> & { id?: number | null },
 ) {
+	const editorMesh = block.id == null ? undefined : editorMeshByBlock.get(block.id)
 	return definition.parts.filter((part) => {
+		if (part.mesh === editorMesh) return false
+		if (
+			part.materials.length > 0 &&
+			part.materials.every(
+				(slot) =>
+					slot.paintIndex === undefined &&
+					slot.material !== null &&
+					editorMaterials.has(slot.material),
+			)
+		)
+			return false
 		if (
 			part.visibility?.some((condition) =>
 				condition.kind === 'attribute'
@@ -370,12 +418,15 @@ function serializeBundle(
 	fallbackMatrices: ProtectedMeshMatrix[],
 	common: Array<{ slot: number; payload: Uint8Array }>,
 	lighting?: GhostLightingData,
+	checkpoints?: ProtectedCheckpoint[],
 ) {
 	const trailer = common.length
 		? null
 		: new TextEncoder().encode(
 				JSON.stringify({
 					lighting,
+					checkpoints,
+					paintOffsets: groups.map((group) => group.paintOffsets),
 					surfaces: groups.map((group) =>
 						group.materials.map((material) => material?.surface),
 					),
@@ -542,27 +593,92 @@ function protectedMeshColorKey(color: ProtectedMeshColor | null) {
 		: 'neutral'
 }
 
-function blockPositionJitterMatrix(colorKey: string) {
-	let matrix = blockPositionJitterMatrices.get(colorKey)
-	if (!matrix) {
-		const digest = createHash('sha256')
-			.update(`protected-mesh-position-jitter:${colorKey}`)
-			.digest()
-		const offset = new THREE.Vector3(
-			digest.readUInt16LE(0) / 32_767.5 - 1,
-			digest.readUInt16LE(2) / 32_767.5 - 1,
-			digest.readUInt16LE(4) / 32_767.5 - 1,
-		)
-		if (offset.lengthSq() <= Number.EPSILON) offset.set(1, 0, 0)
-		offset.normalize().multiplyScalar(BLOCK_POSITION_JITTER_MAGNITUDE)
-		matrix = new THREE.Matrix4().makeTranslation(offset.x, offset.y, offset.z)
-		blockPositionJitterMatrices.set(colorKey, matrix)
-	}
-	return matrix
+function paintOffset(id: number | undefined, offsets: Map<number | undefined, THREE.Vector3Tuple>) {
+	const cached = offsets.get(id)
+	if (cached) return cached
+	const digest = createHash('sha256')
+		.update('protected-mesh-position-jitter:' + (id ?? 'neutral'))
+		.digest()
+	const offset = new THREE.Vector3(
+		digest.readUInt16LE(0) / 32767.5 - 1,
+		digest.readUInt16LE(2) / 32767.5 - 1,
+		digest.readUInt16LE(4) / 32767.5 - 1,
+	)
+		.normalize()
+		.multiplyScalar(BLOCK_POSITION_JITTER_MAGNITUDE)
+		.toArray()
+	offsets.set(id, offset)
+	return offset
 }
 
 export function clearProtectedMeshCorpusCaches() {
 	corpusPromises.clear()
 	pendingLevelBundlePromises.clear()
 	pendingGhostModelBundlePromises.clear()
+}
+
+type CheckpointManifest = Record<
+	string,
+	{
+		colliders: Array<{
+			attributes: string[]
+			vertices: ProtectedCheckpoint['vertices']
+			convex: boolean
+		}>
+	}
+>
+const checkpointIds = new Set([22, 372, 373, 1275, 1276, 1277, 1278, 1279, 1615])
+
+async function loadCheckpoints(source: CorpusSource): Promise<CheckpointManifest> {
+	const name = 'validation-v18.11.json'
+	const path = process.env.GHOST_VALIDATION_MANIFEST
+	const data = path
+		? await readFile(path)
+		: source.kind === 'local'
+			? await readFile(join(source.directory, '..', name))
+			: await fetchCorpusBytes(
+					new URL('../' + name, source.baseUrl),
+					source.referer,
+					MAXIMUM_CORPUS_INDEX_BYTES,
+				)
+	if (data.byteLength > MAXIMUM_CORPUS_INDEX_BYTES) return {}
+	return JSON.parse(new TextDecoder().decode(data)).blocks ?? {}
+}
+
+async function checkpointGroups(corpus: Corpus, blocks: readonly GhostLevelBlock[]) {
+	const groups = new Map<CheckpointManifest[string]['colliders'][number], ProtectedCheckpoint>()
+	let remaining = 250000
+	for (const block of blocks) {
+		const id = block.id
+		if (
+			id === null ||
+			!(
+				checkpointIds.has(id) ||
+				(block.checkpointGate && ((id >= 1607 && id <= 1614) || (id >= 1978 && id <= 1993)))
+			)
+		)
+			continue
+		const manifest = await (corpus.checkpoints ??= loadCheckpoints(corpus.source).catch(
+			() => ({}) as CheckpointManifest,
+		))
+		for (const collider of manifest[id]?.colliders ?? []) {
+			if (
+				!collider.convex ||
+				collider.vertices.length < 4 ||
+				!collider.attributes.every((key) => block.attributes[Number(key.slice(1))] === 1)
+			)
+				continue
+			if (collider.vertices.length > remaining) continue
+			remaining -= collider.vertices.length
+			const group = groups.get(collider) ?? {
+				vertices: collider.vertices,
+				matrices: [] as ProtectedMeshMatrix[],
+			}
+			group.matrices.push(
+				matrixArray(createTransformMatrix(block, ZERO_VECTOR, (value) => value)),
+			)
+			groups.set(collider, group)
+		}
+	}
+	return [...groups.values()]
 }

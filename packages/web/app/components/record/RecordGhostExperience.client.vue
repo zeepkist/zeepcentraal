@@ -19,6 +19,7 @@
 					:paint-mode="performance.preferences.value.paintMode"
 					:show-level-geometry="performance.preferences.value.showLevelGeometry"
 					:show-ghost-trails="performance.preferences.value.showGhostTrails"
+					:overlays="performance.preferences.value"
 					:states="playback.states"
 					:primary-record-id="recordId"
 					:frame-rate="performance.frameRate.value"
@@ -27,8 +28,9 @@
 					@retry="$event.forEach(playback.retry)"
 					@timeupdate="replayTime = $event"
 				>
-					<template #settings>
+					<template #settings="{ portal }">
 						<GhostPerformanceSettings
+							:portal="portal"
 							:preferences="performance.preferences.value"
 							:cache-stats="performance.cacheStats.value"
 							:cache-pending="performance.cachePending.value"
@@ -38,6 +40,7 @@
 							@update:paint-mode="performance.setPaintMode"
 							@update:show-level-geometry="performance.setShowLevelGeometry"
 							@update:show-ghost-trails="performance.setShowGhostTrails"
+							@update:overlay="performance.setOverlay"
 							@clear-cache="performance.clearCache"
 						/>
 					</template>
@@ -401,8 +404,8 @@ const performanceLabels = computed(() => ({
 	performance: t('pages.recordDetail.performance.performance'),
 	balanced: t('pages.recordDetail.performance.balanced'),
 	qualityHigh: t('pages.recordDetail.performance.qualityHigh'),
-	realMaterialColours: t('pages.recordDetail.performance.realMaterialColours'),
-	levelGeometry: t('pages.recordDetail.performance.levelGeometry'),
+	physicsSurfaces: t('pages.recordDetail.performance.physicsSurfaces'),
+	blockGeometry: t('pages.recordDetail.performance.blockGeometry'),
 	ghostTrails: t('pages.recordDetail.performance.ghostTrails'),
 	cache: t('pages.recordDetail.performance.cache'),
 	cacheValue: (entries: string, size: string) =>

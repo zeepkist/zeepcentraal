@@ -371,6 +371,12 @@ export function buildGhostGrid(paths: readonly (readonly GhostPlaybackFrame[])[]
 	}
 }
 
+// Perspective depth precision falls quadratically with distance. Keep the near
+// plane at 1% of orbit radius, bounded for close-ups and large route views.
+export function calculateGhostOrbitNear(distance: number) {
+	return Math.max(0.1, Math.min(5, distance * 0.01))
+}
+
 export function calculateIsometricCameraDepth(model: GhostGridModel) {
 	const projectedDepth =
 		(model.routeMaximum.x -

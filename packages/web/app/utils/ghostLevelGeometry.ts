@@ -41,6 +41,13 @@ export function parseLevelGeometryBlocks(value: unknown): GhostLevelBlock[] {
 					? readCsvOptions(block.Paints, true)
 					: readIndexedOptions(numericOptions, 'p'),
 				...readLightingOptions(block),
+				...((
+					Array.isArray(block.Options)
+						? (readNumber(block.Options[5]) ?? 0) >= 0.5
+						: readNamedOption(numericOptions, 'ch5') === 1
+				)
+					? { checkpointGate: true }
+					: {}),
 				meshVariant: readNamedOption(numericOptions, 'vr'),
 				hideLogicBlock: readNamedOption(numericOptions, 'lbhd') !== 0,
 				hideTrigger: readNamedOption(numericOptions, 'xt1') !== 0,

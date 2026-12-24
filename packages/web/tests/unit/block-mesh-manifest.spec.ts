@@ -24,6 +24,11 @@ const SCRIPT_NAMES = new Map([
 	['00000000000000000000000000000b0a', 'BlockEdit_v18_C_Logic_Generator'],
 	['00000000000000000000000000000b0b', 'BlockEdit_v18_C_Logic_Trigger'],
 	['00000000000000000000000000000b0c', 'EnableDisableOtherGameObjects'],
+	['00000000000000000000000000000b0d', 'ConnectorHub_Logic'],
+	['00000000000000000000000000000b0e', 'LogicScript_DynamicMover'],
+	['00000000000000000000000000000b0f', 'BlockEdit_DynamicColorSelector'],
+	['00000000000000000000000000000b10', 'ObjectShooter'],
+	['00000000000000000000000000000b11', 'SpawnAnimals'],
 ])
 const temporaryDirectories: string[] = []
 
@@ -199,6 +204,58 @@ describe('block mesh manifest generator', () => {
 		)
 		expect(candidate?.invalidControllerReasons).toEqual([])
 		expect(candidate?.parts.map((part) => part.name).sort()).toEqual(['Game', 'Unrelated'])
+	})
+
+	it('hides editor components and their children while keeping gameplay copies of shared meshes', () => {
+		const candidate = parseBlockPrefab(
+			prefab({
+				blockId: 2452,
+				name: 'Helpers',
+				parts: [
+					{ guid: GUID_A, name: 'Hub' },
+					{ guid: GUID_B, name: 'Child', parentPart: 0 },
+					{ guid: GUID_A, name: 'Selector' },
+					{ guid: GUID_A, name: 'Pointer' },
+					{ guid: GUID_B, name: 'Target' },
+					{ guid: GUID_B, name: 'Mover' },
+					{ guid: GUID_A, name: 'Arrow' },
+					{ guid: GUID_A, name: 'SelectionBox' },
+					{ guid: GUID_B, name: 'Driver' },
+				],
+				scripts: [
+					{
+						name: 'ConnectorHub_Logic',
+						gameObjectId: 10,
+						body: '',
+						propertyScript: false,
+					},
+					{
+						name: 'LogicScript_DynamicMover',
+						body: '  selector: {fileID: 30}\n  targetPointerLine: {fileID: 41}\n  targetMeshRenderer: {fileID: 53}\n',
+					},
+					{ name: 'ObjectShooter', body: '  arrow: {fileID: 70}\n' },
+					{
+						name: 'BlockEdit_DynamicColorSelector',
+						body: '  alwaysDisableEditor:\n  - {fileID: 80}\n  - {fileID: 90}\n',
+					},
+				],
+			}),
+			'Helpers.prefab',
+		)
+		expect(candidate?.invalidControllerReasons).toEqual([])
+		expect(candidate?.parts.map((part) => part.name).sort()).toEqual(['Driver', 'Mover'])
+	})
+	it('omits the spawner icon without substituting a visible fallback', () => {
+		const block = parseBlockPrefab(
+			prefab({
+				blockId: 42,
+				name: 'Cats',
+				parts: [{ guid: GUID_A, name: 'Icon' }],
+				scripts: [{ name: 'SpawnAnimals', body: '' }],
+			}),
+			'Cats.prefab',
+		)
+		expect(block?.parts).toEqual([])
 	})
 
 	it('substitutes dynamic gameplay templates and propagates follower conditions', () => {

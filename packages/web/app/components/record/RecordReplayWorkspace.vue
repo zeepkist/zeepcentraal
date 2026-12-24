@@ -31,6 +31,7 @@
 			:paint-mode="paintMode"
 			:show-level-geometry="showLevelGeometry"
 			:show-ghost-trails="showGhostTrails"
+			:overlays="overlays"
 			:current-time="currentTime"
 			:playing="playing"
 			:playback-rate="playbackRate"
@@ -43,6 +44,7 @@
 			:bulk-mode="bulkMode"
 			:bulk-ghost-count="states.size"
 			:label-record-ids="labelRecordIdList"
+			:telemetry="showTelemetry ? telemetryLabels : undefined"
 			:scene-revision="sceneRevision"
 			:labels="labels.viewer"
 			@update:current-time="currentTime = $event"
@@ -62,13 +64,37 @@
 			@update:playing="setPlaying"
 			@step="step"
 			@follow="viewer?.followSelected()"
-			@frame-route="viewer?.frameRoute()"
+			@frame-route="frameRoute"
 			@fullscreen="toggleFullscreen"
 		>
-			<template #settings><slot name="settings" /></template>
+			<template #telemetry>
+				<UButton
+					icon="i-tabler-chart-line"
+					:color="showTelemetry ? 'primary' : 'neutral'"
+					variant="soft"
+					:aria-pressed="showTelemetry"
+					:label="t('pages.recordDetail.replay.telemetry.title')"
+					@click="showTelemetry = !showTelemetry"
+				/>
+			</template>
+			<template #settings
+				><slot
+					name="settings"
+					:portal="fullscreen ? '.ghost-replay-workspace:fullscreen' : true"
+			/></template>
 		</GhostPlaybackControls>
+		<GhostTelemetry
+			v-if="active && showTelemetry && followGhosts.length && duration > 0"
+			:ghosts="followGhosts"
+			:labels="telemetryLabels"
+			:current-time="currentTime"
+			:duration="duration"
+			:selected-record-id="selectedRecordId"
+			@select="select"
+			@seek="seek($event, { pause: true })"
+		/>
 		<GhostComparisonLegend
-			v-if="active && followGhosts.length"
+			v-else-if="active && followGhosts.length"
 			:ghosts="followGhosts"
 			:selected-record-id="selectedRecordId"
 			@select="select"
@@ -98,6 +124,7 @@ import type {
 	GhostCameraMode,
 	GhostLevelBlock,
 	GhostLoadState,
+	GhostPerformancePreferences,
 	LoadedPlaybackGhost,
 	RecordReplayWorkspaceHandle,
 } from '~/types/ghost'
@@ -111,6 +138,10 @@ const props = withDefaults(
 		paintMode?: 'physics' | 'material'
 		showLevelGeometry?: boolean
 		showGhostTrails?: boolean
+		overlays?: Pick<
+			GhostPerformancePreferences,
+			'checkpointVolumes' | 'cameraCutout' | 'crossingMarkers'
+		>
 		states: Map<number, GhostLoadState>
 		primaryRecordId?: number | null
 		followRecordIds?: number[]
@@ -172,6 +203,13 @@ const emit = defineEmits<{
 
 const viewer = useTemplateRef('viewer')
 const workspace = useTemplateRef('workspace')
+const { t } = useI18n()
+const showTelemetry = ref(false)
+const telemetryLabels = computed(() => ({
+	armsUp: t('pages.recordDetail.replay.telemetry.armsUp'),
+	braking: t('pages.recordDetail.replay.telemetry.braking'),
+	unit: t('dashboard.totals.units.kilometresPerHour'),
+}))
 const currentTime = ref(0)
 const playing = ref(false)
 const playbackRate = ref(1)
@@ -251,6 +289,14 @@ watch(currentTime, (value) => emit('timeupdate', value))
 onMounted(() => document.addEventListener('fullscreenchange', updateFullscreenState))
 onBeforeUnmount(() => document.removeEventListener('fullscreenchange', updateFullscreenState))
 
+async function frameRoute() {
+	if (cameraMode.value === 'strict' || cameraMode.value === 'broadcast') {
+		cameraMode.value = 'orbit'
+		await nextTick()
+	}
+	viewer.value?.frameRoute()
+}
+
 function select(recordId: number) {
 	selectedRecordId.value = recordId
 	following.value = true
@@ -313,5 +359,20 @@ defineExpose<RecordReplayWorkspaceHandle>({ seek, toggleFullscreen })
 	min-height: min(60dvh, 48rem);
 	flex: 1 1 auto;
 	aspect-ratio: auto;
+}
+.ghost-replay-workspace:fullscreen:has(.ghost-telemetry) {
+	gap: 0.5rem;
+}
+.ghost-replay-workspace:fullscreen:has(.ghost-telemetry) > * {
+	margin-block: 0;
+}
+.ghost-replay-workspace:fullscreen:has(.ghost-telemetry) .ghost-viewer {
+	min-height: min(40dvh, 26rem);
+}
+.ghost-replay-workspace:fullscreen .ghost-telemetry {
+	flex-shrink: 0;
+}
+.ghost-replay-workspace:fullscreen .ghost-telemetry > div:last-child {
+	max-height: min(35dvh, 24rem);
 }
 </style>

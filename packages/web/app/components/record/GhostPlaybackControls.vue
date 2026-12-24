@@ -39,6 +39,7 @@
 				@click="$emit('step', 1)"
 			/>
 			<USelect
+				:portal="!fullscreen"
 				:model-value="playbackRate"
 				:items="rateItems"
 				class="w-24"
@@ -71,6 +72,18 @@
 				{{ labels.isometric }}
 			</UButton>
 			<UButton
+				v-for="mode in dynamicModes"
+				:key="mode"
+				:color="cameraMode === mode ? 'primary' : 'neutral'"
+				:variant="cameraMode === mode ? 'soft' : 'ghost'"
+				:aria-pressed="cameraMode === mode"
+				:icon="mode === 'strict' ? 'i-tabler-car' : 'i-tabler-video'"
+				@click="$emit('update:cameraMode', mode)"
+			>
+				{{ t('pages.recordDetail.replay.controls.' + mode) }}
+			</UButton>
+			<UButton
+				v-if="cameraMode === 'orbit' || cameraMode === 'isometric'"
 				color="neutral"
 				variant="soft"
 				icon="i-tabler-focus-centered"
@@ -94,6 +107,7 @@
 				:aria-pressed="fullscreen"
 				@click="$emit('fullscreen')"
 			/>
+			<slot name="telemetry" />
 			<slot name="settings" />
 		</div>
 	</div>
@@ -102,6 +116,8 @@
 <script setup lang="ts">
 import type { GhostCameraMode } from '~/types/ghost'
 
+const { t } = useI18n()
+const dynamicModes = ['strict', 'broadcast'] as const
 const props = defineProps<{
 	currentTime: number
 	duration: number

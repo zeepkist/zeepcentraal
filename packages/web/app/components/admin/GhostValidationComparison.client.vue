@@ -24,8 +24,8 @@ const performanceLabels = computed(() => ({
 	performance: t('pages.recordDetail.performance.performance'),
 	balanced: t('pages.recordDetail.performance.balanced'),
 	qualityHigh: t('pages.recordDetail.performance.qualityHigh'),
-	realMaterialColours: t('pages.recordDetail.performance.realMaterialColours'),
-	levelGeometry: t('pages.recordDetail.performance.levelGeometry'),
+	physicsSurfaces: t('pages.recordDetail.performance.physicsSurfaces'),
+	blockGeometry: t('pages.recordDetail.performance.blockGeometry'),
 	ghostTrails: t('pages.recordDetail.performance.ghostTrails'),
 	cache: t('pages.recordDetail.performance.cache'),
 	cacheValue: (entries: string, size: string) =>
@@ -233,6 +233,7 @@ async function compare() {
 				:show-level-geometry="performance.preferences.value.showLevelGeometry"
 				:paint-mode="performance.preferences.value.paintMode"
 				:show-ghost-trails="performance.preferences.value.showGhostTrails"
+				:overlays="performance.preferences.value"
 				:validation-overlays="overlays"
 				v-model:current-time="time"
 				v-model:playing="playing"
@@ -268,6 +269,7 @@ async function compare() {
 					@update:paint-mode="performance.setPaintMode"
 					@update:show-level-geometry="performance.setShowLevelGeometry"
 					@update:show-ghost-trails="performance.setShowGhostTrails"
+					@update:overlay="performance.setOverlay"
 					@clear-cache="performance.clearCache"
 				/>
 			</div>

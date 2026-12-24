@@ -28,6 +28,9 @@ describe('ghost performance preferences', () => {
 			paintMode: 'material',
 			showLevelGeometry: true,
 			showGhostTrails: true,
+			checkpointVolumes: false,
+			crossingMarkers: true,
+			cameraCutout: true,
 		})
 		expect(
 			sanitizeGhostPerformancePreferences({
@@ -42,6 +45,9 @@ describe('ghost performance preferences', () => {
 			paintMode: 'material',
 			showLevelGeometry: true,
 			showGhostTrails: true,
+			checkpointVolumes: false,
+			crossingMarkers: true,
+			cameraCutout: true,
 		})
 	})
 

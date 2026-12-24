@@ -185,10 +185,21 @@ _Mode("Mode", Float) = 0`,
 		camera.updateMatrixWorld()
 		const near = new THREE.Matrix4().makeTranslation(0, 0, -2)
 		const far = new THREE.Matrix4().makeTranslation(0, 0, -20)
-		sortTransparentGhostInstances(mesh, [near, far], camera)
+		const matrices = [near, far]
+		sortTransparentGhostInstances(mesh, matrices, camera)
 		const first = new THREE.Matrix4()
 		mesh.getMatrixAt(0, first)
 		expect(first.elements[14]).toBe(-20)
+		const version = mesh.instanceMatrix.version
+		camera.position.x = 5
+		camera.updateMatrixWorld()
+		sortTransparentGhostInstances(mesh, matrices, camera)
+		expect(mesh.instanceMatrix.version).toBe(version)
+		camera.rotation.y = Math.PI
+		camera.updateMatrixWorld()
+		sortTransparentGhostInstances(mesh, matrices, camera)
+		mesh.getMatrixAt(0, first)
+		expect(first.elements[14]).toBe(-2)
 		mesh.dispose()
 		geometry.dispose()
 		material.dispose()

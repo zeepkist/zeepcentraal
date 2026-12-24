@@ -111,7 +111,7 @@ export type LoadedPlaybackGhost = {
 	identity: GhostVisualIdentity
 }
 
-export type GhostCameraMode = 'orbit' | 'isometric'
+export type GhostCameraMode = 'orbit' | 'isometric' | 'strict' | 'broadcast'
 export type GhostFrameRate = 'auto' | 30 | 60
 export type GhostRenderQuality = 'auto' | 'performance' | 'balanced' | 'quality'
 
@@ -129,6 +129,9 @@ export type GhostPerformancePreferences = {
 	renderQuality: GhostRenderQuality
 	showLevelGeometry: boolean
 	showGhostTrails: boolean
+	checkpointVolumes: boolean
+	crossingMarkers: boolean
+	cameraCutout: boolean
 }
 
 export type GhostGridModel = {
@@ -155,6 +158,7 @@ export type GhostLevelBlock = {
 	attributes: Record<number, number>
 	paints: Record<number, number>
 	floatOptions?: Record<string, number>
+	checkpointGate?: boolean
 	booleanOptions?: Record<string, boolean>
 	textOptions?: Record<string, string>
 	meshVariant?: number

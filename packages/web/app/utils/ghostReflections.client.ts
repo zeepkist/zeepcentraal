@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 import { SSRPass } from 'three/addons/postprocessing/SSRPass.js'
 
+import type { GhostCutout } from './ghostCutout.client'
 import { GhostMaterialContributionPass } from './ghostLightingPasses.client'
 import { type GhostProbe, ghostProbePositions } from './ghostProbes.client'
 export type GhostReflectionQuality = 'performance' | 'balanced' | 'quality'
@@ -76,7 +77,10 @@ class MaterialSSRPass extends SSRPass {
 				'float metalness=texture2D(tMetalness,vUv).r;',
 				'vec4 finish=texture2D(tMetalness,vUv); float metalness=max(max(finish.r,finish.g),finish.b);',
 			)
-			.replace('if(metalness==0.) return;', 'if(metalness==0. || finish.a>0.65) return;')
+			.replace(
+				'if(metalness==0.) return;',
+				'if(metalness==0. || finish.a<0. || finish.a>0.65) return;',
+			)
 			.replace(
 				'gl_FragColor.xyz=reflectColor.xyz;',
 				'float grazing=pow(1.-clamp(dot(-viewIncidentDir,viewNormal),0.,1.),5.); vec3 tint=mix(finish.rgb,vec3(1.),grazing); gl_FragColor.xyz=reflectColor.xyz*tint;',
@@ -84,6 +88,15 @@ class MaterialSSRPass extends SSRPass {
 			// Negative roughness marks ghost hits. Static surfaces still occlude the ray.
 			.replace('if(hit){', 'if(hit){ if(texture2D(tMetalness,uv).a>=0.) break;')
 			.replace('gl_FragColor.a=op;', 'gl_FragColor.a=op*(1.-finish.a)*(1.-finish.a);')
+		// Sky samples continue early. Derive ray depth from the actual pixel step.
+		this.ssrMaterial.fragmentShader = this.ssrMaterial.fragmentShader
+			.replace('float s=sStep;', '')
+			.replace('s+=sStep;', '')
+			.replace('if(i>=totalStep) break;', 'if(i>=totalStep) break; float s=i*sStep;')
+			.replace(
+				'gl_FragColor.a=op*',
+				'vec2 edge=min(uv,1.-uv); gl_FragColor.a=smoothstep(0.,.025,min(edge.x,edge.y))*op*',
+			)
 		for (const material of [this.blurMaterial, this.blurMaterial2]) {
 			material.uniforms.tFinish = { value: this.metalnessRenderTarget.texture }
 			material.fragmentShader = material.fragmentShader
@@ -93,7 +106,7 @@ class MaterialSSRPass extends SSRPass {
 				)
 				.replace(
 					'vec2 texelSize = ( 1.0 / resolution );',
-					'vec2 texelSize = (1.0 / resolution) * (1.0 + 12.0 * texture2D(tFinish,vUv).a);',
+					'vec2 texelSize = (1.0 / resolution) * (1.0 + 12.0 * max(0.,texture2D(tFinish,vUv).a));',
 				)
 				.replace('/a;', '/max(a,0.00001);')
 		}
@@ -216,10 +229,12 @@ export class GhostReflectionRenderer {
 	private readonly captureBackground: THREE.Scene['background']
 	private pass: MaterialSSRPass | null = null
 	private readonly beauty = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType })
-	private readonly reflection = new THREE.WebGLRenderTarget(1, 1, {
-		type: THREE.HalfFloatType,
-		depthBuffer: false,
-	})
+	private reflection: THREE.WebGLRenderTarget | null = null
+	private readonly frameSize = new THREE.Vector2()
+	private readonly frustum = new THREE.Frustum()
+	private readonly transform = new THREE.Matrix4()
+	private readonly sphere = new THREE.Sphere()
+	private readonly depthMaterials = new Map<THREE.Material, boolean>()
 	private readonly environmentSpecular = new THREE.WebGLRenderTarget(1, 1, {
 		type: THREE.HalfFloatType,
 	})
@@ -236,6 +251,7 @@ export class GhostReflectionRenderer {
 		private readonly renderer: THREE.WebGLRenderer,
 		private readonly scene: THREE.Scene,
 		quality: GhostReflectionQuality,
+		private readonly cutout?: GhostCutout,
 	) {
 		this.settings = resolveGhostReflectionQuality(quality)
 		this.previousEnvironment = scene.environment
@@ -243,7 +259,7 @@ export class GhostReflectionRenderer {
 		this.composite = new THREE.ShaderMaterial({
 			uniforms: {
 				beauty: { value: this.beauty.texture },
-				reflection: { value: this.reflection.texture },
+				reflection: { value: null },
 				environmentSpecular: { value: this.environmentSpecular.texture },
 				authoredSpecular: { value: this.authoredSpecular.texture },
 				useSSR: { value: this.settings.resolutionScale > 0 },
@@ -268,21 +284,17 @@ export class GhostReflectionRenderer {
 		const previousTarget = this.renderer.getRenderTarget()
 		try {
 			if (!this.probes.length) this.bake(target)
-			if (!this.pass && this.settings.resolutionScale) {
-				this.pass = new MaterialSSRPass(this.renderer, this.scene, camera)
-				this.pass.resolutionScale = this.settings.resolutionScale
-			}
-			const size = this.renderer.getDrawingBufferSize(new THREE.Vector2())
+			const size = this.renderer.getDrawingBufferSize(this.frameSize)
 			if (!size.equals(this.size)) {
 				this.size.copy(size)
 				this.beauty.setSize(size.x, size.y)
-				this.reflection.setSize(size.x, size.y)
+				this.reflection?.setSize(size.x, size.y)
 				this.environmentSpecular.setSize(size.x, size.y)
 				this.authoredSpecular.setSize(size.x, size.y)
 				this.pass?.setSize(size.x, size.y)
 			}
 			const useSSR = this.composite.uniforms.useSSR
-			if (useSSR) useSSR.value = this.pass !== null && this.renderSSR(camera)
+			if (useSSR) useSSR.value = this.settings.resolutionScale > 0 && this.renderSSR(camera)
 			this.renderer.setRenderTarget(this.beauty)
 			this.renderer.render(this.scene, camera)
 			this.specularPass.render(this.renderer, this.scene, camera, this.authoredSpecular)
@@ -309,6 +321,8 @@ export class GhostReflectionRenderer {
 		let pmrem: THREE.PMREMGenerator | undefined
 		const restore = hideReflectionHelpers(this.scene, false, true)
 		const { environment, background } = this.scene
+		const radius = this.cutout?.target.w ?? 0
+		if (this.cutout) this.cutout.target.w = 0
 		try {
 			this.scene.environment = this.previousEnvironment
 			this.scene.background = this.captureBackground
@@ -327,6 +341,7 @@ export class GhostReflectionRenderer {
 			this.probes.length = 0
 			throw error
 		} finally {
+			if (this.cutout) this.cutout.target.w = radius
 			this.scene.environment = environment
 			this.scene.background = background
 			restore()
@@ -335,14 +350,31 @@ export class GhostReflectionRenderer {
 		}
 	}
 
+	private intersects(mesh: THREE.Mesh) {
+		if (!this.frustum.intersectsObject(mesh)) return false
+		if (!(mesh instanceof THREE.InstancedMesh)) return true
+		// A batch can straddle the view with all ghosts outside it.
+		if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere()
+		const bounds = mesh.geometry.boundingSphere
+		if (!bounds) return true
+		for (let i = 0; i < mesh.count; i++) {
+			mesh.getMatrixAt(i, this.transform)
+			this.sphere.copy(bounds).applyMatrix4(this.transform).applyMatrix4(mesh.matrixWorld)
+			if (this.sphere.radius > 0 && this.frustum.intersectsSphere(this.sphere)) return true
+		}
+		return false
+	}
 	private renderSSR(camera: THREE.Camera) {
-		if (!this.pass) return false
-		this.pass.updateCamera(camera)
-		const restore = hideReflectionHelpers(this.scene)
-		const depthMaterials = new Map<THREE.Material, boolean>()
+		camera.updateWorldMatrix(true, false)
+		this.frustum.setFromProjectionMatrix(
+			this.transform.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+		)
+		const depthMaterials = this.depthMaterials
 		this.scene.traverseVisible((object) => {
 			if (!(object instanceof THREE.Mesh) || !object.name.startsWith('ghost-model-')) return
-			if (object instanceof THREE.InstancedMesh && !object.count) return
+			if (!object.layers.test(camera.layers)) return
+			object.updateWorldMatrix(true, false)
+			if (!this.intersects(object)) return
 			for (const material of Array.isArray(object.material)
 				? object.material
 				: [object.material]) {
@@ -350,12 +382,26 @@ export class GhostReflectionRenderer {
 				material.depthWrite = true
 			}
 		})
+		if (!depthMaterials.size) return false
+		const restore = hideReflectionHelpers(this.scene)
 		try {
-			if (!depthMaterials.size) return false
+			if (!this.pass || !this.reflection) {
+				this.pass = new MaterialSSRPass(this.renderer, this.scene, camera)
+				this.pass.resolutionScale = this.settings.resolutionScale
+				this.pass.setSize(this.size.x, this.size.y)
+				this.reflection = new THREE.WebGLRenderTarget(this.size.x, this.size.y, {
+					type: THREE.HalfFloatType,
+					depthBuffer: false,
+				})
+				const sampler = this.composite.uniforms.reflection
+				if (sampler) sampler.value = this.reflection.texture
+			}
+			this.pass.updateCamera(camera)
 			this.pass.render(this.renderer, this.reflection, this.beauty, 0, false)
 			return true
 		} finally {
 			for (const [material, depthWrite] of depthMaterials) material.depthWrite = depthWrite
+			depthMaterials.clear()
 			restore()
 		}
 	}
@@ -369,7 +415,7 @@ export class GhostReflectionRenderer {
 
 		this.pass?.dispose()
 		this.beauty.dispose()
-		this.reflection.dispose()
+		this.reflection?.dispose()
 		this.environmentSpecular.dispose()
 		this.authoredSpecular.dispose()
 		this.specularPass.dispose()

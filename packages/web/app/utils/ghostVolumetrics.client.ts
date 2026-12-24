@@ -88,6 +88,8 @@ type BeamMaterial = { material: THREE.ShaderMaterial; uniforms: ReturnType<typeo
 
 export class GhostVolumetricPass {
 	private readonly materials = new Map<string, BeamMaterial>()
+	private readonly clearColor = new THREE.Color()
+	private readonly ambient = new THREE.Color()
 	private readonly quad = new FullScreenQuad()
 	constructor(private readonly steps: number) {}
 	render(
@@ -99,7 +101,7 @@ export class GhostVolumetricPass {
 	) {
 		const previous = renderer.getRenderTarget(),
 			autoClear = renderer.autoClear
-		const clear = renderer.getClearColor(new THREE.Color()),
+		const clear = renderer.getClearColor(this.clearColor),
 			alpha = renderer.getClearAlpha()
 		try {
 			renderer.setRenderTarget(target)
@@ -136,7 +138,7 @@ export class GhostVolumetricPass {
 				uniforms.anisotropy.value = rig.environmentSettings.volumetrics.anisotropy
 				uniforms.extinction.value = volumeColor.extinction ?? 0.05
 				uniforms.extinctionEffect.value = volumeColor.extinctionEffect ?? 0
-				const ambient = new THREE.Color().setRGB(
+				const ambient = this.ambient.setRGB(
 					...rig.environmentSettings.ambient.mid,
 					THREE.SRGBColorSpace,
 				)

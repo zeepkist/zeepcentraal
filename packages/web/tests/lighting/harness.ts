@@ -1,6 +1,7 @@
 import { MeshoptDecoder } from 'meshoptimizer/decoder'
 import * as THREE from 'three'
 
+import { GhostCutout } from '../../app/utils/ghostCutout.client'
 import { composeProtectedMeshMatrix } from '../../app/utils/ghostLevelMeshRenderer.client'
 import { type GhostLightingQuality, GhostLightingRig } from '../../app/utils/ghostLighting.client'
 import { hideGhostLightingHelpers } from '../../app/utils/ghostLightingPasses.client'
@@ -143,7 +144,12 @@ async function load(options: FixtureOptions) {
 		mesh(new THREE.PlaneGeometry(100, 100), matte, [0, 0, 0]).rotation.x = -Math.PI / 2
 		mesh(
 			new THREE.PlaneGeometry(3, 3),
-			createGhostNativeMaterial({ ...descriptor, specular: [0.8, 0.8, 0.8] }),
+			// Glossy patch must reflect the coloured walls as the view changes.
+			createGhostNativeMaterial({
+				...descriptor,
+				roughness: 0.14,
+				specular: [0.8, 0.8, 0.8],
+			}),
 			[0, 0.02, 5],
 		).rotation.x = -Math.PI / 2
 		for (const side of [-1, 1]) {
@@ -266,7 +272,6 @@ async function load(options: FixtureOptions) {
 }
 function render() {
 	rig.prepare(camera, target, bounds)
-	pipeline.markDirty(true)
 	timestamp += 1000
 	pipeline.render(camera, target, timestamp, rig)
 	const gl = renderer.getContext(),
@@ -300,6 +305,32 @@ function render() {
 	}
 }
 
+function measureGhostDraws() {
+	const ghost = scene.getObjectByName('ghost-model-fixture')
+	if (!ghost) throw Error('Missing fixture ghost')
+	const x = ghost.position.x
+	const auto = renderer.info.autoReset
+	renderer.info.autoReset = false
+	function frame() {
+		renderer.info.reset()
+		const { mean } = render()
+		return { calls: renderer.info.render.calls, mean }
+	}
+	try {
+		const visible = frame()
+		ghost.position.x = 100000
+		const offscreen = frame()
+		ghost.visible = false
+		const hidden = frame()
+		ghost.visible = true
+		ghost.position.x = x
+		return { visible, offscreen, hidden, returned: frame() }
+	} finally {
+		renderer.info.autoReset = auto
+		ghost.position.x = x
+		ghost.visible = true
+	}
+}
 function moveCamera(azimuth: number, pan: number) {
 	target.copy(cameraHomeTarget).add(new THREE.Vector3(pan, 0, 0))
 	camera.position
@@ -414,8 +445,65 @@ function physics() {
 	}
 }
 
+function testCutout(orthographic: boolean) {
+	const view = orthographic
+		? new THREE.OrthographicCamera(-8, 8, 4.5, -4.5, 0.1, 100)
+		: new THREE.PerspectiveCamera(48, 16 / 9, 0.1, 100)
+	view.position.z = 10
+	const fixture = new THREE.Scene()
+	const cutout = new GhostCutout()
+	const plane = new THREE.PlaneGeometry(20, 20)
+	const front = new THREE.MeshBasicMaterial({ color: 0xff0000 })
+	const rear = new THREE.MeshBasicMaterial({ color: 0x00ff00 })
+	cutout.attach(front)
+	cutout.attach(rear)
+	const wall = new THREE.Mesh(plane, front),
+		behind = new THREE.Mesh(plane, rear)
+	wall.position.z = 4
+	behind.position.z = -2
+	fixture.add(wall, behind)
+	const gl = renderer.getContext()
+	function sample(row = 180) {
+		renderer.render(fixture, view)
+		const pixels = new Uint8Array(640 * 4)
+		gl.readPixels(0, row, 640, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
+		return [
+			pixels[320 * 4],
+			pixels[320 * 4 + 1],
+			pixels[540 * 4],
+			// Both projections span about 40 pixels per unit at the target.
+			pixels.slice(445 * 4, 495 * 4).filter((v, i) => i % 4 === 0 && v === 255).length,
+			pixels.slice(420 * 4, 442 * 4).filter((v, i) => i % 4 === 1 && v === 255).length,
+		]
+	}
+	const disabled = sample()
+	cutout.update(new THREE.Vector3())
+	const enabled = sample()
+	cutout.update()
+	const restored = sample()
+	// The near half of a road is closer than the ghost without hiding it.
+	view.position.y = 5
+	view.lookAt(0, 0, 0)
+	wall.position.set(0, -0.35, 0)
+	wall.rotation.x = -Math.PI / 2
+	cutout.update(new THREE.Vector3())
+	const road = sample(130)
+	wall.rotation.x += 0.2
+	const ramp = sample(130)
+	// The same horizontal surface must still cut away when overhead.
+	wall.rotation.x = -Math.PI / 2
+	wall.position.y = 1
+	const ceiling = sample()
+	front.dispose()
+	rear.dispose()
+	plane.dispose()
+	return { disabled, enabled, restored, road, ramp, ceiling }
+}
+
 Object.assign(window, {
 	ghostLightingHarness: {
+		measureGhostDraws,
+		testCutout,
 		load,
 		render,
 		moveCamera,
@@ -432,6 +520,8 @@ Object.assign(window, {
 declare global {
 	interface Window {
 		ghostLightingHarness: {
+			measureGhostDraws: typeof measureGhostDraws
+			testCutout: typeof testCutout
 			load: typeof load
 			render: typeof render
 			moveCamera: typeof moveCamera

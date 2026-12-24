@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import type { GhostLightingData } from '../../shared/ghostLighting'
 import type { ProtectedMeshMaterial } from '../../shared/protectedMeshFormat'
 import type { GhostLevelBlock, GhostVector3 } from '../types/ghost'
+import { GhostCutout } from './ghostCutout.client'
 import {
 	createGhostNativeMaterial,
 	sortTransparentGhostInstances,
@@ -26,6 +27,7 @@ type MeshBatch = {
 }
 
 export class GhostLevelMeshRenderer {
+	readonly cutout = new GhostCutout()
 	private readonly fallbackGeometry = new THREE.BoxGeometry(2, 2, 2)
 	private readonly material: THREE.MeshStandardMaterial
 	private readonly paintedMaterials = new Map<string, THREE.MeshStandardMaterial>()
@@ -64,6 +66,7 @@ export class GhostLevelMeshRenderer {
 			roughness: 0.85,
 			metalness: 0.05,
 		})
+		this.cutout.attach(this.material)
 	}
 
 	render(
@@ -92,6 +95,7 @@ export class GhostLevelMeshRenderer {
 		}
 	}
 
+	// Three uploads instance matrices before mesh.onBeforeRender.
 	prepare(camera: THREE.Camera) {
 		if (this.paintMode !== 'material') return
 		camera.updateMatrixWorld()
@@ -161,10 +165,6 @@ export class GhostLevelMeshRenderer {
 			mesh.computeBoundingSphere()
 			mesh.matrixAutoUpdate = false
 			mesh.updateMatrix()
-			mesh.onBeforeRender = (_renderer, _scene, camera) => {
-				if (mesh.material instanceof THREE.Material && mesh.material.transparent)
-					sortTransparentGhostInstances(mesh, batch.matrices, camera)
-			}
 			mesh.visible = !batch.nativeOnly || this.paintMode === 'material'
 			mesh.userData.reflectionSource = true
 			mesh.userData.lightingGeometry = true
@@ -230,6 +230,7 @@ export class GhostLevelMeshRenderer {
 		let material = this.nativeMaterials.get(key)
 		if (!material) {
 			material = createGhostNativeMaterial(descriptor)
+			this.cutout.attach(material)
 			this.nativeMaterials.set(key, material)
 		}
 		return material
@@ -247,6 +248,7 @@ export class GhostLevelMeshRenderer {
 				roughness: 0.85,
 				metalness: 0.05,
 			})
+			this.cutout.attach(material)
 			this.paintedMaterials.set(key, material)
 		}
 		return material
@@ -262,7 +264,15 @@ export function composeProtectedMeshMatrix(
 	instanceMatrix: THREE.Matrix4,
 	primitive: ProtectedMeshPrimitive,
 ) {
-	return originMatrix.clone().multiply(instanceMatrix).multiply(primitive.matrix)
+	const matrix = originMatrix.clone().multiply(instanceMatrix).multiply(primitive.matrix)
+	// Apply after rebasing so large coordinates, rotation and scale cannot distort the offset.
+	if (primitive.paintOffset) {
+		const [x, y, z] = primitive.paintOffset
+		matrix.elements[12] += x
+		matrix.elements[13] += y
+		matrix.elements[14] += z
+	}
+	return matrix
 }
 
 function createOriginMatrix(origin: GhostVector3) {

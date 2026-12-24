@@ -55,20 +55,45 @@ export function createGhostNativeMaterial(descriptor: ProtectedMeshMaterial) {
 	return material
 }
 
+type GlassOrder = {
+	matrices: THREE.Matrix4[]
+	direction: THREE.Vector3
+	entries: Array<{ matrix: THREE.Matrix4; center: THREE.Vector3; depth: number; index: number }>
+}
+const glassOrders = new WeakMap<THREE.InstancedMesh, GlassOrder>()
+const view = new THREE.Matrix4()
+
+// Level instances are static. Translation adds the same depth to every instance.
+// Only a change in view direction can change the sort order.
 export function sortTransparentGhostInstances(
 	mesh: THREE.InstancedMesh,
 	matrices: THREE.Matrix4[],
 	camera: THREE.Camera,
 ) {
 	if (matrices.length < 2) return
-	if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere()
-	const center = mesh.geometry.boundingSphere?.center ?? new THREE.Vector3()
-	const view = camera.matrixWorldInverse.clone().multiply(mesh.matrixWorld)
-	const entries = matrices.map((matrix) => ({
-		matrix,
-		depth: center.clone().applyMatrix4(matrix).applyMatrix4(view).z,
-	}))
-	entries.sort((a, b) => a.depth - b.depth)
-	for (const [index, entry] of entries.entries()) mesh.setMatrixAt(index, entry.matrix)
+	let order = glassOrders.get(mesh)
+	if (!order || order.matrices !== matrices) {
+		if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere()
+		const center = mesh.geometry.boundingSphere?.center ?? new THREE.Vector3()
+		order = {
+			matrices,
+			direction: new THREE.Vector3(),
+			entries: matrices.map((matrix, index) => ({
+				matrix,
+				center: center.clone().applyMatrix4(matrix),
+				depth: 0,
+				index,
+			})),
+		}
+		glassOrders.set(mesh, order)
+	}
+	const e = view.multiplyMatrices(camera.matrixWorldInverse, mesh.matrixWorld).elements
+	const { direction, entries } = order
+	if (direction.x === e[2] && direction.y === e[6] && direction.z === e[10]) return
+	direction.set(e[2], e[6], e[10])
+	for (const entry of entries) entry.depth = entry.center.dot(direction)
+	entries.sort((a, b) => a.depth - b.depth || a.index - b.index)
+	let index = 0
+	for (const entry of entries) mesh.setMatrixAt(index++, entry.matrix)
 	mesh.instanceMatrix.needsUpdate = true
 }
