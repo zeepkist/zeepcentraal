@@ -3,44 +3,27 @@ title: Terms & Conditions
 description: Understand the rules, responsibilities, and rights when using ZeepCentraal.
 ---
 
-**Effective Date: 18/08/2025**
+**Last updated: 23/12/2026**
 
 ## Agreement to Terms
 
-By accessing or using ZeepCentraal (“we,” “our,” or “us”), including the website, public API, and related services, you agree to comply with and be bound by these Terms and Conditions (“Terms”). If you do not agree, do not use ZeepCentraal.
+James Harris operates ZeepCentraal from the United Kingdom. By accessing or using ZeepCentraal (“we,” “our,” or “us”), including the website, public API, and related services, you agree to comply with and be bound by these Terms and Conditions (“Terms”). If you do not agree, do not use ZeepCentraal.
 
 ## 1. Eligibility
 
 You may use ZeepCentraal only if you are legally able to form binding contracts. By using the service, you represent that you meet this requirement.
 
-## 2. Account Registration
+## 2. Signing in
 
-- ZeepCentraal uses Steam SSO (Single Sign-On) and optional Discord SSO to authenticate users.
-- You are responsible for maintaining the confidentiality of your account credentials.
-- We respect your Steam privacy settings:
-  - Only publicly accessible Steam display names are stored.
-  - If your profile is Hidden or Friends Only, your display name will not be stored, and you will appear as “Unknown Player.”
-- By registering or linking your account, you agree to provide accurate information and keep it updated.
+ZeepCentraal uses your Steam identity without separate registration. You may link Discord and use it to sign in. You can unlink Discord at any time. Keep your Steam and Discord credentials secure and use only identities you control.
 
-## 3. Data and Content
+## 3. Competition records
 
-### 3.1 Super League Results
+ZeepCentraal records Zeepkist Super League (ZSL) results and runs submitted through the GTR mod. Results may appear even if a player has never signed in. GTR submissions include times, level hashes and ghost data such as position, speed and soapbox actions. We use these to verify performances, resolve disputes and display replays.
 
-- By playing Zeepkist Super League (ZSL), you consent to your historical results being displayed on ZeepCentraal.
-- If you do not have a ZeepCentraal account, a placeholder account may be created using your public Steam display name solely to display tournament results.
+A submitted time forms part of a shared competitive record. Where a run counts towards a tournament, removing it can change other players’ positions, points and final standings. We preserve results and the evidence needed to verify them beyond the event. We may correct errors, invalidate fraudulent runs and update affected standings.
 
-### 3.2 GTR Mod Data
-
-- By using the GTR mod, you consent to submitting:
-  - Level times.
-  - Level hash (to identify which level was played).
-  - Ghost data (telemetry such as position, speed, arms up, and other soapbox status indicators).
-- This data is collected to verify the integrity of submitted records and provide interactive visualisations on ZeepCentraal.
-
-### 3.3 Public Data
-
-- Your Steam ID, Steam display name (if public), Discord ID (if linked), gameplay records, and results may be publicly visible on ZeepCentraal and through the public GraphQL API.
-- Competitive data (Super League results and submitted records) is considered public performance data and will not be deleted even if you delete your account; it may be anonymised to dissociate it from your identity.
+Zeepkist exposes Steam IDs during play. We may publish Steam IDs, public display names, linked Discord IDs, times, rankings, results and replays on the website and through the public GraphQL API. Stable identifiers help competitors check who set a time, even after a name change. Unlinking Discord does not withdraw results.
 
 ## 4. User Conduct
 
@@ -57,13 +40,15 @@ By using ZeepCentraal, you agree not to:
 - ZeepCentraal does not claim ownership of Zeepkist or its assets. The exclusive intellectual property rights of Zeepkist, including branding and game assets, are owned by Yannic Geurts.
 - ZeepCentraal uses the Zeepkist name, logos, and branding under a fair use agreement for community purposes.
 
-## 6. User Generated Content (UGC)
+## 6. Steam Workshop submissions
 
-- ZeepCentraal displays User Generated Content (UGC) obtained via the Steam Workshop API, including level data, level names, and level thumbnails.
-- This content is submitted and maintained by the creators on Steam, not ZeepCentraal.
-- By accessing this content through ZeepCentraal, you agree to respect the rights of the original content creators and Steam’s terms of service.
-- ZeepCentraal does not claim ownership of UGC and is not responsible for the content beyond providing access and display via our site.
-- We may remove or restrict access to UGC on ZeepCentraal if required to comply with law, protect third-party rights, or maintain site functionality.
+We preserve the history of levels published on Steam Workshop. A creator can replace a level under the same Workshop ID. We use hashes and copies of published versions to establish which course a player completed, check disputed runs and explain why times on different versions may not be comparable.
+
+If a listing is removed or made private, previously public metadata, authorship, thumbnails, level files and competitive records may remain publicly available through ZeepCentraal. This preserves historical evidence of the course and its creator. An archived version does not imply that the creator still offers it on Steam.
+
+The Zeepkist developers have given us permission to redistribute Workshop content. We act within the scope of that permission, applicable licences and third-party rights. Creators retain their rights. We claim no ownership of their submissions. Access through ZeepCentraal does not grant you permission to republish them. Respect creators’ rights and the [Steam Subscriber Agreement](https://store.steampowered.com/subscriber_agreement/).
+
+We may restrict access or remove material to comply with law, protect third-party rights or maintain the service. Contact us with the Workshop ID or level link and details of any rights concern.
 
 ## 7. Public API
 
@@ -71,16 +56,16 @@ By using ZeepCentraal, you agree not to:
 - By using the API, you agree to use the data only for legitimate purposes and in compliance with applicable laws.
 - We reserve the right to modify, restrict, or revoke API access at any time.
 
-## 8. Account Deletion
+## 8. Privacy and corrections
 
-- You may delete your ZeepCentraal account at any time.
-- Deleting your account removes your Steam ID, Steam name, and Discord ID from our systems.
-- Super League results and submitted records will remain for historical and competitive integrity but may be anonymised.
+Our [Privacy Policy](/privacy) explains our legitimate interests, retention criteria and how to object or request erasure. These Terms do not limit your statutory rights. To dispute a result or report incorrect attribution, contact us with the relevant event, level or run.
 
 ## 9. Limitation of Liability
 
 - ZeepCentraal is provided “as is” and without warranties of any kind.
 - We are not responsible for any indirect, incidental, or consequential damages resulting from your use of the service.
+
+Nothing in these Terms excludes or limits liability where the law does not permit it.
 
 ## 10. Changes to Terms
 
@@ -88,7 +73,7 @@ We may update these Terms from time to time. Significant changes will be posted 
 
 ## 11. Governing Law
 
-These Terms are governed by and construed in accordance with the laws of England and Wales, and you submit to the exclusive jurisdiction of the courts of England and Wales.
+These Terms are governed by and construed in accordance with the laws of England and Wales, and the courts of England and Wales have jurisdiction. This does not affect mandatory consumer protections or your right to bring proceedings elsewhere where the law allows.
 
 ## 12. Contact
 

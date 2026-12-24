@@ -39,12 +39,35 @@ describe('footer and legal pages', () => {
 		expect(en.pages).toHaveProperty('privacy')
 	})
 
-	test('registers and supplies complete dated legal documents', () => {
+	test('registers both legal documents with their update date and privacy contact', () => {
 		expect(contentConfig).toContain("source: 'legal/**/*.md'")
-		expect(terms).toContain('Effective Date: 18/08/2025')
+		for (const document of [terms, privacy]) {
+			expect(document).toContain('**Last updated: 23/12/2026**')
+			expect(document).toContain('[privacy@zeepki.st](mailto:privacy@zeepki.st)')
+			expect(document).not.toMatch(/account deletion|delete your (?:ZeepCentraal )?account/i)
+		}
 		expect(terms).toContain('## 12. Contact')
-		expect(privacy).toContain('Effective Date: 18/08/2025')
-		expect(privacy).toContain('## Your Rights')
-		expect(privacy).toContain('[privacy@zeepki.st](mailto:privacy@zeepki.st)')
+		expect(terms).toContain('[Privacy Policy](/privacy)')
+	})
+
+	test('explains Steam identity, optional Discord linking and competitive records', () => {
+		expect(terms).toContain('Steam identity without separate registration')
+		for (const document of [terms, privacy]) {
+			expect(document).toContain('unlink Discord')
+			expect(document).toContain('Steam IDs')
+			expect(document).toContain('Zeepkist Super League')
+			expect(document).toContain('thumbnails, level files and')
+			expect(document).toMatch(/made private|makes it private/)
+		}
+	})
+
+	test('distinguishes legitimate interests, objections and erasure safeguards', () => {
+		expect(privacy).toContain('data controller for ZeepCentraal')
+		expect(privacy).toContain('Article 6(1)(f)')
+		expect(privacy).toContain('## Your right to object')
+		expect(privacy).toContain('Article 21 UK GDPR')
+		expect(privacy).toContain('## Erasure and other rights')
+		expect(privacy).toContain('Article 17(3)(d)')
+		expect(privacy).toContain('seriously impair')
 	})
 })
