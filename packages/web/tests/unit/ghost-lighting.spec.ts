@@ -427,7 +427,6 @@ describe('lighting budgets and lifecycle', () => {
 			const reflection = new GhostReflectionRenderer(renderer, scene, 'performance')
 			scene.background = orthographicBackground
 			for (let index = 0; index < 5; index++) {
-				reflection.markDirty(true)
 				reflection.render(
 					new THREE.PerspectiveCamera(),
 					new THREE.Vector3(index * 10, 0, 0),
@@ -436,7 +435,7 @@ describe('lighting budgets and lifecycle', () => {
 				expect(scene.background).toBe(orthographicBackground)
 				expect(scene.environment).toBe(authored)
 			}
-			expect(update).toHaveBeenCalledTimes(5)
+			expect(update).toHaveBeenCalledTimes(1)
 			expect(environments).toEqual(
 				Array.from({ length: 5 }, () => [authored, captured.texture]).flat(),
 			)

@@ -184,7 +184,6 @@ let resizeObserver: ResizeObserver | null = null
 let frameScheduler: GhostFrameScheduler | null = null
 let framePhase: number | null = null
 let lastPlaybackAt: number | null = null
-let lastEmittedPlaybackTime: number | null = null
 let frameRateWindowStartedAt = 0
 let renderedFrameCount = 0
 let renderRequested = true
@@ -230,9 +229,7 @@ watch(
 
 watch(
 	() => props.currentTime,
-	(value) => {
-		if (value !== lastEmittedPlaybackTime) reflections?.markDirty(true)
-		lastEmittedPlaybackTime = null
+	() => {
 		invalidateGhostState()
 	},
 )
@@ -459,6 +456,8 @@ function configureReflections() {
 	if (
 		renderer &&
 		scene &&
+		levelMeshRenderer &&
+		!levelMeshRenderer.getBounds().isEmpty() &&
 		canLoadProtectedMeshes.value &&
 		props.showLevelGeometry &&
 		props.paintMode === 'material'
@@ -745,7 +744,6 @@ function loadProtectedGhostModels() {
 		.then((ghostModels) => {
 			if (!viewerMounted) return
 			ghostMeshBatch?.setModelGeometries(ghostModels)
-			reflections?.markDirty(true)
 			invalidateGhostState()
 		})
 		.catch(() => undefined)
@@ -841,14 +839,12 @@ function createGridLines(
 }
 
 function invalidateRender() {
-	reflections?.markDirty()
 	renderRequested = true
 	if (!viewerMounted || !renderingVisible.value || contextLost.value) return
 	frameScheduler?.request()
 }
 
 function invalidateGhostState() {
-	reflections?.markDirty(!props.playing)
 	ghostStateDirty = true
 	invalidateRender()
 }
@@ -891,12 +887,10 @@ function renderLoop(timestamp: number) {
 		const next = props.currentTime + delta * props.playbackRate
 		if (next >= playbackDuration.value) {
 			playbackTime = props.loop ? 0 : playbackDuration.value
-			lastEmittedPlaybackTime = playbackTime
 			emit('update:currentTime', playbackTime)
 			if (!props.loop) emit('update:playing', false)
 		} else {
 			playbackTime = next
-			lastEmittedPlaybackTime = next
 			emit('update:currentTime', playbackTime)
 		}
 		ghostStateDirty = true
@@ -917,8 +911,7 @@ function renderLoop(timestamp: number) {
 			controls?.target ?? new THREE.Vector3(),
 			levelMeshRenderer?.getBounds() ?? new THREE.Box3(),
 		)
-		if (updateRequired || controlsChanged)
-			reflections?.markDirty(!props.playing && !controlsChanged)
+
 		if (reflections && lighting)
 			reflections.render(camera, controls?.target ?? new THREE.Vector3(), timestamp, lighting)
 		else renderer.render(scene, camera)

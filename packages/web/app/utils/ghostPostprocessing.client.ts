@@ -75,9 +75,6 @@ export class GhostPostprocessing {
 		})
 		this.quad = new FullScreenQuad(this.composite)
 	}
-	markDirty(force = false) {
-		this.reflection.markDirty(force)
-	}
 	render(camera: THREE.Camera, target: THREE.Vector3, timestamp: number, rig: GhostLightingRig) {
 		if (this.disposed) return
 		const previous = this.renderer.getRenderTarget()

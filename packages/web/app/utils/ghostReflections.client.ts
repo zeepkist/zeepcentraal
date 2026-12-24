@@ -3,35 +3,16 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 import { SSRPass } from 'three/addons/postprocessing/SSRPass.js'
 
 import { GhostMaterialContributionPass } from './ghostLightingPasses.client'
-
+import { type GhostProbe, ghostProbePositions } from './ghostProbes.client'
 export type GhostReflectionQuality = 'performance' | 'balanced' | 'quality'
 
 export function resolveGhostReflectionQuality(quality: GhostReflectionQuality) {
 	return quality === 'quality'
-		? { resolutionScale: 1, cubeSize: 1024, interval: 100 }
+		? { resolutionScale: 1, cubeSize: 256, probeCount: 4 }
 		: quality === 'balanced'
-			? { resolutionScale: 0.5, cubeSize: 512, interval: 200 }
-			: { resolutionScale: 0, cubeSize: 128, interval: 500 }
+			? { resolutionScale: 0.5, cubeSize: 128, probeCount: 3 }
+			: { resolutionScale: 0, cubeSize: 64, probeCount: 2 }
 }
-
-export class GhostReflectionClock {
-	private dirty = true
-	private forced = true
-	private capturedAt = -Infinity
-	mark(force = false) {
-		this.dirty = true
-		this.forced ||= force
-	}
-	due(timestamp: number, interval: number) {
-		return this.dirty && (this.forced || timestamp - this.capturedAt >= interval)
-	}
-	commit(timestamp: number) {
-		this.capturedAt = timestamp
-		this.dirty = false
-		this.forced = false
-	}
-}
-
 export function isGhostReflectionSource(object: THREE.Object3D) {
 	return (
 		object instanceof THREE.Mesh &&
@@ -39,7 +20,7 @@ export function isGhostReflectionSource(object: THREE.Object3D) {
 	)
 }
 
-function hideReflectionHelpers(scene: THREE.Scene, opaqueOnly = false) {
+function hideReflectionHelpers(scene: THREE.Scene, opaqueOnly = false, staticOnly = false) {
 	const hidden: THREE.Object3D[] = []
 	scene.traverse((object) => {
 		if (!object.visible) return
@@ -56,7 +37,11 @@ function hideReflectionHelpers(scene: THREE.Scene, opaqueOnly = false) {
 							(material) => material.transparent && material.userData.reflection,
 						)
 					: object.material.transparent && object.material.userData.reflection)
-			if (!isGhostReflectionSource(object) || (opaqueOnly && glass)) {
+			if (
+				(staticOnly && object.name.startsWith('ghost-model-')) ||
+				!isGhostReflectionSource(object) ||
+				(opaqueOnly && glass)
+			) {
 				object.visible = false
 				hidden.push(object)
 			}
@@ -96,6 +81,8 @@ class MaterialSSRPass extends SSRPass {
 				'gl_FragColor.xyz=reflectColor.xyz;',
 				'float grazing=pow(1.-clamp(dot(-viewIncidentDir,viewNormal),0.,1.),5.); vec3 tint=mix(finish.rgb,vec3(1.),grazing); gl_FragColor.xyz=reflectColor.xyz*tint;',
 			)
+			// Negative roughness marks ghost hits. Static surfaces still occlude the ray.
+			.replace('if(hit){', 'if(hit){ if(texture2D(tMetalness,uv).a>=0.) break;')
 			.replace('gl_FragColor.a=op;', 'gl_FragColor.a=op*(1.-finish.a)*(1.-finish.a);')
 		for (const material of [this.blurMaterial, this.blurMaterial2]) {
 			material.uniforms.tFinish = { value: this.metalnessRenderTarget.texture }
@@ -147,9 +134,10 @@ class MaterialSSRPass extends SSRPass {
 			this.scene.traverseVisible((object) => {
 				if (!(object instanceof THREE.Mesh)) return
 				replaced.push({ mesh: object, material: object.material })
+				const ghost = object.name.startsWith('ghost-model-')
 				object.material = Array.isArray(object.material)
-					? object.material.map((material) => this.mask(material))
-					: this.mask(object.material)
+					? object.material.map((material) => this.mask(material, ghost))
+					: this.mask(object.material, ghost)
 			})
 			renderer.setRenderTarget(target)
 			renderer.setClearColor(0, 0)
@@ -163,7 +151,7 @@ class MaterialSSRPass extends SSRPass {
 		}
 	}
 
-	private mask(material: THREE.Material) {
+	private mask(material: THREE.Material, ghost: boolean) {
 		let mask = this.masks.get(material)
 		if (!mask) {
 			const finish = material.userData.reflection as
@@ -175,7 +163,7 @@ class MaterialSSRPass extends SSRPass {
 							finish?.color.r ?? 0,
 							finish?.color.g ?? 0,
 							finish?.color.b ?? 0,
-							finish?.roughness ?? 1,
+							ghost ? -1 : (finish?.roughness ?? 1),
 						),
 					},
 				},
@@ -222,11 +210,8 @@ class MaterialSSRPass extends SSRPass {
 
 export class GhostReflectionRenderer {
 	private readonly settings
-	private readonly clock = new GhostReflectionClock()
-	private readonly cube: THREE.WebGLCubeRenderTarget
-	private readonly cubeCamera: THREE.CubeCamera
-	private readonly pmrem: THREE.PMREMGenerator
-	private environment: THREE.WebGLCubeRenderTarget | null = null
+	private readonly probes: GhostProbe[] = []
+	private readonly bakedPass = new GhostMaterialContributionPass('environment', this.probes)
 	private readonly previousEnvironment: THREE.Texture | null
 	private readonly captureBackground: THREE.Scene['background']
 	private pass: MaterialSSRPass | null = null
@@ -253,11 +238,6 @@ export class GhostReflectionRenderer {
 		quality: GhostReflectionQuality,
 	) {
 		this.settings = resolveGhostReflectionQuality(quality)
-		this.cube = new THREE.WebGLCubeRenderTarget(this.settings.cubeSize, {
-			type: THREE.HalfFloatType,
-		})
-		this.cubeCamera = new THREE.CubeCamera(0.1, 5_000, this.cube)
-		this.pmrem = new THREE.PMREMGenerator(renderer)
 		this.previousEnvironment = scene.environment
 		this.captureBackground = scene.background
 		this.composite = new THREE.ShaderMaterial({
@@ -283,35 +263,11 @@ export class GhostReflectionRenderer {
 		this.quad = new FullScreenQuad(this.composite)
 	}
 
-	markDirty(force = false) {
-		this.clock.mark(force)
-	}
-
-	render(camera: THREE.Camera, target: THREE.Vector3, timestamp: number) {
+	render(camera: THREE.Camera, target: THREE.Vector3, _timestamp: number) {
 		if (this.disposed) return
 		const previousTarget = this.renderer.getRenderTarget()
 		try {
-			if (this.clock.due(timestamp, this.settings.interval)) {
-				const restore = hideReflectionHelpers(this.scene)
-				const previousEnvironment = this.scene.environment
-				const previousBackground = this.scene.background
-				try {
-					// Capture authored ambient only. Never feed the previous capture into itself.
-					this.scene.environment = this.previousEnvironment
-					this.scene.background = this.captureBackground
-					this.cubeCamera.position.copy(target).add(new THREE.Vector3(0, 2, 0))
-					this.cubeCamera.update(this.renderer, this.scene)
-					this.environment = this.pmrem.fromCubemap(
-						this.cube.texture,
-						this.environment ?? undefined,
-					)
-					this.clock.commit(timestamp)
-				} finally {
-					this.scene.environment = previousEnvironment
-					this.scene.background = previousBackground
-					restore()
-				}
-			}
+			if (!this.probes.length) this.bake(target)
 			if (!this.pass && this.settings.resolutionScale) {
 				this.pass = new MaterialSSRPass(this.renderer, this.scene, camera)
 				this.pass.resolutionScale = this.settings.resolutionScale
@@ -325,20 +281,16 @@ export class GhostReflectionRenderer {
 				this.authoredSpecular.setSize(size.x, size.y)
 				this.pass?.setSize(size.x, size.y)
 			}
-			if (this.pass) this.renderSSR(camera)
+			const useSSR = this.composite.uniforms.useSSR
+			if (useSSR) useSSR.value = this.pass !== null && this.renderSSR(camera)
 			this.renderer.setRenderTarget(this.beauty)
 			this.renderer.render(this.scene, camera)
 			this.specularPass.render(this.renderer, this.scene, camera, this.authoredSpecular)
 			const authoredEnvironment = this.scene.environment
 			try {
 				// Probe position changes reflections only. Diffuse ambient stays authored in every main/SSR draw.
-				this.scene.environment = this.environment?.texture ?? authoredEnvironment
-				this.specularPass.render(
-					this.renderer,
-					this.scene,
-					camera,
-					this.environmentSpecular,
-				)
+				this.scene.environment = this.probes[0]?.map.texture ?? authoredEnvironment
+				this.bakedPass.render(this.renderer, this.scene, camera, this.environmentSpecular)
 			} finally {
 				this.scene.environment = authoredEnvironment
 			}
@@ -349,13 +301,48 @@ export class GhostReflectionRenderer {
 		}
 	}
 
+	private bake(target: THREE.Vector3) {
+		const cube = new THREE.WebGLCubeRenderTarget(this.settings.cubeSize, {
+			type: THREE.HalfFloatType,
+		})
+		const camera = new THREE.CubeCamera(0.1, 5000, cube)
+		let pmrem: THREE.PMREMGenerator | undefined
+		const restore = hideReflectionHelpers(this.scene, false, true)
+		const { environment, background } = this.scene
+		try {
+			this.scene.environment = this.previousEnvironment
+			this.scene.background = this.captureBackground
+			for (const position of ghostProbePositions(
+				this.scene,
+				target,
+				this.settings.probeCount,
+			)) {
+				camera.position.copy(position)
+				camera.update(this.renderer, this.scene)
+				pmrem ??= new THREE.PMREMGenerator(this.renderer)
+				this.probes.push({ position, map: pmrem.fromCubemap(cube.texture) })
+			}
+		} catch (error) {
+			for (const probe of this.probes) probe.map.dispose()
+			this.probes.length = 0
+			throw error
+		} finally {
+			this.scene.environment = environment
+			this.scene.background = background
+			restore()
+			cube.dispose()
+			pmrem?.dispose()
+		}
+	}
+
 	private renderSSR(camera: THREE.Camera) {
-		if (!this.pass) return
+		if (!this.pass) return false
 		this.pass.updateCamera(camera)
 		const restore = hideReflectionHelpers(this.scene)
 		const depthMaterials = new Map<THREE.Material, boolean>()
 		this.scene.traverseVisible((object) => {
 			if (!(object instanceof THREE.Mesh) || !object.name.startsWith('ghost-model-')) return
+			if (object instanceof THREE.InstancedMesh && !object.count) return
 			for (const material of Array.isArray(object.material)
 				? object.material
 				: [object.material]) {
@@ -364,7 +351,9 @@ export class GhostReflectionRenderer {
 			}
 		})
 		try {
+			if (!depthMaterials.size) return false
 			this.pass.render(this.renderer, this.reflection, this.beauty, 0, false)
+			return true
 		} finally {
 			for (const [material, depthWrite] of depthMaterials) material.depthWrite = depthWrite
 			restore()
@@ -374,11 +363,10 @@ export class GhostReflectionRenderer {
 	dispose() {
 		if (this.disposed) return
 		this.disposed = true
-		if (this.scene.environment === this.environment?.texture)
-			this.scene.environment = this.previousEnvironment
-		this.environment?.dispose()
-		this.cube.dispose()
-		this.pmrem.dispose()
+		this.bakedPass.dispose()
+		for (const probe of this.probes) probe.map.dispose()
+		this.probes.length = 0
+
 		this.pass?.dispose()
 		this.beauty.dispose()
 		this.reflection.dispose()

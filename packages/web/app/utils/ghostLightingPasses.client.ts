@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 
+import { blendGhostProbes, type GhostProbe } from './ghostProbes.client'
 export function isOpaqueGhostGeometry(object: THREE.Object3D) {
 	return (
 		object instanceof THREE.Mesh &&
@@ -37,7 +38,10 @@ export function hideGhostLightingHelpers(
 /** Capture emission or environment specular independently, retaining occlusion and instancing. */
 export class GhostMaterialContributionPass {
 	private readonly materials = new Map<THREE.Material, THREE.Material>()
-	constructor(private readonly contribution: 'emission' | 'environment') {}
+	constructor(
+		private readonly contribution: 'emission' | 'environment',
+		private readonly probes: GhostProbe[] = [],
+	) {}
 	render(
 		renderer: THREE.WebGLRenderer,
 		scene: THREE.Scene,
@@ -90,6 +94,7 @@ export class GhostMaterialContributionPass {
 				const compile = source.onBeforeCompile.bind(source)
 				material.onBeforeCompile = (shader, renderer) => {
 					compile(shader, renderer)
+					blendGhostProbes(shader, this.probes)
 					shader.fragmentShader = shader.fragmentShader.replace(
 						'#include <opaque_fragment>',
 						`outgoingLight = ${this.contribution === 'emission' ? 'totalEmissiveRadiance' : 'reflectedLight.indirectSpecular'};\n#include <opaque_fragment>`,
@@ -103,7 +108,7 @@ export class GhostMaterialContributionPass {
 					)
 				}
 				material.customProgramCacheKey = () =>
-					`${source.customProgramCacheKey()}-${this.contribution}`
+					`${source.customProgramCacheKey()}-${this.contribution}-${this.probes.length}`
 			} else {
 				material = new THREE.MeshBasicMaterial({
 					color: 0,

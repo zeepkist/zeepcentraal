@@ -278,6 +278,7 @@ function parseProtectedBundle(bytes: Uint8Array) {
 		if (version === PROTECTED_MESH_BUNDLE_VERSION) {
 			const trailer = JSON.parse(new TextDecoder().decode(reader.bytes(reader.length()))) as {
 				lighting?: GhostLightingData
+				surfaces?: Array<Array<ProtectedMeshMaterial['surface'] | null>>
 				emissions?: Array<Array<[number, number, number]>>
 			}
 			if (trailer.lighting) lighting = validateGhostLightingData(trailer.lighting)
@@ -290,7 +291,10 @@ function parseProtectedBundle(bytes: Uint8Array) {
 				for (const [slot, material] of group.materials.entries()) {
 					if (material)
 						validateProtectedMeshMaterial(
-							Object.assign(material, { emissive: emissions[slot] }),
+							Object.assign(material, {
+								emissive: emissions[slot],
+								surface: trailer.surfaces?.[index]?.[slot] ?? undefined,
+							}),
 						)
 				}
 			}

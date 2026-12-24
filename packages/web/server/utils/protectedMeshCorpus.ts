@@ -24,6 +24,7 @@ import {
 	type ProtectedMeshMatrix,
 	validateProtectedMeshMaterial,
 } from '../../shared/protectedMeshFormat'
+import { applyGhostPaints } from './ghostPaint'
 
 type Corpus = {
 	index: ProtectedMeshCorpusIndex
@@ -256,6 +257,7 @@ async function loadCorpus(location: string, token: string) {
 			) {
 				throw new Error(CORPUS_VERSION_ERROR)
 			}
+			applyGhostPaints(index)
 			return { index, source }
 		})
 		corpusPromises.set(cacheKey, promise)
@@ -374,6 +376,9 @@ function serializeBundle(
 		: new TextEncoder().encode(
 				JSON.stringify({
 					lighting,
+					surfaces: groups.map((group) =>
+						group.materials.map((material) => material?.surface),
+					),
 					emissions: groups.map((group) =>
 						group.materials.map((material) => material?.emissive ?? [0, 0, 0]),
 					),

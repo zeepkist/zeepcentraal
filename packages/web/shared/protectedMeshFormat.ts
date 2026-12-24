@@ -44,7 +44,10 @@ export type ProtectedMeshMatrix = [
 export type ProtectedMeshColor = [number, number, number]
 
 // Colours are authored sRGB. Convert once when creating Three materials.
+export const ghostSurfaces = ['grain', 'wood', 'tile', 'brick', 'plate'] as const
+export type GhostSurface = (typeof ghostSurfaces)[number]
 export type ProtectedMeshMaterial = {
+	surface?: GhostSurface
 	color: ProtectedMeshColor
 	opacity: number
 	roughness: number
@@ -62,6 +65,7 @@ export type ProtectedMeshMaterialSlot = { material: string | null; paintIndex?: 
 export function validateProtectedMeshMaterial(value: ProtectedMeshMaterial) {
 	if (
 		!value ||
+		(value.surface !== undefined && !ghostSurfaces.includes(value.surface)) ||
 		!Array.isArray(value.color) ||
 		value.color.length !== 3 ||
 		!Array.isArray(value.specular) ||

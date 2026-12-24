@@ -4,7 +4,7 @@ import {
 	type ProtectedMeshMaterial,
 	validateProtectedMeshMaterial,
 } from '../../shared/protectedMeshFormat'
-
+import { attachGhostSurface } from './ghostSurface.client'
 export function createGhostNativeMaterial(descriptor: ProtectedMeshMaterial) {
 	validateProtectedMeshMaterial(descriptor)
 	const material = new THREE.MeshPhysicalMaterial({
@@ -42,7 +42,9 @@ export function createGhostNativeMaterial(descriptor: ProtectedMeshMaterial) {
 				material.diffuseColor = diffuseColor.rgb * (1.0 - max(max(unitySpecular.r, unitySpecular.g), unitySpecular.b));`,
 		)
 	}
-	material.customProgramCacheKey = () => `zeep-unity-lighting-v2-${descriptor.workflow}`
+	if (descriptor.surface) attachGhostSurface(material, descriptor.surface)
+	material.customProgramCacheKey = () =>
+		`zeep-unity-lighting-v2-${descriptor.workflow}-${!!descriptor.surface}`
 	material.userData.reflection = {
 		roughness: descriptor.roughness,
 		color:

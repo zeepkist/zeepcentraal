@@ -122,6 +122,8 @@ describe('protected mesh corpus compiler', () => {
 		const parsed = parseProtectedLevelMeshBundle(bytes)
 		expect(parsed.groups).toHaveLength(2)
 		expect(parsed.fallbackMatrices).toHaveLength(0)
+		expect(parsed.groups[0]?.materials[0]?.surface).toBe('brick')
+		expect(parsed.groups[1]?.materials[1]?.surface).toBe('brick')
 		expect(parsed.groups[0]?.materials[0]?.workflow).toBe('specular')
 		expect(parsed.groups[0]?.materials[0]?.emissive).toEqual([2, 0.25, 0.01])
 		expect(parsed.lighting?.environment.sun.intensity).toBe(1)

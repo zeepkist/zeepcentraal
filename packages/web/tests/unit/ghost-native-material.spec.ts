@@ -10,14 +10,58 @@ import {
 	createGhostNativeMaterial,
 	sortTransparentGhostInstances,
 } from '../../app/utils/ghostNativeMaterial.client'
+import { blendGhostProbes, ghostProbePositions } from '../../app/utils/ghostProbes.client'
 import {
-	GhostReflectionClock,
 	GhostReflectionRenderer,
 	isGhostReflectionSource,
 	resolveGhostReflectionQuality,
 } from '../../app/utils/ghostReflections.client'
+import { generateGhostNormals } from '../../app/utils/ghostSurface.client'
 import { loadUnityMaterials, parseUnityMaterial } from '../../scripts/unityMaterials'
+import { resolveGhostPaint } from '../../server/utils/ghostPaint'
+import { ghostSurfaces } from '../../shared/protectedMeshFormat'
 
+describe('paint approximation', () => {
+	const white = parseUnityMaterial('', 'Standard').material
+	it('keeps authored tints and true whites while restoring texture-driven paint colours', () => {
+		expect(resolveGhostPaint(1, white).color[0]).toBeCloseTo(0.248)
+		expect(resolveGhostPaint(1, white).surface).toBe('grain')
+		expect(resolveGhostPaint(55, white)).toEqual(white)
+		expect(resolveGhostPaint(669, white).color[0]).toBeLessThan(0.1)
+		expect(resolveGhostPaint(683, white).color[0]).toBeGreaterThan(0.85)
+		const red = { ...white, color: [1, 0, 0] as [number, number, number] }
+		expect(resolveGhostPaint(1, red).color).toEqual(red.color)
+		expect(resolveGhostPaint(110, white).surface).toBeUndefined()
+		expect(resolveGhostPaint(110, white).roughness).toEqual(white.roughness)
+	})
+	it.each(ghostSurfaces)(
+		'generates non-flat, repeatable %s normals without image assets',
+		(surface) => {
+			const texture = generateGhostNormals(surface)
+			expect(texture.wrapS).toBe(THREE.RepeatWrapping)
+			expect(texture.wrapT).toBe(THREE.RepeatWrapping)
+			expect(
+				texture.image.data.some((value, index) => index % 4 === 0 && value !== 128),
+			).toBe(true)
+			texture.dispose()
+		},
+	)
+	it('injects surface-position weights into the installed Three.js radiance chunk', () => {
+		const shader = {
+			uniforms: {},
+			fragmentShader: '#include <envmap_physical_pars_fragment>',
+		} as THREE.WebGLProgramParametersWithUniforms
+		const probes = [0, 10].map((x) => ({
+			position: new THREE.Vector3(x, 0, 0),
+			map: new THREE.WebGLCubeRenderTarget(16),
+		}))
+		blendGhostProbes(shader, probes)
+		expect(shader.fragmentShader).toContain('worldPoint-probePosition1')
+		expect(shader.fragmentShader).toContain('textureLod(probeMap1')
+		expect(shader.uniforms.probeMap1?.value).toBe(probes[1]?.map.texture)
+		for (const probe of probes) probe.map.dispose()
+	})
+})
 describe('authored materials', () => {
 	it('resolves changed material and shader GUIDs through export metadata', async () => {
 		const root = await mkdtemp(join(tmpdir(), 'unity-material-guid-'))
@@ -174,7 +218,7 @@ describe('reflection scheduling and sources', () => {
 			.mockImplementation(() => {})
 		const update = vi.spyOn(THREE.CubeCamera.prototype, 'update').mockImplementation(() => {
 			expect(grid.visible).toBe(false)
-			expect(soapbox.visible).toBe(true)
+			expect(soapbox.visible).toBe(false)
 			throw new Error('Lost context')
 		})
 		const generate = vi
@@ -191,6 +235,8 @@ describe('reflection scheduling and sources', () => {
 			update.mockImplementation(() => undefined)
 			reflections.render(new THREE.PerspectiveCamera(), new THREE.Vector3(), 1)
 			expect(scene.environment).toBe(originalEnvironment)
+			expect(disposeGenerator).toHaveBeenCalledOnce()
+			expect(disposeEnvironment).not.toHaveBeenCalled()
 			reflections.dispose()
 			reflections.dispose()
 			expect(scene.environment).toBe(originalEnvironment)
@@ -206,31 +252,33 @@ describe('reflection scheduling and sources', () => {
 	it('follows all three render quality budgets', () => {
 		expect(resolveGhostReflectionQuality('quality')).toEqual({
 			resolutionScale: 1,
-			cubeSize: 1024,
-			interval: 100,
+			cubeSize: 256,
+			probeCount: 4,
 		})
 		expect(resolveGhostReflectionQuality('balanced')).toEqual({
 			resolutionScale: 0.5,
-			cubeSize: 512,
-			interval: 200,
+			cubeSize: 128,
+			probeCount: 3,
 		})
 		expect(resolveGhostReflectionQuality('performance')).toEqual({
 			resolutionScale: 0,
-			cubeSize: 128,
-			interval: 500,
+			cubeSize: 64,
+			probeCount: 2,
 		})
 	})
-	it('captures dirty changes within budget, forces scrubs, and stays idle when clean', () => {
-		const clock = new GhostReflectionClock()
-		expect(clock.due(0, 100)).toBe(true)
-		clock.commit(0)
-		expect(clock.due(5000, 100)).toBe(false)
-		clock.mark()
-		expect(clock.due(50, 100)).toBe(false)
-		expect(clock.due(100, 100)).toBe(true)
-		clock.commit(100)
-		clock.mark(true)
-		expect(clock.due(101, 100)).toBe(true)
+	it('spreads bounded probes across static instances', () => {
+		const scene = new THREE.Scene()
+		const mesh = new THREE.InstancedMesh(
+			new THREE.BoxGeometry(),
+			new THREE.MeshStandardMaterial(),
+			3,
+		)
+		mesh.userData.reflectionSource = true
+		for (let i = 0; i < 3; i++)
+			mesh.setMatrixAt(i, new THREE.Matrix4().makeTranslation(i * 50, 0, 0))
+		scene.add(mesh)
+		const probes = ghostProbePositions(scene, new THREE.Vector3(), 2)
+		expect(probes.map((p) => p.x)).toEqual([0, 100])
 	})
 	it('includes terrain and soapboxes, excludes grid and fallback markers', () => {
 		const mesh = new THREE.Mesh()
