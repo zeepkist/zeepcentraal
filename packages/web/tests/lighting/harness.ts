@@ -479,6 +479,8 @@ function testCutout(orthographic: boolean) {
 	const disabled = sample()
 	cutout.update(new THREE.Vector3())
 	const enabled = sample()
+	cutout.updateGroup([new THREE.Vector3(), new THREE.Vector3(5.5, 0, 0)], view)
+	const group = sample()
 	cutout.update()
 	const restored = sample()
 	// The near half of a road is closer than the ghost without hiding it.
@@ -497,7 +499,7 @@ function testCutout(orthographic: boolean) {
 	front.dispose()
 	rear.dispose()
 	plane.dispose()
-	return { disabled, enabled, restored, road, ramp, ceiling }
+	return { disabled, enabled, group, restored, road, ramp, ceiling }
 }
 
 Object.assign(window, {

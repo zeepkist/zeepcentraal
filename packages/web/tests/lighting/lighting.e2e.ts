@@ -194,7 +194,7 @@ for (const orthographic of [false, true])
 	test('foreground cut-out ' + (orthographic ? 'isometric' : 'orbit'), async ({ page }) => {
 		await page.goto('/')
 		await page.waitForFunction(() => 'ghostLightingHarness' in window)
-		const { disabled, enabled, restored, road, ramp, ceiling } = await page.evaluate(
+		const { disabled, enabled, group, restored, road, ramp, ceiling } = await page.evaluate(
 			(value) => window.ghostLightingHarness.testCutout(value),
 			orthographic,
 		)
@@ -203,6 +203,7 @@ for (const orthographic of [false, true])
 		expect(enabled[3]).toBeGreaterThan(0)
 		expect(enabled[3]).toBeLessThan(50)
 		expect(enabled[4]).toBe(22)
+		if (!orthographic) expect(group.slice(0, 3)).toEqual([0, 255, 0])
 		expect(restored).toEqual(disabled)
 		expect(road.slice(0, 2)).toEqual([255, 0])
 		expect(ramp.slice(0, 2)).toEqual([255, 0])

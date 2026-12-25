@@ -80,7 +80,11 @@
 				:icon="mode === 'strict' ? 'i-tabler-car' : 'i-tabler-video'"
 				@click="$emit('update:cameraMode', mode)"
 			>
-				{{ t('pages.recordDetail.replay.controls.' + mode) }}
+				{{
+					mode === 'strict'
+						? t('pages.recordDetail.replay.controls.strict')
+						: t('pages.recordDetail.replay.controls.broadcast')
+				}}
 			</UButton>
 			<UButton
 				v-if="cameraMode === 'orbit' || cameraMode === 'isometric'"

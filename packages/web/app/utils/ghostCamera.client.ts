@@ -55,7 +55,7 @@ export class BroadcastCamera {
 		if (!points.length) return
 		const delta = this.time === null ? Infinity : time - this.time
 		this.time = time
-		const smooth = delta > 0 && delta < 0.25
+		const smooth = delta >= 0 && delta < 0.25
 		const center = new THREE.Box3().setFromPoints(points).getCenter(new THREE.Vector3())
 		this.center.lerp(center, smooth ? 1 - Math.exp(-delta * 9) : 1)
 		target.copy(this.center)

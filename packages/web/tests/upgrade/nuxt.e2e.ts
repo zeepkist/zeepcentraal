@@ -283,6 +283,15 @@ test('Replay renders worker-transferred protobuf defaults without NaN geometry',
 	await telemetry.click()
 	const graph = page.locator('.ghost-telemetry').getByRole('slider')
 	await expect(graph).toHaveValue('21')
+	await expect(page.locator('.ghost-viewer')).toContainText('Gaining speed')
+	for (const mode of ['Strict follow', 'Broadcast']) {
+		const button = page.getByRole('button', { name: mode, exact: true })
+		await button.click()
+		await expect(button).toHaveAttribute('aria-pressed', 'true')
+		await expect(page.getByRole('button', { name: 'Follow selected ghost' })).toHaveCount(0)
+	}
+	await page.getByRole('button', { name: 'Frame full route' }).click()
+	await expect(page.getByRole('button', { name: 'Follow selected ghost' })).toBeVisible()
 	await page.getByRole('button', { name: 'Zoom to 5 s' }).click()
 	await expect(graph).toHaveAttribute('min', '18.5')
 	await expect(graph).toHaveAttribute('max', '23.5')

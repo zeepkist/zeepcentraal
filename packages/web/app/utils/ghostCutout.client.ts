@@ -21,7 +21,7 @@ export class GhostCutout {
 			let covered = false
 			for (let i = 0; i < this.count.value; i++) {
 				const p = this.extras[i]!
-				if (view.distanceToSquared(new THREE.Vector3(p.x, p.y, p.z)) < 4) {
+				if ((view.x - p.x) ** 2 + (view.y - p.y) ** 2 + (view.z - p.z) ** 2 < 4) {
 					covered = true
 					break
 				}

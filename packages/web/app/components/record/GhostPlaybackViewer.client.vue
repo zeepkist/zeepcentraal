@@ -18,12 +18,13 @@
 			</UBadge>
 		</div>
 		<div
+			ref="trailLegend"
 			v-if="telemetry && showGhostTrails && ghosts.length"
 			class="pointer-events-none absolute bottom-2 left-2 right-2 flex w-fit max-w-[95%] flex-wrap gap-x-3 gap-y-1 rounded-lg bg-black/80 px-3 py-1.5 text-xs font-medium text-white"
 		>
 			<span v-for="(colour, key) in trailColours" :key="key" class="flex items-center gap-1.5"
 				><span class="h-1 w-4 rounded-full" :style="{ backgroundColor: colour }" />{{
-					t('pages.recordDetail.replay.telemetry.' + key)
+					trailLabels[key]
 				}}</span
 			>
 		</div>
@@ -186,6 +187,13 @@ const emit = defineEmits<{
 const canLoadProtectedMeshes = useGhostGeometryAccess()
 const container = useTemplateRef('container')
 const canvasHost = useTemplateRef('canvasHost')
+const trailLegend = useTemplateRef('trailLegend')
+const trailLabels = computed(() => ({
+	gaining: t('pages.recordDetail.replay.telemetry.gaining'),
+	losing: t('pages.recordDetail.replay.telemetry.losing'),
+	armsUp: props.telemetry?.armsUp,
+	braking: props.telemetry?.braking,
+}))
 const labelHost = useTemplateRef('labelHost')
 const pageVisible = usePageVisibility()
 const elementVisible = useElementVisibility(container, { initialValue: true })
@@ -1208,6 +1216,7 @@ function arrangeTelemetryLabels(
 	{ width, height }: { width: number; height: number },
 ) {
 	occupiedLabels.length = 0
+	const usableHeight = height - (trailLegend.value ? trailLegend.value.offsetHeight + 12 : 0)
 	const selected = visuals.get(props.selectedRecordId ?? -1)
 	function place(visual: GhostVisual) {
 		const label = visual.labelObject
@@ -1223,10 +1232,10 @@ function arrangeTelemetryLabels(
 		const top = placeTelemetryLabel(
 			occupiedLabels,
 			x,
-			y - visual.labelHeight / 2,
+			Math.max(6, y - visual.labelHeight / 2),
 			carY,
 			visual.labelHeight,
-			height,
+			usableHeight,
 		)
 		label.visible = top !== null
 		if (top !== null) label.center.y = (y - top) / visual.labelHeight
