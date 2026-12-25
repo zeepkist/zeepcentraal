@@ -88,8 +88,9 @@ const BRAKE_LOCAL_MATRICES = [-1, 1].map((side) =>
 const WHEEL_LOCAL_MATRICES = GHOST_SOAPBOX_WHEEL_LAYOUT.map(({ position, mirror }) =>
 	new THREE.Matrix4().compose(
 		new THREE.Vector3(...position),
-		new THREE.Quaternion(),
-		new THREE.Vector3(mirror ? -1 : 1, 1, 1),
+		// Turn the axle outward without reversing triangle winding.
+		new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), mirror ? Math.PI : 0),
+		new THREE.Vector3(1, 1, 1),
 	),
 )
 const MODEL_BOUNDING_RADIUS = 4
