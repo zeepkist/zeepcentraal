@@ -452,6 +452,7 @@ function presentation({
 		copy: ChapterCopy[],
 		{ values, through, year: recapYear }: UnsoapedSnapshot['community'],
 	): UnsoapedChapter[] {
+		const favouriteRacers = new Map<string, number>()
 		return copy.flatMap((chapter) => {
 			const blocks = chapter.blocks.flatMap((definition): UnsoapedBlock[] => {
 				if (definition.type === 'track')
@@ -536,6 +537,25 @@ function presentation({
 				} else if (result.type !== 'preview' && !result.metrics.length) return []
 				if ('metrics' in result && !result.metrics?.length)
 					Reflect.deleteProperty(result, 'metrics')
+				if (result.type === 'preview' && result.id === 'the-communitys-favourite-tracks') {
+					for (const item of result.items) {
+						const racers = item.panels[0]?.metrics.find(
+							(m) => m.label === 'Unique racers',
+						)
+						if (item.to && typeof racers?.value === 'number')
+							favouriteRacers.set(item.to, racers.value)
+					}
+				}
+				if (result.type === 'preview' && result.id === 'explore-the-years-tracks') {
+					for (const item of result.items) {
+						if (!item.to) continue
+						const racers = favouriteRacers.get(item.to)
+						for (const panel of item.panels)
+							panel.metrics = panel.metrics.filter(
+								(m) => m.label !== 'Unique racers' || m.value !== racers,
+							)
+					}
+				}
 				if (result.type === 'preview' && player) {
 					for (const item of result.items) {
 						for (const panel of item.panels)
@@ -2254,18 +2274,6 @@ const playerCopy = [
 				ranking: [],
 				metrics: [['Master Builder place', 'rank'], 'Blocks short of podium'],
 			},
-			{
-				id: 'your-hall-of-fame-placements',
-				concept: 83,
-				title: 'Your Hall of Fame Placements',
-				type: 'ranking',
-				ranking: [],
-				metrics: [
-					['Master Builder place', 'rank'],
-					['The Engineer place', 'rank'],
-					['Top decoration percentile', 'percent'],
-				],
-			},
 		],
 	},
 	{
@@ -2400,12 +2408,6 @@ export function renderRecap(
 		82,
 		'Your Near Misses',
 		awards.filter((a) => a.place > 3 && a.place <= 5),
-	)
-	awardRows(
-		'your-hall-of-fame-placements',
-		83,
-		'Your Hall of Fame Placements',
-		awards.filter((a) => a.place <= 10).slice(0, 5),
 	)
 	const recap = values['your-year-unsoaped']
 	const personality = awards.find((a) => !a.award.creatorOnly) ?? awards[0]

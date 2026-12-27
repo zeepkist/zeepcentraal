@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import type { UnsoapedSnapshot } from '../../../shared/unsoaped/schema'
 import { formatTournamentDelta, formatTournamentTime, tournamentPath } from '../../utils/tournament'
-import { currentTournamentSeason } from '../../utils/tournamentSeason'
+import { currentTournamentSeason, tournamentSeasonName } from '../../utils/tournamentSeason'
 import { formatAwardMetric, formatMetric } from './format'
 import type { UnsoapedBlock, UnsoapedMetric, UnsoapedRanking } from './story-schema'
 
@@ -53,7 +53,7 @@ export function trackResults(
 				title:
 					block.title +
 					(personalView ? ' Standings' : ' Podiums') +
-					(quarter ? ` · Q${quarter}` : ''),
+					(quarter ? ` · ${tournamentSeasonName(season.quarter)}` : ''),
 				concept: block.concept,
 				type: 'preview',
 				kind: 'seasons',
@@ -72,7 +72,7 @@ export function trackResults(
 						timeZone: 'UTC',
 					})
 				: type === 0
-					? `Q${season.quarter + 1} ${year}`
+					? `${tournamentSeasonName(season.quarter)} ${year}`
 					: String(year)
 		const metrics: UnsoapedMetric[] = []
 		slide.items.push({

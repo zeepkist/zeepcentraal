@@ -17,7 +17,7 @@
 		"generate:validation-manifest": "bun scripts/generate-validation-manifest.ts",
 		"generate:block-meshes": "bun scripts/generate-block-mesh-manifest.ts",
 		"codegen": "bun --cwd=../graphql run codegen",
-		"typecheck": "NUXT_PRERENDER_SITEMAP=true bun run prepare:nuxt && bun --bun check -p tsconfig.check.json --runExternalCode && bun check -p .nuxt/tsconfig.server.json",
+		"typecheck": "NUXT_PRERENDER_SITEMAP=true bun run prepare:nuxt && bun --bun check -p tsconfig.check.json --runExternalCode && bun check -p tsconfig.server.check.json",
 		"test": "bun --bun vitest run --silent=passed-only && bun --bun vitest run --config vitest.ssr.config.ts --silent=passed-only",
 		"test:auth": "bun --no-env-file tests/auth/run.ts",
 		"test:e2e": "bun --bun playwright test",

@@ -254,7 +254,6 @@ function exportPlaylist() {
 }
 .playlist {
 	margin-top: clamp(3rem, 8vw, 7rem);
-	border-top: 1px solid color-mix(in srgb, currentColor 34%, transparent);
 	padding-top: 2rem;
 }
 .playlist-heading {
@@ -299,7 +298,6 @@ function exportPlaylist() {
 	gap: 0.5rem;
 	margin: auto clamp(0.75rem, 4cqi, 1.4rem) 0;
 	padding-block: 0.85rem;
-	border-top: 1px solid #fffaf038;
 	font-size: 0.95rem;
 	text-decoration: none;
 }

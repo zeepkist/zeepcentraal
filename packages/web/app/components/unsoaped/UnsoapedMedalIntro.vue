@@ -57,7 +57,6 @@
 	text-wrap: balance;
 	align-items: center;
 	gap: 1rem;
-	border-top: 2px solid;
 	padding-top: 1rem;
 }
 .medal-intro img {

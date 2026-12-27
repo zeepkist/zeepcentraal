@@ -1,0 +1,4 @@
+{
+	"extends": "./.nuxt/tsconfig.server.json",
+	"files": ["./.nuxt/types/nuxt-sitemap-augments.d.ts"]
+}

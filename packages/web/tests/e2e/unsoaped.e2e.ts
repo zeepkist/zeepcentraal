@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 
 import { expect, type Page, test } from '@playwright/test'
 
+import { storyScenes } from '../../app/components/unsoaped/story-scenes'
 import { unsoapedSnapshot } from '../../shared/unsoaped/data'
 import { unsoapedFixture } from '../unsoaped/fixture'
 
@@ -29,7 +30,7 @@ test('archived recap and missing year', async ({ page }) => {
 const sharing = /^(Share|Copy link|Save PNG)( |$)/
 const count = (scope: 'community' | 'player'): number =>
 	unsoapedFixture[scope].chapters
-		.flatMap((c) => c.blocks)
+		.flatMap((c) => storyScenes(scope, c).flatMap((scene) => scene.blocks))
 		.filter((block) => !block.awardGroup || unsoapedSnapshot[scope].values[block.id]?.[0])
 		.length
 const playerPath = `/unsoaped/${unsoapedSnapshot.player.steamId}`
@@ -69,6 +70,7 @@ test('season standings fit and link to each quarter', async ({ page }) => {
 		for (const [index, slug] of ['winter', 'spring', 'summer', 'autumn'].entries()) {
 			const card = cards.nth(index)
 			await card.scrollIntoViewIfNeeded()
+			await expect(card.locator('h4 a')).toHaveText(new RegExp(slug + ' 2024', 'i'))
 			await expect(card.locator('h4 a')).toHaveAttribute('href', `/totw/overall/2024-${slug}`)
 			await expect(card.locator('h5')).toHaveText(index === 3 ? 'Provisional' : 'Final')
 			await expect(card).toContainText(path === playerPath ? 'Top 3%' : 'Third')
@@ -171,7 +173,10 @@ test('medal mountain accumulates as you scroll', async ({ page }) => {
 	await expect(mountain.locator('.tier-name')).toHaveText('Medals awarded this year')
 	const medalTotals = page.locator('#adventure-awaits')
 	await expect(medalTotals).toHaveCSS('grid-column', '1 / -1')
-	await expect(medalTotals.locator('.medal-image')).toHaveCount(6)
+	await expect(medalTotals.locator('.medal-image')).toHaveCount(5)
+	const apex = page.locator('#medals .scene-figure')
+	await expect(apex.locator('img')).toHaveAttribute('src', '/assets/medals/MED_Apex.png')
+	await expect(apex.locator('strong')).toHaveText('7,758')
 	await expect(
 		page.locator(
 			'#beyond-author-time, #the-elite-club, #a-mountain-of-medals > .block-description',
@@ -193,7 +198,6 @@ test('medal mountain accumulates as you scroll', async ({ page }) => {
 		'Gold medals',
 		'Author medals',
 		'Expert medals',
-		'Apex medals',
 	])
 	await expect(medalTotals.locator('dd')).toHaveText([
 		'8,835',
@@ -201,7 +205,6 @@ test('medal mountain accumulates as you scroll', async ({ page }) => {
 		'101,224',
 		'57,664',
 		'30,418',
-		'7,758',
 	])
 	await expect(mountain.locator('.pile img[data-tier="Bronze"]')).toHaveCount(14)
 	await expect(mountain.locator('.pile img[data-tier="Gold"]')).toHaveCount(157)
@@ -357,7 +360,7 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 	await page.goto(playerPath)
 	await expect(page.locator('.chapter-menu')).toHaveCount(0)
 	await expect(page.locator('[data-concept]')).toHaveCount(count('player'))
-	await expect(page.locator('#racing [data-scene="racing"] img')).toHaveCount(2)
+	await expect(page.locator('#racing [data-scene="racing"] img')).toHaveCount(3)
 	await expect(page.locator('#building [data-scene="building"] img')).toHaveCount(3)
 	await expect(page.locator('#events [data-scene="awards"] img')).toHaveCount(2)
 	await expect(
@@ -385,9 +388,12 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 	await expect(page.locator('#supporting-the-builders')).toHaveCount(0)
 
 	await expect(page.locator('#your-racing-calendar')).toHaveCount(0)
-	await expect(page.locator('#a-year-behind-the-wheel')).toContainText('224')
-	await expect(page.locator('#a-year-behind-the-wheel')).toContainText('1,810')
-	const monthLabels = page.locator('#your-busiest-month svg text')
+	await expect(page.locator('#racing .scene-figure').filter({ hasText: '224' })).toHaveCount(1)
+	await expect(page.locator('#a-year-behind-the-wheel')).not.toContainText('224')
+	await expect(page.locator('#a-year-behind-the-wheel')).not.toContainText('1,810')
+	await expect(page.locator('#your-year-in-numbers')).toContainText('1,810')
+	await expect(page.locator('#your-hall-of-fame-placements')).toHaveCount(0)
+	const monthLabels = page.locator('#your-busiest-month .chart-legend dt')
 	for (const month of [
 		'Jan',
 		'Feb',
@@ -402,10 +408,7 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 		'Nov',
 		'Dec',
 	]) {
-		await expect(monthLabels.filter({ hasText: new RegExp(`^${month}$`) })).toHaveCSS(
-			'font-size',
-			'16px',
-		)
+		await expect(monthLabels.getByText(month, { exact: true })).toBeVisible()
 	}
 	await expect(page.locator('#your-trophy-cabinet .chart-plot svg').first()).toBeVisible()
 	await expect(page.locator('#medals .medal-backdrop img')).toHaveCount(6)
@@ -413,19 +416,20 @@ test('recap routes, anchors and fixture-only content', async ({ page }) => {
 		'href',
 		'/level/344D4D6CF6C385A88B3DB9F768624FE8',
 	)
-	await expect(page.locator('#you-built-it-they-raced-it')).toContainText('16,438')
-	await expect(page.locator('#you-built-it-they-raced-it')).toContainText('75,062')
+	await expect(page.locator('#creations')).toContainText('16,438')
+	await expect(page.locator('#creations')).toContainText('75,062')
 
 	await expect(page.locator('#your-biggest-improvement a[href^="/record/"]')).toHaveCount(2)
-	await expect(
-		page.locator('#creations .chapter-blocks > article:nth-child(-n+5) > h3'),
-	).toHaveText([
-		'Your Levels in Numbers',
-		'Your Most Replayed Levels',
-		'Your Highest Rated Levels',
-		'Your Most Played Levels',
-		'Levels Published This Year',
-	])
+	const creations = page.locator('#creations .chapter-blocks > article > h3')
+	await expect
+		.poll(async () => (await creations.allTextContents()).slice(0, 5))
+		.toEqual([
+			'Your Levels in Numbers',
+			'Your Most Replayed Levels',
+			'Your Highest Rated Levels',
+			'Your Most Played Levels',
+			'Levels Published This Year',
+		])
 	await expect(page.locator('#creations #your-highest-rated-creation a').first()).toHaveAttribute(
 		'href',
 		/^\/level\/[A-F0-9]{32}$/,
@@ -466,10 +470,9 @@ test('playlist and published replay references remain available without sharing'
 	await expect(page.locator('#you-built-it-they-raced-it dt')).toHaveText([
 		'Publications',
 		'Personal Bests on your levels',
-		'Records on your levels',
 		'Blocks placed',
 	])
-	await expect(page.locator('#you-built-it-they-raced-it')).toContainText('70,537')
+	await expect(page.locator('#creations')).toContainText('70,537')
 	await expect(page.locator('#explore, .playlist, #relive-your-best-runs')).toHaveCount(0)
 	await expect(page.locator('#racing #your-global-ranking strong')).toHaveText([
 		'#32',
@@ -577,6 +580,40 @@ test('native scroll, reduced motion and keyboard access', async ({ page, browser
 	)
 })
 
+test('story scenes snap below navigation, reveal their copy and replay on return', async ({
+	page,
+}) => {
+	await page.goto('/unsoaped?year=2026')
+	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true')
+	await expect(page.locator('html')).toHaveCSS('scroll-snap-type', 'y mandatory')
+	await expect(page.locator('.scene-stamp, .scene-lead svg, .scene-lead img')).toHaveCount(0)
+	await expect(page.locator('#every-kind-of-road .surface-distance')).toHaveCount(7)
+	await expect(page.locator('#the-year-in-numbers')).not.toContainText('Active players')
+	const scenes = page.locator('#racing .story-scene')
+	const second = scenes.nth(1)
+	await expect(second).toHaveCSS('scroll-snap-stop', 'always')
+	const phrase = second.locator('[data-enter="phrase"]')
+	for (const target of [second, scenes.first(), second]) {
+		await target.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+		await expect
+			.poll(() =>
+				target.evaluate((el) =>
+					Math.abs(
+						el.getBoundingClientRect().top -
+							(document.querySelector('.story-nav')?.getBoundingClientRect().bottom ??
+								0),
+					),
+				),
+			)
+			.toBeLessThan(2)
+		if (target === second) await expect(phrase).toHaveAttribute('data-shown', 'true')
+		else await expect(phrase).not.toHaveAttribute('data-shown', 'true')
+	}
+	await page.emulateMedia({ reducedMotion: 'reduce' })
+	await expect(phrase.locator('span').first()).toHaveCSS('animation-name', 'none')
+	await expect(phrase).toHaveCSS('opacity', '1')
+})
+
 test('chapter entrances finish, reset offscreen and replay in both directions', async ({
 	page,
 }) => {
@@ -591,6 +628,8 @@ test('chapter entrances finish, reset offscreen and replay in both directions', 
 				behavior: 'instant',
 			})
 		}, fraction)
+	// Sample positions between snap points to check the exact reveal threshold.
+	await page.addStyleTag({ content: 'html {scroll-snap-type:none!important}' })
 	await move(0.84)
 	await expect(heading).not.toHaveAttribute('data-shown', 'true')
 	await expect(root).toHaveAttribute('data-active', 'lime')
@@ -635,7 +674,12 @@ test('motion preference persists across player and community anchors', async ({ 
 	await expect(toggle).toHaveAttribute('aria-pressed', 'true')
 	await expect(page.locator('#medals-heading')).toBeInViewport()
 	await expect(page.locator('#medals-heading')).toHaveCSS('animation-name', 'none')
-	await toggle.click()
+	// Locator.click scrolls the sticky control into view and snaps away before pointerdown.
+	const box = await toggle.boundingBox()
+	if (!box) throw new Error('Missing motion toggle')
+	await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+	await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+	await expect(page.locator('#medals-heading')).toBeInViewport()
 	await expect(page.locator('#medals-heading')).toHaveAttribute('data-shown', 'true')
 })
 
@@ -644,6 +688,7 @@ test('cover artwork can extend past its intro and keeps moving after it', async 
 	await expect(page.locator('.unsoaped-story')).toHaveAttribute('data-ready', 'true', {
 		timeout: 45000,
 	})
+	await page.addStyleTag({ content: 'html {scroll-snap-type:none!important}' })
 	for (const id of ['racing', 'building', 'medals', 'racing-awards']) {
 		const intro = page.locator(`#${id} .chapter-intro`)
 		const result = await intro.evaluate(async (element) => {
@@ -791,7 +836,7 @@ test('level links share one thumbnail and caption across both recaps', async ({ 
 test('GTR versions share one proportional bar in each racing chapter', async ({ page }) => {
 	for (const [path, selector, parts] of [
 		['/unsoaped', '#never-race-alone + #gtr-versions', 13],
-		[playerPath, '#gtr-versions:has(+ #your-favourite-track)', 12],
+		[playerPath, '#racing #gtr-versions', 12],
 	] as const) {
 		await page.goto(path)
 		const chart = page.locator(selector)
@@ -877,9 +922,9 @@ test('weekday charts, busiest cards and weekly room activity', async ({ page }) 
 				const [value, percentile] = card.querySelectorAll('dd')
 				return (
 					value &&
-					percentile &&
-					value.offsetLeft === percentile.offsetLeft &&
-					value.offsetWidth === percentile.offsetWidth &&
+					(!percentile ||
+						(value.offsetLeft === percentile.offsetLeft &&
+							value.offsetWidth === percentile.offsetWidth)) &&
 					getComputedStyle(card).textAlign === 'center'
 				)
 			}),
@@ -889,7 +934,7 @@ test('weekday charts, busiest cards and weekly room activity', async ({ page }) 
 		items.slice(0, 2).map((item) => getComputedStyle(item).marginTop),
 	)
 	expect(offsets).toEqual(
-		(page.viewportSize()?.width ?? 0) >= 751 ? ['56px', '0px'] : ['0px', '0px'],
+		(page.viewportSize()?.width ?? 0) >= 751 ? ['0px', '56px'] : ['0px', '0px'],
 	)
 	await expect(page.locator('#standing-the-speed-demon')).toContainText('229 km/h')
 	await expect(page.locator('#competition #your-world-record-collection dt')).toHaveText([

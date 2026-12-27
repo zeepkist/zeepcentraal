@@ -2,6 +2,11 @@ import type { TrackTournamentType } from '~/types/tournament'
 
 const quarters = ['winter', 'spring', 'summer', 'autumn'] as const
 
+export function tournamentSeasonName(quarter: TournamentSeason['quarter']) {
+	const name = quarters[quarter]
+	return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
 export function currentTournamentSeason(type: TrackTournamentType, at: Date) {
 	const year = at.getUTCFullYear()
 	const month = at.getUTCMonth()

@@ -154,17 +154,16 @@ WHERE
 -- A pack can publish several levels. Re-uploads never reset a level's publication date.
 CREATE TEMP TABLE first_publications ON COMMIT DROP AS
 SELECT w.author_id sid, i.id_level lid,
-    -- First observation dates additions to existing packs independently of later edits.
-    min(first_seen) published_at,
+    -- Steam creation time, independent of when ZeepCentraal first saw the item.
+    min(i.created_at) published_at,
     bool_or(i.publicly_visible AND NOT i.deleted AND t.id IS NOT NULL) active
 FROM public.workshop_item w
 JOIN public.level_item i USING (workshop_id)
 LEFT JOIN tracks t ON t.id = i.id_level
 JOIN people p ON p.sid = w.author_id
-CROSS JOIN LATERAL (SELECT greatest(w.created_at, i.created_at, i.date_created) first_seen) dates
 CROSS JOIN period
 -- Deletion clears item visibility. Retain dates from public Workshop uploads only.
-WHERE first_seen < finish AND w.publicly_visible AND (i.publicly_visible OR i.deleted)
+WHERE i.created_at < finish AND w.publicly_visible AND (i.publicly_visible OR i.deleted)
     AND (w.author_id <> 76561198041027402 OR (w.workshop_id, i.id_level) IN (SELECT * FROM workshop_levels))
     AND NOT EXISTS (
         SELECT FROM akane_items a

@@ -3,7 +3,7 @@ import { formatMetric } from './format'
 import { splitGameName } from './game-names'
 import type { UnsoapedRanking } from './story-schema'
 
-defineProps<{ label: string; rows: UnsoapedRanking; award?: boolean }>()
+defineProps<{ label: string; rows: UnsoapedRanking; award?: boolean; placesOnly?: boolean }>()
 </script>
 
 <template>
@@ -42,7 +42,7 @@ defineProps<{ label: string; rows: UnsoapedRanking; award?: boolean }>()
 					}}</small></span
 				></strong
 			>
-			<span class="ranking-value">
+			<span v-if="!placesOnly" class="ranking-value">
 				<NuxtLink v-if="'to' in row.result && row.result.to" :to="row.result.to">{{
 					formatMetric(row.result)
 				}}</NuxtLink>
@@ -67,9 +67,11 @@ defineProps<{ label: string; rows: UnsoapedRanking; award?: boolean }>()
 	align-items: center;
 	grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 0.8fr);
 	gap: 0.5rem;
-	border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent);
 	padding-block: 0.52rem;
 	overflow-wrap: anywhere;
+}
+.ranking-list li:not(:has(.ranking-value)) {
+	grid-template-columns: 2rem minmax(0, 1fr);
 }
 .ranking-list .winner {
 	font-size: 1.2rem;

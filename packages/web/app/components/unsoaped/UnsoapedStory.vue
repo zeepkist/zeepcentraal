@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { FeaturedTrack } from './featured-tracks'
 import { formatMetric } from './format'
+import { storyScenes } from './story-scenes'
 import { storyChapters, type UnsoapedStory } from './story-schema'
 import { useUnsoapedMotion } from './useUnsoapedMotion'
 
@@ -37,6 +38,7 @@ const wallChapters = new Set(['racing-awards', 'events', 'awards'])
 const chapters = computed(() =>
 	storyChapters(props.story).map((chapter) => ({
 		...chapter,
+		scenes: storyScenes(props.story.story, chapter),
 		backdrop:
 			props.story.story === 'community' && chapter.id === 'telemetry'
 				? ('cosmetics' as const)
@@ -195,79 +197,108 @@ onMounted(() => {
 				<UnsoapedSummary
 					v-if="chapter.blocks[0]?.type === 'summary'"
 					:summary="chapter.blocks[0]"
+					:line="chapter.scenes[0]?.line"
 					:chapters="chapters"
 					:player="player"
 					:through="through"
 				/>
-				<div v-else class="chapter-intro" :class="{ 'is-pinned': chapter.pinned }">
-					<div
-						class="chapter-frame"
-						:class="{ 'backdrop-frame': chapter.art === 'medals' || chapter.backdrop }"
+				<template v-else>
+					<section
+						v-for="(scene, index) in chapter.scenes"
+						:key="scene.key"
+						class="story-scene"
+						:data-shape="scene.shape"
+						:aria-label="scene.line"
 					>
-						<UnsoapedMedalBackdrop v-if="chapter.art === 'medals'" />
-						<UnsoapedChapterBackdrop
-							v-else-if="chapter.backdrop"
-							:scene="chapter.backdrop"
-						/>
-						<div class="chapter-copy">
-							<h2 data-enter="title" :id="`${chapter.id}-heading`">
-								{{ chapter.title }}
-							</h2>
-							<p data-enter="copy" style="--delay: 60ms">{{ chapter.intro }}</p>
-						</div>
-						<UnsoapedArt
-							v-if="
-								chapter.art !== 'none' &&
-								chapter.art !== 'medals' &&
-								!chapter.backdrop
-							"
-							class="chapter-graphic"
-							data-enter="art"
-							:art="chapter.art"
-							:photo="
-								chapter.art === 'track' &&
-								chapter.id !== 'racing' &&
-								chapter.id !== 'recap'
-							"
-							:alternate="Boolean(player)"
-							:track="
-								player && chapter.id === 'creations'
-									? mostPlayedCreation
-									: undefined
-							"
-						/>
-					</div>
-				</div>
-				<div
-					v-if="chapter.blocks[0]?.type !== 'summary'"
-					class="chapter-blocks"
-					:class="{
-						'award-spread': chapter.blocks.every(
-							({ type, id }) => type === 'award' || id === 'community-hall-of-fame',
-						),
-					}"
-				>
-					<template v-for="(block, position) in chapter.blocks" :key="block.id">
-						<h3
-							v-if="
-								block.awardGroup &&
-								block.awardGroup !== chapter.blocks[position - 1]?.awardGroup
-							"
-							class="award-group"
-							data-enter="copy"
+						<div
+							v-if="index === 0"
+							class="chapter-intro"
+							:class="{ 'is-pinned': chapter.pinned }"
 						>
-							{{ block.awardGroup }}
-						</h3>
-						<UnsoapedBlock
-							:class="{ 'award-standing': block.awardGroup }"
-							:style="{ '--delay': `${(position % 3) * 60}ms` }"
-							:block="block"
-							:featured="
-								block.type === 'stats' && position === 0 && !block.awardGroup
-							"
-						/>
-					</template>
-				</div>
+							<div
+								class="chapter-frame"
+								:class="{
+									'backdrop-frame': chapter.art === 'medals' || chapter.backdrop,
+								}"
+							>
+								<UnsoapedMedalBackdrop v-if="chapter.art === 'medals'" />
+								<UnsoapedChapterBackdrop
+									v-else-if="chapter.backdrop"
+									:scene="chapter.backdrop"
+								/>
+								<div class="chapter-copy">
+									<h2 data-enter="title" :id="`${chapter.id}-heading`">
+										{{ chapter.title }}
+									</h2>
+									<p data-enter="copy" style="--delay: 60ms">{{ scene.line }}</p>
+								</div>
+								<UnsoapedArt
+									v-if="
+										chapter.art !== 'none' &&
+										chapter.art !== 'medals' &&
+										!chapter.backdrop
+									"
+									class="chapter-graphic"
+									data-enter="art"
+									:art="chapter.art"
+									:photo="
+										chapter.art === 'track' &&
+										chapter.id !== 'racing' &&
+										chapter.id !== 'recap'
+									"
+									:alternate="Boolean(player)"
+									:track="
+										player && chapter.id === 'creations'
+											? mostPlayedCreation
+											: undefined
+									"
+								/>
+							</div>
+						</div>
+						<div
+							class="chapter-blocks"
+							:class="{
+								'award-spread':
+									scene.blocks.length > 0 &&
+									scene.blocks.every(
+										({ type, id }) =>
+											type === 'award' || id === 'community-hall-of-fame',
+									),
+							}"
+						>
+							<UnsoapedSceneLead
+								v-if="index || scene.highlight"
+								:scene="scene"
+								:opening="index === 0"
+								:motion="ready && !reduced"
+							/>
+							<template v-for="(block, position) in scene.blocks" :key="block.id">
+								<h3
+									v-if="
+										block.awardGroup &&
+										block.awardGroup !== scene.blocks[position - 1]?.awardGroup
+									"
+									class="award-group"
+									data-enter="copy"
+								>
+									{{ block.awardGroup }}
+								</h3>
+								<UnsoapedBlock
+									:class="{ 'award-standing': block.awardGroup }"
+									:style="{ '--delay': `${(position % 3) * 60}ms` }"
+									:block="block"
+									:featured="
+										block.type === 'stats' &&
+										!block.awardGroup &&
+										(block.id.endsWith('year-in-numbers') ||
+											(scene.blocks.length === 1 &&
+												block.id !== 'adventure-awaits'))
+									"
+								/>
+							</template>
+						</div>
+					</section>
+				</template>
 			</section>
 		</main>
 	</div>
@@ -359,7 +390,6 @@ onMounted(() => {
 }
 .sample-tag {
 	margin-inline-end: auto;
-	border: 1px solid currentColor;
 	padding-inline: 0.33rem;
 	font-size: 0.64rem;
 	letter-spacing: 0.04em;
@@ -375,7 +405,6 @@ onMounted(() => {
 	max-height: 75dvh;
 	overflow-y: auto;
 	padding: 0.5rem;
-	border: 1px solid #fffaf0;
 	background: #17131d;
 }
 .chapter-menu a {
@@ -452,8 +481,29 @@ onMounted(() => {
 	transform: rotate(2deg);
 	transform-origin: center;
 }
-.story-chapter {
-	scroll-margin-block-start: var(--nav-height);
+.story-scene {
+	min-height: calc(100svh - var(--nav-height));
+	display: grid;
+	align-content: center;
+	grid-template-columns: minmax(0, 1fr);
+}
+.chapter-blocks {
+	width: 100%;
+}
+.story-scene :deep(.story-block:only-of-type) {
+	grid-column: 1/-1;
+}
+.story-scene :deep(.story-block:target) {
+	scroll-snap-align: start;
+	scroll-margin-block-start: 0;
+}
+.chapter-intro + .chapter-blocks,
+.story-scene :deep(.block-chart),
+.story-scene :deep(.block-preview),
+.story-scene :deep(.award-group) {
+	scroll-snap-align: start;
+	scroll-snap-stop: always;
+	scroll-margin-block-start: 0;
 }
 [data-texture='wall'] {
 	--texture-wash: color-mix(in srgb, var(--scene-bg) 93%, transparent);
@@ -489,6 +539,7 @@ onMounted(() => {
 	font-size: min(10vw, 16svh);
 }
 .chapter-copy h2 {
+	letter-spacing: normal;
 	font-size: clamp(3rem, 10vw, 11rem);
 	text-wrap: balance;
 }
@@ -578,7 +629,7 @@ onMounted(() => {
 	margin-inline: auto;
 }
 /* Summary starts fading awards at 85vh. Let the last card reach 30vh first. */
-#awards .chapter-blocks {
+#awards .story-scene:last-child .chapter-blocks {
 	padding-block-end: 55dvh;
 }
 .award-spread {
@@ -671,6 +722,14 @@ onMounted(() => {
 </style>
 
 <style>
+html:has(.unsoaped-story) {
+	scroll-snap-type: y mandatory;
+	scroll-padding-block-start: 3.75rem;
+}
+.unsoaped-story :is(.story-hero, .story-scene, #recap) {
+	scroll-snap-align: start;
+	scroll-snap-stop: always;
+}
 .unsoaped-story {
 	isolation: isolate;
 	overflow-x: clip;
@@ -720,7 +779,6 @@ onMounted(() => {
 	--card-ink: #fff5e3;
 }
 .unsoaped-story .featured-block {
-	min-height: calc(100svh - var(--nav-height));
 	justify-content: center;
 	text-align: center;
 	border: none;
@@ -825,6 +883,22 @@ onMounted(() => {
 .unsoaped-story[data-active] [data-enter='card']:nth-child(even) {
 	--tilt-in: 2deg;
 }
+.unsoaped-story[data-active] .story-scene[data-shape='steps'] [data-enter='card'] {
+	--tilt-in: 0deg;
+	--rise: 3rem;
+	--zoom: .94;
+}
+.unsoaped-story[data-active] .story-scene[data-shape='road'] [data-enter='card'] {
+	--shift: -4vw;
+	--rise: 0px;
+}
+.unsoaped-story[data-active] .story-scene[data-shape='road'] [data-enter='card']:nth-child(odd) {
+	--shift: 4vw;
+}
+.unsoaped-story[data-active] .story-scene[data-shape='peak'] [data-enter='stat'] {
+	--rise: 2rem;
+	--zoom: .72;
+}
 .unsoaped-story[data-active] [data-enter='row'] {
 	--shift: -24px;
 	--rise: 0px;
@@ -833,7 +907,7 @@ onMounted(() => {
 .unsoaped-story[data-active] [data-enter]:not([data-shown], :focus-within, :target) {
 	opacity: 0;
 }
-.unsoaped-story[data-active] [data-shown]:not(:focus-within, :target) {
+.unsoaped-story[data-active] [data-shown]:not(:focus-within, :target, [data-enter='phrase']) {
 	animation: unsoaped-in var(--duration) var(--snap) var(--delay, 0ms) backwards;
 }
 .unsoaped-story[data-active] [data-current] .finish-sheet {

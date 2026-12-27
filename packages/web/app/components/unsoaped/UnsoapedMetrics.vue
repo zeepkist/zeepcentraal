@@ -78,7 +78,10 @@ function medalImage(label: string) {
 	<dl
 		v-else
 		class="metric-grid"
-		:style="{ '--other-metrics': Math.max(1, metrics.length - 1) }"
+		:style="{
+			'--medal-count': medals ? metrics.length : undefined,
+			'--other-metrics': Math.max(1, metrics.length - 1),
+		}"
 		:class="{ 'medal-totals': medals }"
 	>
 		<div
@@ -195,7 +198,7 @@ a {
 	text-underline-offset: 0.12em;
 }
 .medal-totals {
-	grid-template-columns: repeat(6, minmax(0, 1fr));
+	grid-template-columns: repeat(var(--medal-count), minmax(0, 1fr));
 	gap: 1%;
 	text-align: center;
 }

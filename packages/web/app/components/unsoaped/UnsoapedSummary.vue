@@ -9,6 +9,7 @@ const props = defineProps<{
 	chapters: UnsoapedChapter[]
 	player?: string
 	through: string
+	line?: string
 }>()
 const award = computed(() => {
 	const personality = props.summary.metrics.find((metric) => metric.label === 'Personality')
@@ -78,12 +79,18 @@ const medals = computed(() => {
 				<div>
 					<UnsoapedPlayerName v-if="player" class="identity" :name="player" />
 					<div v-else class="identity">Zeepkist Community</div>
+					<div v-if="line" class="closing-line">{{ line }}</div>
 					<h2 id="recap-heading">{{ summary.title }}</h2>
 					<div v-if="player && award" class="award">{{ award }}</div>
 				</div>
 			</header>
 			<dl class="highlights">
-				<div v-for="metric in highlights" :key="metric.label">
+				<div
+					v-for="(metric, index) in highlights"
+					:key="metric.label"
+					data-enter="stat"
+					:style="{ '--delay': `${index * 45}ms` }"
+				>
 					<dt>{{ metric.label }}</dt>
 					<dd>{{ formatMetric(metric) }}</dd>
 				</div>
@@ -140,6 +147,10 @@ header > div {
 	color: var(--lime);
 	font-size: min(4cqh, 5cqw);
 	overflow-wrap: anywhere;
+}
+.closing-line {
+	font-size: min(2.2cqh, 3cqw);
+	margin-top: 0.6cqh;
 }
 .finish-sheet h2 {
 	font-size: min(10cqh, 8cqw);

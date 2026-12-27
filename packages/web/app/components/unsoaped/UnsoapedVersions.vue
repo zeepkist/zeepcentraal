@@ -55,13 +55,9 @@ const versions = computed(() => {
 </template>
 
 <style scoped>
-.version-chart {
-	--border: #17131d;
-}
 .version-bar {
 	display: flex;
 	height: clamp(3rem, 6vw, 5rem);
-	border: 3px solid var(--border);
 	border-radius: 1rem;
 	overflow: hidden;
 }
@@ -84,7 +80,6 @@ dt {
 dt span {
 	width: 1rem;
 	height: 1rem;
-	border: 2px solid var(--border);
 	border-radius: 0.3rem;
 }
 dd {

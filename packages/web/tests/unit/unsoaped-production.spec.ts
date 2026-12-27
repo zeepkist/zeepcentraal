@@ -34,7 +34,9 @@ describe('Published recaps', () => {
 			slides[0]?.type === 'preview' &&
 				slides[0].items[0]?.panels[0]?.metrics.map((m) => m.value),
 		).toEqual([12, 400, 'Top 3%', 1240, 24])
-		expect(slides[1]?.title).toContain('Q4')
+		expect(slides[0]?.title).toContain('Winter')
+		expect(slides[1]?.title).toContain('Autumn')
+		expect(slides[2]?.type === 'preview' && slides[2].items[0]?.title).toBe('Spring 2028')
 	})
 	it('removes aggregate cards without losing tied ranks on provisional podiums', () => {
 		const { story } = decodeRecap({
@@ -567,7 +569,6 @@ describe('Published recaps', () => {
 			'your-year-compared',
 			'your-community-awards',
 			'your-podium-finishes',
-			'your-hall-of-fame-placements',
 			'your-year-unsoaped',
 		])
 		const won = blocks.find((b) => b.id === 'your-community-awards')

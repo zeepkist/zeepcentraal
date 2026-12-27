@@ -98,7 +98,6 @@ li:first-child .place {
 p {
 	margin-top: 0.6rem;
 	padding-top: 0.55rem;
-	border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent);
 	font-weight: 600;
 }
 p strong {

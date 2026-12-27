@@ -24,7 +24,12 @@ const card = computed(() => {
 		tabindex="-1"
 		:class="[
 			`block-${block.type}`,
-			{ 'featured-block': featured, 'block-gallery': blockGallery },
+			{
+				'featured-block': featured,
+				'block-gallery': blockGallery,
+				'full-chart':
+					block.type === 'chart' && ['bars', 'months', 'line'].includes(block.style),
+			},
 		]"
 		:data-concept="block.concept"
 	>
@@ -58,7 +63,7 @@ const card = computed(() => {
 		<template v-else-if="block.type === 'award' || block.type === 'ranking'">
 			<p v-if="block.type === 'award'" class="award-criteria">{{ block.criteria }}</p>
 			<UnsoapedMetrics
-				v-if="block.type === 'ranking' && block.metrics"
+				v-if="block.type === 'ranking' && block.metrics?.length"
 				:metrics="block.metrics"
 			/>
 			<UnsoapedBlockRanking v-if="blockGallery" :rows="block.ranking" :label="block.title" />
@@ -67,6 +72,11 @@ const card = computed(() => {
 				:label="`${block.title} rankings`"
 				:rows="block.ranking"
 				:award="block.type === 'award'"
+				:places-only="
+					['your-community-awards', 'your-podium-finishes', 'your-near-misses'].includes(
+						block.id,
+					)
+				"
 			/>
 		</template>
 		<UnsoapedMetrics
@@ -96,7 +106,6 @@ const card = computed(() => {
 	gap: 0.85rem;
 	min-width: 0;
 	padding-block: 1rem;
-	border-block-start: 1px solid color-mix(in srgb, currentColor 34%, transparent);
 	scroll-margin-block-start: 5.5rem;
 }
 .story-block h3 {
@@ -115,6 +124,10 @@ const card = computed(() => {
 }
 #every-millisecond-matters:has(+ #your-most-valuable-personal-bests) {
 	grid-column: 1;
+}
+.full-chart {
+	min-height: calc(100svh - var(--nav-height));
+	justify-content: center;
 }
 .block-chart,
 .block-comparison,
@@ -144,15 +157,12 @@ const card = computed(() => {
 }
 .featured-block {
 	padding-block: clamp(1rem, 5vw, 3rem);
-	border-block: 0.2rem solid currentColor;
 }
 .featured-block h3 {
 	font-size: clamp(1.8rem, 4vw, 3.25rem);
 }
 .block-comparison {
-	padding-inline-start: clamp(0.85rem, 3vw, 2.5rem);
-	border-inline-start: 0.35rem solid currentColor;
-	border-block-start: 0;
+	padding-inline: 0;
 }
 .block-award {
 	--scene-fg: #fff5e3;

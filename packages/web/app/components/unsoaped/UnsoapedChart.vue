@@ -17,6 +17,22 @@ const points = computed(() => {
 const activityCard = computed(() =>
 	['your-busiest-month', 'your-busiest-day'].includes(props.chart.id),
 )
+const surfaces = computed(() => props.chart.style === 'bars' && props.chart.unit === 'km')
+const maxDistance = computed(() => Math.max(1, ...values.value))
+const plot = useTemplateRef<HTMLElement>('plot')
+const height = shallowRef(250)
+const compact = shallowRef(false)
+let resize: ResizeObserver | undefined
+onMounted(() => {
+	if (!plot.value) return
+	resize = new ResizeObserver(([entry]) => {
+		if (!entry) return
+		height.value = Math.round(entry.contentRect.height)
+		compact.value = entry.contentRect.width < 600
+	})
+	resize.observe(plot.value)
+})
+onBeforeUnmount(() => resize?.disconnect())
 const isLine = computed(() => props.chart.style === 'line')
 const isDonut = computed(() => ['paints', 'wheels', 'ratings'].includes(props.chart.style))
 const isFunnel = computed(() => props.chart.style === 'funnel')
@@ -100,10 +116,15 @@ const cartesianAxes = computed(() => ({
 	yFormatter: formatValue,
 	xFormatter: formatAxis,
 	xNumTicks: points.value.length,
-	padding: { left: 36, right: 24, top: 12, bottom: 12 },
+	padding: { left: compact.value ? 6 : 36, right: compact.value ? 10 : 24, top: 12, bottom: 12 },
 }))
 function formatAxis(index: number) {
 	const label = points.value[index]?.label ?? ''
+	if (compact.value && points.value.length > 6) {
+		if (props.chart.style === 'months') return label.slice(0, 1)
+		if (isLine.value && index % Math.ceil(points.value.length / 4)) return ''
+		if (props.chart.style === 'bars') return label.slice(0, 2)
+	}
 	return label.length > 12 ? `${label.slice(0, 10).trimEnd()}…` : label
 }
 function tooltipTitle(point: { label: string }) {
@@ -129,18 +150,23 @@ function medalAsset(label: string) {
 	<UnsoapedVersions v-else-if="chart.style === 'versions'" :points="chart.points" />
 	<div v-else class="data-chart" :class="{ 'distribution-chart': isDonut }">
 		<div
+			v-if="!surfaces"
 			class="chart-viewport"
 			data-enter="plot"
 			:class="{ 'month-viewport': chart.style === 'months' }"
 		>
-			<div class="chart-plot" :class="{ 'funnel-plot': isFunnel }">
+			<div
+				ref="plot"
+				class="chart-plot"
+				:class="{ 'funnel-plot': isFunnel, 'race-plot': !isDonut && !isFunnel }"
+			>
 				<ClientOnly>
 					<DonutChart
 						v-if="isDonut"
 						:data="values"
 						:theme="chartTheme"
 						:categories="categories"
-						:height="250"
+						:height="height"
 						:duration="0"
 						:pad-angle="3"
 						:corner-radius="5"
@@ -170,7 +196,7 @@ function medalAsset(label: string) {
 						:theme="chartTheme"
 						:categories="series"
 						:tooltip-title-formatter="tooltipTitle"
-						:height="250"
+						:height="height"
 						:duration="0"
 						hide-legend
 					>
@@ -189,7 +215,7 @@ function medalAsset(label: string) {
 						:theme="chartTheme"
 						:categories="series"
 						:tooltip-title-formatter="tooltipTitle"
-						:height="250"
+						:height="height"
 						:duration="0"
 						:hide-x-axis="isRating"
 						hide-legend
@@ -201,6 +227,7 @@ function medalAsset(label: string) {
 			class="chart-legend"
 			:class="{
 				'ratings-legend': isRatingDonut,
+				'surface-bars': surfaces,
 				'player-ratings': chart.id === 'your-voting-fingerprint',
 			}"
 		>
@@ -244,11 +271,14 @@ function medalAsset(label: string) {
 					>
 				</dt>
 				<dd>{{ formatValue(point.value) }}</dd>
+				<div v-if="surfaces" aria-hidden="true" class="surface-distance">
+					<span :style="{ width: `${(100 * point.value) / maxDistance}%` }" />
+				</div>
 			</div>
 		</dl>
 	</div>
 	<UnsoapedMetrics
-		v-if="chart.metrics && chart.style !== 'calendar'"
+		v-if="chart.metrics?.length && chart.style !== 'calendar'"
 		:class="{ 'activity-card': activityCard }"
 		:grouped="activityCard"
 		:data-enter="activityCard ? 'card' : undefined"
@@ -294,12 +324,35 @@ function medalAsset(label: string) {
 .data-chart:has(.month-viewport) {
 	container: months / inline-size;
 }
-.month-viewport {
-	overflow-x: auto;
+.race-plot {
+	block-size: clamp(18rem, 51svh, 42rem);
 }
-.month-viewport .chart-plot {
-	min-width: 38rem;
+.surface-bars.chart-legend {
+	grid-template-columns: minmax(0, 1fr);
+	min-height: 65svh;
+	align-content: space-evenly;
 }
+.surface-bars .chart-stat {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 0.5rem;
+}
+.surface-bars .chart-stat :is(dt, dd) {
+	font-size: clamp(1.1rem, 2vw, 1.75rem);
+}
+.surface-distance {
+	grid-column: 1/-1;
+	height: clamp(0.6rem, 1.45svh, 1.1rem);
+	background: color-mix(in srgb, currentColor 10%, transparent);
+	border-radius: 1rem;
+}
+.surface-distance span {
+	display: block;
+	height: 100%;
+	background: currentColor;
+	border-radius: inherit;
+}
+
 .chart-legend {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
@@ -342,7 +395,6 @@ function medalAsset(label: string) {
 	align-items: center;
 	gap: 0.6rem;
 	padding-block: 0.55rem;
-	border-block-end: 1px solid color-mix(in srgb, currentColor 24%, transparent);
 }
 .chart-stat dt {
 	display: flex;

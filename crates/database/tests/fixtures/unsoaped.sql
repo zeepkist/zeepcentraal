@@ -86,8 +86,9 @@ SELECT lid, wid, 76561198031919228, 'Track', '', 'Publisher', lid::text, 16, 20,
     FALSE, TRUE, '2026-04-01', '2026-04-01'
 FROM (VALUES (1, 5), (3, 4), (4, 5)) items(lid, wid);
 UPDATE public.level_item SET date_created = created_at;
--- First observed in March, despite the pack's January timestamps.
-UPDATE public.level_item SET date_created = '2026-03-01' WHERE workshop_id = 1 AND id_level = 2;
+-- Steam item created in March, after January pack creation and before May import.
+UPDATE public.level_item SET created_at = '2026-03-01', date_created = '2026-05-01'
+WHERE workshop_id = 1 AND id_level = 2;
 -- Player 3 finishes #2/10, #1/5, #2/20, #1/2. The active #1/20 must not count.
 INSERT INTO public.track_tournament
     (id, type, slug, id_level, start_at, end_at, finalized_at, overall_competitive, points_version)

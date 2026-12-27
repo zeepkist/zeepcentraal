@@ -40,22 +40,14 @@ export function useUnsoapedMotion(root: Ref<HTMLElement | null>) {
 			frame = 0
 			// Measure the stationary copy wrapper. The heading itself moves during entry.
 			const line = innerHeight * 0.75
-			let nextTop = Infinity
-			const scene = scenes.findLast(({ copy }) => {
-				if (!copy) return true
-				const top = copy.getBoundingClientRect().top
-				if (top <= line) return true
-				nextTop = top
-				return false
-			})
+			const scene = scenes.findLast(
+				({ copy }) => !copy || copy.getBoundingClientRect().top <= line,
+			)
 			if (!scene) return
 			const { section, heading } = scene
-			const opacity = animate ? Math.min(1, (nextTop - line) / (innerHeight * 0.1)) : 1
-			section.style.opacity = opacity < 1 ? String(opacity) : ''
 			if (current === section) return
 			if (current) {
 				delete current.dataset.current
-				current.style.opacity = ''
 			}
 			current = section
 			section.dataset.current = 'true'
@@ -85,13 +77,19 @@ export function useUnsoapedMotion(root: Ref<HTMLElement | null>) {
 		function reset(target: HTMLElement) {
 			delete target.dataset.shown
 			const id = counts.get(target)
-			if (id !== undefined) cancelAnimationFrame(id)
+			if (id !== undefined) {
+				cancelAnimationFrame(id)
+				const counter = target.querySelector<HTMLElement>(':scope > strong > [data-final]')
+				if (counter?.dataset.final) counter.textContent = counter.dataset.final
+			}
 			counts.delete(target)
 		}
 		function reveal(target: HTMLElement) {
 			if (target.dataset.shown) return
 			target.dataset.shown = 'true'
-			const counter = target.querySelector<HTMLElement>(':scope > dd > .lead-counter')
+			const counter = target.querySelector<HTMLElement>(
+				':scope > :is(dd, strong) > .lead-counter',
+			)
 			if (!counter) return
 			const start = performance.now() + Number(target.dataset.delay ?? 0)
 			const tick = (now: number) => {
@@ -118,7 +116,7 @@ export function useUnsoapedMotion(root: Ref<HTMLElement | null>) {
 						)
 							reveal(entry.target as HTMLElement)
 				},
-				{ rootMargin: `-${Math.round(innerHeight / 4)}px 0px` },
+				{ rootMargin: `-${Math.round(innerHeight / 10)}px 0px` },
 			)
 			outside = new IntersectionObserver((entries) => {
 				for (const entry of entries)
@@ -147,7 +145,6 @@ export function useUnsoapedMotion(root: Ref<HTMLElement | null>) {
 			targets.forEach(reset)
 			if (current) {
 				delete current.dataset.current
-				current.style.opacity = ''
 			}
 			delete story.dataset.backdrop
 			delete story.dataset.active
