@@ -13,7 +13,7 @@ const community: Script = {
 		[[6, 7, 8], 'When was the grid busiest?', 'wave'],
 	],
 	telemetry: [
-		[[9, 10, 11], 'Different roads. Same urge to honk.', 'wave'],
+		[[9, 10, 11], 'Different levels. Same urge to honk.', 'wave'],
 		[[12, 13], 'What happened behind the wheel?', 'road'],
 		[[14], 'And how fast did we go?', 'peak'],
 	],
@@ -27,7 +27,7 @@ const community: Script = {
 	],
 	building: [
 		[[24, 25, 27], 'What goes into a level?', 'steps'],
-		[[28, 29, 30, 31], 'Add colour. Then find a route through it.', 'wave'],
+		[[28, 29, 30, 31], 'Add a splash of colour.', 'wave'],
 		[[32, 26], 'Some blocks do more than hold up the road.', 'pulse'],
 	],
 	competitions: [
@@ -44,7 +44,7 @@ const community: Script = {
 		[[54, 56, 57], 'Every surface has its specialists.', 'road'],
 	],
 	'building-awards': [
-		[[58, 59, 60, 61, 64, 68, 62], 'How much can you build with one block?', 'steps'],
+		[[58, 59, 60, 61, 64, 68, 62], 'Who spent too long in the Level Editor?', 'steps'],
 		[[63, 70, 71, 72], 'What makes a level worth coming back to?', 'pulse'],
 	],
 	'community-awards': [

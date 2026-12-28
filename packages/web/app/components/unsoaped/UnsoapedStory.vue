@@ -100,15 +100,14 @@ onMounted(() => {
 				:to="{ path: '/unsoaped', query: { year: story.year } }"
 				aria-label="Zeepkist Unsoaped community recap"
 			>
-				Unsoaped
+				Zeepkist Unsoaped {{ story.year }}
 			</NuxtLink>
-			<span class="sample-tag">Snapshot</span>
 			<nav aria-label="Unsoaped navigation">
 				<NuxtLink v-if="player" :to="{ path: '/unsoaped', query: { year: story.year } }"
-					>Community recap</NuxtLink
+					>Community</NuxtLink
 				>
 				<NuxtLink v-else :to="{ path: '/unsoaped/me', query: { year: story.year } }"
-					>Player recap</NuxtLink
+					>Your Unsoaped</NuxtLink
 				>
 				<button
 					title="Reduced Motion"

@@ -611,7 +611,6 @@ const communityCopy = [
 				id: 'the-year-in-numbers',
 				concept: 1,
 				title: 'The Year in Numbers',
-				image: 'https://cdn.zeepki.st/assets/blocks/1362.avif',
 				type: 'stats',
 				metrics: ['Records', 'Active players', 'Levels played', 'Workshop uploads'],
 			},
@@ -704,7 +703,7 @@ const communityCopy = [
 			{
 				id: 'every-kind-of-road',
 				concept: 9,
-				title: 'Every Kind of Road',
+				title: 'Every Kind of Surface',
 				type: 'chart',
 				style: 'bars',
 				unit: 'km',
@@ -855,7 +854,7 @@ const communityCopy = [
 	{
 		id: 'building',
 		title: 'Block by block.',
-		intro: 'A closer look at the things creators put together.',
+		intro: 'A closer look at the levels creators put together.',
 		theme: 'ice',
 		art: 'blocks',
 		pinned: true,
@@ -863,8 +862,7 @@ const communityCopy = [
 			{
 				id: 'block-by-block',
 				concept: 24,
-				title: 'Block by Block',
-				image: 'https://cdn.zeepki.st/assets/blocks/128.avif',
+				title: ' ',
 				type: 'stats',
 				metrics: ['Blocks placed', 'Average per level', 'Median per level'],
 			},
@@ -897,7 +895,7 @@ const communityCopy = [
 			{
 				id: 'a-year-in-colour',
 				concept: 28,
-				title: 'A Year in Colour',
+				title: 'A Year of Colours',
 				type: 'chart',
 				style: 'paints',
 				unit: 'percent',
@@ -963,7 +961,6 @@ const communityCopy = [
 				id: 'the-big-stage',
 				concept: 33,
 				title: 'Zeepkist Super League',
-				image: 'https://cdn.zeepki.st/assets/blocks/2397.avif',
 				type: 'stats',
 				metrics: ['Rounds', 'Unique competitors', 'Entries', 'Largest round'],
 			},
@@ -1605,11 +1602,7 @@ const playerCopy = [
 				style: 'line',
 				unit: 'count',
 				points: ['Jan', 'Apr', 'Jul', 'Oct', 'Dec'],
-				metrics: [
-					['Starting skill rank', 'rank'],
-					['Snapshot skill rank', 'rank'],
-					'Places gained',
-				],
+				metrics: [['Global rank', 'rank'], ['Global rank', 'rank'], 'Places gained'],
 			},
 			{
 				id: 'your-rival',
@@ -1620,7 +1613,7 @@ const playerCopy = [
 					['Rival', 'text'],
 					['Their rank', 'rank'],
 					['Your rank', 'rank'],
-					'Skill point gap',
+					'Points gap',
 				],
 			},
 			{

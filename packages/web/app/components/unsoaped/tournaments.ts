@@ -53,7 +53,7 @@ export function trackResults(
 				title:
 					block.title +
 					(personalView ? ' Standings' : ' Podiums') +
-					(quarter ? ` · ${tournamentSeasonName(season.quarter)}` : ''),
+					(quarter ? ` ${tournamentSeasonName(season.quarter)}` : ''),
 				concept: block.concept,
 				type: 'preview',
 				kind: 'seasons',
@@ -110,7 +110,7 @@ export function trackResults(
 		)) {
 			if (kind !== type) continue
 			metrics(month, live).push(
-				racer(names, id, `#${rank} · ${points.toLocaleString('en-GB')} points`),
+				racer(names, id, `#${rank} / ${points.toLocaleString('en-GB')} points`),
 			)
 		}
 	}
