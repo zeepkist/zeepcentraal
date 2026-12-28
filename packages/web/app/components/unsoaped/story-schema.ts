@@ -12,6 +12,9 @@ const eventLink = z.string().refine((path) => {
 	)
 })
 
+const resultLink = eventLink.or(
+	z.string().regex(/^\/super-league\/season-\d+\/round-\d+\/level-\d+$/),
+)
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
 const label = z.string().min(1)
 const number = z.number()
@@ -44,7 +47,7 @@ const metric = z.discriminatedUnion('unit', [
 		label,
 		unit: z.literal('text'),
 		value: label,
-		to: entityLink,
+		to: entityLink.or(resultLink),
 		image: z.url().optional(),
 	}),
 	z.strictObject({
@@ -120,13 +123,15 @@ const block = z.discriminatedUnion('type', [
 					author: label.optional(),
 					event: eventLink.optional(),
 					image: z.url().optional(),
-					to: entityLink.or(
-						z
-							.string()
-							.regex(
-								/^\/(?:totd\/overall\/\d{4}-(?:0[1-9]|1[0-2])|totw\/overall\/\d{4}-(?:winter|spring|summer|autumn)|totm\/overall\/\d{4})$/,
-							),
-					),
+					to: entityLink
+						.or(resultLink)
+						.or(
+							z
+								.string()
+								.regex(
+									/^\/(?:totd\/overall\/\d{4}-(?:0[1-9]|1[0-2])|totw\/overall\/\d{4}-(?:winter|spring|summer|autumn)|totm\/overall\/\d{4})$/,
+								),
+						),
 					panels: z.array(z.strictObject({ label, metrics })).min(1),
 					live: z
 						.string()
@@ -197,8 +202,16 @@ function orderAwardGroups(blocks: UnsoapedBlock[]): UnsoapedBlock[] {
 export function storyChapters(story: UnsoapedStory): UnsoapedChapter[] {
 	const creator = story.story === 'player' && story.player.eligiblePublications > 0
 	return story.chapters
-		.filter((chapter) => creator || !chapter.creatorOnly)
 		.map((chapter) => {
+			if (!creator && chapter.creatorOnly) {
+				return {
+					...chapter,
+					creatorOnly: false,
+					blocks: chapter.blocks.filter(
+						(block) => block.id === 'your-competitive-creations',
+					),
+				}
+			}
 			const visible = creator
 				? chapter
 				: { ...chapter, blocks: chapter.blocks.filter((block) => !block.creatorOnly) }

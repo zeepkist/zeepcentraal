@@ -16,6 +16,46 @@ function player(d: Record<string, unknown>): UnsoapedBlock[] {
 	return storyChapters(story).flatMap((c) => c.blocks)
 }
 describe('Published recaps', () => {
+	it('links selected levels to results even without new publications', () => {
+		const paths = [
+			'/totd/2026-06-01',
+			'/totw/2026-w12',
+			'/totm/2026-03',
+			'/super-league/season-7/round-2/level-91',
+		]
+		const hashes = paths.map((_, i) => String(i).repeat(32))
+		const { story } = decodeRecap(
+			{
+				year: 2026,
+				stats: {
+					v: 1,
+					e: Object.fromEntries(hashes.map((hash, i) => [hash, 'Level ' + i])),
+					d: {
+						131: [
+							4,
+							5,
+							...hashes.flatMap((hash, i) => [
+								hash,
+								3 - i,
+								i === 0 ? paths.slice(0, 2).join(',') : paths[i],
+							]),
+						],
+						169: [],
+					},
+				},
+			},
+			steamId,
+		)
+		const chapter = storyChapters(story).find((c) => c.id === 'creations')
+		expect(chapter?.blocks.map((b) => b.id)).toEqual(['your-competitive-creations'])
+		const grid = chapter?.blocks[0]
+		if (grid?.type !== 'preview') throw new Error('Missing competition results')
+		expect(grid.items.map((item) => item.to)).toEqual(paths)
+		expect(grid.items[0]?.panels[0]?.metrics.slice(1)).toMatchObject([
+			{ value: 'TOTD 2026-06-01', to: paths[0] },
+			{ value: 'TOTW 2026-w12', to: paths[1] },
+		])
+	})
 	it('keeps the ranked playlist in display order and separate from events', () => {
 		const ranked = Array.from({ length: 6 }, (_, i) => ({
 			Name: 'Level ' + i,

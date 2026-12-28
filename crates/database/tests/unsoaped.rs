@@ -147,6 +147,13 @@ async fn generate_unsoaped() -> Result<()> {
     client
         .batch_execute(
             "RESET ROLE; UPDATE public.vote SET value=1;
+             -- Older level selected in both series. ZSL uses its own level ID.
+             UPDATE public.level_item SET created_at = '2024-01-01' WHERE id_level = 6;
+             INSERT INTO public.zsl_level (id, id_round, id_level) OVERRIDING SYSTEM VALUE VALUES (91, 1, 6);
+             INSERT INTO public.track_tournament (id, type, slug, id_level, start_at, end_at, points_version)
+             OVERRIDING SYSTEM VALUE VALUES
+                (91, 2, '2026-06-01', 6, '2026-06-01Z', '2026-06-02Z', 1),
+                (92, 1, '2025-06', 6, '2025-06-01Z', '2025-07-01Z', 1);
              INSERT INTO public.level_points_history (id_level, points, rating, modifier_length,
                  modifier_evidence, modifier_quality, modifier_rating, date_created)
              VALUES (1, 17, 1, 1, 1, 1, 1, '2026-10-01 00:00:00+00'),
@@ -172,6 +179,16 @@ async fn generate_unsoaped() -> Result<()> {
         .await?
         .get(0);
     assert_eq!(points, 17);
+    let selected: bool = client
+        .query_one(
+            "SELECT stats->'d'->'131' @> jsonb_build_array(repeat('6', 32),
+                '/totd/2026-06-01,/super-league/season-1/round-1/level-91')
+             FROM public.unsoaped_player WHERE steam_id = 76561198041027402 AND year = 2026",
+            &[],
+        )
+        .await?
+        .get(0);
+    assert!(selected);
     let ratios: i64 = client
         .query_one(
             "SELECT count(*) FROM public.unsoaped_player

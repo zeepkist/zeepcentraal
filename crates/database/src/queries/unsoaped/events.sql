@@ -499,23 +499,27 @@ GROUP BY
 
 -- Selections count even without a recorded finish. Credit selected ZSL co-authors too.
 WITH selections AS (
-    SELECT t.id_level lid, t.id event_id,
-        CASE t.type WHEN 0 THEN 'TOTW' WHEN 1 THEN 'TOTM' WHEN 2 THEN 'TOTD' END series
+    SELECT t.id_level lid, NULL::int zsl_round, t.start_at stamp,
+        CASE t.type WHEN 0 THEN '/totw/' WHEN 1 THEN '/totm/' WHEN 2 THEN '/totd/' END || t.slug result_path
     FROM public.track_tournament t CROSS JOIN period
     WHERE t.type IN (0, 1, 2) AND t.start_at >= period.start_at AND t.start_at < finish
     UNION ALL
-    SELECT l.id_level, z.id, 'ZSL'
+    SELECT l.id_level, z.id, z.event_date,
+        format('/super-league/season-%s/round-%s/level-%s', z.id_season, z.round, l.id)
     FROM public.zsl_level l JOIN public.zsl_round z ON z.id = l.id_round CROSS JOIN period
     WHERE z.event_date >= start_at AND z.event_date < finish
 ), credits AS (
-    SELECT sid, lid, series, event_id FROM published JOIN selections USING (lid)
+    SELECT sid, lid, stamp, result_path FROM first_publications JOIN selections USING (lid)
+    WHERE active
     UNION
-    SELECT p.sid, s.lid, e.series, e.event_id
-    FROM submissions s JOIN zc_private.level_submission_contest c ON c.id = s.id_contest
-    JOIN selections e ON e.series = 'ZSL' AND e.event_id = c.id_zsl_round AND e.lid = s.lid
+    SELECT p.sid, e.lid, e.stamp, e.result_path
+    FROM selections e JOIN tracks t ON t.id = e.lid
+    JOIN zc_private.level_submission_contest c ON c.id_zsl_round = e.zsl_round AND c.state = 'frozen'
+    JOIN zc_private.level_submissions s ON s.id_contest = c.id AND s.state = 'selected'
+        AND lower(s.level_hash) = t.hash
     JOIN people p ON p.sid::text = ANY(s.authors)
 ), appearances AS (
-    SELECT sid, lid, count(*) n, string_agg(DISTINCT series, ', ' ORDER BY series) competitions
+    SELECT sid, lid, count(*) n, string_agg(result_path, ',' ORDER BY stamp DESC, result_path) competitions
     FROM credits GROUP BY sid, lid
 ), ranked AS (
     SELECT sid, hash, competitions, coalesce(racers, 0) racers,

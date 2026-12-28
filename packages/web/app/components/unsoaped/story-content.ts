@@ -181,6 +181,7 @@ function presentation({
 			const key = values[index++]
 			const name = entity(key)
 			const to = entityLink(key)
+			let result: string | undefined
 			const stats: UnsoapedMetric[] = []
 			let live: string | undefined
 			let score: number
@@ -190,10 +191,22 @@ function presentation({
 				const competitions = values[index++]
 				if (typeof racers !== 'number' || typeof competitions !== 'string') continue
 				score = racers
-				stats.push(
-					{ label: 'Unique racers', unit: 'count', value: racers },
-					{ label: by, unit: 'text', value: competitions },
-				)
+				stats.push({ label: 'Unique racers', unit: 'count', value: racers })
+				if (competitions.startsWith('/')) {
+					const paths = competitions.split(',')
+					result = paths[0]
+					for (const path of paths) {
+						const [, series, slug, round] = path.split('/')
+						const value =
+							series === 'super-league'
+								? `ZSL S${slug?.slice(7)} R${round?.slice(6)}`
+								: `${series?.toUpperCase()} ${slug}`
+						stats.push({ label: 'Result', unit: 'text', value, to: path })
+					}
+				} else {
+					// Older recaps only stored series names.
+					stats.push({ label: by, unit: 'text', value: competitions })
+				}
 			} else if (by === 'Gap') {
 				const challenger = values[index++]
 				const gap = values[index++]
@@ -267,7 +280,7 @@ function presentation({
 				tie,
 				item: {
 					title: name,
-					to,
+					to: result ?? to,
 					image: thumbnail(key),
 					live,
 					panels: [{ label: by, metrics: stats }],
@@ -2000,7 +2013,8 @@ const playerCopy = [
 				id: 'your-competitive-creations',
 				concept: 48,
 				title: 'Your Competitive Creations',
-				description: 'Levels selected for ZSL, TotD, TotW or TotM.',
+				description:
+					'Levels selected for Zeepkist Super League or Track of the Day/Week/Month',
 				type: 'top-levels',
 				by: 'Competitions',
 			},
