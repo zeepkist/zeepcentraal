@@ -353,23 +353,6 @@ ORDER BY
     gap,
     lid, series, event_id;
 
-INSERT INTO cards
-SELECT
-    sid,
-    131,
-    jsonb_build_array(count(*), (array_agg(hash ORDER BY n DESC, lid))[1], sum(n))
-FROM
-    published
-    JOIN (
-        SELECT
-            lid,
-            count(DISTINCT (series, event_id)) n
-        FROM
-            events
-        GROUP BY
-            lid) a USING (lid)
-GROUP BY
-    sid;
 
 -- Official points account for season scoring rules. Never sum raw round points.
 CREATE TEMP TABLE league_standings ON COMMIT DROP AS
@@ -513,3 +496,37 @@ FROM
             lid) b USING (id_contest, lid)
 GROUP BY
     p.sid;
+
+-- Selections count even without a recorded finish. Credit selected ZSL co-authors too.
+WITH selections AS (
+    SELECT t.id_level lid, t.id event_id,
+        CASE t.type WHEN 0 THEN 'TOTW' WHEN 1 THEN 'TOTM' WHEN 2 THEN 'TOTD' END series
+    FROM public.track_tournament t CROSS JOIN period
+    WHERE t.type IN (0, 1, 2) AND t.start_at >= period.start_at AND t.start_at < finish
+    UNION ALL
+    SELECT l.id_level, z.id, 'ZSL'
+    FROM public.zsl_level l JOIN public.zsl_round z ON z.id = l.id_round CROSS JOIN period
+    WHERE z.event_date >= start_at AND z.event_date < finish
+), credits AS (
+    SELECT sid, lid, series, event_id FROM published JOIN selections USING (lid)
+    UNION
+    SELECT p.sid, s.lid, e.series, e.event_id
+    FROM submissions s JOIN zc_private.level_submission_contest c ON c.id = s.id_contest
+    JOIN selections e ON e.series = 'ZSL' AND e.event_id = c.id_zsl_round AND e.lid = s.lid
+    JOIN people p ON p.sid::text = ANY(s.authors)
+), appearances AS (
+    SELECT sid, lid, count(*) n, string_agg(DISTINCT series, ', ' ORDER BY series) competitions
+    FROM credits GROUP BY sid, lid
+), ranked AS (
+    SELECT sid, hash, competitions, coalesce(racers, 0) racers,
+        count(*) OVER (PARTITION BY sid) total, sum(n) OVER (PARTITION BY sid) appearances,
+        row_number() OVER (PARTITION BY sid ORDER BY racers DESC NULLS LAST, n DESC, lid) pos
+    FROM appearances JOIN tracks ON id = lid LEFT JOIN plays USING (lid)
+    WHERE name IS NOT NULL
+)
+INSERT INTO cards
+SELECT sid, 131, jsonb_build_array(total, appearances) || jsonb_agg(item ORDER BY pos, ord)
+FROM ranked
+CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, racers, competitions))
+    WITH ORDINALITY x(item, ord)
+WHERE pos <= 6 GROUP BY sid, total, appearances;

@@ -14,6 +14,12 @@ const track = z.object({
 	uid: z.string(),
 	to: z.string(),
 })
+export const playlistLevel = z.strictObject({
+	UID: z.string().min(1),
+	WorkshopID: z.number().int().positive(),
+	Name: z.string().min(1),
+	Author: z.string().min(1),
+})
 export const storedRecap = z.object({
 	year: z.number().int(),
 	stats: z.object({
@@ -23,6 +29,7 @@ export const storedRecap = z.object({
 		n: z.string().optional(),
 		e: dictionary.default({}),
 		i: dictionary.default({}),
+		ranked: z.array(playlistLevel).min(1).optional(),
 		t: z.array(track).default([]),
 	}),
 })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'unsoaped', middleware: 'unsoaped-launch' })
+definePageMeta({ layout: 'unsoaped' })
 const session = useSessionStore()
 const route = useRoute()
 useSeoMeta({ title: 'Your Zeepkist Unsoaped', robots: 'noindex' })

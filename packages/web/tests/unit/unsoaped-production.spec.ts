@@ -16,6 +16,84 @@ function player(d: Record<string, unknown>): UnsoapedBlock[] {
 	return storyChapters(story).flatMap((c) => c.blocks)
 }
 describe('Published recaps', () => {
+	it('keeps the ranked playlist in display order and separate from events', () => {
+		const ranked = Array.from({ length: 6 }, (_, i) => ({
+			Name: 'Level ' + i,
+			UID: 'uid' + i,
+			Author: 'Creator',
+			WorkshopID: 10 - i,
+		}))
+		const hashes = ranked.map((_, i) => String(i).repeat(32))
+		const { story } = decodeRecap({
+			year: 2026,
+			stats: {
+				v: 1,
+				ranked,
+				e: Object.fromEntries(ranked.map((level, i) => [hashes[i], level.Name])),
+				d: { 83: hashes.flatMap((hash, i) => [hash, 20 - i, 50]) },
+			},
+		})
+		const preview = storyChapters(story)
+			.flatMap((chapter) => chapter.blocks)
+			.find((block) => block.id === 'explore-the-years-tracks')
+		if (preview?.type !== 'preview') throw new Error('Missing level preview')
+		expect(preview.items.map((item) => item.title)).toEqual(ranked.map((level) => level.Name))
+		expect(preview.rankedPlaylist).toEqual(ranked)
+		expect(preview.playlist).toBeUndefined()
+	})
+	it('ranks competition levels by reach and unbeaten times by smallest positive gap', () => {
+		const hashes = Array.from({ length: 7 }, (_, i) => String(i).repeat(32))
+		const challenger = '76561198000000002'
+		const { story } = decodeRecap(
+			{
+				year: 2026,
+				stats: {
+					v: 1,
+					e: {
+						...Object.fromEntries(hashes.map((hash, i) => [hash, 'Level ' + i])),
+						[challenger]: 'Racer',
+					},
+					d: {
+						124: [7, 20, 100],
+						131: [7, 8, ...hashes.flatMap((hash, i) => [hash, i + 1, 'TOTD, ZSL'])],
+						132: [7, ...hashes.flatMap((hash, i) => [hash, challenger, i + 1])],
+						169: [],
+					},
+				},
+			},
+			steamId,
+		)
+		const blocks = storyChapters(story).flatMap((chapter) => chapter.blocks)
+		const competitive = blocks.find((block) => block.concept === 48)
+		const unbeaten = blocks.find((block) => block.concept === 49)
+		if (competitive?.type !== 'preview' || unbeaten?.type !== 'preview')
+			throw new Error('Missing creator grids')
+		expect(competitive.items.map((item) => item.title)).toEqual(
+			[6, 5, 4, 3, 2, 1].map((i) => 'Level ' + i),
+		)
+		expect(competitive.metrics?.map((m) => m.value)).toEqual([7, 8])
+		expect(competitive.items[0]?.panels[0]?.metrics.map((m) => m.value)).toEqual([
+			7,
+			'TOTD, ZSL',
+		])
+		expect(unbeaten.items.map((item) => item.title)).toEqual(
+			[0, 1, 2, 3, 4, 5].map((i) => 'Level ' + i),
+		)
+		expect(unbeaten.items[0]?.panels[0]?.metrics).toMatchObject([
+			{ value: 1, unit: 'milliseconds' },
+			{ value: 'Racer', to: '/user/' + challenger },
+		])
+	})
+	it('combines Apex percentile and exclusivity in one player card', () => {
+		const blocks = player({ 17: [3, 2, 12.5], 110: [1, 1, 1, 1, 3, 2], 112: [50, 1] })
+		expect(blocks.some((b) => b.id === 'your-apex-exclusivity-rate')).toBe(false)
+		const apex = blocks.find((b) => b.id === 'beyond-author-time')
+		expect(apex?.type === 'stats' && apex.metrics).toMatchObject([
+			{ label: 'Top Apex percentile', value: 12.5, unit: 'percent' },
+			{ label: 'Apex exclusivity', value: 50, unit: 'percent' },
+			{ label: 'Exclusive', value: 1, unit: 'count' },
+		])
+	})
 	it('groups ranked seasons by calendar quarter even without finalized event cards', () => {
 		const blocks = player({
 			183: [
@@ -75,9 +153,9 @@ describe('Published recaps', () => {
 		expect(slide?.type === 'preview' && slide.items[0]?.panels[0]).toMatchObject({
 			label: 'Provisional',
 			metrics: [
-				{ label: '#1 · 100 points', value: 'Leader' },
-				{ label: '#1 · 100 points' },
-				{ label: '#3 · 50 points' },
+				{ label: '#1 / 100 points', value: 'Leader' },
+				{ label: '#1 / 100 points' },
+				{ label: '#3 / 50 points' },
 			],
 		})
 	})
@@ -500,7 +578,7 @@ describe('Published recaps', () => {
 			'0',
 			'++',
 		])
-		const apex = blocks.find((b) => b.id === 'your-apex-exclusivity-rate')
+		const apex = blocks.find((b) => b.id === 'beyond-author-time')
 		expect(apex?.type === 'stats' && apex.metrics.map((m) => m.value)).toEqual([50, 1])
 	})
 	it.each([

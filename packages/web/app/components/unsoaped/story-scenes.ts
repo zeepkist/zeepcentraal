@@ -69,7 +69,7 @@ const player: Script = {
 		[[20, 21, 23, 22], 'Getting there is one thing. Staying there is another.', 'steps'],
 	],
 	medals: [
-		[[24, 25, 27], 'Which medals made it home?', 'peak'],
+		[[24, 25], 'Which medals did you earn the most?', 'peak'],
 		[[28, 29, 30, 31], 'How far did you get?', 'steps'],
 	],
 	telemetry: [
@@ -110,7 +110,6 @@ export function storyScenes(kind: UnsoapedStory['story'], chapter: UnsoapedChapt
 	const remaining = new Set(chapter.blocks)
 	const year = chapter.blocks.find((b) => b.id === 'your-year-in-numbers')
 	const creations = chapter.blocks.find((b) => b.id === 'you-built-it-they-raced-it')
-	const medals = chapter.blocks.find((b) => b.id === 'your-trophy-cabinet')
 	const repeated = new Set<UnsoapedMetric>()
 	for (const block of chapter.blocks) {
 		if (block.type !== 'stats') continue
@@ -125,14 +124,6 @@ export function storyScenes(kind: UnsoapedStory['story'], chapter: UnsoapedChapt
 				block.id === 'a-year-behind-the-wheel' &&
 				year?.type === 'stats' &&
 				year.metrics.some((m) => m.label === metric.label && m.value === metric.value)
-			)
-				repeated.add(metric)
-			if (
-				block.id === 'beyond-author-time' &&
-				medals?.type === 'chart' &&
-				medals.points.some(
-					(p) => metric.label === p.label + ' medals' && p.value === metric.value,
-				)
 			)
 				repeated.add(metric)
 		}
@@ -217,11 +208,6 @@ const captions: Record<string, [string, string, string?]> = {
 	],
 	'every-millisecond-matters': ['Time saved on PBs', 'shaved off your times.'],
 	'your-longest-reign': ['Reign days', 'days at the top.', 'day at the top.'],
-	'beyond-author-time': [
-		'Apex medals',
-		'Apex medals in your cabinet.',
-		'Apex medal in your cabinet.',
-	],
 	'your-longest-apex-reign': [
 		'Exclusive days',
 		'days with Apex all to yourself.',
@@ -245,7 +231,7 @@ const captions: Record<string, [string, string, string?]> = {
 		'block in your biggest level.',
 	],
 	'your-colour-palette': ['Distinct paints', 'paints in your palette.', 'paint in your palette.'],
-	'your-checkpoints': ['Checkpoints', 'checkpoints to pass.', 'checkpoint to pass.'],
+	'your-checkpoints': ['Checkpoints', 'Checkpoints', 'Checkpoint'],
 	'your-contest-votes': ['Votes cast', 'contest votes cast.', 'contest vote cast.'],
 	'your-competitive-year': ['Tournament entries', 'tournament entries.', 'tournament entry.'],
 	'your-level-contest-journey': ['Submissions', 'contest submissions.', 'contest submission.'],
@@ -263,7 +249,7 @@ const questions: Record<string, string> = {
 	'a-year-behind-the-wheel': 'How many days did you race?',
 	'your-first-race': 'When did you race for the first time this year?',
 	'your-year-in-numbers': 'How many levels did you race?',
-	'your-favourite-creator': 'How many levels did you race by your favourite creator?',
+	'your-favourite-creator': 'How many levels by your favourite creator did you play?',
 	'your-longest-reign': 'How long did your longest reign last?',
 	'your-competitive-creations': 'How often did your levels appear in competitions?',
 	'your-finest-competitive-moment': 'How close was your closest win?',

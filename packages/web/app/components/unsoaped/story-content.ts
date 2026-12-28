@@ -21,6 +21,8 @@ type Block<T extends UnsoapedBlock['type']> = Extract<UnsoapedBlock, { type: T }
 type TopLevels = Pick<Block<'preview'>, 'id' | 'concept' | 'title' | 'description' | 'image'> & {
 	type: 'top-levels'
 	by:
+		| 'Competitions'
+		| 'Gap'
 		| 'Personal records'
 		| 'Records'
 		| 'Unique racers'
@@ -91,6 +93,7 @@ function groupVersions(points: { label: string; value: number }[]): typeof point
 type Context = {
 	names: Record<string, string>
 	images: Record<string, string>
+	rankedPlaylist?: Block<'preview'>['rankedPlaylist']
 	tracks: readonly FeaturedTrack[]
 	versions: string[]
 	calendar?: typeof lobbyActivity
@@ -101,6 +104,7 @@ function presentation({
 	names: entityNames,
 	images: thumbnails,
 	tracks: featuredTracks,
+	rankedPlaylist,
 	versions,
 	calendar = lobbyActivity,
 	player,
@@ -149,6 +153,20 @@ function presentation({
 		const runs = by === 'Level points'
 		const metrics: UnsoapedMetric[] = []
 		let index = 0
+		if (by === 'Competitions' || by === 'Gap') {
+			const total = values[index++]
+			if (typeof total === 'number')
+				metrics.push({
+					label: by === 'Gap' ? 'Unbeaten Author Times' : 'Featured levels',
+					unit: 'count',
+					value: total,
+				})
+			if (by === 'Competitions') {
+				const appearances = values[index++]
+				if (typeof appearances === 'number')
+					metrics.push({ label: 'Appearances', unit: 'count', value: appearances })
+			}
+		}
 		if (by === 'Checkpoints') {
 			const total = values[index++]
 			const average = values[index++]
@@ -167,7 +185,31 @@ function presentation({
 			let live: string | undefined
 			let score: number
 			let tie = 0
-			if (by === 'Rating') {
+			if (by === 'Competitions') {
+				const racers = values[index++]
+				const competitions = values[index++]
+				if (typeof racers !== 'number' || typeof competitions !== 'string') continue
+				score = racers
+				stats.push(
+					{ label: 'Unique racers', unit: 'count', value: racers },
+					{ label: by, unit: 'text', value: competitions },
+				)
+			} else if (by === 'Gap') {
+				const challenger = values[index++]
+				const gap = values[index++]
+				const playerName = entity(challenger)
+				if (!playerName || typeof gap !== 'number' || gap <= 0) continue
+				score = -gap
+				stats.push(
+					{ label: by, unit: 'milliseconds', value: gap },
+					{
+						label: 'Closest challenger',
+						unit: 'text',
+						value: playerName,
+						to: entityLink(challenger),
+					},
+				)
+			} else if (by === 'Rating') {
 				// Vote counts are stored in order from -2 through +2.
 				const votes = values.slice(index, index + 5)
 				index += 5
@@ -252,7 +294,28 @@ function presentation({
 		}
 	}
 
-	function presentBlock(copy: BlockCopy, values: Value[], through: string): UnsoapedBlock {
+	function presentBlock(definition: BlockCopy, values: Value[], through: string): UnsoapedBlock {
+		let copy = definition
+		// Earlier recaps stored a three-value summary without a level grid.
+		if (
+			copy.type === 'top-levels' &&
+			values.length === 3 &&
+			(copy.by === 'Competitions' || copy.by === 'Gap')
+		) {
+			const { by, ...base } = copy
+			copy = {
+				...base,
+				type: 'stats',
+				metrics:
+					by === 'Competitions'
+						? ['Featured levels', ['Most featured', 'text'], 'Appearances']
+						: [
+								'Unbeaten Author Times',
+								['Closest challenger', 'text'],
+								['Gap', 'milliseconds'],
+							],
+			}
+		}
 		if (copy.type === 'top-levels') return topLevels(copy, values)
 		let index = 0
 		const read = (): Value | undefined => values[index++]
@@ -435,7 +498,12 @@ function presentation({
 								() => playlistLevel(read()),
 							)
 						: undefined
-				return { ...copy, items, playlist }
+				return {
+					...copy,
+					items,
+					playlist,
+					rankedPlaylist: copy.playlist ? rankedPlaylist : undefined,
+				}
 			}
 			default:
 				return {
@@ -470,8 +538,12 @@ function presentation({
 				)
 					return tournamentMargins(values, entityNames, thumbnails)
 				let block: BlockCopy = definition
-				const raw =
+				let raw =
 					values[block.id === 'adventure-awaits' ? 'a-mountain-of-medals' : block.id]
+				if (player && block.id === 'beyond-author-time') {
+					const exclusivity = values['your-apex-exclusivity-rate']
+					raw = [raw?.[2] ?? null, exclusivity?.[0] ?? null, exclusivity?.[1] ?? null]
+				}
 				if (!raw || (block.id === versionChart.id && !raw.some(Boolean))) return []
 				let source =
 					block.id === 'you-built-it-they-raced-it'
@@ -1462,7 +1534,6 @@ const playerCopy = [
 				id: 'your-year-in-numbers',
 				concept: 1,
 				title: 'Your Year in Numbers',
-				image: 'https://cdn.zeepki.st/assets/blocks/1362.avif',
 				type: 'stats',
 				metrics: ['Records', 'Personal Bests', 'World Records', 'Levels played'],
 			},
@@ -1562,7 +1633,7 @@ const playerCopy = [
 				id: 'your-favourite-track',
 				concept: 10,
 				title: 'Your Favourite Levels',
-				description: 'The levels where you set the most records.',
+				description: 'Levels you set the most amount of records on.',
 				type: 'top-levels',
 				by: 'Personal records',
 			},
@@ -1677,8 +1748,7 @@ const playerCopy = [
 				id: 'your-world-record-collection',
 				concept: 22,
 				title: 'Your Leaderboard Placements',
-				description:
-					'Top 3 includes World Records. Top 6 includes all Top 3 finishes. Top 12 includes all Top 6 finishes.',
+				description: 'Each total includes the previous.',
 				type: 'stats',
 				metrics: ['World Records', 'Podiums (Top 3)', 'Top 6', 'Top 12'],
 			},
@@ -1706,14 +1776,11 @@ const playerCopy = [
 				concept: 25,
 				title: 'Beyond Author Time',
 				type: 'stats',
-				metrics: ['Expert medals', 'Apex medals', ['Top Apex percentile', 'percent']],
-			},
-			{
-				id: 'your-apex-exclusivity-rate',
-				concept: 27,
-				title: 'Your Apex Exclusivity Rate',
-				type: 'stats',
-				metrics: [['Apex exclusivity', 'percent'], 'Exclusive'],
+				metrics: [
+					['Top Apex percentile', 'percent'],
+					['Apex exclusivity', 'percent'],
+					'Exclusive',
+				],
 			},
 			{
 				id: 'your-longest-apex-reign',
@@ -1788,7 +1855,7 @@ const playerCopy = [
 			{
 				id: 'your-driving-fingerprint',
 				concept: 35,
-				title: 'Your Driving Fingerprint',
+				title: 'How You Drove',
 				type: 'stats',
 				metrics: [
 					['Steering left', 'hours'],
@@ -1874,7 +1941,7 @@ const playerCopy = [
 				id: 'your-highest-rated-creation',
 				concept: 46,
 				title: 'Your Highest Rated Levels',
-				description: 'All votes count, including neutral votes. More votes break ties.',
+				description: 'Your levels with the highest rating in {year}',
 				type: 'top-levels',
 				by: 'Rating',
 			},
@@ -1933,19 +2000,16 @@ const playerCopy = [
 				id: 'your-competitive-creations',
 				concept: 48,
 				title: 'Your Competitive Creations',
-				type: 'stats',
-				metrics: ['Featured levels', ['Most featured', 'text'], 'Appearances'],
+				description: 'Levels selected for ZSL, TotD, TotW or TotM.',
+				type: 'top-levels',
+				by: 'Competitions',
 			},
 			{
 				id: 'your-unbeaten-author-times',
 				concept: 49,
 				title: 'Your Unbeaten Author Times',
-				type: 'stats',
-				metrics: [
-					'Unbeaten Author Times',
-					['Closest challenger', 'text'],
-					['Gap', 'milliseconds'],
-				],
+				type: 'top-levels',
+				by: 'Gap',
 			},
 		],
 	},

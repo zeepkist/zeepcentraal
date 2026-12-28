@@ -80,7 +80,7 @@ async fn generate_unsoaped() -> Result<()> {
     assert_eq!(row.get::<_, i64>(0), 24);
     assert_eq!(
         serde_json::from_str::<serde_json::Value>(row.get(1))?,
-        serde_json::json!([2, 1, 1, 3])
+        serde_json::json!([2, 24, 1, 3])
     );
     assert_eq!(
         serde_json::from_str::<serde_json::Value>(row.get(2))?,
@@ -91,6 +91,20 @@ async fn generate_unsoaped() -> Result<()> {
         serde_json::json!([1])
     );
     assert!(!row.get::<_, bool>(4));
+    // Prior racer, creator and a player returning after a gap. Only two were active last year.
+    let community = client
+        .query_one(
+            "SELECT stats->'d'->>'2', stats->'d'->'87'->>1, stats->'ranked'->0->>'UID'
+             FROM public.unsoaped WHERE year = 2026",
+            &[],
+        )
+        .await?;
+    let growth: serde_json::Value = serde_json::from_str(community.get(0))?;
+    assert_eq!(growth[0], 21);
+    assert_eq!(growth[1], 3);
+    assert_eq!(growth[2].as_f64(), Some(1100.0));
+    assert_eq!(community.get::<_, &str>(1), "24");
+    assert_eq!(community.get::<_, &str>(2), "1");
     let best = client
         .query_one(
             "SELECT public.unsoaped_recap(2026,76561198000000003)->'stats'->'d'->>'184'",

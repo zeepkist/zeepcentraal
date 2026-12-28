@@ -507,30 +507,3 @@ FROM
             id DESC
         LIMIT 1) h ON TRUE
 WHERE h.id IS NOT NULL;
-
-INSERT INTO cards WITH prior AS (
-    SELECT r.id_user, max(r.date_created) last_run
-    FROM public.record r
-    JOIN people p ON p.id = r.id_user
-    JOIN tracks t ON t.id = r.id_level
-    CROSS JOIN period
-    WHERE r.record_eligible AND r.date_created < start_at
-    GROUP BY r.id_user
-),
-previous AS (
-    SELECT count(*) n FROM prior, period
-    WHERE last_run >= start_at - interval '1 year'
-)
-SELECT
-    0,
-    2,
-    jsonb_build_array(count(*) FILTER (WHERE id_user IS NULL), count(id_user), 100.0 * (count(*) - n) / nullif (n, 0))
-FROM ( SELECT DISTINCT
-        sid
-    FROM
-        runs) r
-    JOIN people USING (sid)
-    LEFT JOIN prior ON id_user = id
-    CROSS JOIN previous
-GROUP BY
-    n;

@@ -9,28 +9,31 @@ WHERE publicly_visible AND (author_id <> 76561198041027402 OR workshop_id IN (
     SELECT workshop_id FROM akane_items WHERE original AND active
 ));
 
-CREATE TEMP TABLE releases ON COMMIT DROP AS SELECT DISTINCT ON (w.workshop_id, t.id)
-    w.author_id sid, w.created_at, w.workshop_id, t.id lid, t.hash, m.amount_blocks blocks, m.amount_checkpoints cp
+CREATE TEMP TABLE upload_levels ON COMMIT DROP AS SELECT DISTINCT
+    w.author_id sid, w.created_at, w.workshop_id, t.id lid, t.hash
 FROM
     creator_uploads w
     JOIN people p ON p.sid = w.author_id
     JOIN public.level_item i USING (workshop_id)
     JOIN tracks t ON t.id = i.id_level
-    LEFT JOIN public.level_metadata m ON m.id_level = t.id
-        AND m.publicly_visible
     CROSS JOIN period
 WHERE
-    w.created_at >= start_at
-    AND w.created_at < finish
+    w.created_at < finish
     AND (w.author_id <> 76561198041027402 OR (w.workshop_id, t.id) IN (SELECT * FROM workshop_levels))
     AND NOT EXISTS (
         SELECT FROM akane_items a
         WHERE a.workshop_id = w.workshop_id AND a.id_level = t.id AND NOT a.original
     )
     AND i.publicly_visible
-    AND NOT i.deleted
-ORDER BY
-    w.workshop_id, t.id, i.updated_at DESC, i.id, m.id DESC;
+    AND NOT i.deleted;
+
+CREATE TEMP TABLE releases ON COMMIT DROP AS
+SELECT DISTINCT ON (workshop_id, lid) u.*, m.amount_blocks blocks, m.amount_checkpoints cp
+FROM upload_levels u
+LEFT JOIN public.level_metadata m ON m.id_level = u.lid AND m.publicly_visible
+CROSS JOIN period
+WHERE u.created_at >= start_at
+ORDER BY workshop_id, lid, m.id DESC;
 
 CREATE TEMP TABLE builds ON COMMIT DROP AS
 WITH uploads AS (

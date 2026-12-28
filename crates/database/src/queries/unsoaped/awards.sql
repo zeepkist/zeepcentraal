@@ -162,25 +162,20 @@ FROM
 WHERE
     OWNER > 0;
 
+CREATE TEMP TABLE ranked_levels ON COMMIT DROP AS
+SELECT hash, racers, records, name, file_author, file_uid, workshop_id,
+    row_number() OVER (ORDER BY racers DESC, lid) pos
+FROM plays JOIN tracks ON id = lid
+WHERE name IS NOT NULL AND adventure IS NOT TRUE
+ORDER BY racers DESC, lid LIMIT 6;
+
 INSERT INTO cards
-SELECT
-    0,
-    83,
-    jsonb_agg(item ORDER BY pos, ord) ||
-        coalesce((SELECT jsonb_agg(workshop_id ORDER BY series, pos) FROM featured), '[]'::jsonb)
-FROM (
-    SELECT
-        *,
-        row_number() OVER (ORDER BY racers DESC, lid) pos
-    FROM plays
-    JOIN tracks ON id = lid
-WHERE name IS NOT NULL AND adventure IS NOT TRUE) a
-    CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, racers, records))
+SELECT 0, 83, jsonb_agg(item ORDER BY pos, ord) ||
+    coalesce((SELECT jsonb_agg(workshop_id ORDER BY series, pos) FROM featured), '[]'::jsonb)
+FROM ranked_levels
+CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, racers, records))
     WITH ORDINALITY x (item, ord)
-WHERE
-    pos <= 6
-HAVING
-    count(*) > 0;
+HAVING count(*) > 0;
 
 -- Resolve only entities actually shown. Keep all intermediate data transaction-local.
 CREATE TEMP TABLE names (
@@ -250,6 +245,65 @@ CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(
     e.id_season, e.round, e.name, e.place, e.round_points, results.played))
     WITH ORDINALITY a(item, ord)
 GROUP BY e.sid;
+
+-- Card 169 exists once for every generated player, including players without runs.
+UPDATE cards SET data = jsonb_set(data, '{1}', (
+    SELECT to_jsonb(count(*)) FROM cards WHERE owner > 0 AND code = 169
+)) WHERE owner = 0 AND code IN (1, 87);
+
+-- Historical recaps need not have been saved. Keep the latest qualifying activity
+-- per player to distinguish returning players from last year's active population.
+INSERT INTO cards
+WITH activity(sid, stamp) AS (
+    SELECT p.sid, max(r.date_created)
+    FROM public.record r JOIN people p ON p.id = r.id_user
+    JOIN tracks t ON t.id = r.id_level CROSS JOIN period
+    WHERE r.record_eligible AND r.date_created < start_at GROUP BY p.sid
+    UNION ALL
+    SELECT sid, created_at FROM upload_levels
+    UNION ALL
+    SELECT sid, published_at FROM first_publications WHERE active
+    UNION ALL
+    SELECT p.sid, v.date_created FROM public.vote v
+    JOIN people p ON p.id = v.id_user JOIN tracks t ON t.id = v.id_level
+    UNION ALL
+    SELECT p.sid, f.date_created FROM public.favourite f
+    JOIN people p ON p.id = f.id_user JOIN tracks t ON t.id = f.id_level
+    UNION ALL
+    SELECT p.sid, t.start_at FROM public.track_tournament t
+    JOIN public.track_tournament_result r ON r.id_tournament = t.id
+    JOIN people p ON p.id = r.id_user JOIN public.level l ON l.id = t.id_level
+    -- Provisional season standings also qualify players before event finalization.
+    WHERE t.finalized_at IS NOT NULL OR (l.publicly_visible AND r.points > 0 AND t.start_at <= now())
+    UNION ALL
+    SELECT p.sid, z.event_date FROM public.zsl_round z
+    JOIN public.zsl_round_result r ON r.id_round = z.id
+    JOIN people p ON p.id = r.id_user WHERE r.position > 0
+    UNION ALL
+    SELECT p.sid, s.date_created FROM zc_private.level_submissions s
+    JOIN zc_private.level_submission_contest c ON c.id = s.id_contest
+    CROSS JOIN LATERAL unnest(s.authors) author
+    JOIN people p ON p.sid::text = author
+    WHERE c.state = 'frozen' AND s.state = 'selected'
+    UNION ALL
+    SELECT p.sid, v.date_created FROM zc_private.level_submission_vote v
+    JOIN zc_private.level_submission_contest c ON c.id = v.id_contest
+    JOIN public.zsl_round z ON z.id = c.id_zsl_round
+    JOIN people p ON p.id = v.id_user
+    WHERE c.state = 'frozen'
+        AND (CASE WHEN vote_type = 1 THEN z.zsl_vote_end ELSE z.cosmetic_vote_end END) <= now()
+), prior AS (
+    SELECT sid, max(stamp) last_active FROM activity CROSS JOIN period
+    WHERE stamp < start_at GROUP BY sid
+), previous AS (
+    SELECT count(*) n FROM prior CROSS JOIN period
+    WHERE last_active >= start_at - interval '1 year'
+)
+SELECT 0, 2, jsonb_build_array(count(*) - count(sid), count(sid),
+    100.0 * (count(*) - n) / nullif(n, 0))
+FROM cards LEFT JOIN prior ON owner = sid CROSS JOIN previous
+WHERE owner > 0 AND code = 169
+GROUP BY n;
 
 -- Keep positional zeroes only where another slot needs them.
 CREATE TEMP TABLE documents ON COMMIT DROP AS

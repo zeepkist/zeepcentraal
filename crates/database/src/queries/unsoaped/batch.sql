@@ -25,7 +25,14 @@ entities AS (
 payload AS (
     SELECT
         b.owner,
-        jsonb_strip_nulls (jsonb_build_object('v', 1, 'd', b.stats, 'n', p.name, 't', CASE WHEN b.owner = 0 THEN
+        jsonb_strip_nulls (jsonb_build_object('v', 1, 'd', b.stats, 'n', p.name,
+            'ranked', CASE WHEN b.owner = 0 THEN (
+                SELECT jsonb_agg(jsonb_build_object('UID', file_uid, 'Name', name,
+                    'Author', file_author, 'WorkshopID', workshop_id) ORDER BY pos)
+                FROM ranked_levels
+                HAVING count(*) = count(*) FILTER (WHERE workshop_id > 0
+                    AND file_uid <> '' AND name <> '' AND file_author <> '')
+            ) END, 't', CASE WHEN b.owner = 0 THEN
                 (
                     SELECT
                         jsonb_agg(jsonb_build_object('name', name, 'author', file_author, 'uid', file_uid, 'workshopId', workshop_id, 'authorSteamId', author_id::text, 'image', image_url, 'to', '/level/' || upper(hash), 'entrants', entrants, 'eventType', upper(route), 'event', '/' || route || '/' || slug)

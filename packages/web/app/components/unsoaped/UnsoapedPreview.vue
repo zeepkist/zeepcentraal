@@ -22,11 +22,12 @@ const eventGroups = computed(() =>
 	),
 )
 
-function exportPlaylist() {
-	if (!props.preview.playlist) return
+function exportPlaylist(ranked: boolean) {
+	const levels = ranked ? props.preview.rankedPlaylist : props.preview.playlist
+	if (!levels) return
 	const playlist = createLocalPlaylist()
-	playlist.name = `Zeepkist Unsoaped ${year}`
-	playlist.levels = props.preview.playlist
+	playlist.name = `Zeepkist Unsoaped ${year}${ranked ? ' - Featured Levels' : ''}`
+	playlist.levels = levels
 	downloadPlaylist(playlist)
 }
 </script>
@@ -106,12 +107,22 @@ function exportPlaylist() {
 			</section>
 		</div>
 
+		<button
+			v-if="preview.rankedPlaylist"
+			type="button"
+			class="download-playlist mt-6"
+			@click="exportPlaylist(true)"
+		>
+			<UIcon name="i-tabler-download" aria-hidden="true" />
+			Download featured playlist (.zeeplist)
+		</button>
+
 		<section v-if="preview.playlist" class="playlist">
 			<div class="playlist-heading">
 				<div>
 					<h4>Play the most-entered events</h4>
 				</div>
-				<button type="button" class="download-playlist" @click="exportPlaylist">
+				<button type="button" class="download-playlist" @click="exportPlaylist(false)">
 					<UIcon name="i-tabler-download" aria-hidden="true" />
 					Download featured playlist (.zeeplist)
 				</button>

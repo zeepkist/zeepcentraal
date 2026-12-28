@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { steamIdSchema } from '../../../shared/unsoaped/schema'
+import { playlistLevel } from '../../../shared/unsoaped/stored'
 import { validTournamentSlug } from '../../utils/tournament'
 
 const eventLink = z.string().refine((path) => {
@@ -65,12 +66,6 @@ const ranking = z
 		}),
 	)
 	.min(1)
-const level = z.strictObject({
-	UID: label,
-	WorkshopID: count.positive(),
-	Name: label,
-	Author: label,
-})
 const blockFields = {
 	id: slug,
 	concept: count.min(1).max(94),
@@ -142,7 +137,8 @@ const block = z.discriminatedUnion('type', [
 				}),
 			)
 			.min(1),
-		playlist: z.array(level).min(1).optional(),
+		rankedPlaylist: z.array(playlistLevel).min(1).optional(),
+		playlist: z.array(playlistLevel).min(1).optional(),
 	}),
 ])
 const chapter = z.strictObject({

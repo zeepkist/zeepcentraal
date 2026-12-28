@@ -27,7 +27,7 @@ SELECT
 FROM
     generate_series(2, 22) i;
 INSERT INTO public.favourite (id_user, id_level, date_created)
-    VALUES (23, 1, '2026-06-01 00:00:00+00');
+    VALUES (23, 1, '2026-06-01 00:00:00+00'), (22, 1, '2024-06-01 00:00:00+00');
 INSERT INTO public.level (id, hash, xx_hash, publicly_visible) OVERRIDING SYSTEM VALUE
     VALUES (2, repeat('c', 40), repeat('d', 32), TRUE),
     (5, repeat('3', 40), repeat('4', 32), TRUE),

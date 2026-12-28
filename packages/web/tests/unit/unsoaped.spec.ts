@@ -12,13 +12,15 @@ import { summarizeRooms } from '../unsoaped/lobby'
 const { community, player } = presentUnsoaped(fixtureSchema.parse(fixture))
 
 describe('Unsoaped fixture', () => {
-	it('keeps optional artwork on its declared blocks', () => {
-		for (const story of [community, player]) {
+	it('shows year in numbers without artwork', () => {
+		for (const [story, id] of [
+			[community, 'the-year-in-numbers'],
+			[player, 'your-year-in-numbers'],
+		] as const) {
 			const blocks = story.chapters.flatMap((chapter) => chapter.blocks)
-			expect(blocks.find((block) => block.id.endsWith('year-in-numbers'))?.image).toBe(
-				'https://cdn.zeepki.st/assets/blocks/1362.avif',
-			)
-			expect(blocks.some((block) => block.image === undefined)).toBe(true)
+			const year = blocks.find((block) => block.id === id)
+			expect(year?.type).toBe('stats')
+			expect(year?.image).toBeUndefined()
 		}
 	})
 	it('rounds award values separately from player percentiles', () => {
@@ -234,7 +236,11 @@ describe('Unsoaped fixture', () => {
 		const blocks = chapters.flatMap((chapter) => chapter.blocks)
 		expect(blocks.map((block) => block.id).sort()).toEqual(
 			Object.keys(fixture[scope].values)
-				.filter((id) => scope !== 'player' || id !== 'block-by-block')
+				.filter((id) => {
+					if (scope !== 'player') return true
+					// This fixture has medal counts but no Apex percentile or exclusivity.
+					return id !== 'block-by-block' && id !== 'beyond-author-time'
+				})
 				.sort(),
 		)
 		const anchors = chapters.flatMap((chapter) => [

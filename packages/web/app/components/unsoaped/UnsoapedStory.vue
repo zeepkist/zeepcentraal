@@ -104,7 +104,7 @@ onMounted(() => {
 			</NuxtLink>
 			<nav aria-label="Unsoaped navigation">
 				<NuxtLink v-if="player" :to="{ path: '/unsoaped', query: { year: story.year } }"
-					>Community</NuxtLink
+					>Community Unsoaped</NuxtLink
 				>
 				<NuxtLink v-else :to="{ path: '/unsoaped/me', query: { year: story.year } }"
 					>Your Unsoaped</NuxtLink

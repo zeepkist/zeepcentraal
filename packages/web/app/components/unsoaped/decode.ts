@@ -61,7 +61,7 @@ export function decodeRecap(input: unknown, steamId?: string): DecodedRecap {
 		values[id < 0 ? `standing-${key}` : key] = data
 	}
 	const story = renderRecap(
-		{ names, images, versions, tracks: stats.t },
+		{ names, images, versions, tracks: stats.t, rankedPlaylist: stats.ranked },
 		{ year, schemaVersion: 2, through: stats.through ?? `${year}-12-31`, values },
 		steamId,
 	)

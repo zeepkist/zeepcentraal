@@ -260,13 +260,11 @@ FROM
     JOIN before_year b ON sid = OWNER
     LEFT JOIN driving d USING (OWNER);
 
-INSERT INTO cards
-SELECT
-    p.sid,
-    132,
-    jsonb_build_array(count(*), (array_agg(challenger::text ORDER BY gap, p.lid))[1], min(gap) * 1000)
-FROM
-    published p
+WITH unbeaten AS (
+    SELECT p.sid, p.hash, challenger, gap,
+        count(*) OVER (PARTITION BY p.sid) total,
+        row_number() OVER (PARTITION BY p.sid ORDER BY gap, p.lid) pos
+    FROM published p
     JOIN tracks t ON t.id = p.lid
     JOIN LATERAL (
         SELECT
@@ -281,8 +279,14 @@ FROM
             m.seconds,
             m.sid
         LIMIT 1) a ON gap > 0
-GROUP BY
-    p.sid;
+    WHERE t.name IS NOT NULL
+)
+INSERT INTO cards
+SELECT sid, 132, jsonb_build_array(total) || jsonb_agg(item ORDER BY pos, ord)
+FROM unbeaten
+CROSS JOIN LATERAL jsonb_array_elements(jsonb_build_array(hash, challenger::text, gap * 1000))
+    WITH ORDINALITY x(item, ord)
+WHERE pos <= 6 GROUP BY sid, total;
 
 INSERT INTO cards WITH reached AS (
     SELECT
