@@ -59,6 +59,8 @@ export function emptyGhostStatistics(
 		timeSoapWheels: null,
 		timeOnMonorail: null,
 		timeParked: null,
+		deviceType: null,
+		percentFirstPerson: null,
 		timeRagdoll: null,
 		distanceOnUnknown: null,
 		timeOnUnknown: null,
@@ -101,6 +103,7 @@ export function calculateGhostStatistics(
 export function calculateGhostStatisticsFromIterable(
 	frames: Iterable<GhostFrame>,
 	ghostVersion: number | null = null,
+	deviceType: number | null = null,
 ): GhostStatisticValues {
 	let totalDistance = 0
 	let distanceInAir = 0
@@ -152,6 +155,10 @@ export function calculateGhostStatisticsFromIterable(
 	let timeOnMonorail = 0
 	let timeParked = 0
 	let timeRagdoll = 0
+	const hasDrivingData = ghostVersion !== null && ghostVersion >= 9
+	let cameraKnown = hasDrivingData
+	let drivingTime = 0
+	let firstPersonTime = 0
 
 	let hasInputStats = false
 	let hasHornStats = false
@@ -223,11 +230,27 @@ export function calculateGhostStatisticsFromIterable(
 		turnLeftCount = addTransition(turnLeft, wasTurnLeft, turnLeftCount)
 		turnRightCount = addTransition(turnRight, wasTurnRight, turnRightCount)
 
+		// Initial camera state applies from race start, even with a late first sample.
+		const dt = frame.time - (previous?.time ?? 0)
+		if (cameraKnown) {
+			const state = previous ?? frame
+			if (dt < 0) cameraKnown = false
+			else if (dt > 0 && !state.ragdoll) {
+				if (
+					state.ragdoll === undefined ||
+					(state.cameraType !== 0 && state.cameraType !== 1)
+				)
+					cameraKnown = false
+				else {
+					drivingTime += dt
+					if (state.cameraType === 1) firstPersonTime += dt
+				}
+			}
+		}
 		if (!previous) {
 			previous = frame
 			continue
 		}
-		const dt = frame.time - previous.time
 		if (!Number.isFinite(dt) || dt <= 0) {
 			previous = frame
 			continue
@@ -395,6 +418,11 @@ export function calculateGhostStatisticsFromIterable(
 		timeSoapWheels: hasStateStats ? timeSoapWheels : null,
 		timeOnMonorail: hasMonorailStats ? timeOnMonorail : null,
 		timeParked: hasParkingStats ? timeParked : null,
+		deviceType: hasDrivingData ? deviceType : null,
+		percentFirstPerson:
+			cameraKnown && drivingTime > 0
+				? (Math.round((firstPersonTime / drivingTime) * 10000) / 10000).toFixed(4)
+				: null,
 		timeRagdoll: hasRagdollStats ? timeRagdoll : null,
 		distanceOnUnknown:
 			ghostVersion !== null && ghostVersion >= 7 && hasAirStats ? distanceOnUnknown : null,

@@ -64,6 +64,7 @@ export type GhostFrame = {
 	localGForce?: Vector2
 	parkingBlock?: boolean
 	monorail?: boolean
+	cameraType?: number
 	ragdoll?: boolean
 	ragdollPosition?: Vector3
 	ragdollRotation?: Vector3
@@ -119,6 +120,8 @@ export type GhostStatisticValues = {
 	timeSoapWheels: number | null
 	timeOnMonorail: number | null
 	timeParked: number | null
+	deviceType: number | null
+	percentFirstPerson: string | null
 	timeRagdoll: number | null
 	distanceOnUnknown: number | null
 	timeOnUnknown: number | null
@@ -151,6 +154,7 @@ export type GhostStatisticValues = {
 }
 
 export type ParsedGhost = {
+	deviceType?: number | null
 	evidence?: import('./v8Evidence').RunEvidence
 	version: number
 	metadata: GhostMetadata

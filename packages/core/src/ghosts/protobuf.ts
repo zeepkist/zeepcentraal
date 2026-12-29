@@ -57,6 +57,7 @@ const initialFrameType = new protobuf.Type('InitialFrame')
 	.add(new protobuf.Field('ragdollState', 15, 'bool'))
 	.add(new protobuf.Field('ragdollPosition', 16, 'Vector3Int'))
 	.add(new protobuf.Field('ragdollRotation', 17, 'Vector3Int'))
+	.add(new protobuf.Field('cameraType', 18, 'int32'))
 const deltaFrameType = new protobuf.Type('DeltaFrame')
 	.add(new protobuf.Field('time', 1, 'float'))
 	.add(new protobuf.Field('position', 2, 'Vector3Int'))
@@ -76,6 +77,7 @@ const deltaFrameType = new protobuf.Type('DeltaFrame')
 	.add(new protobuf.Field('ragdollState', 16, 'bool'))
 	.add(new protobuf.Field('ragdollPosition', 17, 'Vector3Int'))
 	.add(new protobuf.Field('ragdollRotation', 18, 'Vector3Int'))
+	.add(new protobuf.Field('cameraType', 19, 'int32'))
 const ghostType = new protobuf.Type('Ghost')
 	.add(new protobuf.Field('version', 1, 'int32'))
 	.add(new protobuf.Field('steamId', 2, 'uint64'))
@@ -85,6 +87,7 @@ const ghostType = new protobuf.Type('Ghost')
 	.add(new protobuf.Field('taggedUsername', 6, 'string'))
 	.add(new protobuf.Field('color', 7, 'string'))
 	.add(new protobuf.Field('evidenceJson', 8, 'string'))
+	.add(new protobuf.Field('deviceType', 9, 'int32'))
 
 root.define('gtr')
 	.add(vector3Type)
@@ -96,6 +99,7 @@ root.define('gtr')
 	.add(ghostType)
 
 export type DecodedProtobufGhost = {
+	deviceType?: number
 	evidenceJson?: string
 	version?: number
 	steamId?: string | number | bigint | { toString(): string }
@@ -131,6 +135,7 @@ export type DecodedProtobufGhost = {
 		localGForce?: Vector2
 		parkingBlockState?: boolean
 		monorailState?: boolean
+		cameraType?: number
 		ragdollState?: boolean
 		ragdollPosition?: Vector3
 		ragdollRotation?: Vector3
@@ -151,6 +156,7 @@ export type DecodedProtobufGhost = {
 		localGForce?: Vector2
 		parkingBlockState?: boolean
 		monorailState?: boolean
+		cameraType?: number
 		ragdollState?: boolean
 		ragdollPosition?: Vector3
 		ragdollRotation?: Vector3
@@ -174,6 +180,14 @@ export function readProtobufMetadata(decoded: DecodedProtobufGhost): GhostMetada
 	}
 }
 
+export function readDeviceType(decoded: DecodedProtobufGhost): number | null {
+	if (!Object.hasOwn(decoded, 'deviceType')) return null
+	const device = decoded.deviceType
+	return device !== undefined && Number.isInteger(device) && device >= 0 && device <= 15
+		? device
+		: null
+}
+
 export function readProtobufFrames(decoded: DecodedProtobufGhost): GhostFrame[] {
 	return [...iterateProtobufFrames(decoded)]
 }
@@ -182,17 +196,22 @@ export function* iterateProtobufFrames(decoded: DecodedProtobufGhost): Generator
 	if (!decoded.initialFrame?.position || !decoded.deltaFrames) {
 		throw new Error('Invalid protobuf ghost')
 	}
-	if (!decoded.version || ![5, 6, 7, 8].includes(decoded.version)) {
+	if (!decoded.version || ![5, 6, 7, 8, 9].includes(decoded.version)) {
 		throw new Error(`Unsupported protobuf ghost version ${decoded.version}`)
 	}
 	assertGhostFrameCount(decoded.deltaFrames.length + 1)
-	const version = decoded.version as 5 | 6 | 7 | 8
+	const version = decoded.version as 5 | 6 | 7 | 8 | 9
 	const hasExtendedTelemetry = version >= 6
 	// Materialize protobuf defaults before worker transfer drops message prototypes.
 	let position = copyVector3(decoded.initialFrame.position)
 	let rotation = decoded.initialFrame.rotation
 		? copyVector3(decoded.initialFrame.rotation)
 		: undefined
+	// protobuf defaults live on the prototype. Only an explicit zero switches to third person.
+	let cameraType =
+		version === 9 && Object.hasOwn(decoded.initialFrame, 'cameraType')
+			? decoded.initialFrame.cameraType
+			: undefined
 	let ragdollActive = hasExtendedTelemetry && decoded.initialFrame.ragdollState === true
 	let ragdollPosition = ragdollActive
 		? requireUnscaledVector3(decoded.initialFrame.ragdollPosition, POSITION_MULTIPLIER)
@@ -201,10 +220,11 @@ export function* iterateProtobufFrames(decoded: DecodedProtobufGhost): Generator
 		? requireUnscaledVector3(decoded.initialFrame.ragdollRotation, ROTATION_MULTIPLIER)
 		: undefined
 	yield frameFromProtobuf(
-		decoded.version === 8 ? readRunEvidence(decoded).initialTime : 0,
+		decoded.version >= 8 ? readRunEvidence(decoded).initialTime : 0,
 		position,
 		{
 			...decoded.initialFrame,
+			cameraType,
 			ragdollPosition,
 			ragdollRotation,
 		},
@@ -212,6 +232,8 @@ export function* iterateProtobufFrames(decoded: DecodedProtobufGhost): Generator
 		rotation,
 	)
 	for (const deltaFrame of decoded.deltaFrames) {
+		if (version >= 9 && Object.hasOwn(deltaFrame, 'cameraType'))
+			cameraType = deltaFrame.cameraType
 		const delta = deltaFrame.position
 		if (!delta || typeof deltaFrame.time !== 'number') {
 			throw new Error('Invalid protobuf ghost frame')
@@ -249,6 +271,7 @@ export function* iterateProtobufFrames(decoded: DecodedProtobufGhost): Generator
 			position,
 			{
 				...deltaFrame,
+				cameraType,
 				ragdollPosition: ragdollActive ? ragdollPosition : undefined,
 				ragdollRotation: ragdollActive ? ragdollRotation : undefined,
 			},
@@ -300,11 +323,12 @@ function frameFromProtobuf(
 		localGForce?: Vector2
 		parkingBlockState?: boolean
 		monorailState?: boolean
+		cameraType?: number
 		ragdollState?: boolean
 		ragdollPosition?: Vector3
 		ragdollRotation?: Vector3
 	},
-	version: 5 | 6 | 7 | 8,
+	version: 5 | 6 | 7 | 8 | 9,
 	rotation = source.rotation,
 ): GhostFrame {
 	if (
@@ -332,6 +356,7 @@ function frameFromProtobuf(
 		position,
 		rotation,
 		orientation: rotation ? unityEulerToQuaternion(rotation) : undefined,
+		...(version >= 9 ? { cameraType: source.cameraType } : {}),
 		speed: source.speed,
 		steering: remapByte(source.steering ?? 128, -1, 1),
 		armsUp: (inputFlags & InputFlags.ArmsUp) !== 0,
@@ -360,7 +385,7 @@ function frameFromProtobuf(
 				: undefined,
 		parkingBlock: hasExtendedTelemetry ? source.parkingBlockState : undefined,
 		monorail: hasExtendedTelemetry ? source.monorailState : undefined,
-		ragdoll: hasExtendedTelemetry ? source.ragdollState : undefined,
+		ragdoll: hasExtendedTelemetry ? (source.ragdollState ?? false) : undefined,
 		ragdollPosition: hasExtendedTelemetry ? source.ragdollPosition : undefined,
 		ragdollRotation: hasExtendedTelemetry ? source.ragdollRotation : undefined,
 	}

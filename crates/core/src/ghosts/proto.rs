@@ -58,6 +58,8 @@ pub(crate) struct Cosmetics {
 
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub(crate) struct InitialFrame {
+    #[prost(int32, optional, tag = "18")]
+    pub camera_type: Option<i32>,
     #[prost(message, optional, tag = "1")]
     pub position: Option<Vector3>,
     #[prost(message, optional, tag = "2")]
@@ -96,6 +98,8 @@ pub(crate) struct InitialFrame {
 
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub(crate) struct DeltaFrame {
+    #[prost(int32, optional, tag = "19")]
+    pub camera_type: Option<i32>,
     #[prost(float, tag = "1")]
     pub time: f32,
     #[prost(message, optional, tag = "2")]
@@ -136,6 +140,8 @@ pub(crate) struct DeltaFrame {
 
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub(crate) struct Ghost {
+    #[prost(int32, optional, tag = "9")]
+    pub device_type: Option<i32>,
     #[prost(string, tag = "8")]
     pub evidence_json: String,
     #[prost(int32, tag = "1")]

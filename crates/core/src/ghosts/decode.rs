@@ -239,7 +239,7 @@ fn parse_legacy(payload: &[u8], version: i32) -> Result<ParsedGhost, GhostError>
 
 fn parse_protobuf(decoded: proto::Ghost) -> Result<ParsedGhost, GhostError> {
     let version = decoded.version;
-    if !(5..=8).contains(&version) {
+    if !(5..=9).contains(&version) {
         return Err(GhostError::Unsupported(version));
     }
     enforce_frame_count(decoded.delta_frames.len().saturating_add(1))?;
@@ -280,14 +280,17 @@ fn parse_protobuf(decoded: proto::Ghost) -> Result<ParsedGhost, GhostError> {
     };
 
     let mut frames = Vec::with_capacity(decoded.delta_frames.len() + 1);
-    frames.push(frame_from_initial(
+    let mut first = frame_from_initial(
         initial,
         version,
         position,
         rotation,
         ragdoll_position,
         ragdoll_rotation,
-    )?);
+    )?;
+    let mut camera = (version == 9).then_some(initial.camera_type).flatten();
+    first.camera_type = camera;
+    frames.push(first);
 
     for delta in &decoded.delta_frames {
         let change = delta
@@ -336,17 +339,22 @@ fn parse_protobuf(decoded: proto::Ghost) -> Result<ParsedGhost, GhostError> {
             });
             ragdoll_active = true;
         }
-        frames.push(frame_from_delta(
+        let mut frame = frame_from_delta(
             delta,
             version,
             position,
             rotation,
             ragdoll_position,
             ragdoll_rotation,
-        )?);
+        )?;
+        if version == 9 {
+            camera = delta.camera_type.or(camera);
+            frame.camera_type = camera;
+        }
+        frames.push(frame);
     }
 
-    let evidence = if version == 8 {
+    let evidence = if version >= 8 {
         let evidence: crate::ghost_validation::RunEvidence =
             serde_json::from_str(&decoded.evidence_json)
                 .map_err(|_| GhostError::Invalid("V8 evidence"))?;
@@ -361,7 +369,10 @@ fn parse_protobuf(decoded: proto::Ghost) -> Result<ParsedGhost, GhostError> {
     } else {
         None
     };
-    let metadata = protobuf_metadata(&decoded);
+    let mut metadata = protobuf_metadata(&decoded);
+    if version == 9 {
+        metadata.device_type = decoded.device_type.filter(|v| (0..=15).contains(v));
+    }
     let capabilities = detect_capabilities(&frames, version);
     Ok(ParsedGhost {
         evidence,
@@ -394,6 +405,7 @@ fn protobuf_metadata(decoded: &proto::Ghost) -> GhostMetadata {
             .then(|| decoded.tagged_username.clone()),
         color: normalize_color(&decoded.color),
         cosmetics,
+        ..Default::default()
     }
 }
 
@@ -525,6 +537,7 @@ fn frame_from_wire(
             .flatten(),
         parking_block: extended.then_some(parking_block),
         monorail: extended.then_some(monorail),
+        camera_type: None,
         ragdoll: extended.then_some(ragdoll),
         ragdoll_position: extended.then_some(ragdoll_position).flatten(),
         ragdoll_rotation: extended.then_some(ragdoll_rotation).flatten(),

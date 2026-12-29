@@ -491,7 +491,7 @@ pub async fn submit_record(
 ) -> ApiResult<StatusCode> {
     use crate::problem::RECORD_SUBMIT_FAILED;
     use sha2::{Digest, Sha256};
-    use zc_core::ghosts::{calculate_ghost_statistics, parse_ghost};
+    use zc_core::ghosts::{parse_ghost, record_statistics};
 
     crate::mod_telemetry::capture_submission(|| body.diagnostics());
 
@@ -561,7 +561,7 @@ pub async fn submit_record(
     let speeds = body.speeds.clone();
     let time = f64::from(body.time);
     let (ghost, statistics, report) = tokio::task::spawn_blocking(move || {
-        let statistics = calculate_ghost_statistics(&ghost.frames, ghost.version);
+        let statistics = record_statistics(&ghost);
         let context = zc_core::ghost_validation::SubmissionContext {
             steam_id: &steam_id,
             canonical_hash: &canonical_hash,

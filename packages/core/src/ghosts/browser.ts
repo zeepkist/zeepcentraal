@@ -1,6 +1,12 @@
 import { isGzip } from '../utils/isGzip'
 import { decodeProtobufGhostPayload } from './protobuf'
-import { parseDecodedV5, parseDecodedV6, parseDecodedV7, parseDecodedV8 } from './protobufVersions'
+import {
+	parseDecodedV5,
+	parseDecodedV6,
+	parseDecodedV7,
+	parseDecodedV8,
+	parseDecodedV9,
+} from './protobufVersions'
 import type { ParsedGhost } from './types'
 import { parseV1 } from './v1'
 import { parseV2 } from './v2'
@@ -37,6 +43,8 @@ export async function parseGhostBrowser(
 			return parseDecodedV6(decoded)
 		case 7:
 			return parseDecodedV7(decoded)
+		case 9:
+			return parseDecodedV9(decoded)
 		case 8:
 			return parseDecodedV8(decoded)
 		default:

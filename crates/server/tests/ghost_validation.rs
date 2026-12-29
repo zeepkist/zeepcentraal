@@ -117,6 +117,58 @@ async fn service_token_cannot_recover_timing_failures() -> Result<()> {
 }
 
 #[tokio::test]
+#[ignore = "requires fresh isolated ghost_driving_http_test with ghost validation and driving migrations"]
+async fn v9_submission_stores_driving_statistics() -> Result<()> {
+    zc_core::environment::initialize()?;
+    let url = zc_core::environment::var("ZC_TEST_DATABASE_URL")?;
+    let parsed = url::Url::parse(&url)?;
+    ensure!(
+        parsed.host_str() == Some("127.0.0.1") && parsed.path() == "/ghost_driving_http_test",
+        "Dedicated local fixture DB required"
+    );
+    let state = support::state(&url, Arc::new(Storage::default()), true)?;
+    state.database.get_or_insert_user(42).await?;
+    let token = state
+        .config
+        .jwt
+        .issue(Provider::Gtr, "42", None)?
+        .access_token;
+    let (client, connection) = tokio_postgres::connect(&url, tokio_postgres::NoTls).await?;
+    tokio::spawn(async move { connection.await.expect("fixture connection") });
+    let hash = "A".repeat(32);
+    let level: i32 = client
+        .query_one(
+            include_str!("fixtures/ghost_validation/insert_level.sql"),
+            &[&hash],
+        )
+        .await?
+        .get(0);
+    client.execute(SET_ADVENTURE_LEVEL, &[&level]).await?;
+    let fixture: Value =
+        serde_json::from_str(include_str!("../../../test/fixtures/ghost-v9.json"))?;
+    let bytes = hex::decode(fixture["lzmaHex"].as_str().unwrap())?;
+    let body = json!({"Level":"fixture-legacy","Hash":hash,"Time":1.22,"Splits":[],"Speeds":[],"GameVersion":"18.2","ModVersion":"99.0.0","GhostData":base64::engine::general_purpose::STANDARD.encode(&bytes)});
+    let app = zc_server::app::router(state.clone())?;
+    assert_eq!(
+        request(&app, "POST", "/record/submit", &token, body).await?,
+        (StatusCode::OK, Value::Null)
+    );
+    let query = include_str!("fixtures/ghost_validation/select_driving.sql");
+    let row = client.query_one(query, &[]).await?;
+    assert_eq!(row.get::<_, i32>(1), 3);
+    assert_eq!(row.get::<_, String>(2), "1.0000");
+    let stats = zc_core::ghosts::parse_ghost_statistics(&bytes)?;
+    state
+        .database
+        .upsert_record_statistics(row.get(0), &stats)
+        .await?;
+    let rebuilt = client.query_one(query, &[]).await?;
+    assert_eq!(rebuilt.get::<_, i32>(1), 3);
+    assert_eq!(rebuilt.get::<_, String>(2), "1.0000");
+    Ok(())
+}
+
+#[tokio::test]
 #[ignore = "requires fresh isolated ghost_validation_http_test with fixture, validation migration, and user-role migration"]
 async fn durable_acceptance_retries_identity_and_private_admin_evidence() -> Result<()> {
     zc_core::environment::initialize()?;

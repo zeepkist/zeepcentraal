@@ -82,6 +82,8 @@ export async function upsertRecordStatistic(input: RecordStatisticInput): Promis
 				timeSoapWheels: input.timeSoapWheels,
 				timeOnMonorail: input.timeOnMonorail,
 				timeParked: input.timeParked,
+				deviceType: input.deviceType,
+				percentFirstPerson: input.percentFirstPerson,
 				timeRagdoll: input.timeRagdoll,
 				distanceOnUnknown: input.distanceOnUnknown,
 				timeOnUnknown: input.timeOnUnknown,

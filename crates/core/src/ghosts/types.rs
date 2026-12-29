@@ -38,6 +38,7 @@ pub struct GhostCosmetics {
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct GhostMetadata {
+    pub device_type: Option<i32>,
     pub steam_id: Option<String>,
     pub tagged_username: Option<String>,
     pub color: Option<String>,
@@ -79,6 +80,7 @@ pub struct GhostFrame {
     pub local_g_force: Option<Vector2>,
     pub parking_block: Option<bool>,
     pub monorail: Option<bool>,
+    pub camera_type: Option<i32>,
     pub ragdoll: Option<bool>,
     pub ragdoll_position: Option<Vector3>,
     pub ragdoll_rotation: Option<Vector3>,
@@ -108,6 +110,8 @@ pub struct ParsedGhost {
 
 #[derive(Clone, Debug, Default, PartialEq, serde::Serialize)]
 pub struct GhostStatistics {
+    pub device_type: Option<i32>,
+    pub percent_first_person: Option<f64>,
     pub ghost_version: Option<i32>,
     pub has_input_data: bool,
     pub has_air_data: bool,

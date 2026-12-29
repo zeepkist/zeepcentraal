@@ -1645,6 +1645,8 @@ export const recordStatistic = pgTable(
 		timeSoapWheels: real('time_soap_wheels'),
 		timeOnMonorail: real('time_on_monorail'),
 		timeParked: real('time_parked'),
+		deviceType: integer('device_type'),
+		percentFirstPerson: numeric('percent_first_person', { precision: 5, scale: 4 }),
 		timeRagdoll: real('time_ragdoll'),
 		distanceOnUnknown: real('distance_on_unknown'),
 		timeOnUnknown: real('time_on_unknown'),

@@ -3,9 +3,9 @@ import { decompressGhostPayload } from './compression'
 import { assertGhostCompressedSize } from './limits'
 import { normalizeGhostColor } from './metadata'
 import { normalizeQuaternion, unityEulerToQuaternion } from './orientation'
-import { type DecodedProtobufGhost, iterateProtobufFrames } from './protobuf'
+import { type DecodedProtobufGhost, iterateProtobufFrames, readDeviceType } from './protobuf'
 import { decodeNativeProtobufGhost } from './protobufNative'
-import { parseDecodedV8 } from './protobufVersions'
+import { parseDecodedV8, parseDecodedV9 } from './protobufVersions'
 import { calculateGhostStatistics, calculateGhostStatisticsFromIterable } from './statistics'
 import type { GhostStatisticValues, ParsedGhost } from './types'
 import { parseV1 } from './v1'
@@ -69,7 +69,7 @@ function parseLegacyGhost(payload: Uint8Array, version: number): ParsedGhost {
 
 type DecodedGhostSource =
 	| { kind: 'legacy'; ghost: ParsedGhost }
-	| { kind: 'protobuf'; ghost: DecodedProtobufGhost; version: 5 | 6 | 7 | 8 }
+	| { kind: 'protobuf'; ghost: DecodedProtobufGhost; version: 5 | 6 | 7 | 8 | 9 }
 
 async function decodeGhostSource(buffer: Uint8Array): Promise<DecodedGhostSource> {
 	assertGhostCompressedSize(buffer.byteLength)
@@ -89,6 +89,7 @@ async function decodeGhostSource(buffer: Uint8Array): Promise<DecodedGhostSource
 		case 6:
 		case 7:
 		case 8:
+		case 9:
 			return { kind: 'protobuf', ghost, version: ghost.version }
 		default:
 			throw new Error(`Unsupported protobuf ghost version ${ghost.version}`)
@@ -107,6 +108,8 @@ function parseProtobufGhost(
 			return parseDecodedV7(source.ghost)
 		case 8:
 			return parseDecodedV8(source.ghost)
+		case 9:
+			return parseDecodedV9(source.ghost)
 	}
 }
 
@@ -119,7 +122,11 @@ export async function parseGhostStatistics(buffer: Uint8Array): Promise<GhostSta
 	const source = await decodeGhostSource(buffer)
 	return source.kind === 'legacy'
 		? calculateGhostStatistics(source.ghost.frames, source.ghost.version)
-		: calculateGhostStatisticsFromIterable(iterateProtobufFrames(source.ghost), source.version)
+		: calculateGhostStatisticsFromIterable(
+				iterateProtobufFrames(source.ghost),
+				source.version,
+				readDeviceType(source.ghost),
+			)
 }
 
 export async function parseGhostStatisticsFromBase64(

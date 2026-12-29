@@ -1,6 +1,6 @@
 import { detectGhostCapabilities } from './capabilities'
 import type { DecodedProtobufGhost } from './protobuf'
-import { readProtobufFrames, readProtobufMetadata } from './protobuf'
+import { readDeviceType, readProtobufFrames, readProtobufMetadata } from './protobuf'
 import type { ParsedGhost } from './types'
 import { readRunEvidence } from './v8Evidence'
 
@@ -27,15 +27,23 @@ export function parseDecodedV7(decoded: DecodedProtobufGhost): ParsedGhost {
 
 function parseDecodedProtobufGhost(
 	decoded: DecodedProtobufGhost,
-	version: 5 | 6 | 7 | 8,
+	version: 5 | 6 | 7 | 8 | 9,
 ): ParsedGhost {
 	const frames = readProtobufFrames(decoded)
 	return {
 		version,
-		...(version === 8 ? { evidence: readRunEvidence(decoded) } : {}),
+		...(version >= 8 ? { evidence: readRunEvidence(decoded) } : {}),
 		metadata: readProtobufMetadata(decoded),
 		capabilities: detectGhostCapabilities(frames, version),
 		frames,
+	}
+}
+
+export function parseDecodedV9(decoded: DecodedProtobufGhost): ParsedGhost {
+	if (decoded.version !== 9) throw new Error('Invalid V9 ghost version')
+	return {
+		...parseDecodedProtobufGhost(decoded, 9),
+		deviceType: readDeviceType(decoded),
 	}
 }
 

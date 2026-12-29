@@ -5,6 +5,22 @@ use zc_core::{
 };
 
 #[test]
+fn shared_v9_wire_preserves_driving_statistics_and_evidence() {
+    let fixture: Value =
+        serde_json::from_str(include_str!("../../../test/fixtures/ghost-v9.json")).unwrap();
+    let bytes = hex::decode(fixture["lzmaHex"].as_str().unwrap()).unwrap();
+    let ghost = zc_core::ghosts::parse_ghost(&bytes).unwrap();
+    assert_eq!(ghost.version, 9);
+    assert_eq!(ghost.evidence.unwrap().initial_time, 1.2);
+    let stats = zc_core::ghosts::parse_ghost_statistics(&bytes).unwrap();
+    assert_eq!(stats.device_type, Some(3));
+    assert_eq!(ghost.frames[0].camera_type, Some(1));
+    assert_eq!(ghost.frames[1].camera_type, Some(0));
+    // A switch on the finish frame contributes no driving time.
+    assert_eq!(stats.percent_first_person, Some(1.0));
+}
+
+#[test]
 fn shared_v8_wire_fixture_preserves_initial_timestamp_and_absolute_sphere_samples() {
     let fixture: Value =
         serde_json::from_str(include_str!("../../../test/fixtures/ghost-v8.json")).unwrap();

@@ -1,4 +1,5 @@
 mod decode;
+mod driving;
 mod proto;
 mod statistics;
 mod types;
@@ -8,6 +9,7 @@ pub const MAX_GHOST_DECOMPRESSED_BYTES: usize = 64 * 1024 * 1024;
 pub const MAX_GHOST_FRAMES: usize = 120_000;
 
 pub use decode::{GhostError, parse_ghost};
+pub use driving::record_statistics;
 pub use statistics::calculate_ghost_statistics;
 pub use types::{
     GhostCapabilities, GhostCosmetics, GhostFrame, GhostMetadata, GhostStatistics, ParsedGhost,
@@ -16,7 +18,7 @@ pub use types::{
 
 pub fn parse_ghost_statistics(input: &[u8]) -> Result<GhostStatistics, GhostError> {
     let ghost = parse_ghost(input)?;
-    Ok(calculate_ghost_statistics(&ghost.frames, ghost.version))
+    Ok(record_statistics(&ghost))
 }
 
 #[cfg(test)]

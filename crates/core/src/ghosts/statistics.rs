@@ -335,6 +335,8 @@ pub fn calculate_ghost_statistics(frames: &[GhostFrame], version: i32) -> GhostS
         .map(|frame| frame.time)
         .filter(|v| v.is_finite());
     GhostStatistics {
+        device_type: None,
+        percent_first_person: None,
         ghost_version: Some(version),
         has_input_data: has_input,
         has_air_data: has_air,
