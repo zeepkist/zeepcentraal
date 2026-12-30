@@ -11,6 +11,7 @@ query ZC_UserProfile($steamId: BigInt!) {
 				totalPoints
 				worldRecords
 				personalBests
+				medalPhantom
 				medalApex
 				medalExpert
 				medalAuthor

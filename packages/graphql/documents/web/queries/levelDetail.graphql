@@ -22,6 +22,7 @@ query ZC_LevelDetail($xxHash: String!, $now: Datetime!, $viewerId: Int!, $includ
 				validationTimeSilver
 				validationTimeBronze
 				validationTimeExpert
+				validationTimePhantom
 				validationTimeApex
 				medalDueAt
 				medalEligiblePbCount

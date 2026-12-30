@@ -103,8 +103,12 @@ diesel::table! {
         file_author -> Text,
         file_uid -> Text,
         validation_time_expert -> Nullable<Double>,
+        validation_time_phantom -> Nullable<Double>,
         validation_time_apex -> Nullable<Double>,
         medal_qualified_at -> Nullable<Timestamptz>,
+        medal_phantom_qualified_at -> Nullable<Timestamptz>,
+        medal_phantom_due_at -> Nullable<Timestamptz>,
+        medal_phantom_calculated_at -> Nullable<Timestamptz>,
         medal_due_at -> Nullable<Timestamptz>,
         medal_calculated_at -> Nullable<Timestamptz>,
         medal_calculation_version -> Nullable<Integer>,
@@ -531,6 +535,7 @@ diesel::table! {
 diesel::table! {
     user_points (id_user) {
         id_user -> Integer,
+        medal_phantom -> Integer,
         medal_apex -> Integer,
         medal_expert -> Integer,
         medal_author -> Integer,

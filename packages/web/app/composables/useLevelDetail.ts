@@ -261,6 +261,7 @@ export function useLevelDetail(xxHash: Ref<string>, viewerId: Ref<number | undef
 						silver: item.validationTimeSilver,
 						bronze: item.validationTimeBronze,
 						expert: item.validationTimeExpert,
+						phantom: item.validationTimePhantom,
 						apex: item.validationTimeApex,
 						dueAt: item.medalDueAt == null ? null : String(item.medalDueAt),
 						eligiblePbCount: item.medalEligiblePbCount,

@@ -29,6 +29,7 @@ export type MedalTimes = {
 	silver: number
 	bronze: number
 	expert?: number | null
+	phantom?: number | null
 	apex?: number | null
 	dueAt?: string | null
 	eligiblePbCount?: number

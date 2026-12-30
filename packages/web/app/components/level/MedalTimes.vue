@@ -3,6 +3,7 @@
 		<div
 			v-for="medal in medals"
 			:key="medal.key"
+			:class="{ 'col-span-2': medal.key === 'phantom' }"
 			class="flex min-w-0 items-center gap-2 rounded-xl border border-border bg-card p-2.5"
 		>
 			<NuxtImg
@@ -71,7 +72,7 @@ const medals = computed(() =>
 	MEDALS.map((medal) => ({
 		...medal,
 		label:
-			medal.key === 'expert' || medal.key === 'apex'
+			medal.key === 'phantom' || medal.key === 'expert' || medal.key === 'apex'
 				? t(medal.labelKey)
 				: props.labels[medal.key],
 		time: props.times[medal.key],

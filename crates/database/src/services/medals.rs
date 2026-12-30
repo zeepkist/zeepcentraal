@@ -15,6 +15,7 @@ pub enum MedalTier {
     Author = 3,
     Expert = 4,
     Apex = 5,
+    Phantom = 6,
 }
 
 #[derive(QueryableByName)]

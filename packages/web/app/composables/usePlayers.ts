@@ -13,6 +13,7 @@ export const USER_SORTS = {
 	points: 'POINTS_DESC',
 	totalPoints: 'TOTAL_POINTS_DESC',
 	worldRecords: 'WORLD_RECORDS_DESC',
+	phantom: 'MEDAL_PHANTOM_DESC',
 	apex: 'MEDAL_APEX_DESC',
 	expert: 'MEDAL_EXPERT_DESC',
 	author: 'MEDAL_AUTHOR_DESC',

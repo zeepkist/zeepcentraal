@@ -1917,6 +1917,7 @@
 		}
 	},
 	"medals": {
+		"phantom": "Phantom",
 		"apex": "Apex",
 		"expert": "Expert",
 		"author": "Author",

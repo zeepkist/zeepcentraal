@@ -21,6 +21,7 @@ query ZC_Users(
 				rank
 				totalPoints
 				worldRecords
+				medalPhantom
 				medalApex
 				medalExpert
 				medalAuthor

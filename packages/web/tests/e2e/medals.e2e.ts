@@ -72,11 +72,12 @@ test('profile shows exclusive medal distribution with artwork and donut', async 
 	await waitForHydration(page)
 	const distribution = page.locator('section[aria-labelledby="profile-medals"]')
 	await distribution.scrollIntoViewIfNeeded()
-	await expect(distribution.getByRole('heading', { name: 'Medal distribution' })).toBeVisible()
-	await expect(distribution.locator('li')).toHaveCount(7)
+	await expect(distribution.getByRole('heading', { name: 'Medals Unlocked' })).toBeVisible()
+	await expect(distribution.locator('li')).toHaveCount(8)
+	await expect(distribution.locator('li').filter({ hasText: 'Phantom' })).toContainText('1')
 	await expect(distribution.locator('li').filter({ hasText: 'Apex' })).toContainText('1')
 	await expect(distribution.locator('li').filter({ hasText: 'Expert' })).toContainText('2')
-	await expect(distribution.locator('img')).toHaveCount(6)
+	await expect(distribution.locator('img')).toHaveCount(7)
 	await expect(distribution.locator('svg path').first()).toBeVisible()
 	const medalColors = MEDALS.map(
 		({ color }) =>
@@ -88,18 +89,22 @@ test('profile shows exclusive medal distribution with artwork and donut', async 
 	expect(segmentColors).toEqual(expect.arrayContaining(medalColors))
 	const legendColors = await distribution
 		.locator('li > span:first-child > span')
-		.evaluateAll((dots) => dots.slice(0, 6).map((dot) => getComputedStyle(dot).backgroundColor))
+		.evaluateAll((dots) =>
+			dots.slice(0, -1).map((dot) => getComputedStyle(dot).backgroundColor),
+		)
 	expect(legendColors).toEqual(medalColors)
 	if (test.info().project.name === 'chromium')
 		await distribution.screenshot({ path: test.info().outputPath('medal-distribution.png') })
 })
 
-test('user leaderboard displays six medal counts and supports medal sorting', async ({ page }) => {
+test('user leaderboard displays seven medal counts and supports medal sorting', async ({
+	page,
+}) => {
 	await page.goto('/users?q=Medal%20fixture', { waitUntil: 'domcontentloaded' })
 	await waitForHydration(page)
 	const row = page.getByRole('row').filter({ hasText: 'Medal fixture' })
 	await expect(row).toBeVisible()
-	await expect(page.getByRole('columnheader').getByRole('img')).toHaveCount(6)
+	await expect(page.getByRole('columnheader').getByRole('img')).toHaveCount(7)
 	const iconSizes = await page
 		.getByRole('columnheader')
 		.getByRole('img')
@@ -123,7 +128,7 @@ test('user leaderboard displays six medal counts and supports medal sorting', as
 	await header.locator('img').evaluateAll((images) => {
 		for (const image of images) image.style.removeProperty('display')
 	})
-	await expect(row.getByRole('cell')).toHaveCount(11)
+	await expect(row.getByRole('cell')).toHaveCount(12)
 	await expect(row.getByRole('cell').nth(5)).toHaveText('1')
 	await page.getByRole('combobox', { name: 'Leaderboard order' }).click()
 	await page.getByRole('option', { name: 'Apex', exact: true }).click()
@@ -149,13 +154,42 @@ test('user leaderboard displays six medal counts and supports medal sorting', as
 			.screenshot({ path: test.info().outputPath('medal-leaderboard.png') })
 })
 
+test('Phantom spans the WR width above Apex and Expert only after generation', async ({ page }) => {
+	const grid = page.locator('section[aria-labelledby="medals-heading"]')
+	const card = (name: string) => grid.getByAltText(name + ' medal').locator('..')
+	for (const variant of ['apex', 'settling', 'phantom']) {
+		await page.goto('/level/medal-fixture-level-' + variant, { waitUntil: 'domcontentloaded' })
+		await waitForHydration(page)
+		await expect(card('Apex')).toBeVisible()
+		if (variant !== 'phantom') {
+			await expect(card('Phantom')).toHaveCount(0)
+			await expect(grid.getByRole('img')).toHaveCount(6)
+			continue
+		}
+		await expect(card('Phantom')).toContainText('0:35.000')
+		const phantom = await card('Phantom').boundingBox()
+		const apex = await card('Apex').boundingBox()
+		const expert = await card('Expert').boundingBox()
+		const wr = await page
+			.getByRole('region', { name: 'World Record', exact: true })
+			.boundingBox()
+		if (!phantom || !apex || !expert || !wr) throw new Error('Missing medal or WR')
+		expect(phantom.width).toBeCloseTo(wr.width, 0)
+		expect(phantom.y + phantom.height).toBeLessThan(apex.y)
+		expect(apex.y).toBe(expert.y)
+		expect(apex.x).toBeLessThan(expert.x)
+	}
+})
+
 test('level shows calculated targets and one medal immediately before time', async ({ page }) => {
 	await page.goto('/level/medal-fixture-level', { waitUntil: 'domcontentloaded' })
 	await waitForHydration(page)
 	await expect(page.getByText('0:38.251', { exact: true })).toBeVisible()
 	await expect(page.getByText('0:36.433', { exact: true })).toBeVisible()
 	await expect(
-		page.locator('.level-hero').getByRole('img', { name: 'Apex', exact: true }),
+		page
+			.getByRole('region', { name: 'World Record', exact: true })
+			.getByRole('img', { name: 'Apex', exact: true }),
 	).toBeVisible()
 	await page.getByRole('tab', { name: 'Records', exact: true }).click()
 	await page.locator('section[aria-labelledby="personal-bests-heading"]').scrollIntoViewIfNeeded()
@@ -218,7 +252,7 @@ test('level cards show each earned WR medal beside both text lines', async ({ pa
 	}
 })
 
-test('WR header shows earned tier including Expert and Apex', async ({ page }) => {
+test('WR header shows every earned tier including Phantom', async ({ page }) => {
 	test.setTimeout(180_000)
 	for (const medal of MEDALS) {
 		await page.goto(`/level/medal-fixture-level-${medal.key}`, {
@@ -226,14 +260,16 @@ test('WR header shows earned tier including Expert and Apex', async ({ page }) =
 		})
 		await waitForHydration(page)
 		const icon = page
-			.locator('.level-hero')
+			.getByRole('region', { name: 'World Record', exact: true })
 			.getByRole('img', { name: new RegExp(`^${medal.key}$`, 'i') })
 		await expect(icon).toBeVisible()
 		await expect(icon).toHaveAttribute('src', medal.src)
 	}
 	await page.goto('/level/medal-fixture-level-none', { waitUntil: 'domcontentloaded' })
 	await waitForHydration(page)
-	await expect(page.locator('.level-hero img[src^="/assets/medals/"][width="44"]')).toHaveCount(0)
+	await expect(
+		page.getByRole('region', { name: 'World Record', exact: true }).getByRole('img'),
+	).toHaveCount(0)
 })
 
 test('profile result tables preserve medals across valuable and latest sorts', async ({ page }) => {
@@ -293,7 +329,7 @@ test('profile medal filters match exact tiers and reset only their own cursor', 
 
 	await select(wrMedal, 'Apex Medal')
 	await select(pbSort, 'Latest')
-	for (const tier of ['Apex', 'Expert', 'Author', 'Gold', 'Silver', 'Bronze']) {
+	for (const tier of ['Phantom', 'Apex', 'Expert', 'Author', 'Gold', 'Silver', 'Bronze']) {
 		await select(pbMedal, `${tier} Medal`)
 		await expect(rows).toHaveCount(tier === 'Bronze' ? 25 : 1)
 		await expect(pb.getByRole('img', { name: tier, exact: true }).first()).toBeVisible()

@@ -42,14 +42,23 @@ try {
 		assert.ok(type && 'getFields' in type && type.getFields().medal, `${typeName}.medal`)
 	}
 	const userPoint = schema.getType('UserPoint')
-	assert.ok(userPoint && 'getFields' in userPoint && userPoint.getFields().medalApex)
+	assert.ok(
+		userPoint &&
+			'getFields' in userPoint &&
+			userPoint.getFields().medalApex &&
+			userPoint.getFields().medalPhantom,
+	)
 	assert.equal(schema.getType('LevelMedalThreshold'), undefined)
 	const item = schema.getType('LevelItem')
 	assert.ok(
 		item &&
 			'getFields' in item &&
 			item.getFields().validationTimeExpert &&
-			item.getFields().validationTimeApex,
+			item.getFields().validationTimeApex &&
+			item.getFields().validationTimePhantom &&
+			!item.getFields().medalPhantomQualifiedAt &&
+			!item.getFields().medalPhantomDueAt &&
+			!item.getFields().medalPhantomCalculatedAt,
 	)
 	if (process.argv.includes('--write-schema')) {
 		await writeFile(

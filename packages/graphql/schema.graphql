@@ -3120,6 +3120,9 @@ type LevelItem implements Node {
 
   """Expert target in seconds; null until available."""
   validationTimeExpert: Float
+
+  """Phantom target in seconds; null until available."""
+  validationTimePhantom: Float
 }
 
 type LevelItemAggregates {
@@ -3223,6 +3226,7 @@ input LevelItemAverageAggregateFilter {
   validationTimeApex: FloatFilter
 
   validationTimeExpert: FloatFilter
+  validationTimePhantom: FloatFilter
 }
 
 type LevelItemAverageAggregates {
@@ -3260,6 +3264,9 @@ type LevelItemAverageAggregates {
 
   """Mean average of validationTimeExpert across the matching connection"""
   validationTimeExpert: Float
+
+  """Mean average of validationTimePhantom across the matching connection"""
+  validationTimePhantom: Float
 }
 
 """
@@ -3337,6 +3344,9 @@ input LevelItemCondition {
 
   """Checks for equality with the object’s `validationTimeExpert` field."""
   validationTimeExpert: Float
+
+  """Checks for equality with the object’s `validationTimePhantom` field."""
+  validationTimePhantom: Float
 }
 
 input LevelItemDistinctCountAggregateFilter {
@@ -3370,6 +3380,7 @@ input LevelItemDistinctCountAggregateFilter {
   validationTimeApex: BigIntFilter
 
   validationTimeExpert: BigIntFilter
+  validationTimePhantom: BigIntFilter
 }
 
 type LevelItemDistinctCountAggregates {
@@ -3445,6 +3456,9 @@ type LevelItemDistinctCountAggregates {
 
   """Distinct count of validationTimeExpert across the matching connection"""
   validationTimeExpert: BigInt
+
+  """Distinct count of validationTimePhantom across the matching connection"""
+  validationTimePhantom: BigInt
 }
 
 """
@@ -3539,6 +3553,9 @@ input LevelItemFilter {
 
   """Filter by the object’s `validationTimeExpert` field."""
   validationTimeExpert: FloatFilter
+
+  """Filter by the object’s `validationTimePhantom` field."""
+  validationTimePhantom: FloatFilter
 }
 
 """Grouping methods for `LevelItem` for usage during aggregation."""
@@ -3592,6 +3609,7 @@ enum LevelItemGroupBy {
   VALIDATION_TIME_APEX
 
   VALIDATION_TIME_EXPERT
+  VALIDATION_TIME_PHANTOM
 }
 
 input LevelItemHavingAverageInput {
@@ -3620,6 +3638,7 @@ input LevelItemHavingAverageInput {
   validationTimeApex: HavingFloatFilter
 
   validationTimeExpert: HavingFloatFilter
+  validationTimePhantom: HavingFloatFilter
 }
 
 input LevelItemHavingDistinctCountInput {
@@ -3648,6 +3667,7 @@ input LevelItemHavingDistinctCountInput {
   validationTimeApex: HavingFloatFilter
 
   validationTimeExpert: HavingFloatFilter
+  validationTimePhantom: HavingFloatFilter
 }
 
 """Conditions for `LevelItem` aggregates."""
@@ -3691,6 +3711,7 @@ input LevelItemHavingMaxInput {
   validationTimeApex: HavingFloatFilter
 
   validationTimeExpert: HavingFloatFilter
+  validationTimePhantom: HavingFloatFilter
 }
 
 input LevelItemHavingMinInput {
@@ -3719,6 +3740,7 @@ input LevelItemHavingMinInput {
   validationTimeApex: HavingFloatFilter
 
   validationTimeExpert: HavingFloatFilter
+  validationTimePhantom: HavingFloatFilter
 }
 
 input LevelItemHavingStddevPopulationInput {
@@ -3747,6 +3769,7 @@ input LevelItemHavingStddevPopulationInput {
   validationTimeApex: HavingFloatFilter
 
   validationTimeExpert: HavingFloatFilter
+  validationTimePhantom: HavingFloatFilter
 }
 
 input LevelItemHavingStddevSampleInput {
@@ -3775,6 +3798,7 @@ input LevelItemHavingStddevSampleInput {
   validationTimeApex: HavingFloatFilter
 
   validationTimeExpert: HavingFloatFilter
+  validationTimePhantom: HavingFloatFilter
 }
 
 input LevelItemHavingSumInput {
@@ -3803,6 +3827,7 @@ input LevelItemHavingSumInput {
   validationTimeApex: HavingFloatFilter
 
   validationTimeExpert: HavingFloatFilter
+  validationTimePhantom: HavingFloatFilter
 }
 
 input LevelItemHavingVariancePopulationInput {
@@ -3831,6 +3856,7 @@ input LevelItemHavingVariancePopulationInput {
   validationTimeApex: HavingFloatFilter
 
   validationTimeExpert: HavingFloatFilter
+  validationTimePhantom: HavingFloatFilter
 }
 
 input LevelItemHavingVarianceSampleInput {
@@ -3859,6 +3885,7 @@ input LevelItemHavingVarianceSampleInput {
   validationTimeApex: HavingFloatFilter
 
   validationTimeExpert: HavingFloatFilter
+  validationTimePhantom: HavingFloatFilter
 }
 
 input LevelItemMaxAggregateFilter {
@@ -3877,6 +3904,7 @@ input LevelItemMaxAggregateFilter {
   validationTimeApex: FloatFilter
 
   validationTimeExpert: FloatFilter
+  validationTimePhantom: FloatFilter
 }
 
 type LevelItemMaxAggregates {
@@ -3914,6 +3942,9 @@ type LevelItemMaxAggregates {
 
   """Maximum of validationTimeExpert across the matching connection"""
   validationTimeExpert: Float
+
+  """Maximum of validationTimePhantom across the matching connection"""
+  validationTimePhantom: Float
 }
 
 input LevelItemMinAggregateFilter {
@@ -3932,6 +3963,7 @@ input LevelItemMinAggregateFilter {
   validationTimeApex: FloatFilter
 
   validationTimeExpert: FloatFilter
+  validationTimePhantom: FloatFilter
 }
 
 type LevelItemMinAggregates {
@@ -3969,6 +4001,9 @@ type LevelItemMinAggregates {
 
   """Minimum of validationTimeExpert across the matching connection"""
   validationTimeExpert: Float
+
+  """Minimum of validationTimePhantom across the matching connection"""
+  validationTimePhantom: Float
 }
 
 input LevelItemStddevPopulationAggregateFilter {
@@ -3987,6 +4022,7 @@ input LevelItemStddevPopulationAggregateFilter {
   validationTimeApex: FloatFilter
 
   validationTimeExpert: FloatFilter
+  validationTimePhantom: FloatFilter
 }
 
 type LevelItemStddevPopulationAggregates {
@@ -4046,6 +4082,11 @@ type LevelItemStddevPopulationAggregates {
   Population standard deviation of validationTimeExpert across the matching connection
   """
   validationTimeExpert: Float
+
+  """
+  Population standard deviation of validationTimePhantom across the matching connection
+  """
+  validationTimePhantom: Float
 }
 
 input LevelItemStddevSampleAggregateFilter {
@@ -4064,6 +4105,7 @@ input LevelItemStddevSampleAggregateFilter {
   validationTimeApex: FloatFilter
 
   validationTimeExpert: FloatFilter
+  validationTimePhantom: FloatFilter
 }
 
 type LevelItemStddevSampleAggregates {
@@ -4117,6 +4159,11 @@ type LevelItemStddevSampleAggregates {
   Sample standard deviation of validationTimeExpert across the matching connection
   """
   validationTimeExpert: Float
+
+  """
+  Sample standard deviation of validationTimePhantom across the matching connection
+  """
+  validationTimePhantom: Float
 }
 
 input LevelItemSumAggregateFilter {
@@ -4135,6 +4182,7 @@ input LevelItemSumAggregateFilter {
   validationTimeApex: FloatFilter
 
   validationTimeExpert: FloatFilter
+  validationTimePhantom: FloatFilter
 }
 
 type LevelItemSumAggregates {
@@ -4172,6 +4220,9 @@ type LevelItemSumAggregates {
 
   """Sum of validationTimeExpert across the matching connection"""
   validationTimeExpert: Float!
+
+  """Sum of validationTimePhantom across the matching connection"""
+  validationTimePhantom: Float!
 }
 
 input LevelItemVariancePopulationAggregateFilter {
@@ -4190,6 +4241,7 @@ input LevelItemVariancePopulationAggregateFilter {
   validationTimeApex: FloatFilter
 
   validationTimeExpert: FloatFilter
+  validationTimePhantom: FloatFilter
 }
 
 type LevelItemVariancePopulationAggregates {
@@ -4243,6 +4295,11 @@ type LevelItemVariancePopulationAggregates {
   Population variance of validationTimeExpert across the matching connection
   """
   validationTimeExpert: Float
+
+  """
+  Population variance of validationTimePhantom across the matching connection
+  """
+  validationTimePhantom: Float
 }
 
 input LevelItemVarianceSampleAggregateFilter {
@@ -4261,6 +4318,7 @@ input LevelItemVarianceSampleAggregateFilter {
   validationTimeApex: FloatFilter
 
   validationTimeExpert: FloatFilter
+  validationTimePhantom: FloatFilter
 }
 
 type LevelItemVarianceSampleAggregates {
@@ -4300,6 +4358,9 @@ type LevelItemVarianceSampleAggregates {
 
   """Sample variance of validationTimeExpert across the matching connection"""
   validationTimeExpert: Float
+
+  """Sample variance of validationTimePhantom across the matching connection"""
+  validationTimePhantom: Float
 }
 
 """A connection to a list of `LevelItem` values."""
@@ -4408,8 +4469,10 @@ enum LevelItemsOrderBy {
   VALIDATION_TIME_APEX_DESC
 
   VALIDATION_TIME_EXPERT_ASC
+  VALIDATION_TIME_PHANTOM_ASC
 
   VALIDATION_TIME_EXPERT_DESC
+  VALIDATION_TIME_PHANTOM_DESC
 }
 
 type LevelMaxAggregates {
@@ -8178,7 +8241,7 @@ type LevelUsersByPersonalBestGlobalManyToManyEdge {
   node: User!
   recordId: Int!
   """
-  Highest medal: bronze=0, silver=1, gold=2, author=3, expert=4, apex=5; null means none.
+  Highest medal: bronze=0, silver=1, gold=2, author=3, expert=4, apex=5, phantom=6; null means none.
   """
   medal: Int
 }
@@ -9992,8 +10055,10 @@ enum LevelsOrderBy {
   LEVEL_ITEMS_AVERAGE_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_AVERAGE_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_AVERAGE_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_AVERAGE_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_AVERAGE_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_DISTINCT_COUNT_MEDAL_CALCULATED_AT_ASC
 
@@ -10020,8 +10085,10 @@ enum LevelsOrderBy {
   LEVEL_ITEMS_DISTINCT_COUNT_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_DISTINCT_COUNT_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_DISTINCT_COUNT_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_DISTINCT_COUNT_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_DISTINCT_COUNT_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_MAX_MEDAL_CALCULATION_VERSION_ASC
 
@@ -10036,8 +10103,10 @@ enum LevelsOrderBy {
   LEVEL_ITEMS_MAX_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_MAX_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_MAX_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_MAX_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_MAX_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_MIN_MEDAL_CALCULATION_VERSION_ASC
 
@@ -10052,8 +10121,10 @@ enum LevelsOrderBy {
   LEVEL_ITEMS_MIN_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_MIN_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_MIN_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_MIN_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_MIN_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_STDDEV_POPULATION_MEDAL_CALCULATION_VERSION_ASC
 
@@ -10068,8 +10139,10 @@ enum LevelsOrderBy {
   LEVEL_ITEMS_STDDEV_POPULATION_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_STDDEV_POPULATION_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_STDDEV_POPULATION_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_STDDEV_POPULATION_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_STDDEV_POPULATION_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_STDDEV_SAMPLE_MEDAL_CALCULATION_VERSION_ASC
 
@@ -10084,8 +10157,10 @@ enum LevelsOrderBy {
   LEVEL_ITEMS_STDDEV_SAMPLE_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_STDDEV_SAMPLE_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_STDDEV_SAMPLE_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_STDDEV_SAMPLE_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_STDDEV_SAMPLE_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_SUM_MEDAL_CALCULATION_VERSION_ASC
 
@@ -10100,8 +10175,10 @@ enum LevelsOrderBy {
   LEVEL_ITEMS_SUM_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_SUM_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_SUM_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_SUM_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_SUM_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_VARIANCE_POPULATION_MEDAL_CALCULATION_VERSION_ASC
 
@@ -10116,8 +10193,10 @@ enum LevelsOrderBy {
   LEVEL_ITEMS_VARIANCE_POPULATION_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_VARIANCE_POPULATION_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_VARIANCE_POPULATION_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_VARIANCE_POPULATION_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_VARIANCE_POPULATION_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_VARIANCE_SAMPLE_MEDAL_CALCULATION_VERSION_ASC
 
@@ -10132,8 +10211,10 @@ enum LevelsOrderBy {
   LEVEL_ITEMS_VARIANCE_SAMPLE_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_VARIANCE_SAMPLE_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_VARIANCE_SAMPLE_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_VARIANCE_SAMPLE_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_VARIANCE_SAMPLE_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_METADATA_DISTINCT_COUNT_ENVIRONMENT_ASC
 
@@ -10229,7 +10310,7 @@ type PersonalBestGlobal implements Node {
   user: User
   userId: Int!
   """
-  Highest medal: bronze=0, silver=1, gold=2, author=3, expert=4, apex=5; null means none.
+  Highest medal: bronze=0, silver=1, gold=2, author=3, expert=4, apex=5, phantom=6; null means none.
   """
   medal: Int
 }
@@ -27421,7 +27502,7 @@ type UserLevelsByPersonalBestGlobalManyToManyEdge {
   node: Level!
   recordId: Int!
   """
-  Highest medal: bronze=0, silver=1, gold=2, author=3, expert=4, apex=5; null means none.
+  Highest medal: bronze=0, silver=1, gold=2, author=3, expert=4, apex=5, phantom=6; null means none.
   """
   medal: Int
 }
@@ -27647,6 +27728,7 @@ type UserPoint implements Node {
   medalBronze: Int!
 
   medalExpert: Int!
+  medalPhantom: Int!
 
   medalGold: Int!
 
@@ -27733,6 +27815,9 @@ type UserPointAverageAggregates {
   """Mean average of medalExpert across the matching connection"""
   medalExpert: BigFloat
 
+  """Mean average of medalPhantom across the matching connection"""
+  medalPhantom: BigFloat
+
   """Mean average of medalGold across the matching connection"""
   medalGold: BigFloat
 
@@ -27782,6 +27867,9 @@ input UserPointCondition {
 
   """Checks for equality with the object’s `medalExpert` field."""
   medalExpert: Int
+
+  """Checks for equality with the object’s `medalPhantom` field."""
+  medalPhantom: Int
 
   """Checks for equality with the object’s `medalGold` field."""
   medalGold: Int
@@ -28613,6 +28701,9 @@ type UserPointDistinctCountAggregates {
   """Distinct count of medalExpert across the matching connection"""
   medalExpert: BigInt
 
+  """Distinct count of medalPhantom across the matching connection"""
+  medalPhantom: BigInt
+
   """Distinct count of medalGold across the matching connection"""
   medalGold: BigInt
 
@@ -28674,6 +28765,9 @@ input UserPointFilter {
   """Filter by the object’s `medalExpert` field."""
   medalExpert: IntFilter
 
+  """Filter by the object’s `medalPhantom` field."""
+  medalPhantom: IntFilter
+
   """Filter by the object’s `medalGold` field."""
   medalGold: IntFilter
 
@@ -28704,6 +28798,7 @@ enum UserPointGroupBy {
   MEDAL_BRONZE
 
   MEDAL_EXPERT
+  MEDAL_PHANTOM
 
   MEDAL_GOLD
 
@@ -28728,6 +28823,7 @@ input UserPointHavingAverageInput {
   medalBronze: HavingIntFilter
 
   medalExpert: HavingIntFilter
+  medalPhantom: HavingIntFilter
 
   medalGold: HavingIntFilter
 
@@ -28752,6 +28848,7 @@ input UserPointHavingDistinctCountInput {
   medalBronze: HavingIntFilter
 
   medalExpert: HavingIntFilter
+  medalPhantom: HavingIntFilter
 
   medalGold: HavingIntFilter
 
@@ -28791,6 +28888,7 @@ input UserPointHavingMaxInput {
   medalBronze: HavingIntFilter
 
   medalExpert: HavingIntFilter
+  medalPhantom: HavingIntFilter
 
   medalGold: HavingIntFilter
 
@@ -28815,6 +28913,7 @@ input UserPointHavingMinInput {
   medalBronze: HavingIntFilter
 
   medalExpert: HavingIntFilter
+  medalPhantom: HavingIntFilter
 
   medalGold: HavingIntFilter
 
@@ -28839,6 +28938,7 @@ input UserPointHavingStddevPopulationInput {
   medalBronze: HavingIntFilter
 
   medalExpert: HavingIntFilter
+  medalPhantom: HavingIntFilter
 
   medalGold: HavingIntFilter
 
@@ -28863,6 +28963,7 @@ input UserPointHavingStddevSampleInput {
   medalBronze: HavingIntFilter
 
   medalExpert: HavingIntFilter
+  medalPhantom: HavingIntFilter
 
   medalGold: HavingIntFilter
 
@@ -28887,6 +28988,7 @@ input UserPointHavingSumInput {
   medalBronze: HavingIntFilter
 
   medalExpert: HavingIntFilter
+  medalPhantom: HavingIntFilter
 
   medalGold: HavingIntFilter
 
@@ -28911,6 +29013,7 @@ input UserPointHavingVariancePopulationInput {
   medalBronze: HavingIntFilter
 
   medalExpert: HavingIntFilter
+  medalPhantom: HavingIntFilter
 
   medalGold: HavingIntFilter
 
@@ -28935,6 +29038,7 @@ input UserPointHavingVarianceSampleInput {
   medalBronze: HavingIntFilter
 
   medalExpert: HavingIntFilter
+  medalPhantom: HavingIntFilter
 
   medalGold: HavingIntFilter
 
@@ -28972,6 +29076,9 @@ type UserPointMaxAggregates {
 
   """Maximum of medalExpert across the matching connection"""
   medalExpert: Int
+
+  """Maximum of medalPhantom across the matching connection"""
+  medalPhantom: Int
 
   """Maximum of medalGold across the matching connection"""
   medalGold: Int
@@ -29012,6 +29119,9 @@ type UserPointMinAggregates {
 
   """Minimum of medalExpert across the matching connection"""
   medalExpert: Int
+
+  """Minimum of medalPhantom across the matching connection"""
+  medalPhantom: Int
 
   """Minimum of medalGold across the matching connection"""
   medalGold: Int
@@ -29066,6 +29176,11 @@ type UserPointStddevPopulationAggregates {
   Population standard deviation of medalExpert across the matching connection
   """
   medalExpert: BigFloat
+
+  """
+  Population standard deviation of medalPhantom across the matching connection
+  """
+  medalPhantom: BigFloat
 
   """
   Population standard deviation of medalGold across the matching connection
@@ -29125,6 +29240,11 @@ type UserPointStddevSampleAggregates {
   """
   medalExpert: BigFloat
 
+  """
+  Sample standard deviation of medalPhantom across the matching connection
+  """
+  medalPhantom: BigFloat
+
   """Sample standard deviation of medalGold across the matching connection"""
   medalGold: BigFloat
 
@@ -29167,6 +29287,9 @@ type UserPointSumAggregates {
   """Sum of medalExpert across the matching connection"""
   medalExpert: BigInt!
 
+  """Sum of medalPhantom across the matching connection"""
+  medalPhantom: BigInt!
+
   """Sum of medalGold across the matching connection"""
   medalGold: BigInt!
 
@@ -29207,6 +29330,9 @@ type UserPointVariancePopulationAggregates {
   """Population variance of medalExpert across the matching connection"""
   medalExpert: BigFloat
 
+  """Population variance of medalPhantom across the matching connection"""
+  medalPhantom: BigFloat
+
   """Population variance of medalGold across the matching connection"""
   medalGold: BigFloat
 
@@ -29246,6 +29372,9 @@ type UserPointVarianceSampleAggregates {
 
   """Sample variance of medalExpert across the matching connection"""
   medalExpert: BigFloat
+
+  """Sample variance of medalPhantom across the matching connection"""
+  medalPhantom: BigFloat
 
   """Sample variance of medalGold across the matching connection"""
   medalGold: BigFloat
@@ -29989,8 +30118,10 @@ enum UserPointsOrderBy {
   MEDAL_BRONZE_DESC
 
   MEDAL_EXPERT_ASC
+  MEDAL_PHANTOM_ASC
 
   MEDAL_EXPERT_DESC
+  MEDAL_PHANTOM_DESC
 
   MEDAL_GOLD_ASC
 
@@ -32868,8 +32999,10 @@ enum UsersOrderBy {
   LEVEL_ITEMS_AVERAGE_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_AVERAGE_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_AVERAGE_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_AVERAGE_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_AVERAGE_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_DISTINCT_COUNT_MEDAL_CALCULATED_AT_ASC
 
@@ -32896,8 +33029,10 @@ enum UsersOrderBy {
   LEVEL_ITEMS_DISTINCT_COUNT_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_DISTINCT_COUNT_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_DISTINCT_COUNT_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_DISTINCT_COUNT_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_DISTINCT_COUNT_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_MAX_MEDAL_CALCULATION_VERSION_ASC
 
@@ -32912,8 +33047,10 @@ enum UsersOrderBy {
   LEVEL_ITEMS_MAX_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_MAX_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_MAX_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_MAX_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_MAX_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_MIN_MEDAL_CALCULATION_VERSION_ASC
 
@@ -32928,8 +33065,10 @@ enum UsersOrderBy {
   LEVEL_ITEMS_MIN_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_MIN_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_MIN_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_MIN_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_MIN_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_STDDEV_POPULATION_MEDAL_CALCULATION_VERSION_ASC
 
@@ -32944,8 +33083,10 @@ enum UsersOrderBy {
   LEVEL_ITEMS_STDDEV_POPULATION_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_STDDEV_POPULATION_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_STDDEV_POPULATION_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_STDDEV_POPULATION_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_STDDEV_POPULATION_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_STDDEV_SAMPLE_MEDAL_CALCULATION_VERSION_ASC
 
@@ -32960,8 +33101,10 @@ enum UsersOrderBy {
   LEVEL_ITEMS_STDDEV_SAMPLE_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_STDDEV_SAMPLE_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_STDDEV_SAMPLE_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_STDDEV_SAMPLE_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_STDDEV_SAMPLE_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_SUM_MEDAL_CALCULATION_VERSION_ASC
 
@@ -32976,8 +33119,10 @@ enum UsersOrderBy {
   LEVEL_ITEMS_SUM_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_SUM_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_SUM_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_SUM_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_SUM_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_VARIANCE_POPULATION_MEDAL_CALCULATION_VERSION_ASC
 
@@ -32992,8 +33137,10 @@ enum UsersOrderBy {
   LEVEL_ITEMS_VARIANCE_POPULATION_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_VARIANCE_POPULATION_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_VARIANCE_POPULATION_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_VARIANCE_POPULATION_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_VARIANCE_POPULATION_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_VARIANCE_SAMPLE_MEDAL_CALCULATION_VERSION_ASC
 
@@ -33008,8 +33155,10 @@ enum UsersOrderBy {
   LEVEL_ITEMS_VARIANCE_SAMPLE_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_VARIANCE_SAMPLE_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_VARIANCE_SAMPLE_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_VARIANCE_SAMPLE_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_VARIANCE_SAMPLE_VALIDATION_TIME_PHANTOM_DESC
 
   LOBBY_HISTORY_ENTRIES_AVERAGE_HOST_ID_ASC
 
@@ -33738,8 +33887,10 @@ enum UsersOrderBy {
   USER_POINTS_MEDAL_BRONZE_DESC
 
   USER_POINTS_MEDAL_EXPERT_ASC
+  USER_POINTS_MEDAL_PHANTOM_ASC
 
   USER_POINTS_MEDAL_EXPERT_DESC
+  USER_POINTS_MEDAL_PHANTOM_DESC
 
   USER_POINTS_MEDAL_GOLD_ASC
 
@@ -35617,8 +35768,10 @@ enum WorkshopItemsOrderBy {
   LEVEL_ITEMS_AVERAGE_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_AVERAGE_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_AVERAGE_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_AVERAGE_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_AVERAGE_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_DISTINCT_COUNT_MEDAL_CALCULATED_AT_ASC
 
@@ -35645,8 +35798,10 @@ enum WorkshopItemsOrderBy {
   LEVEL_ITEMS_DISTINCT_COUNT_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_DISTINCT_COUNT_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_DISTINCT_COUNT_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_DISTINCT_COUNT_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_DISTINCT_COUNT_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_MAX_MEDAL_CALCULATION_VERSION_ASC
 
@@ -35661,8 +35816,10 @@ enum WorkshopItemsOrderBy {
   LEVEL_ITEMS_MAX_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_MAX_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_MAX_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_MAX_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_MAX_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_MIN_MEDAL_CALCULATION_VERSION_ASC
 
@@ -35677,8 +35834,10 @@ enum WorkshopItemsOrderBy {
   LEVEL_ITEMS_MIN_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_MIN_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_MIN_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_MIN_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_MIN_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_STDDEV_POPULATION_MEDAL_CALCULATION_VERSION_ASC
 
@@ -35693,8 +35852,10 @@ enum WorkshopItemsOrderBy {
   LEVEL_ITEMS_STDDEV_POPULATION_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_STDDEV_POPULATION_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_STDDEV_POPULATION_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_STDDEV_POPULATION_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_STDDEV_POPULATION_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_STDDEV_SAMPLE_MEDAL_CALCULATION_VERSION_ASC
 
@@ -35709,8 +35870,10 @@ enum WorkshopItemsOrderBy {
   LEVEL_ITEMS_STDDEV_SAMPLE_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_STDDEV_SAMPLE_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_STDDEV_SAMPLE_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_STDDEV_SAMPLE_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_STDDEV_SAMPLE_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_SUM_MEDAL_CALCULATION_VERSION_ASC
 
@@ -35725,8 +35888,10 @@ enum WorkshopItemsOrderBy {
   LEVEL_ITEMS_SUM_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_SUM_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_SUM_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_SUM_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_SUM_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_VARIANCE_POPULATION_MEDAL_CALCULATION_VERSION_ASC
 
@@ -35741,8 +35906,10 @@ enum WorkshopItemsOrderBy {
   LEVEL_ITEMS_VARIANCE_POPULATION_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_VARIANCE_POPULATION_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_VARIANCE_POPULATION_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_VARIANCE_POPULATION_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_VARIANCE_POPULATION_VALIDATION_TIME_PHANTOM_DESC
 
   LEVEL_ITEMS_VARIANCE_SAMPLE_MEDAL_CALCULATION_VERSION_ASC
 
@@ -35757,8 +35924,10 @@ enum WorkshopItemsOrderBy {
   LEVEL_ITEMS_VARIANCE_SAMPLE_VALIDATION_TIME_APEX_DESC
 
   LEVEL_ITEMS_VARIANCE_SAMPLE_VALIDATION_TIME_EXPERT_ASC
+  LEVEL_ITEMS_VARIANCE_SAMPLE_VALIDATION_TIME_PHANTOM_ASC
 
   LEVEL_ITEMS_VARIANCE_SAMPLE_VALIDATION_TIME_EXPERT_DESC
+  LEVEL_ITEMS_VARIANCE_SAMPLE_VALIDATION_TIME_PHANTOM_DESC
 }
 
 type WorldRecordGlobal implements Node {
@@ -46310,6 +46479,7 @@ type MedalCountsRecord {
   author: BigInt
   bronze: BigInt
   expert: BigInt
+  phantom: BigInt
   gold: BigInt
   none: BigInt
   silver: BigInt
@@ -46329,6 +46499,9 @@ input MedalCountsRecordFilter {
   bronze: BigIntFilter
   """Filter by the object’s `expert` field."""
   expert: BigIntFilter
+
+  """Filter by the object’s `phantom` field."""
+  phantom: BigIntFilter
   """Filter by the object’s `gold` field."""
   gold: BigIntFilter
   """Filter by the object’s `none` field."""

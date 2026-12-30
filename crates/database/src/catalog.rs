@@ -115,7 +115,7 @@ pub(crate) async fn verified_versions(connection: &mut AsyncPgConnection) -> Res
 
 fn apply_migration_overlay(snapshot: &mut Snapshot, versions: &[String]) {
     if versions.iter().any(|version| version == "20261112000000") {
-        apply_medal_overlay(snapshot);
+        apply_medal_overlay(snapshot, versions);
     }
     if versions.iter().any(|version| version == "20261112010000") {
         snapshot.tables.remove("public.level_medal_threshold");
@@ -607,7 +607,7 @@ fn apply_donations_overlay(snapshot: &mut Snapshot, versions: &[String]) {
     );
 }
 
-fn apply_medal_overlay(snapshot: &mut Snapshot) {
+fn apply_medal_overlay(snapshot: &mut Snapshot, versions: &[String]) {
     let object = |columns: &[(&str, &str, bool)]| Object {
         columns: columns
             .iter()
@@ -623,6 +623,28 @@ fn apply_medal_overlay(snapshot: &mut Snapshot) {
             })
             .collect(),
     };
+    if versions.iter().any(|version| version == "20261230010000") {
+        snapshot
+            .tables
+            .get_mut("public.level_item")
+            .unwrap()
+            .columns
+            .extend(
+                object(&[
+                    ("validation_time_phantom", "double precision", false),
+                    ("medal_phantom_qualified_at", "timestamp with time zone", false),
+                    ("medal_phantom_due_at", "timestamp with time zone", false),
+                    ("medal_phantom_calculated_at", "timestamp with time zone", false),
+                ])
+                .columns,
+            );
+        snapshot
+            .tables
+            .get_mut("public.user_points")
+            .unwrap()
+            .columns
+            .extend(object(&[("medal_phantom", "integer", true)]).columns);
+    }
     snapshot
         .tables
         .get_mut("public.personal_best_global")

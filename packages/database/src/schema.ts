@@ -623,6 +623,19 @@ export const levelItem = pgTable(
 		fileUid: text('file_uid').notNull(),
 		validationTimeExpert: doublePrecision('validation_time_expert'),
 		validationTimeApex: doublePrecision('validation_time_apex'),
+		validationTimePhantom: doublePrecision('validation_time_phantom'),
+		medalPhantomQualifiedAt: timestamp('medal_phantom_qualified_at', {
+			withTimezone: true,
+			mode: 'string',
+		}),
+		medalPhantomDueAt: timestamp('medal_phantom_due_at', {
+			withTimezone: true,
+			mode: 'string',
+		}),
+		medalPhantomCalculatedAt: timestamp('medal_phantom_calculated_at', {
+			withTimezone: true,
+			mode: 'string',
+		}),
 		medalQualifiedAt: timestamp('medal_qualified_at', { withTimezone: true, mode: 'string' }),
 		medalDueAt: timestamp('medal_due_at', { withTimezone: true, mode: 'string' }),
 		medalCalculatedAt: timestamp('medal_calculated_at', { withTimezone: true, mode: 'string' }),
@@ -999,6 +1012,7 @@ export const personalBestGlobal = pgTable(
 export const userPoints = pgTable(
 	'user_points',
 	{
+		medalPhantom: integer('medal_phantom').default(0).notNull(),
 		medalApex: integer('medal_apex').default(0).notNull(),
 		medalExpert: integer('medal_expert').default(0).notNull(),
 		medalAuthor: integer('medal_author').default(0).notNull(),

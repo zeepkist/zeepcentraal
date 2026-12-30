@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { MEDALS } from '~/utils/medals'
+import { MEDALS, MedalTier } from '~/utils/medals'
 </script>
 
 <template>
 	<div class="medal-backdrop" data-enter="art" aria-hidden="true">
 		<img
-			v-for="medal in MEDALS"
+			v-for="medal in MEDALS.filter(({ tier }) => tier <= MedalTier.Apex)"
 			:key="medal.key"
 			:data-medal="medal.key"
 			:src="medal.src"

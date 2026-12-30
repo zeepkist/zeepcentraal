@@ -28,6 +28,7 @@ type MedalCondition = { equalTo?: number; isNull?: boolean }
 type PersonalBestCondition = { some?: { medal?: MedalCondition } }
 const steamId = '76561198000000888'
 const headerMedals: Record<string, { medal: number | null; time: number }> = {
+	phantom: { medal: 6, time: 35 },
 	apex: { medal: 5, time: 35.2 },
 	expert: { medal: 4, time: 37 },
 	author: { medal: 3, time: 39 },
@@ -42,6 +43,7 @@ const points = {
 	totalPoints: 200,
 	personalBests: 28,
 	worldRecords: 1,
+	medalPhantom: 1,
 	medalApex: 1,
 	medalExpert: 2,
 	medalAuthor: 3,
@@ -151,6 +153,7 @@ export function applyMedalFixtures(
 						...item,
 						validationTimeAuthor: 40,
 						validationTimeExpert: pendingVariant ? null : 38.251,
+						validationTimePhantom: headerVariant === 'phantom' ? 35 : null,
 						validationTimeApex: pendingVariant ? null : 36.433,
 						medalEligiblePbCount: headerVariant.startsWith('locked-')
 							? Number(headerVariant.slice('locked-'.length))

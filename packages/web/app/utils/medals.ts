@@ -5,9 +5,17 @@ export enum MedalTier {
 	Author = 3,
 	Expert = 4,
 	Apex = 5,
+	Phantom = 6,
 }
 
 export const MEDALS = [
+	{
+		key: 'phantom',
+		labelKey: 'medals.phantom',
+		tier: MedalTier.Phantom,
+		src: '/assets/medals/MED_Phantom.png',
+		color: '#bfa7ff',
+	},
 	{
 		key: 'apex',
 		labelKey: 'medals.apex',
@@ -77,6 +85,7 @@ export function formatMedalSettlementDuration(milliseconds: number, singleUnit =
 
 export function mapMedalCounts(
 	value?: {
+		medalPhantom?: number | null
 		medalApex?: number | null
 		medalExpert?: number | null
 		medalAuthor?: number | null
@@ -87,6 +96,7 @@ export function mapMedalCounts(
 	} | null,
 ): MedalCounts {
 	return {
+		phantom: value?.medalPhantom ?? 0,
 		apex: value?.medalApex ?? 0,
 		expert: value?.medalExpert ?? 0,
 		author: value?.medalAuthor ?? 0,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MEDALS } from '~/utils/medals'
+import { MEDALS, MedalTier } from '~/utils/medals'
 
 import { formatMetric } from './format'
 import type { UnsoapedBlock, UnsoapedChapter } from './story-schema'
@@ -58,15 +58,16 @@ const highlights = computed(() => {
 const medals = computed(() => {
 	const cabinet = blocks.value.get('your-trophy-cabinet')
 	const totals = blocks.value.get('adventure-awaits')
-	return MEDALS.map(({ key, src, tier }) => {
-		const point =
-			cabinet?.type === 'chart'
-				? cabinet.points.find((point) => point.label.toLowerCase() === key)
-				: totals?.type === 'stats'
-					? totals.metrics[tier]
-					: undefined
-		return { key, src, count: point?.value?.toLocaleString('en-GB') }
-	})
+	return MEDALS.filter(({ tier }) => tier <= MedalTier.Apex)
+		.map(({ key, src, tier }) => {
+			const point =
+				cabinet?.type === 'chart'
+					? cabinet.points.find((point) => point.label.toLowerCase() === key)
+					: totals?.type === 'stats'
+						? totals.metrics[tier]
+						: undefined
+			return { key, src, count: point?.value?.toLocaleString('en-GB') }
+		})
 		.filter((medal) => medal.count && (!props.player || medal.count !== '0'))
 		.reverse()
 })
