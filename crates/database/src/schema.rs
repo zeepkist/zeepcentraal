@@ -501,6 +501,7 @@ diesel::table! {
 diesel::table! {
     user (id) {
         id -> Integer,
+        colour -> Text,
         role -> Text,
         steam_name -> Nullable<Varchar>,
         banned -> Bool,

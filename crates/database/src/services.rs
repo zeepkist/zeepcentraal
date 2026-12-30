@@ -35,6 +35,14 @@ pub mod zsl;
 pub mod zsl_admin;
 pub mod zsl_tournament;
 
+#[derive(QueryableByName)]
+pub struct LoginAccount {
+    #[diesel(embed)]
+    pub user: UserAccount,
+    #[diesel(sql_type = Text)]
+    pub colour: String,
+}
+
 #[derive(Clone, Debug, Deserialize, QueryableByName, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UserAccount {
@@ -136,7 +144,7 @@ impl Database {
             .optional()?)
     }
 
-    pub async fn upsert_user(&self, steam_id: i64, steam_name: &str) -> Result<UserAccount> {
+    pub async fn upsert_user(&self, steam_id: i64, steam_name: &str) -> Result<LoginAccount> {
         ensure!(steam_id > 0, "Steam ID must be positive");
         ensure!(!steam_name.is_empty(), "Steam name must not be empty");
         let mut connection = self.connection().await?;
@@ -162,6 +170,16 @@ impl Database {
                 .await
                 .optional()?,
         )
+    }
+
+    pub async fn update_user_colour(&self, id_user: i32, colour: &str) -> Result<()> {
+        let mut connection = self.connection().await?;
+        sql_query(include_str!("queries/accounts/update_user_colour.sql"))
+            .bind::<Integer, _>(id_user)
+            .bind::<Text, _>(colour)
+            .execute(&mut connection)
+            .await?;
+        Ok(())
     }
 
     pub async fn update_user_name(&self, steam_id: i64, name: &str) -> Result<bool> {

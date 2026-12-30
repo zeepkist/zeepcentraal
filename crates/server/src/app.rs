@@ -99,6 +99,7 @@ pub fn router(state: Arc<AppState>) -> Result<Router> {
             "/kofi/webhook",
             post(crate::kofi::webhook).layer(DefaultBodyLimit::max(64 * 1024)),
         )
+        .route("/user/updateColour", post(routes::update_colour))
         .route("/user/updateSteamName", post(routes::update_steam_name))
         .route("/user/updateDiscordId", post(routes::update_discord_id))
         .route(

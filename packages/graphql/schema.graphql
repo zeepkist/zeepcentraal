@@ -25667,6 +25667,7 @@ enum TrackTournamentsOrderBy {
 }
 
 type User implements Node {
+  colour: String!
   dateCreated: Datetime!
   dateUpdated: Datetime
 
@@ -26940,6 +26941,9 @@ type UserAverageAggregates {
 A condition to be used against `User` object types. All fields are tested for equality and combined with a logical ‘and.’
 """
 input UserCondition {
+  """Checks for equality with the object’s `colour` field."""
+  colour: String
+
   """Checks for equality with the object’s `dateCreated` field."""
   dateCreated: Datetime
 
@@ -26962,6 +26966,9 @@ input UserCondition {
 }
 
 type UserDistinctCountAggregates {
+  """Distinct count of colour across the matching connection"""
+  colour: BigInt
+
   """Distinct count of dateCreated across the matching connection"""
   dateCreated: BigInt
 
@@ -26989,6 +26996,9 @@ A filter to be used against `User` object types. All fields are combined with a 
 input UserFilter {
   """Checks for all expressions in this list."""
   and: [UserFilter!]
+
+  """Filter by the object’s `colour` field."""
+  colour: StringFilter
 
   """Filter by the object’s `dateCreated` field."""
   dateCreated: DatetimeFilter
@@ -27145,6 +27155,7 @@ input UserFilter {
 
 """Grouping methods for `User` for usage during aggregation."""
 enum UserGroupBy {
+  COLOUR
   DATE_CREATED
   DATE_CREATED_TRUNCATED_TO_DAY
   DATE_CREATED_TRUNCATED_TO_HOUR
@@ -31109,6 +31120,8 @@ type UsersEdge {
 
 """Methods to use when ordering `User`."""
 enum UsersOrderBy {
+  COLOUR_ASC
+  COLOUR_DESC
   DATE_CREATED_ASC
   DATE_CREATED_DESC
   DATE_UPDATED_ASC

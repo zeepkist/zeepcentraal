@@ -1718,6 +1718,7 @@ export const user = pgTable(
 			cache: 1,
 		}),
 		steamName: varchar('steam_name', { length: 255 }),
+		colour: text().default('ffffffff').notNull(),
 		role: text().default('user').notNull(),
 		banned: boolean().default(false).notNull(),
 		deleted: boolean().default(false).notNull(),
@@ -1732,6 +1733,7 @@ export const user = pgTable(
 	},
 	(table) => [
 		unique('UQ_user_steam_id').on(table.steamId),
+		check('CK_user_colour', sql`${table.colour} ~ '^[0-9a-f]{8}$'`),
 		check('CK_user_role', sql`${table.role} IN ('user', 'admin')`),
 		uniqueIndex('UQ_user_discord_id')
 			.on(table.discordId)

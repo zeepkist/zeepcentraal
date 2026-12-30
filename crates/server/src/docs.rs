@@ -32,6 +32,7 @@ use utoipa::OpenApi;
         crate::routes::submit_record,
         crate::routes::trigger_job,
         crate::kofi::webhook,
+        crate::routes::update_colour,
         crate::routes::update_steam_name,
         crate::routes::update_discord_id,
         crate::routes::create_discord_link_code,
@@ -109,7 +110,10 @@ mod tests {
     #[test]
     fn scalar_and_openapi_are_embedded() {
         let schema = serde_json::to_value(ApiDoc::openapi()).unwrap();
-        assert_eq!(schema["paths"].as_object().unwrap().len(), 65);
+        assert_eq!(schema["paths"].as_object().unwrap().len(), 66);
+        let colour = &schema["paths"]["/user/updateColour"]["post"];
+        assert!(colour["requestBody"].is_object());
+        assert!(colour["responses"]["200"].is_object());
         for path in ["/streamkist/discovery", "/streamkist/live"] {
             assert!(schema["paths"][path]["get"]["responses"]["200"].is_object());
         }

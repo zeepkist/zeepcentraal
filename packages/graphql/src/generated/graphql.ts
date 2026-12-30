@@ -5635,6 +5635,8 @@ export type UserFilter = {
   adventureLeaderboardEntriesExist?: boolean | null | undefined;
   /** Checks for all expressions in this list. */
   and?: Array<UserFilter> | null | undefined;
+  /** Filter by the object’s `colour` field. */
+  colour?: StringFilter | null | undefined;
   /** Filter by the object’s `dateCreated` field. */
   dateCreated?: DatetimeFilter | null | undefined;
   /** Filter by the object’s `dateUpdated` field. */

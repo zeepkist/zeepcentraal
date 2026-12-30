@@ -71,11 +71,19 @@ pub struct TokenBody {
     refresh_token_expiry: i64,
 }
 
-#[utoipa::path(post, path = "/auth/login", request_body = LoginBody, responses((status = 200, body = TokenBody), (status = 400), (status = 401), (status = 500)))]
+#[derive(Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "PascalCase")]
+pub struct LoginResponse {
+    #[serde(flatten)]
+    tokens: TokenBody,
+    colour: String,
+}
+
+#[utoipa::path(post, path = "/auth/login", request_body = LoginBody, responses((status = 200, body = LoginResponse), (status = 400), (status = 401), (status = 500)))]
 pub async fn login_gtr(
     State(state): State<Arc<AppState>>,
     Json(body): Json<LoginBody>,
-) -> ApiResult<Json<TokenBody>> {
+) -> ApiResult<Json<LoginResponse>> {
     if body.mod_version.is_empty()
         || body.steam_id.is_empty()
         || body.authentication_ticket.is_empty()
@@ -111,7 +119,7 @@ pub async fn login_gtr(
         .user(&body.steam_id)
         .await
         .map_err(Problem::internal)?;
-    let user = state
+    let zc_database::services::LoginAccount { user, colour } = state
         .database
         .upsert_user(steam_id, &steam_user.personaname)
         .await
@@ -119,9 +127,9 @@ pub async fn login_gtr(
     if user.banned {
         return Err(Problem::code(StatusCode::UNAUTHORIZED, AUTH_INVALID_TOKEN));
     }
-    let session = issue_session(&state, user.id, Provider::Gtr, &body.steam_id, None).await?;
+    let tokens = issue_session(&state, user.id, Provider::Gtr, &body.steam_id, None).await?;
     crate::privacy::restore_login_name(&state, &user, Some(steam_user.personaname)).await;
-    Ok(session)
+    Ok(Json(LoginResponse { tokens, colour }))
 }
 
 #[derive(Deserialize, utoipa::ToSchema)]
@@ -194,7 +202,7 @@ async fn issue_session(
     provider: Provider,
     steam_id: &str,
     discord_id: Option<&str>,
-) -> ApiResult<Json<TokenBody>> {
+) -> ApiResult<TokenBody> {
     let pair = state
         .config
         .jwt
@@ -216,7 +224,7 @@ async fn issue_session(
         })
         .await
         .map_err(Problem::internal)?;
-    Ok(Json(token_body(pair)))
+    Ok(token_body(pair))
 }
 
 fn token_body(pair: zc_core::jwt::TokenPair) -> TokenBody {
@@ -826,19 +834,31 @@ pub async fn update_steam_name(
     Json(_body): Json<SteamNameBody>,
 ) -> ApiResult<StatusCode> {
     let _ = _body.name;
-    let claims = auth::user(&headers, &state, true).await?;
-    let steam_id = claims
-        .steamid
-        .parse()
-        .map_err(|_| Problem::code(StatusCode::UNAUTHORIZED, AUTH_USER_NOT_FOUND))?;
-    let user = state
-        .database
-        .get_user(steam_id)
-        .await
-        .map_err(Problem::internal)?
-        .filter(|user| !user.banned)
-        .ok_or_else(|| Problem::code(StatusCode::UNAUTHORIZED, AUTH_USER_NOT_FOUND))?;
-    let _ = user;
+    authenticated_user(&state, &headers, true).await?;
+    Ok(StatusCode::OK)
+}
+
+fn reported_colour(body: &serde_json::Value) -> Option<String> {
+    let colour = body.get("Colour")?.as_str()?;
+    (colour.len() == 8 && colour.bytes().all(|byte| byte.is_ascii_hexdigit()))
+        .then(|| colour.to_ascii_lowercase())
+}
+
+/// Missing or invalid colours leave the stored value unchanged.
+#[utoipa::path(post, path = "/user/updateColour", request_body(content = Object, example = json!({"Colour": "3366cc80"})), responses((status = 200), (status = 400), (status = 401)))]
+pub async fn update_colour(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<serde_json::Value>,
+) -> ApiResult<StatusCode> {
+    let user = authenticated_user(&state, &headers, true).await?;
+    if let Some(colour) = reported_colour(&body) {
+        state
+            .database
+            .update_user_colour(user.id, &colour)
+            .await
+            .map_err(Problem::internal)?;
+    }
     Ok(StatusCode::OK)
 }
 
@@ -1309,6 +1329,71 @@ fn session_cookies(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn login_remains_compatible_with_gtr_1_1_0_and_newer() {
+        use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+        // GTR 1.1.0 (f5f3afa) reads these four fields and ignores additions.
+        // Keep this wire contract independent of the server's TokenBody.
+        #[derive(Deserialize)]
+        #[serde(rename_all = "PascalCase")]
+        struct LegacyLogin {
+            access_token: String,
+            access_token_expiry: i64,
+            refresh_token: String,
+            refresh_token_expiry: i64,
+        }
+
+        let issuer = zc_core::jwt::JwtIssuer::new(
+            "fake-unit-test-secret-at-least-32-bytes",
+            "fixture",
+            "fixture",
+            Duration::from_secs(600),
+            Duration::from_secs(1200),
+        )
+        .unwrap();
+        let pair = issuer.issue(Provider::Gtr, "42", None).unwrap();
+        let response = serde_json::to_value(LoginResponse {
+            tokens: token_body(pair),
+            colour: "00abcd80".into(),
+        })
+        .unwrap();
+        let legacy: LegacyLogin = serde_json::from_value(response.clone()).unwrap();
+        assert_eq!(issuer.verify(&legacy.access_token).unwrap().steamid, "42");
+        assert!(!legacy.refresh_token.trim().is_empty());
+        let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+        assert!(legacy.access_token_expiry > now.as_secs() as i64);
+        assert!(legacy.refresh_token_expiry > legacy.access_token_expiry);
+        // DateTimeOffset.FromUnixTimeSeconds rejects milliseconds and larger values.
+        assert!(legacy.refresh_token_expiry <= 253_402_300_799);
+
+        // GTR 1.11.0 also reads the stored RGBA colour from the same response.
+        assert_eq!(response["Colour"], "00abcd80");
+    }
+
+    #[test]
+    fn player_colour_preserves_alpha_and_ignores_invalid_values() {
+        use serde_json::json;
+        for (input, expected) in [("00AbCD00", "00abcd00"), ("ffffffff", "ffffffff")] {
+            assert_eq!(
+                reported_colour(&json!({"Colour": input})).as_deref(),
+                Some(expected)
+            );
+        }
+        for body in [
+            json!({}),
+            json!(null),
+            json!({"Colour": null}),
+            json!({"Colour": 12345678}),
+            json!({"Colour": "#11223344"}),
+            json!({"Colour": "123456"}),
+            json!({"Colour": "g0000000"}),
+            json!({"Colour": "000000000"}),
+        ] {
+            assert_eq!(reported_colour(&body), None);
+        }
+    }
 
     fn record_body() -> RecordSubmissionBody {
         serde_json::from_value(serde_json::json!({

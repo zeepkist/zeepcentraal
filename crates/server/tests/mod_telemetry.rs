@@ -2,34 +2,19 @@
 mod support;
 
 use anyhow::Result;
-use async_trait::async_trait;
+#[path = "support/no_storage.rs"]
+mod no_storage;
 use axum::{
     body::{Body, to_bytes},
     http::{Request, StatusCode},
 };
+use no_storage::NoStorage;
 use opentelemetry::{KeyValue, trace::TracerProvider as _};
 use opentelemetry_sdk::trace::{InMemorySpanExporter, SdkTracerProvider};
 use std::sync::Arc;
 use tower::ServiceExt;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
-use zc_core::{
-    jwt::Provider,
-    object_storage::{DownloadConstraints, ObjectStorage},
-};
-
-struct NoStorage;
-#[async_trait]
-impl ObjectStorage for NoStorage {
-    async fn upload(&self, _: &str, _: Vec<u8>, _: &str) -> Result<()> {
-        anyhow::bail!("unused")
-    }
-    async fn download(&self, _: &str, _: DownloadConstraints<'_>) -> Result<Vec<u8>> {
-        anyhow::bail!("unused")
-    }
-    async fn delete(&self, _: &str) -> Result<()> {
-        anyhow::bail!("unused")
-    }
-}
+use zc_core::jwt::Provider;
 
 #[tokio::test]
 async fn gtr_errors_and_headers_preserve_http_contracts() -> Result<()> {
@@ -84,6 +69,13 @@ async fn gtr_errors_and_headers_preserve_http_contracts() -> Result<()> {
             r#"{"WorkshopId":"1","Hash":"x"}"#,
             Some("invalid"),
             15,
+            true,
+        ),
+        (
+            "/user/updateColour",
+            r#"{"Colour":"invalid"}"#,
+            None,
+            14,
             true,
         ),
         (

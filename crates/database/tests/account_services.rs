@@ -13,7 +13,7 @@ async fn discord_link_codes_rotate_and_unlink() -> anyhow::Result<()> {
     tokio::spawn(async move { connection.await.expect("PostgreSQL connection") });
     let database = zc_database::Database::connect(&url, 2).await?;
     let steam_id = 76_561_198_998_000_000_i64 + i64::from(std::process::id());
-    let user = database.upsert_user(steam_id, "Rust Link User").await?;
+    let user = database.upsert_user(steam_id, "Rust Link User").await?.user;
 
     let first = database.create_discord_link_code(user.id, "first").await?;
     let second = database.create_discord_link_code(user.id, "second").await?;
