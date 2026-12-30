@@ -8,7 +8,7 @@ pub const MAX_GHOST_COMPRESSED_BYTES: usize = 24 * 1024 * 1024;
 pub const MAX_GHOST_DECOMPRESSED_BYTES: usize = 64 * 1024 * 1024;
 pub const MAX_GHOST_FRAMES: usize = 120_000;
 
-pub use decode::{GhostError, parse_ghost};
+pub use decode::{GhostError, parse_ghost, redact_ghost};
 pub use driving::record_statistics;
 pub use statistics::calculate_ghost_statistics;
 pub use types::{
@@ -54,6 +54,27 @@ mod tests {
         )
         .expect("compress protobuf ghost");
         compressed
+    }
+
+    #[test]
+    fn redaction_preserves_frames_and_unknown_wire_fields() {
+        for version in 5..=9 {
+            let original = protobuf_surface_ghost(version, 0);
+            let mut bytes = Vec::new();
+            lzma_rs::lzma_decompress(&mut std::io::Cursor::new(&original), &mut bytes).unwrap();
+            bytes.extend_from_slice(&[16, 42, 0x32, 3, 65, 66, 67, 0x32, 0, 0x78, 7]);
+            let mut input = Vec::new();
+            lzma_rs::lzma_compress(&mut std::io::Cursor::new(bytes), &mut input).unwrap();
+            let (parsed, output) = redact_ghost(&input).unwrap();
+            let output = output.unwrap();
+            assert_eq!(parsed.metadata.steam_id.as_deref(), Some("42"));
+            assert_eq!(parsed, parse_ghost(&output).unwrap());
+            assert!(redact_ghost(&output).unwrap().1.is_none());
+            let mut raw = Vec::new();
+            lzma_rs::lzma_decompress(&mut std::io::Cursor::new(output), &mut raw).unwrap();
+            assert!(raw.ends_with(&[16, 42, 0x32, 0, 0x32, 0, 0x78, 7]));
+        }
+        assert!(redact_ghost(&[1, 2, 3]).is_err());
     }
 
     #[test]

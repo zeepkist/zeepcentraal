@@ -60,7 +60,7 @@ query ZC_RecordComparisonRecords($levelId: Int!, $recordIds: [Int!]!) {
 query ZC_RecordComparisonUserSearch($levelId: Int!, $search: String!) {
 	users(
 		first: 8
-		filter: { banned: { equalTo: false }, steamName: { includesInsensitive: $search } }
+		filter: { steamName: { includesInsensitive: $search } }
 		orderBy: [STEAM_NAME_ASC, ID_ASC]
 	) {
 		nodes {

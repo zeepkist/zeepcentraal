@@ -1,5 +1,5 @@
 query ZC_SitemapMaxIds($now: Datetime!) {
-	users(first: 1, orderBy: [ID_DESC], filter: { banned: { equalTo: false } }) {
+	users(first: 1, orderBy: [ID_DESC]) {
 		nodes {
 			id
 		}
@@ -38,10 +38,7 @@ query ZC_SitemapMaxIds($now: Datetime!) {
 query ZC_SitemapUsersPage($startId: Int!, $endId: Int!) {
 	users(
 		first: 1000
-		filter: {
-			banned: { equalTo: false }
-			id: { greaterThanOrEqualTo: $startId, lessThan: $endId }
-		}
+		filter: { id: { greaterThanOrEqualTo: $startId, lessThan: $endId } }
 		orderBy: [ID_ASC]
 	) {
 		nodes {

@@ -10,6 +10,7 @@ export type AccountMenuLabels = {
 	admin: string
 	ghostValidation: string
 	zslManagement: string
+	privacyManagement: string
 	logout: string
 	steam: string
 	discord: string
@@ -71,6 +72,11 @@ export function buildAccountMenuItems(input: AccountMenuInput): DropdownMenuItem
 									label: input.labels.zslManagement,
 									slot: 'zsl-management',
 									to: '/admin/zsl',
+								},
+								{
+									label: input.labels.privacyManagement,
+									slot: 'privacy-management',
+									to: '/admin/privacy',
 								},
 							],
 						},

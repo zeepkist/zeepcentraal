@@ -23,6 +23,7 @@ pub mod lobby_assets;
 pub mod managed_lobby;
 pub mod medals;
 pub mod practice;
+pub mod privacy;
 pub mod record;
 pub(crate) mod record_counts;
 pub mod record_eligibility;
@@ -314,6 +315,10 @@ impl Database {
         let mut connection = self.connection().await?;
         connection
             .transaction::<bool, anyhow::Error, _>(async move |connection| {
+                sql_query(r#"SELECT id FROM public."user" WHERE id=$1 FOR UPDATE"#)
+                    .bind::<Integer, _>(next.id_user)
+                    .execute(&mut *connection)
+                    .await?;
                 let deleted =
                     sql_query(include_str!("queries/accounts/rotate_auth_delete_auth.sql"))
                         .bind::<Integer, _>(next.id_user)

@@ -16,6 +16,7 @@
 		<template #admin-leading><TablerIcon name="shield-check" class="size-4" /></template>
 		<template #ghost-validation-leading><TablerIcon name="ghost" class="size-4" /></template>
 		<template #zsl-management-leading><TablerIcon name="trophy" class="size-4" /></template>
+		<template #privacy-management-leading><TablerIcon name="lock" class="size-4" /></template>
 		<template #logout-leading><TablerIcon name="logout" class="size-4" /></template>
 		<template #steam-leading><TablerIcon name="brand-steam" class="size-4" /></template>
 		<template #discord-leading><TablerIcon name="brand-discord" class="size-4" /></template>

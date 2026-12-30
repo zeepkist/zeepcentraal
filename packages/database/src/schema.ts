@@ -1720,6 +1720,7 @@ export const user = pgTable(
 		steamName: varchar('steam_name', { length: 255 }),
 		role: text().default('user').notNull(),
 		banned: boolean().default(false).notNull(),
+		deleted: boolean().default(false).notNull(),
 		steamId: bigint('steam_id', { mode: 'bigint' }),
 		discordId: bigint('discord_id', { mode: 'bigint' }),
 		dateCreated: timestamp('date_created', { withTimezone: true, mode: 'string' })
@@ -1736,8 +1737,38 @@ export const user = pgTable(
 			.on(table.discordId)
 			.where(sql`${table.discordId} > 0`),
 		index('IX_user_steam_name_search').using('gin', table.steamName.op('gin_trgm_ops')),
+		pgPolicy('visible_players', {
+			for: 'select',
+			to: zeepCentraalGraphqlRole,
+			using: sql`NOT ${table.banned}`,
+		}),
 	],
-)
+).enableRLS()
+
+export const privacyAction = zcPrivate.table('privacy_action', {
+	id: bigint({ mode: 'bigint' }).primaryKey().generatedAlwaysAsIdentity(),
+	idUser: integer('id_user')
+		.notNull()
+		.references(() => user.id, { onDelete: 'cascade' }),
+	actor: bigint({ mode: 'bigint' }).notNull(),
+	action: text().notNull(),
+	createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+		.notNull()
+		.default(sql`clock_timestamp()`),
+})
+
+export const privacyGhost = zcPrivate.table('privacy_ghost', {
+	idRecord: integer('id_record')
+		.primaryKey()
+		.references(() => record.id, { onDelete: 'cascade' }),
+	originalKey: text('original_key').notNull(),
+	replacementKey: text('replacement_key'),
+	status: text().notNull().default('pending'),
+	attempts: integer().notNull().default(0),
+	availableAt: timestamp('available_at', { withTimezone: true, mode: 'string' })
+		.notNull()
+		.default(sql`clock_timestamp()`),
+})
 
 export const lobbyStats = pgTable(
 	'lobby_stats',

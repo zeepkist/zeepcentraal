@@ -77,7 +77,7 @@ pub struct VoteSaved {
 }
 
 async fn web_user(state: &AppState, headers: &HeaderMap) -> ApiResult<UserAccount> {
-    let claims = auth::user(headers, state, false)?;
+    let claims = auth::user(headers, state, false).await?;
     if claims.provider == Provider::Gtr {
         return Err(Problem::code(StatusCode::UNAUTHORIZED, AUTH_INVALID_TOKEN));
     }

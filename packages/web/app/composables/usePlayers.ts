@@ -41,7 +41,6 @@ export function usePlayers() {
 	const filter = computed<UserPointFilter>(() => ({
 		...(appliedSort.value === USER_SORTS.rank ? { rank: { notEqualTo: -1 } } : {}),
 		user: {
-			banned: { equalTo: false },
 			...(appliedSearch.value
 				? {
 						or: [

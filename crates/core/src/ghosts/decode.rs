@@ -41,6 +41,44 @@ pub fn parse_ghost(input: &[u8]) -> Result<ParsedGhost, GhostError> {
     parse_protobuf(decoded)
 }
 
+/// Preserve every other wire field, including unknown fields and evidence.
+pub fn redact_ghost(input: &[u8]) -> Result<(ParsedGhost, Option<Vec<u8>>), GhostError> {
+    let mut ghost = parse_ghost(input)?;
+    if ghost.version < 5 {
+        return Ok((ghost, None));
+    }
+    let payload = decompress_lzma(input)?;
+    let mut remaining = payload.as_slice();
+    let mut clean = Vec::with_capacity(payload.len());
+    while !remaining.is_empty() {
+        let start = remaining;
+        let (tag, wire) = prost::encoding::decode_key(&mut remaining)?;
+        prost::encoding::skip_field(wire, tag, &mut remaining, Default::default())?;
+        if tag == 6 {
+            clean.extend_from_slice(&[0x32, 0]);
+        } else {
+            clean.extend_from_slice(&start[..start.len() - remaining.len()]);
+        }
+    }
+    if clean == payload {
+        return Ok((ghost, None));
+    }
+    let mut encoded = Vec::new();
+    let options = lzma_rs::compress::Options {
+        unpacked_size: lzma_rs::compress::UnpackedSize::WriteToHeader(Some(clean.len() as u64)),
+    };
+    lzma_rs::lzma_compress_with_options(&mut Cursor::new(&clean), &mut encoded, &options)
+        .map_err(|_| GhostError::Invalid("ghost recompression failed"))?;
+    if encoded.len() > 16 * 1024 * 1024
+        || clean.len() > encoded.len() * 64
+        || decompress_lzma(&encoded)? != clean
+    {
+        return Err(GhostError::Invalid("unsafe ghost replacement"));
+    }
+    ghost.metadata.tagged_username = None;
+    Ok((ghost, Some(encoded)))
+}
+
 fn enforce_compressed_size(size: usize) -> Result<(), GhostError> {
     if size > MAX_GHOST_COMPRESSED_BYTES {
         return Err(GhostError::Limit {

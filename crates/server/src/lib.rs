@@ -10,6 +10,7 @@ pub mod kofi;
 pub mod lobby;
 pub mod lobby_runtime;
 mod mod_telemetry;
+mod privacy;
 pub mod problem;
 pub mod rate_limit;
 pub mod readiness;

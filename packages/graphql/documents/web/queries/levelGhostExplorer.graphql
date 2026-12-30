@@ -45,7 +45,6 @@ query ZC_LevelGhostUserSearch($levelId: Int!, $search: String!) {
 	users(
 		first: 8
 		filter: {
-			banned: { equalTo: false }
 			steamName: { includesInsensitive: $search }
 			personalBestGlobals: {
 				some: {

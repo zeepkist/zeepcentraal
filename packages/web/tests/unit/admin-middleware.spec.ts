@@ -35,14 +35,17 @@ describe('admin route access', () => {
 		expect(lookup).not.toHaveBeenCalled()
 		expect(redirect).not.toHaveBeenCalled()
 	})
-	it.each(['/admin', '/admin/ghost-validation', '/administrator', '/ADMIN/ghost-validation'])(
-		'redirects logged-out and non-admin sessions from %s',
-		async (path) => {
-			lookup.mockResolvedValue(sessionResponse({ isAdmin: false }))
-			expect(await guard({ path })).toBe('redirected')
-			expect(redirect).toHaveBeenCalledWith('/', { replace: true })
-		},
-	)
+	it.each([
+		'/admin',
+		'/admin/privacy',
+		'/admin/ghost-validation',
+		'/administrator',
+		'/ADMIN/ghost-validation',
+	])('redirects logged-out and non-admin sessions from %s', async (path) => {
+		lookup.mockResolvedValue(sessionResponse({ isAdmin: false }))
+		expect(await guard({ path })).toBe('redirected')
+		expect(redirect).toHaveBeenCalledWith('/', { replace: true })
+	})
 	it('allows verified admin sessions', async () => {
 		lookup.mockResolvedValue(sessionResponse({ isAdmin: true }))
 		await guard({ path: '/admin/ghost-validation' })

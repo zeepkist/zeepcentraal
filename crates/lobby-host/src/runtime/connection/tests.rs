@@ -232,6 +232,7 @@ impl Harness {
                 };
                 let profile = FakeProfile(stats);
                 ConnectedRoom {
+                    database: None,
                     config: &config,
                     profile: &profile,
                     connection,

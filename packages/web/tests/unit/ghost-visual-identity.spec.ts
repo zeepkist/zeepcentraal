@@ -32,6 +32,28 @@ function record(overrides: Partial<GhostRecordSource> = {}): GhostRecordSource {
 }
 
 describe('ghost visual identity', () => {
+	it('keeps the replacement label even when an older ghost has an embedded name', () => {
+		const [identity] = buildGhostVisualIdentities(
+			[
+				{
+					record: record({ userName: 'Player #1', isPersonalBest: true }),
+					ghost: {
+						metadata: {
+							steamId: '76561198000000001',
+							taggedUsername: 'Old name',
+							color: null,
+							cosmetics: null,
+						},
+					},
+				},
+			],
+			labels,
+			'en',
+			'#facc15',
+			['#38bdf8'],
+		)
+		expect(identity?.label).toBe('Player #1 (PB)')
+	})
 	it('uses WR precedence for label and primary colour', () => {
 		const [identity] = buildGhostVisualIdentities(
 			[

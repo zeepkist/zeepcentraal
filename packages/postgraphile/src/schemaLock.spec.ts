@@ -18,6 +18,30 @@ function normalizeSchema(schema: string) {
 }
 
 describe('PostGraphile schema lock', () => {
+	test('keeps moderation and privacy flags off the public User API', async () => {
+		const schema = buildSchema(
+			await readFile(join(import.meta.dir, '../../graphql/schema.graphql'), 'utf8'),
+		)
+		for (const name of [
+			'User',
+			'UserFilter',
+			'UserCondition',
+			'UserDistinctCountAggregates',
+			'UserGroupBy',
+			'UsersOrderBy',
+		]) {
+			const type = schema.getType(name)
+			if (!type) throw new Error(`Missing ${name}`)
+			const fields =
+				'getFields' in type
+					? Object.keys(type.getFields())
+					: 'getValues' in type
+						? type.getValues().map((value) => value.name)
+						: []
+			expect(fields.length).toBeGreaterThan(0)
+			expect(fields.filter((field) => /^(banned|deleted)(_|$)/i.test(field))).toEqual([])
+		}
+	})
 	test('Adventure exposes ranked connections and viewer progress without internal completed sets', async () => {
 		const schema = buildSchema(
 			await readFile(join(import.meta.dir, '../../graphql/schema.graphql'), 'utf8'),

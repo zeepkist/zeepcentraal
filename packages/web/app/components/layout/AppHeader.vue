@@ -119,6 +119,7 @@ const accountLabels = computed(() => ({
 	admin: t('auth.admin'),
 	ghostValidation: t('auth.ghostValidation'),
 	zslManagement: t('auth.zslManagement'),
+	privacyManagement: t('auth.privacyManagement'),
 	logout: t('auth.logout'),
 	steam: t('auth.steam'),
 	discord: t('auth.discord'),

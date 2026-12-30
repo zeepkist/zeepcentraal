@@ -87,7 +87,7 @@ describe('paginated sitemaps', () => {
 		expect(query.match(/first: 1000/g)).toHaveLength(7)
 		expect(query).not.toMatch(/\brecords\(/)
 		expect(query).toContain('orderBy: [WORKSHOP_ID_ASC]')
-		expect(query).toContain('banned: { equalTo: false }')
+		expect(query).not.toContain('banned:')
 		expect(query.match(/publiclyVisible: \{ equalTo: true \}/g)).toHaveLength(2)
 		expect(query).toContain('type: { in: [0, 1, 2] }')
 		expect(query).toContain('query ZC_SitemapSuperLeagueSeasonsPage')

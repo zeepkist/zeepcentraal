@@ -1,15 +1,28 @@
 use crate::{
     AppState,
-    problem::{AUTH_INVALID_TOKEN, AUTH_MISSING_TOKEN, Problem},
+    problem::{AUTH_INVALID_TOKEN, AUTH_MISSING_TOKEN, AUTH_USER_NOT_FOUND, Problem},
 };
 use axum::http::{HeaderMap, StatusCode, header};
 use subtle::ConstantTimeEq;
 use zc_core::jwt::{AccessTokenClaims, Provider};
 
-pub fn user(
+pub async fn user(
     headers: &HeaderMap,
     state: &AppState,
     gtr_only: bool,
+) -> Result<AccessTokenClaims, Problem> {
+    session(headers, state, gtr_only, false).await
+}
+
+pub async fn web_user(headers: &HeaderMap, state: &AppState) -> Result<AccessTokenClaims, Problem> {
+    session(headers, state, false, true).await
+}
+
+async fn session(
+    headers: &HeaderMap,
+    state: &AppState,
+    gtr_only: bool,
+    web_only: bool,
 ) -> Result<AccessTokenClaims, Problem> {
     if gtr_only {
         crate::mod_telemetry::mark_gtr();
@@ -34,8 +47,27 @@ pub fn user(
     if gtr_only && claims.provider != Provider::Gtr {
         return Err(Problem::code(StatusCode::UNAUTHORIZED, AUTH_INVALID_TOKEN));
     }
+    if web_only && claims.provider == Provider::Gtr {
+        return Err(Problem {
+            status: StatusCode::FORBIDDEN,
+            detail: "Admin access required".into(),
+            error_code: None,
+        });
+    }
     if claims.provider == Provider::Gtr {
         crate::mod_telemetry::mark_gtr();
+    }
+    let steam = claims
+        .steamid
+        .parse()
+        .map_err(|_| Problem::code(StatusCode::UNAUTHORIZED, AUTH_USER_NOT_FOUND))?;
+    if !state
+        .database
+        .active_session(steam, &token)
+        .await
+        .map_err(Problem::internal)?
+    {
+        return Err(Problem::code(StatusCode::UNAUTHORIZED, AUTH_INVALID_TOKEN));
     }
     Ok(claims)
 }

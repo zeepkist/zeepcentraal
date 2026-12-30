@@ -199,6 +199,11 @@ impl Database {
         connection
             .transaction::<bool, anyhow::Error, _>(async move |connection| {
                 advisory_lock(connection, LOBBY_LOCK_KEY).await?;
+                sql_query(r#"SELECT zc_private.restore_player_name(v.host_id,v.host_name)
+                    FROM jsonb_to_recordset($1) AS v(master_id text,host_id bigint,host_name text,is_public boolean)
+                    WHERE v.is_public AND NOT EXISTS(SELECT FROM public.lobby l WHERE l.master_id=v.master_id
+                      AND l.host_id=v.host_id AND l.is_public AND l.closed_at IS NULL)"#)
+                    .bind::<Jsonb,_>(&values).execute(&mut *connection).await?;
                 upsert_hosts(connection, &values, observed_at).await?;
                 let existing: Vec<ExistingLobby> =
                     sql_query(include_str!("../queries/lobby/read_current_lobbies.sql"))

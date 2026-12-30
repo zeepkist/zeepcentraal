@@ -189,6 +189,20 @@ async fn ghost_validation_admin_rejects_game_sessions_and_checks_web_roles() -> 
         let token = issuer
             .issue(provider, "76561198000000001", Some("123456789"))?
             .access_token;
+        let privacy = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/admin/privacy")
+                    .header("Authorization", format!("Bearer {token}"))
+                    .header("Content-Type", "application/json")
+                    .body(Body::from(
+                        r#"{"steamId":"76561198000000001","action":"lookup"}"#,
+                    ))?,
+            )
+            .await?;
+        assert_eq!(privacy.status(), expected, "{provider:?}: /admin/privacy");
         for path in [
             "/admin/ghost-validation",
             "/admin/ghost-validation/records/1",

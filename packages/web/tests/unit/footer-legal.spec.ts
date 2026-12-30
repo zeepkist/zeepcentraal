@@ -42,7 +42,7 @@ describe('footer and legal pages', () => {
 	test('registers both legal documents with their update date and privacy contact', () => {
 		expect(contentConfig).toContain("source: 'legal/**/*.md'")
 		for (const document of [terms, privacy]) {
-			expect(document).toContain('**Last updated: 23/12/2026**')
+			expect(document).toMatch(/^\*\*Last updated: \d{2}\/\d{2}\/\d{4}\*\*$/m)
 			expect(document).toContain('[privacy@zeepki.st](mailto:privacy@zeepki.st)')
 			expect(document).not.toMatch(/account deletion|delete your (?:ZeepCentraal )?account/i)
 		}
@@ -67,7 +67,14 @@ describe('footer and legal pages', () => {
 		expect(privacy).toContain('## Your right to object')
 		expect(privacy).toContain('Article 21 UK GDPR')
 		expect(privacy).toContain('## Erasure and other rights')
-		expect(privacy).toContain('Article 17(3)(d)')
-		expect(privacy).toContain('seriously impair')
+		expect(privacy).toContain('Article 17')
+		expect(privacy).toContain('Player #12345')
+		expect(privacy).toContain('not anonymous')
+		expect(privacy).toContain('superseded personal bests')
+		expect(privacy).toContain('may still be downloadable')
+		expect(privacy).toContain('prevent automatic restoration')
+		expect(privacy).toContain('authenticate through GTR (including automatic sign-in)')
+		expect(privacy).not.toContain('submit a new accepted GTR record')
+		expect(privacy).not.toContain('Article 17(3)(d)')
 	})
 })

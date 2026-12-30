@@ -98,6 +98,54 @@ test('root and admin checks share rotated cookies in one SSR navigation', async 
 	expect(await state(context)).toEqual({ attempts: 1, rotations: 1 })
 })
 
+test('privacy documents explain restoration and link from the terms', async ({ page }) => {
+	await page.goto('/terms')
+	await hydrated(page)
+	await expect(page.getByText(/Appearing in a result/)).toBeVisible()
+	await page.getByRole('link', { name: 'Privacy Policy', exact: true }).first().click()
+	await expect(page).toHaveURL('/privacy')
+	await expect(page.getByRole('heading', { name: 'Your right to object' })).toBeVisible()
+	await expect(page.getByText(/authenticate through GTR/)).toBeVisible()
+})
+
+test('privacy admin confirms the selected player and reports incomplete redaction', async ({
+	page,
+	context,
+}) => {
+	await seed(context, { role: 'admin' })
+	const steamId = '76561198000000001'
+	const actions: string[] = []
+	await page.route('**/api/admin/privacy', async (route) => {
+		const body = route.request().postDataJSON()
+		expect(body.steamId).toBe(steamId)
+		actions.push(body.action)
+		const suppressed = body.action === 'suppress'
+		await route.fulfill({
+			json: {
+				steamId,
+				id: 12345,
+				name: suppressed ? 'Player #12345' : 'Test player',
+				suppressed,
+				linked: true,
+				ghosts: 2,
+				pending: 0,
+				failed: suppressed ? 1 : 0,
+			},
+		})
+	})
+	await page.goto('/admin/privacy')
+	await signedIn(page)
+	await page.getByLabel('Steam ID', { exact: true }).fill(steamId)
+	await page.getByRole('button', { name: 'Find player' }).click()
+	await page.getByRole('button', { name: 'Suppress name', exact: true }).click()
+	expect(actions).toEqual(['lookup'])
+	await page.getByRole('button', { name: 'Confirm suppress name' }).click()
+	await expect(page.getByRole('heading', { name: 'Player #12345' })).toBeVisible()
+	await expect(page.getByText(/Redaction incomplete/)).toBeVisible()
+	await expect(page.getByRole('button', { name: 'Lift suppression' })).toBeVisible()
+	expect(actions).toEqual(['lookup', 'suppress'])
+})
+
 test('regular accounts and guests do not get admin navigation', async ({ page, context }) => {
 	await page.goto('/terms')
 	await hydrated(page)

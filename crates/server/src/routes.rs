@@ -119,7 +119,9 @@ pub async fn login_gtr(
     if user.banned {
         return Err(Problem::code(StatusCode::UNAUTHORIZED, AUTH_INVALID_TOKEN));
     }
-    issue_session(&state, user.id, Provider::Gtr, &body.steam_id, None).await
+    let session = issue_session(&state, user.id, Provider::Gtr, &body.steam_id, None).await?;
+    crate::privacy::restore_login_name(&state, &user, Some(steam_user.personaname)).await;
+    Ok(session)
 }
 
 #[derive(Deserialize, utoipa::ToSchema)]
@@ -343,7 +345,7 @@ pub async fn request_level(
 ) -> ApiResult<StatusCode> {
     let (workshop_id, hash) = match &body {
         LevelRequestBody::Gtr(body) => {
-            auth::user(&headers, &state, true)?;
+            auth::user(&headers, &state, true).await?;
             let workshop_id = positive_i64(&body.workshop_id)
                 .ok_or_else(|| Problem::code(StatusCode::BAD_REQUEST, INVALID_REQUEST))?;
             if !valid_xxh128(&body.hash) {
@@ -361,10 +363,12 @@ pub async fn request_level(
             (workshop_id, Some(body.hash.as_str()))
         }
         LevelRequestBody::Web(body) => {
-            let claims = auth::user(&headers, &state, false).map_err(|mut error| {
-                error.status = StatusCode::UNAUTHORIZED;
-                error
-            })?;
+            let claims = auth::user(&headers, &state, false)
+                .await
+                .map_err(|mut error| {
+                    error.status = StatusCode::UNAUTHORIZED;
+                    error
+                })?;
             if !matches!(claims.provider, Provider::Steam | Provider::Discord) {
                 return Err(Problem::code(StatusCode::UNAUTHORIZED, AUTH_INVALID_TOKEN));
             }
@@ -472,9 +476,9 @@ pub(super) fn ensure_submission_ghost_size(length: usize) -> ApiResult<()> {
     Ok(())
 }
 
-pub(super) fn submission_ghost_result(
-    result: Result<zc_core::ghosts::ParsedGhost, zc_core::ghosts::GhostError>,
-) -> ApiResult<zc_core::ghosts::ParsedGhost> {
+pub(super) fn submission_ghost_result<T>(
+    result: Result<T, zc_core::ghosts::GhostError>,
+) -> ApiResult<T> {
     result.map_err(|_| submission_parameter_problem(&["GhostData.invalid_ghost"]))
 }
 
@@ -491,7 +495,7 @@ pub async fn submit_record(
 ) -> ApiResult<StatusCode> {
     use crate::problem::RECORD_SUBMIT_FAILED;
     use sha2::{Digest, Sha256};
-    use zc_core::ghosts::{parse_ghost, record_statistics};
+    use zc_core::ghosts::record_statistics;
 
     crate::mod_telemetry::capture_submission(|| body.diagnostics());
 
@@ -537,11 +541,12 @@ pub async fn submit_record(
             detail: "Service unavailable".to_owned(),
             error_code: None,
         })?;
-    let parser_bytes = ghost_bytes.clone();
-    let ghost = tokio::task::spawn_blocking(move || parse_ghost(&parser_bytes))
-        .await
-        .map_err(|error| Problem::internal(error.into()))?;
-    let ghost = submission_ghost_result(ghost)?;
+    let (ghost, mut ghost_bytes) = tokio::task::spawn_blocking(move || {
+        (zc_core::ghosts::redact_ghost(&ghost_bytes), ghost_bytes)
+    })
+    .await
+    .map_err(|error| Problem::internal(error.into()))?;
+    let (ghost, replacement) = submission_ghost_result(ghost)?;
     let checked_at = state
         .database
         .validation_check_timestamp_for_hash(&body.hash)
@@ -581,8 +586,13 @@ pub async fn submit_record(
     .await
     .map_err(|e| Problem::internal(e.into()))?;
     drop(parser_slot);
-    let ghost_digest = hex::encode(Sha256::digest(&ghost_bytes));
+    let mut ghost_digest = hex::encode(Sha256::digest(&ghost_bytes));
     let payload_digest=hex::encode(Sha256::digest(serde_json::to_vec(&serde_json::json!({"level":body.level,"hash":body.hash,"workshopId":body.workshop_id,"time":body.time,"splits":body.splits,"speeds":body.speeds,"gameVersion":body.game_version,"modVersion":body.mod_version,"ghostDigest":ghost_digest})).map_err(|e|Problem::internal(e.into()))?));
+    // Deduplicate the submitted payload, but validate the bytes we store.
+    if let Some(bytes) = replacement {
+        ghost_bytes = bytes;
+        ghost_digest = hex::encode(Sha256::digest(&ghost_bytes));
+    }
     let run_uuid = ghost
         .evidence
         .as_ref()
@@ -816,7 +826,7 @@ pub async fn update_steam_name(
     Json(_body): Json<SteamNameBody>,
 ) -> ApiResult<StatusCode> {
     let _ = _body.name;
-    let claims = auth::user(&headers, &state, true)?;
+    let claims = auth::user(&headers, &state, true).await?;
     let steam_id = claims
         .steamid
         .parse()
@@ -844,7 +854,7 @@ pub async fn update_discord_id(
     headers: HeaderMap,
     Json(body): Json<DiscordIdBody>,
 ) -> ApiResult<StatusCode> {
-    let claims = auth::user(&headers, &state, false)?;
+    let claims = auth::user(&headers, &state, false).await?;
     let steam_id = claims
         .steamid
         .parse()
@@ -914,7 +924,7 @@ pub async fn unlink_discord(
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
 ) -> ApiResult<StatusCode> {
-    let claims = auth::user(&headers, &state, false)?;
+    let claims = auth::user(&headers, &state, false).await?;
     let steam_id = claims
         .steamid
         .parse()
@@ -1217,7 +1227,7 @@ async fn authenticated_user(
     headers: &HeaderMap,
     gtr_only: bool,
 ) -> ApiResult<zc_database::services::UserAccount> {
-    let claims = auth::user(headers, state, gtr_only)?;
+    let claims = auth::user(headers, state, gtr_only).await?;
     active_account(state, &claims.steamid).await
 }
 

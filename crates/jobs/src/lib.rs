@@ -5,6 +5,7 @@ pub mod cron;
 pub mod ghost_audit;
 pub mod handlers;
 mod practice;
+pub mod privacy;
 pub mod queue;
 pub mod retry;
 pub mod runtime;

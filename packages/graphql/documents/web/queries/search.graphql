@@ -2,7 +2,6 @@ query ZC_OmniSearch($search: String!) {
 	rankedUsers: users(
 		first: 6
 		filter: {
-			banned: { equalTo: false }
 			steamName: { includesInsensitive: $search }
 			userPoints: { rank: { greaterThan: 0 } }
 		}
@@ -20,7 +19,6 @@ query ZC_OmniSearch($search: String!) {
 	unrankedUsers: users(
 		first: 6
 		filter: {
-			banned: { equalTo: false }
 			steamName: { includesInsensitive: $search }
 			or: [{ userPointExists: false }, { userPoints: { rank: { equalTo: -1 } } }]
 		}

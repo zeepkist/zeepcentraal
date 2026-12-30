@@ -13,10 +13,7 @@ use zc_core::object_storage::DownloadConstraints;
 static COMPARISON_SLOTS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(2);
 
 pub(crate) async fn administrator(state: &AppState, headers: &HeaderMap) -> Result<i64, Problem> {
-    let claims = auth::user(headers, state, false)?;
-    if claims.provider == zc_core::jwt::Provider::Gtr {
-        return Err(denied());
-    }
+    let claims = auth::web_user(headers, state).await?;
     let steam = claims.steamid.parse::<i64>().map_err(|_| denied())?;
     let allowed = state
         .database

@@ -63,6 +63,7 @@ pub fn router(state: Arc<AppState>) -> Result<Router> {
         )
         .route("/level/request", post(routes::request_level))
         .route("/record/submit", post(routes::submit_record))
+        .route("/admin/privacy", post(crate::privacy::handle))
         .route(
             "/admin/ghost-validation",
             get(crate::ghost_validation_routes::list),

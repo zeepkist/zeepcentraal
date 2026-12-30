@@ -187,7 +187,7 @@ describe('level explorer requests and layout', () => {
 
 	it('uses bounded, debounced author suggestions', () => {
 		expect(usersQuery).toContain('first: 8')
-		expect(usersQuery).toContain('banned: { equalTo: false }')
+		expect(usersQuery).not.toContain('banned:')
 		expect(usersQuery).toContain('includesInsensitive: $search')
 		expect(usersQuery).toContain('orderBy: [STEAM_NAME_ASC]')
 		const suggestions = readFileSync(

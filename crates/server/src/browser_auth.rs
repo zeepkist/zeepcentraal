@@ -42,7 +42,7 @@ pub async fn discord_link_redirect(
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
 ) -> Response {
-    let claims = match auth::user(&headers, &state, false) {
+    let claims = match auth::user(&headers, &state, false).await {
         Ok(claims) => claims,
         Err(problem) => return problem.into_response(),
     };
@@ -215,6 +215,7 @@ pub async fn discord_callback(
     if let Err(error) = insert_auth(&state, user.id, &pair, "discord").await {
         return Problem::internal(error).into_response();
     }
+    crate::privacy::restore_login_name(&state, &user, None).await;
     let mut cookies = session_cookies(&state.config, &pair, &steam_id);
     cookies.push(state_cookie(&state.config, "", 0));
     redirect(
@@ -283,6 +284,7 @@ pub async fn steam_callback(
     if let Err(error) = insert_auth(&state, user.id, &pair, "steam").await {
         return Problem::internal(error).into_response();
     }
+    crate::privacy::restore_login_name(&state, &user, None).await;
     let mut cookies = session_cookies(&state.config, &pair, &steam_id);
     cookies.push(state_cookie(&state.config, "", 0));
     redirect(

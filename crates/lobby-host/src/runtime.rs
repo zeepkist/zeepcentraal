@@ -719,6 +719,7 @@ impl ManagedLobbyHost {
         *join = None;
         drop(join);
         let room = ConnectedRoom {
+            database: Some(self.database.clone()),
             config: &self.config,
             profile: self.profile.as_ref(),
             connection: connection.clone(),

@@ -12,6 +12,7 @@ const labels = {
 	admin: 'Admin',
 	ghostValidation: 'Ghost Validation',
 	zslManagement: 'ZSL Management',
+	privacyManagement: 'Manage privacy',
 	logout: 'Log out',
 	steam: 'Sign in with Steam',
 	discord: 'Sign in with Discord',
@@ -71,6 +72,7 @@ describe('account menu model', () => {
 			children: [
 				{ label: 'Ghost Validation', to: '/admin/ghost-validation' },
 				{ label: 'ZSL Management', to: '/admin/zsl' },
+				{ label: labels.privacyManagement, to: '/admin/privacy' },
 			],
 		})
 	})

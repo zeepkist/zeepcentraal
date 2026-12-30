@@ -15,6 +15,27 @@ diesel::table! {
 }
 
 diesel::table! {
+    zc_private.privacy_action (id) {
+        id -> BigInt,
+        id_user -> Integer,
+        actor -> BigInt,
+        action -> Text,
+        created_at -> Timestamptz,
+    }
+}
+
+diesel::table! {
+    zc_private.privacy_ghost (id_record) {
+        id_record -> Integer,
+        original_key -> Text,
+        replacement_key -> Nullable<Text>,
+        status -> Text,
+        attempts -> Integer,
+        available_at -> Timestamptz,
+    }
+}
+
+diesel::table! {
     auth (id) {
         id -> Integer,
         id_user -> Nullable<Integer>,
@@ -483,6 +504,7 @@ diesel::table! {
         role -> Text,
         steam_name -> Nullable<Varchar>,
         banned -> Bool,
+        deleted -> Bool,
         steam_id -> Nullable<BigInt>,
         discord_id -> Nullable<BigInt>,
         date_created -> Timestamptz,

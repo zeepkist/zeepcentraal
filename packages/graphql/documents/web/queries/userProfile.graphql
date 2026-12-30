@@ -1,5 +1,5 @@
 query ZC_UserProfile($steamId: BigInt!) {
-	users(first: 1, filter: { steamId: { equalTo: $steamId }, banned: { equalTo: false } }) {
+	users(first: 1, filter: { steamId: { equalTo: $steamId } }) {
 		nodes {
 			id
 			steamId

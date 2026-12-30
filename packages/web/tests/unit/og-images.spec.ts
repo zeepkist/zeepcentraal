@@ -294,7 +294,7 @@ describe('OG image data-source contracts', () => {
 		const queries = readFileSync(join(graphqlQueriesRoot, 'ogImages.graphql'), 'utf8')
 		expect(queries).not.toMatch(/results|standings|records|totalCount|aggregates|userPoints/i)
 		expect(queries).toContain('publiclyVisible')
-		expect(queries).toContain('banned: { equalTo: false }')
+		expect(queries).not.toContain('banned:')
 	})
 
 	test('keys tournament index images by the featured track and keeps legacy slug selection', () => {

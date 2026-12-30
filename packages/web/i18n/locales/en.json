@@ -18,6 +18,7 @@
 		"admin": "Admin",
 		"ghostValidation": "Ghost Validation",
 		"zslManagement": "ZSL Management",
+		"privacyManagement": "Privacy Management",
 		"logout": "Log out",
 		"discord": "Sign in with Discord",
 		"signIn": "Sign in",

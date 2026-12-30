@@ -25667,7 +25667,6 @@ enum TrackTournamentsOrderBy {
 }
 
 type User implements Node {
-  banned: Boolean!
   dateCreated: Datetime!
   dateUpdated: Datetime
 
@@ -26941,9 +26940,6 @@ type UserAverageAggregates {
 A condition to be used against `User` object types. All fields are tested for equality and combined with a logical ‘and.’
 """
 input UserCondition {
-  """Checks for equality with the object’s `banned` field."""
-  banned: Boolean
-
   """Checks for equality with the object’s `dateCreated` field."""
   dateCreated: Datetime
 
@@ -26966,9 +26962,6 @@ input UserCondition {
 }
 
 type UserDistinctCountAggregates {
-  """Distinct count of banned across the matching connection"""
-  banned: BigInt
-
   """Distinct count of dateCreated across the matching connection"""
   dateCreated: BigInt
 
@@ -26996,9 +26989,6 @@ A filter to be used against `User` object types. All fields are combined with a 
 input UserFilter {
   """Checks for all expressions in this list."""
   and: [UserFilter!]
-
-  """Filter by the object’s `banned` field."""
-  banned: BooleanFilter
 
   """Filter by the object’s `dateCreated` field."""
   dateCreated: DatetimeFilter
@@ -27155,7 +27145,6 @@ input UserFilter {
 
 """Grouping methods for `User` for usage during aggregation."""
 enum UserGroupBy {
-  BANNED
   DATE_CREATED
   DATE_CREATED_TRUNCATED_TO_DAY
   DATE_CREATED_TRUNCATED_TO_HOUR
@@ -31120,8 +31109,6 @@ type UsersEdge {
 
 """Methods to use when ordering `User`."""
 enum UsersOrderBy {
-  BANNED_ASC
-  BANNED_DESC
   DATE_CREATED_ASC
   DATE_CREATED_DESC
   DATE_UPDATED_ASC

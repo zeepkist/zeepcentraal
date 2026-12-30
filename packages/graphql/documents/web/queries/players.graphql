@@ -4,7 +4,6 @@ query ZC_Players($first: Int = 10) {
 			id
 			steamId
 			steamName
-			banned
 			dateCreated
 		}
 		totalCount

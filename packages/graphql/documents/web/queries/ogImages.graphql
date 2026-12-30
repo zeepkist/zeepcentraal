@@ -22,7 +22,7 @@ query ZC_OgLevel($xxHash: String!) {
 }
 
 query ZC_OgUser($steamId: BigInt!) {
-	users(first: 1, filter: { steamId: { equalTo: $steamId }, banned: { equalTo: false } }) {
+	users(first: 1, filter: { steamId: { equalTo: $steamId } }) {
 		nodes {
 			steamName
 		}

@@ -412,8 +412,15 @@ const pointsHistoryPending = computed(
 )
 const { locale } = useAppI18n()
 const number = computed(() => getNumberFormatter(locale.value, 'one-decimal'))
-const profileUrl = computed(() => steamProfileUrl(steamId.value))
-const workshopProfileUrl = computed(() => steamWorkshopProfileUrl(steamId.value))
+const showSteamLinks = computed(
+	() => user.value && user.value.steamName !== `Player #${user.value.id}`,
+)
+const profileUrl = computed(() =>
+	showSteamLinks.value ? steamProfileUrl(steamId.value) : undefined,
+)
+const workshopProfileUrl = computed(() =>
+	showSteamLinks.value ? steamWorkshopProfileUrl(steamId.value) : undefined,
+)
 const levelsUrl = computed(() => `/levels?author=${steamId.value}`)
 const recentLevelsUrl = computed(() => `/levels?author=${steamId.value}&sort=DATE_CREATED_DESC`)
 const telemetryModel = useRecordTelemetryModel(data.selectedStatistics, 'user')

@@ -97,6 +97,7 @@ impl PacketSender for HostSender {
 }
 
 pub(super) struct ConnectedRoom<'a> {
+    pub database: Option<zc_database::Database>,
     pub config: &'a ManagedRoomConfig,
     pub profile: &'a dyn LobbyProfile,
     pub connection: Arc<dyn RoomConnection>,
@@ -288,6 +289,7 @@ impl ConnectedRoom<'_> {
         let (incoming, mut receiver) = mpsc::unbounded_channel();
         let connection = self.connection.clone();
         let ingress = state.ingress.clone();
+        let database = self.database.clone();
         let roster = state.roster.clone();
         let player_uid = self.player_uid;
         let receipt_authority = state.schedule_authority.clone();
@@ -316,7 +318,23 @@ impl ConnectedRoom<'_> {
                     }
                     _ => {}
                 }
-                roster.lock().await.observe(&received.packet);
+                {
+                    let mut roster = roster.lock().await;
+                    if let GameHostPacket::PlayerConnected { player, .. } = &received.packet
+                        && receipt_authority.load(Ordering::Acquire)
+                        && let Some(db) = database.clone()
+                        && let Some(name) = player.username.clone()
+                        && let Ok(id) = i64::try_from(player.steam_id)
+                        && !roster.all().iter().any(|p| p.steam_id == player.steam_id)
+                    {
+                        tokio::spawn(async move {
+                            if db.restore_player_name(id, &name).await.is_err() {
+                                tracing::warn!("Could not restore player name on join");
+                            }
+                        });
+                    }
+                    roster.observe(&received.packet);
+                }
                 let active = ingress.read().unwrap().clone();
                 if let Some((context, profile, _)) = &active {
                     if matches!(received.packet, GameHostPacket::Timer(_)) {

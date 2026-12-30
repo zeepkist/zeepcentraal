@@ -57,6 +57,11 @@ async fn main() -> anyhow::Result<()> {
             storage.clone(),
             storage_config.thumbnail_folder,
         )?);
+    tokio::spawn(zc_jobs::privacy::run(
+        database.clone(),
+        storage.clone(),
+        shutdown_rx.clone(),
+    ));
     let handler = Arc::new(zc_jobs::handlers::ServiceJobHandler::new(
         database,
         queue.clone(),
