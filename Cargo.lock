@@ -4804,6 +4804,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "base64 0.23.1",
+ "bitflags",
  "flate2",
  "hex",
  "hmac 0.13.0",

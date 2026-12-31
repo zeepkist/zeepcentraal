@@ -13,7 +13,11 @@ fn shared_v9_wire_preserves_driving_statistics_and_evidence() {
     assert_eq!(ghost.version, 9);
     assert_eq!(ghost.evidence.unwrap().initial_time, 1.2);
     let stats = zc_core::ghosts::parse_ghost_statistics(&bytes).unwrap();
-    assert_eq!(stats.device_type, Some(3));
+    use zc_core::ghosts::InputDevice;
+    assert_eq!(
+        stats.device_type,
+        Some(InputDevice::KEYBOARD | InputDevice::CONTROLLER)
+    );
     assert!(ghost.frames.iter().all(|frame| frame.device_type.is_none()));
     assert_eq!(ghost.frames[0].camera_type, Some(1));
     assert_eq!(ghost.frames[1].camera_type, Some(0));

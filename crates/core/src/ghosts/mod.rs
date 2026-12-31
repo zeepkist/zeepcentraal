@@ -4,24 +4,6 @@ mod proto;
 mod statistics;
 mod types;
 
-/// V9 driving controls, shared by frame masks and the cumulative ghost header.
-pub mod driving_device {
-    pub const NONE: i32 = 0;
-    pub const KEYBOARD: i32 = 1;
-    pub const CONTROLLER: i32 = 2;
-    pub const STEERING_WHEEL: i32 = 4;
-    pub const OTHER: i32 = 8;
-    pub const ALL: i32 = KEYBOARD | CONTROLLER | STEERING_WHEEL | OTHER;
-
-    pub(super) fn mask(value: i32) -> Option<i32> {
-        (value & !ALL == NONE).then_some(value)
-    }
-
-    pub(super) fn active(value: i32) -> Option<i32> {
-        mask(value).filter(|&bits| bits != NONE)
-    }
-}
-
 pub const MAX_GHOST_COMPRESSED_BYTES: usize = 24 * 1024 * 1024;
 pub const MAX_GHOST_DECOMPRESSED_BYTES: usize = 64 * 1024 * 1024;
 pub const MAX_GHOST_FRAMES: usize = 120_000;
@@ -30,8 +12,8 @@ pub use decode::{GhostError, parse_ghost, redact_ghost};
 pub use driving::record_statistics;
 pub use statistics::calculate_ghost_statistics;
 pub use types::{
-    GhostCapabilities, GhostCosmetics, GhostFrame, GhostMetadata, GhostStatistics, ParsedGhost,
-    Quaternion, Surface, Vector2, Vector3,
+    GhostCapabilities, GhostCosmetics, GhostFrame, GhostMetadata, GhostStatistics, InputDevice,
+    ParsedGhost, Quaternion, Surface, Vector2, Vector3,
 };
 
 pub fn parse_ghost_statistics(input: &[u8]) -> Result<GhostStatistics, GhostError> {
@@ -75,32 +57,58 @@ mod tests {
     }
 
     #[test]
+    fn device_masks_validate_wire_bits_and_serialize_as_database_integers() {
+        let mixed = InputDevice::KEYBOARD | InputDevice::CONTROLLER;
+        assert_eq!(InputDevice::from_bits(-1), None);
+        assert_eq!(InputDevice::from_bits(InputDevice::all().bits() + 1), None);
+        assert_eq!(
+            InputDevice::all().iter().collect::<Vec<_>>(),
+            InputDevice::DEVICES
+        );
+        for device_type in [
+            None,
+            Some(InputDevice::empty()),
+            Some(mixed),
+            Some(InputDevice::all()),
+        ] {
+            let stats = GhostStatistics {
+                device_type,
+                ..Default::default()
+            };
+            let json = serde_json::to_value(stats).unwrap();
+            assert_eq!(
+                json["device_type"],
+                serde_json::json!(device_type.map(|mask| mask.bits()))
+            );
+        }
+    }
+
+    #[test]
     fn v9_frame_devices_include_held_controls_and_clear_on_release() {
-        use driving_device::{CONTROLLER, KEYBOARD};
         let fixture: serde_json::Value = serde_json::from_str(include_str!(
             "../../../../test/fixtures/ghost-v9-device.json"
         ))
         .unwrap();
         let bytes = hex::decode(fixture["lzmaHex"].as_str().unwrap()).unwrap();
         let parsed = parse_ghost(&bytes).unwrap();
-        assert_eq!(parsed.frames[0].device_type, Some(KEYBOARD));
-        assert_eq!(parsed.frames[1].device_type, Some(CONTROLLER));
+        assert_eq!(parsed.frames[0].device_type, Some(InputDevice::KEYBOARD));
+        assert_eq!(parsed.frames[1].device_type, Some(InputDevice::CONTROLLER));
         assert_eq!(
             record_statistics(&parsed).device_type,
-            Some(KEYBOARD | CONTROLLER)
+            Some(InputDevice::KEYBOARD | InputDevice::CONTROLLER)
         );
 
         let raw = hex::decode(fixture["protobufHex"].as_str().unwrap()).unwrap();
         let mut ghost = proto::Ghost::decode(raw.as_slice()).unwrap();
         ghost.initial_frame.as_mut().unwrap().device_type = None;
-        let mixed = KEYBOARD | CONTROLLER;
+        let mixed = InputDevice::KEYBOARD | InputDevice::CONTROLLER;
         ghost.delta_frames = [
-            Some(KEYBOARD),
-            Some(KEYBOARD),
-            Some(mixed),
-            Some(KEYBOARD),
+            Some(InputDevice::KEYBOARD.bits()),
+            Some(InputDevice::KEYBOARD.bits()),
+            Some(mixed.bits()),
+            Some(InputDevice::KEYBOARD.bits()),
             None,
-            Some(16),
+            Some(InputDevice::all().bits() + 1),
         ]
         .into_iter()
         .enumerate()
@@ -123,10 +131,10 @@ mod tests {
                 .collect::<Vec<_>>(),
             [
                 None,
-                Some(KEYBOARD),
-                Some(KEYBOARD),
+                Some(InputDevice::KEYBOARD),
+                Some(InputDevice::KEYBOARD),
                 Some(mixed),
-                Some(KEYBOARD),
+                Some(InputDevice::KEYBOARD),
                 None,
                 None
             ]

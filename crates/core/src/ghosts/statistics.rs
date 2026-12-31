@@ -337,6 +337,11 @@ pub fn calculate_ghost_statistics(frames: &[GhostFrame], version: i32) -> GhostS
     GhostStatistics {
         device_type: None,
         percent_first_person: None,
+        percent_input_keyboard: None,
+        percent_input_controller: None,
+        percent_input_wheel: None,
+        percent_input_other: None,
+        afk: None,
         ghost_version: Some(version),
         has_input_data: has_input,
         has_air_data: has_air,

@@ -1,3 +1,20 @@
+export enum InputDevice {
+	None = 0,
+	Keyboard = 1 << 0,
+	Controller = 1 << 1,
+	SteeringWheel = 1 << 2,
+	Other = 1 << 3,
+	All = Keyboard | Controller | SteeringWheel | Other,
+}
+
+// Match Rust DEVICES order for ties when rounding input shares.
+export const INPUT_DEVICES: readonly InputDevice[] = Object.freeze([
+	InputDevice.Keyboard,
+	InputDevice.Controller,
+	InputDevice.SteeringWheel,
+	InputDevice.Other,
+])
+
 export const InputFlags = {
 	None: 0,
 	ArmsUp: 1 << 0,

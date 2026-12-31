@@ -19,6 +19,8 @@ import { parseDecodedV7 } from './v7'
 export { TURN_DEADZONE } from './constants'
 export {
 	GroundedWheelState,
+	INPUT_DEVICES,
+	InputDevice,
 	InputFlags,
 	MaterialPhysicsState,
 	SlippingWheelState,

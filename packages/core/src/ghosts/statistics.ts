@@ -1,6 +1,7 @@
 import { addTransition } from '../utils/addTransition'
 import { distance } from '../utils/distance'
 import { SPEED_CAP_KMH, TURN_DEADZONE } from './constants'
+import { INPUT_DEVICES, InputDevice } from './enums'
 import { assertGhostFrameCount } from './limits'
 import { emptySurfaceValues, type KnownSurface, normalizeSurface } from './surfaces'
 import type { GhostFrame, GhostStatisticValues, Vector2, Vector3 } from './types'
@@ -61,6 +62,11 @@ export function emptyGhostStatistics(
 		timeParked: null,
 		deviceType: null,
 		percentFirstPerson: null,
+		percentInputKeyboard: null,
+		percentInputController: null,
+		percentInputWheel: null,
+		percentInputOther: null,
+		afk: null,
 		timeRagdoll: null,
 		distanceOnUnknown: null,
 		timeOnUnknown: null,
@@ -103,7 +109,7 @@ export function calculateGhostStatistics(
 export function calculateGhostStatisticsFromIterable(
 	frames: Iterable<GhostFrame>,
 	ghostVersion: number | null = null,
-	deviceType: number | null = null,
+	deviceType: InputDevice | null = null,
 ): GhostStatisticValues {
 	let totalDistance = 0
 	let distanceInAir = 0
@@ -157,6 +163,9 @@ export function calculateGhostStatisticsFromIterable(
 	let timeRagdoll = 0
 	const hasDrivingData = ghostVersion !== null && ghostVersion >= 9
 	let cameraKnown = hasDrivingData
+	let drivingKnown = hasDrivingData
+	const weights = INPUT_DEVICES.map(() => 0)
+	let activeTime = 0
 	let drivingTime = 0
 	let firstPersonTime = 0
 
@@ -230,20 +239,23 @@ export function calculateGhostStatisticsFromIterable(
 		turnLeftCount = addTransition(turnLeft, wasTurnLeft, turnLeftCount)
 		turnRightCount = addTransition(turnRight, wasTurnRight, turnRightCount)
 
-		// Initial camera state applies from race start, even with a late first sample.
+		// Initial state applies from race start, even with a late first sample.
 		const dt = frame.time - (previous?.time ?? 0)
-		if (cameraKnown) {
+		if (drivingKnown) {
 			const state = previous ?? frame
-			if (dt < 0) cameraKnown = false
+			if (!Number.isFinite(dt) || dt < 0 || (dt > 0 && state.ragdoll === undefined))
+				drivingKnown = false
 			else if (dt > 0 && !state.ragdoll) {
-				if (
-					state.ragdoll === undefined ||
-					(state.cameraType !== 0 && state.cameraType !== 1)
-				)
-					cameraKnown = false
-				else {
-					drivingTime += dt
-					if (state.cameraType === 1) firstPersonTime += dt
+				drivingTime += dt
+				if (state.cameraType === 1) firstPersonTime += dt
+				else if (state.cameraType !== 0) cameraKnown = false
+				const mask = state.deviceType
+				if (mask) {
+					activeTime += dt
+					const share = dt / countBits(mask)
+					for (const [i, flag] of INPUT_DEVICES.entries()) {
+						if (mask & flag) weights[i] = (weights[i] ?? 0) + share
+					}
 				}
 			}
 		}
@@ -419,8 +431,9 @@ export function calculateGhostStatisticsFromIterable(
 		timeOnMonorail: hasMonorailStats ? timeOnMonorail : null,
 		timeParked: hasParkingStats ? timeParked : null,
 		deviceType: hasDrivingData ? deviceType : null,
+		...inputShares(weights, activeTime, drivingKnown && drivingTime > 0 ? deviceType : null),
 		percentFirstPerson:
-			cameraKnown && drivingTime > 0
+			drivingKnown && cameraKnown && drivingTime > 0
 				? (Math.round((firstPersonTime / drivingTime) * 10000) / 10000).toFixed(4)
 				: null,
 		timeRagdoll: hasRagdollStats ? timeRagdoll : null,
@@ -496,6 +509,32 @@ function hasFrameState(frame: GhostFrame): boolean {
 		typeof frame.offroad === 'boolean' ||
 		typeof frame.paraglider === 'boolean'
 	)
+}
+
+function inputShares(weights: number[], active: number, mask: InputDevice | null) {
+	// Early V9 only provides a run mask. A nonzero mask gives no durations.
+	const known = mask !== null && (mask === InputDevice.None) === (active === 0)
+	const exact = weights.map((weight) => (active ? (weight / active) * 10000 : 0))
+	const units = exact.map(Math.floor)
+
+	if (active > 0) {
+		const remaining = 10000 - units.reduce((sum, value) => sum + value, 0)
+		const order = exact
+			.map((value, index) => ({ index, remainder: value % 1 }))
+			.sort((a, b) => b.remainder - a.remainder)
+		for (const { index } of order.slice(0, remaining)) units[index] = (units[index] ?? 0) + 1
+	}
+
+	const share = (flag: InputDevice) =>
+		known ? ((units[INPUT_DEVICES.indexOf(flag)] ?? 0) / 10000).toFixed(4) : null
+
+	return {
+		percentInputKeyboard: share(InputDevice.Keyboard),
+		percentInputController: share(InputDevice.Controller),
+		percentInputWheel: share(InputDevice.SteeringWheel),
+		percentInputOther: share(InputDevice.Other),
+		afk: known ? active === 0 : null,
+	}
 }
 
 function countBits(value: number | undefined): number {

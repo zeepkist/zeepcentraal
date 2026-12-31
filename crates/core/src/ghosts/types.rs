@@ -1,3 +1,31 @@
+bitflags::bitflags! {
+    /// V9 driving controls, shared by frame masks and the cumulative ghost header.
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+    pub struct InputDevice: i32 {
+        const KEYBOARD = 1 << 0;
+        const CONTROLLER = 1 << 1;
+        const STEERING_WHEEL = 1 << 2;
+        const OTHER = 1 << 3;
+    }
+}
+
+impl InputDevice {
+    /// Stable order for breaking ties when rounding device shares.
+    pub const DEVICES: [Self; 4] = [
+        Self::KEYBOARD,
+        Self::CONTROLLER,
+        Self::STEERING_WHEEL,
+        Self::OTHER,
+    ];
+}
+
+// PostgreSQL reads statistics from JSON and expects an integer mask.
+impl serde::Serialize for InputDevice {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_i32(self.bits())
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Vector2 {
     pub x: f64,
@@ -38,7 +66,7 @@ pub struct GhostCosmetics {
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct GhostMetadata {
-    pub device_type: Option<i32>,
+    pub device_type: Option<InputDevice>,
     pub steam_id: Option<String>,
     pub tagged_username: Option<String>,
     pub color: Option<String>,
@@ -82,7 +110,7 @@ pub struct GhostFrame {
     pub monorail: Option<bool>,
     pub camera_type: Option<i32>,
     /// Active device flags for this frame. Absent when idle.
-    pub device_type: Option<i32>,
+    pub device_type: Option<InputDevice>,
     pub ragdoll: Option<bool>,
     pub ragdoll_position: Option<Vector3>,
     pub ragdoll_rotation: Option<Vector3>,
@@ -112,8 +140,13 @@ pub struct ParsedGhost {
 
 #[derive(Clone, Debug, Default, PartialEq, serde::Serialize)]
 pub struct GhostStatistics {
-    pub device_type: Option<i32>,
+    pub device_type: Option<InputDevice>,
     pub percent_first_person: Option<f64>,
+    pub percent_input_keyboard: Option<f64>,
+    pub percent_input_controller: Option<f64>,
+    pub percent_input_wheel: Option<f64>,
+    pub percent_input_other: Option<f64>,
+    pub afk: Option<bool>,
     pub ghost_version: Option<i32>,
     pub has_input_data: bool,
     pub has_air_data: bool,

@@ -2,7 +2,7 @@ import protobuf from 'protobufjs'
 
 import { finite } from '../utils/finite'
 import { remapByte } from '../utils/remapByte'
-import { InputFlags, SoapboxFlags } from './enums'
+import { InputDevice, InputFlags, SoapboxFlags } from './enums'
 import { assertGhostFrameCount } from './limits'
 import { hasAnyCosmetic, normalizeGhostColor, optionalCosmeticId } from './metadata'
 import { unityEulerToQuaternion } from './orientation'
@@ -184,10 +184,13 @@ export function readProtobufMetadata(decoded: DecodedProtobufGhost): GhostMetada
 	}
 }
 
-export function readDeviceType(decoded: { deviceType?: number }): number | null {
+export function readDeviceType(decoded: { deviceType?: number }): InputDevice | null {
 	if (!Object.hasOwn(decoded, 'deviceType')) return null
 	const device = decoded.deviceType
-	return device !== undefined && Number.isInteger(device) && device >= 0 && device <= 15
+	return device !== undefined &&
+		Number.isInteger(device) &&
+		device >= InputDevice.None &&
+		device <= InputDevice.All
 		? device
 		: null
 }

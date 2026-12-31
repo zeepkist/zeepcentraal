@@ -26,6 +26,7 @@ anyhow = "1"
 async-trait = "0.1"
 axum = { version = "0.8", features = ["http2", "json", "macros", "tokio"] }
 base64 = "0.23"
+bitflags = "2"
 bb8 = "0.9"
 bytes = "1"
 flate2 = "1"

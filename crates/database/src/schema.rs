@@ -425,6 +425,11 @@ diesel::table! {
     record_statistic_part_3 (id_record) {
         device_type -> Nullable<Integer>,
         percent_first_person -> Nullable<Numeric>,
+        percent_input_keyboard -> Nullable<Numeric>,
+        percent_input_controller -> Nullable<Numeric>,
+        percent_input_wheel -> Nullable<Numeric>,
+        percent_input_other -> Nullable<Numeric>,
+        afk -> Nullable<Bool>,
         id_record -> Integer,
         distance_on_unknown -> Nullable<Float>,
         time_on_unknown -> Nullable<Float>,

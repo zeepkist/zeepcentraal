@@ -7,8 +7,8 @@ use super::types::{
     GhostCapabilities, GhostCosmetics, GhostFrame, GhostMetadata, ParsedGhost, Quaternion, Surface,
     Vector2, Vector3,
 };
+use super::{InputDevice, proto};
 use super::{MAX_GHOST_COMPRESSED_BYTES, MAX_GHOST_DECOMPRESSED_BYTES, MAX_GHOST_FRAMES};
-use super::{driving_device, proto};
 
 const POSITION_MULTIPLIER: f64 = 100_000.0;
 const ROTATION_MULTIPLIER: f64 = 100.0;
@@ -329,7 +329,10 @@ fn parse_protobuf(decoded: proto::Ghost) -> Result<ParsedGhost, GhostError> {
     let mut camera = (version == 9).then_some(initial.camera_type).flatten();
     first.camera_type = camera;
     if version == 9 {
-        first.device_type = initial.device_type.and_then(driving_device::active);
+        first.device_type = initial
+            .device_type
+            .and_then(InputDevice::from_bits)
+            .filter(|mask| !mask.is_empty());
     }
     frames.push(first);
 
@@ -391,7 +394,10 @@ fn parse_protobuf(decoded: proto::Ghost) -> Result<ParsedGhost, GhostError> {
         if version == 9 {
             camera = delta.camera_type.or(camera);
             frame.camera_type = camera;
-            frame.device_type = delta.device_type.and_then(driving_device::active);
+            frame.device_type = delta
+                .device_type
+                .and_then(InputDevice::from_bits)
+                .filter(|mask| !mask.is_empty());
         }
         frames.push(frame);
     }
@@ -413,7 +419,7 @@ fn parse_protobuf(decoded: proto::Ghost) -> Result<ParsedGhost, GhostError> {
     };
     let mut metadata = protobuf_metadata(&decoded);
     if version == 9 {
-        metadata.device_type = decoded.device_type.and_then(driving_device::mask);
+        metadata.device_type = decoded.device_type.and_then(InputDevice::from_bits);
     }
     let capabilities = detect_capabilities(&frames, version);
     Ok(ParsedGhost {

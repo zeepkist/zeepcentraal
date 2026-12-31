@@ -1,3 +1,4 @@
+import type { InputDevice } from './enums'
 import type { KnownSurface } from './surfaceState'
 
 export type Vector2 = { x: number; y: number }
@@ -65,7 +66,8 @@ export type GhostFrame = {
 	parkingBlock?: boolean
 	monorail?: boolean
 	cameraType?: number
-	deviceType?: 1 | 2 | 4 | 8
+	/** Active device flags for this frame. Absent when idle. */
+	deviceType?: InputDevice
 	ragdoll?: boolean
 	ragdollPosition?: Vector3
 	ragdollRotation?: Vector3
@@ -121,8 +123,13 @@ export type GhostStatisticValues = {
 	timeSoapWheels: number | null
 	timeOnMonorail: number | null
 	timeParked: number | null
-	deviceType: number | null
+	deviceType: InputDevice | null
 	percentFirstPerson: string | null
+	percentInputKeyboard: string | null
+	percentInputController: string | null
+	percentInputWheel: string | null
+	percentInputOther: string | null
+	afk: boolean | null
 	timeRagdoll: number | null
 	distanceOnUnknown: number | null
 	timeOnUnknown: number | null
@@ -155,7 +162,7 @@ export type GhostStatisticValues = {
 }
 
 export type ParsedGhost = {
-	deviceType?: number | null
+	deviceType?: InputDevice | null
 	evidence?: import('./v8Evidence').RunEvidence
 	version: number
 	metadata: GhostMetadata

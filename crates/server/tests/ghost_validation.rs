@@ -163,16 +163,48 @@ async fn v9_submission_stores_driving_statistics() -> Result<()> {
     );
     let query = include_str!("fixtures/ghost_validation/select_driving.sql");
     let row = client.query_one(query, &[]).await?;
-    assert_eq!(row.get::<_, i32>(1), 3);
+    use zc_core::ghosts::InputDevice;
+    assert_eq!(
+        row.get::<_, i32>(1),
+        (InputDevice::KEYBOARD | InputDevice::CONTROLLER).bits()
+    );
     assert_eq!(row.get::<_, String>(2), "1.0000");
+    assert_eq!(row.get::<_, Option<bool>>(3), None);
+    for column in 4..8 {
+        assert_eq!(row.get::<_, Option<String>>(column), None);
+    }
     let stats = zc_core::ghosts::parse_ghost_statistics(&bytes)?;
     state
         .database
         .upsert_record_statistics(row.get(0), &stats)
         .await?;
     let rebuilt = client.query_one(query, &[]).await?;
-    assert_eq!(rebuilt.get::<_, i32>(1), 3);
+    assert_eq!(
+        rebuilt.get::<_, i32>(1),
+        (InputDevice::KEYBOARD | InputDevice::CONTROLLER).bits()
+    );
     assert_eq!(rebuilt.get::<_, String>(2), "1.0000");
+    assert_eq!(rebuilt.get::<_, Option<bool>>(3), None);
+
+    let mut ghost = zc_core::ghosts::parse_ghost(&bytes)?;
+    for (mask, keyboard, afk) in [
+        (InputDevice::empty(), 0.0, true),
+        (InputDevice::KEYBOARD, 1.0, false),
+    ] {
+        ghost.metadata.device_type = Some(mask);
+        ghost.frames[0].device_type = (!mask.is_empty()).then_some(mask);
+        let stats = zc_core::ghosts::record_statistics(&ghost);
+        state
+            .database
+            .upsert_record_statistics(row.get(0), &stats)
+            .await?;
+        let updated = client.query_one(query, &[]).await?;
+        assert_eq!(updated.get::<_, bool>(3), afk);
+        assert_eq!(updated.get::<_, String>(4), format!("{keyboard:.4}"));
+        for column in 5..8 {
+            assert_eq!(updated.get::<_, String>(column), "0.0000");
+        }
+    }
     Ok(())
 }
 
