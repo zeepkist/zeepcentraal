@@ -7,7 +7,9 @@ use super::types::{
     GhostCapabilities, GhostCosmetics, GhostFrame, GhostMetadata, ParsedGhost, Quaternion, Surface,
     Vector2, Vector3,
 };
-use super::{InputDevice, proto};
+use super::{
+    InputDevice, InputFlags, MaterialPhysicsState, SoapboxFlags, V6SurfaceState, WheelFlags, proto,
+};
 use super::{MAX_GHOST_COMPRESSED_BYTES, MAX_GHOST_DECOMPRESSED_BYTES, MAX_GHOST_FRAMES};
 
 const POSITION_MULTIPLIER: f64 = 100_000.0;
@@ -234,15 +236,15 @@ fn parse_legacy(payload: &[u8], version: i32) -> Result<ParsedGhost, GhostError>
                 w: f64::from(reader.i16()?) / scale,
             });
             let steering = remap_byte(reader.u8()? as u32);
-            let flags = reader.u8()?;
+            let flags = InputFlags::from_bits_retain(i32::from(reader.u8()?));
             current_position = Some(position);
             GhostFrame {
                 time,
                 position,
                 orientation: Some(orientation),
                 steering: Some(steering),
-                arms_up: Some(flags & 1 != 0),
-                braking: Some(flags & 2 != 0),
+                arms_up: Some(flags.contains(InputFlags::ARMS_UP)),
+                braking: Some(flags.contains(InputFlags::BRAKING)),
                 ..GhostFrame::default()
             }
         } else {
@@ -549,6 +551,8 @@ fn frame_from_wire(
     ragdoll_rotation: Option<Vector3>,
 ) -> Result<GhostFrame, GhostError> {
     let extended = version >= 6;
+    let input_flags = InputFlags::from_bits_retain(input_flags);
+    let soapbox_flags = SoapboxFlags::from_bits_retain(soapbox_flags);
     let frame = GhostFrame {
         time,
         position,
@@ -556,14 +560,16 @@ fn frame_from_wire(
         orientation: rotation.map(unity_euler_to_quaternion),
         speed: Some(f64::from(speed)),
         steering: Some(remap_byte(steering)),
-        arms_up: Some(input_flags & 1 != 0),
-        braking: Some(input_flags & 2 != 0),
-        horn: Some(input_flags & 4 != 0),
-        soap: Some(soapbox_flags & 1 != 0),
-        offroad: Some(soapbox_flags & 2 != 0),
-        paraglider: Some(soapbox_flags & 4 != 0),
-        grounded_wheel_state: extended.then_some(grounded_wheel_state),
-        slipping_wheel_state: extended.then_some(slipping_wheel_state),
+        arms_up: Some(input_flags.contains(InputFlags::ARMS_UP)),
+        braking: Some(input_flags.contains(InputFlags::BRAKING)),
+        horn: Some(input_flags.contains(InputFlags::HORN)),
+        soap: Some(soapbox_flags.contains(SoapboxFlags::SOAP)),
+        offroad: Some(soapbox_flags.contains(SoapboxFlags::OFFROAD)),
+        paraglider: Some(soapbox_flags.contains(SoapboxFlags::PARAGLIDER)),
+        grounded_wheel_state: extended
+            .then_some(WheelFlags::from_bits_retain(grounded_wheel_state)),
+        slipping_wheel_state: extended
+            .then_some(WheelFlags::from_bits_retain(slipping_wheel_state)),
         surfaces: if extended {
             surfaces_from_state(surface_state, version)
         } else {
@@ -597,40 +603,44 @@ fn frame_from_wire(
 
 fn surfaces_from_state(value: i32, version: i32) -> Vec<Surface> {
     if version == 6 {
+        use V6SurfaceState as V6;
+        let state = V6::from_bits_retain(value);
         let mut surfaces = Vec::new();
-        if value & (1 << 1) != 0 {
+        if state.contains(V6::GRASS) {
             surfaces.push(Surface::Grass);
         }
-        if value & ((1 << 2) | (1 << 3)) != 0 {
+        if state.intersects(V6::SAND | V6::SNOW) {
             surfaces.push(Surface::Sand);
         }
-        if value & (1 << 4) != 0 {
+        if state.contains(V6::ICE) {
             surfaces.push(Surface::Ice1);
         }
-        if value & (1 << 5) != 0 {
+        if state.contains(V6::SOAP) {
             surfaces.push(Surface::Soap);
         }
-        if value & ((1 << 8) | (1 << 9)) != 0 {
+        if state.intersects(V6::MUD | V6::FLESH) {
             surfaces.push(Surface::Mud);
         }
-        if surfaces.is_empty() || value & ((1 << 0) | (1 << 6) | (1 << 7)) != 0 {
+        if surfaces.is_empty() || state.intersects(V6::TARMAC | V6::METAL | V6::WOOD) {
             surfaces.insert(0, Surface::Tarmac);
         }
         return surfaces;
     }
+    use MaterialPhysicsState as Material;
+    let state = Material::from_bits_retain(value);
     [
-        (Surface::Tarmac, 0),
-        (Surface::Grass, 1),
-        (Surface::Sand, 2),
-        (Surface::Soap, 3),
-        (Surface::Wood, 4),
-        (Surface::Mud, 5),
-        (Surface::Ice1, 6),
-        (Surface::Ice2, 7),
-        (Surface::Ice3, 8),
+        (Surface::Tarmac, Material::TARMAC),
+        (Surface::Grass, Material::GRASS),
+        (Surface::Sand, Material::SAND),
+        (Surface::Soap, Material::SOAP),
+        (Surface::Wood, Material::WOOD),
+        (Surface::Mud, Material::MUD),
+        (Surface::Ice1, Material::ICE1),
+        (Surface::Ice2, Material::ICE2),
+        (Surface::Ice3, Material::ICE3),
     ]
     .into_iter()
-    .filter_map(|(surface, bit)| (value & (1 << bit) != 0).then_some(surface))
+    .filter_map(|(surface, flag)| state.contains(flag).then_some(surface))
     .collect()
 }
 

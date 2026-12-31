@@ -13,7 +13,8 @@ pub use driving::record_statistics;
 pub use statistics::calculate_ghost_statistics;
 pub use types::{
     GhostCapabilities, GhostCosmetics, GhostFrame, GhostMetadata, GhostStatistics, InputDevice,
-    ParsedGhost, Quaternion, Surface, Vector2, Vector3,
+    InputFlags, MaterialPhysicsState, ParsedGhost, Quaternion, SoapboxFlags, Surface,
+    V6SurfaceState, Vector2, Vector3, WheelFlags,
 };
 
 pub fn parse_ghost_statistics(input: &[u8]) -> Result<GhostStatistics, GhostError> {
@@ -37,7 +38,7 @@ mod tests {
             initial_frame: Some(proto::InitialFrame {
                 position: Some(proto::Vector3::default()),
                 surface_state,
-                grounded_wheel_state: 15,
+                grounded_wheel_state: WheelFlags::all().bits(),
                 ..Default::default()
             }),
             delta_frames: vec![proto::DeltaFrame {
@@ -185,9 +186,68 @@ mod tests {
     }
 
     #[test]
+    fn historical_flags_retain_unknown_wheel_bits_and_ignore_unknown_controls() {
+        let unknown = 1 << 20;
+        let initial = proto::InitialFrame {
+            position: Some(proto::Vector3::default()),
+            input_flags: unknown | (InputFlags::ARMS_UP | InputFlags::HORN).bits(),
+            soapbox_flags: unknown | (SoapboxFlags::SOAP | SoapboxFlags::PARAGLIDER).bits(),
+            grounded_wheel_state: unknown | WheelFlags::FRONT_LEFT.bits(),
+            slipping_wheel_state: unknown,
+            surface_state: unknown,
+            ..Default::default()
+        };
+        for version in [5, 6, 7] {
+            let ghost = proto::Ghost {
+                version,
+                initial_frame: Some(initial.clone()),
+                delta_frames: vec![proto::DeltaFrame {
+                    time: 1.0,
+                    position: Some(proto::Vector3Int::default()),
+                    ..Default::default()
+                }],
+                ..Default::default()
+            };
+            let mut bytes = Vec::new();
+            lzma_rs::lzma_compress(&mut std::io::Cursor::new(ghost.encode_to_vec()), &mut bytes)
+                .unwrap();
+            let parsed = parse_ghost(&bytes).unwrap();
+            let frame = &parsed.frames[0];
+            assert_eq!(
+                (frame.arms_up, frame.braking, frame.horn),
+                (Some(true), Some(false), Some(true))
+            );
+            assert_eq!(
+                (frame.soap, frame.offroad, frame.paraglider),
+                (Some(true), Some(false), Some(true))
+            );
+            let stats = record_statistics(&parsed);
+            assert_eq!(stats.time_slipping, (version >= 6).then_some(1.0));
+            assert_eq!(stats.time_on_2_wheels, (version >= 6).then_some(1.0));
+            assert_eq!(stats.time_on_unknown, (version >= 7).then_some(1.0));
+            if version == 6 {
+                assert_eq!(frame.surfaces, [Surface::Tarmac]);
+            } else {
+                assert!(frame.surfaces.is_empty());
+            }
+        }
+    }
+
+    #[test]
+    fn v6_groups_overlapping_materials_once() {
+        use V6SurfaceState as V6;
+        let flags = V6::WOOD | V6::METAL | V6::SAND | V6::SNOW | V6::FLESH | V6::MUD;
+        let ghost = parse_ghost(&protobuf_surface_ghost(6, flags.bits())).unwrap();
+        assert_eq!(
+            ghost.frames[0].surfaces,
+            [Surface::Tarmac, Surface::Sand, Surface::Mud]
+        );
+    }
+
+    #[test]
     fn preserves_version_specific_surface_bits_and_statistics() {
-        for version in [6, 7, 8] {
-            let payload = protobuf_surface_ghost(version, 1 << 4);
+        for version in [6, 7, 8, 9] {
+            let payload = protobuf_surface_ghost(version, V6SurfaceState::ICE.bits());
             let ghost = parse_ghost(&payload).expect("surface ghost");
             let statistics = parse_ghost_statistics(&payload).expect("surface statistics");
             if version == 6 {
@@ -212,7 +272,11 @@ mod tests {
                         x: f64::from(index) * 10.0,
                         ..Default::default()
                     },
-                    grounded_wheel_state: Some(if index == 2 { 0 } else { 15 }),
+                    grounded_wheel_state: Some(if index == 2 {
+                        WheelFlags::empty()
+                    } else {
+                        WheelFlags::all()
+                    }),
                     surfaces: if index == 1 {
                         vec![Surface::Wood, Surface::Mud]
                     } else {
@@ -241,7 +305,7 @@ mod tests {
     fn unknown_surfaces_preserve_unsupported_and_empty_telemetry() {
         for version in [5, 6, 7, 8] {
             let frame = GhostFrame {
-                grounded_wheel_state: Some(0),
+                grounded_wheel_state: Some(WheelFlags::empty()),
                 ..Default::default()
             };
             let statistics = calculate_ghost_statistics(&[frame], version);

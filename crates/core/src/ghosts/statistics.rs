@@ -1,5 +1,6 @@
-use super::types::{GhostFrame, GhostStatistics, Surface, Vector2, Vector3};
+use super::types::{GhostFrame, GhostStatistics, Surface, Vector2, Vector3, WheelFlags};
 
+const WHEEL_COUNT: usize = WheelFlags::all().bits().count_ones() as usize;
 const SPEED_CAP_KMH: f64 = 500.0;
 const TURN_DEADZONE: f64 = 0.1;
 
@@ -48,7 +49,7 @@ pub fn calculate_ghost_statistics(frames: &[GhostFrame], version: i32) -> GhostS
     let mut total_distance = 0.0;
     let mut distance_in_air = 0.0;
     let mut distance_on_ground = 0.0;
-    let mut distance_on_wheels = [0.0; 5];
+    let mut distance_on_wheels = [0.0; WHEEL_COUNT + 1];
     let mut distance_slipping = 0.0;
     let mut distance_paraglider = 0.0;
     let mut distance_offroad_wheels = 0.0;
@@ -87,7 +88,7 @@ pub fn calculate_ghost_statistics(frames: &[GhostFrame], version: i32) -> GhostS
     let mut time_any_driver_input = 0.0;
     let mut time_in_air = 0.0;
     let mut time_on_ground = 0.0;
-    let mut time_on_wheels = [0.0; 5];
+    let mut time_on_wheels = [0.0; WHEEL_COUNT + 1];
     let mut time_slipping = 0.0;
     let mut time_paraglider = 0.0;
     let mut time_offroad_wheels = 0.0;
@@ -182,22 +183,29 @@ pub fn calculate_ghost_statistics(frames: &[GhostFrame], version: i32) -> GhostS
         let valid_segment = segment_distance.is_finite()
             && implied_speed.is_finite()
             && implied_speed <= SPEED_CAP_KMH;
-        let unknown_surface = version >= 7
-            && previous_frame
-                .grounded_wheel_state
-                .is_some_and(|state| state > 0)
-            && previous_frame.surfaces.is_empty();
+        let grounded = previous_frame.grounded_wheel_state;
+        let slipping = previous_frame
+            .slipping_wheel_state
+            .is_some_and(|state| !state.is_empty());
+        // Legacy statistics count retained positive bits, but skip negative masks
+        // for wheel counts and unknown surfaces.
+        let positive = grounded.filter(|state| state.bits() > 0);
+        let wheels = positive
+            .map(|state| state.bits().count_ones() as usize)
+            .filter(|count| *count <= WHEEL_COUNT);
+        let unknown_surface =
+            version >= 7 && positive.is_some() && previous_frame.surfaces.is_empty();
         if valid_segment {
             total_distance += segment_distance;
-            if previous_frame.grounded_wheel_state == Some(0) {
+            if grounded == Some(WheelFlags::empty()) {
                 distance_in_air += segment_distance;
-            } else if previous_frame.grounded_wheel_state.is_some() {
+            } else if grounded.is_some() {
                 distance_on_ground += segment_distance;
             }
-            if let Some(wheels) = wheel_count(previous_frame.grounded_wheel_state) {
+            if let Some(wheels) = wheels {
                 distance_on_wheels[wheels] += segment_distance;
             }
-            if previous_frame.slipping_wheel_state.unwrap_or_default() != 0 {
+            if slipping {
                 distance_slipping += segment_distance;
             }
             if previous_frame.paraglider == Some(true) {
@@ -294,15 +302,15 @@ pub fn calculate_ghost_statistics(frames: &[GhostFrame], version: i32) -> GhostS
         {
             turn_right_time += dt;
         }
-        if previous_frame.grounded_wheel_state == Some(0) {
+        if grounded == Some(WheelFlags::empty()) {
             time_in_air += dt;
-        } else if previous_frame.grounded_wheel_state.is_some() {
+        } else if grounded.is_some() {
             time_on_ground += dt;
         }
-        if let Some(wheels) = wheel_count(previous_frame.grounded_wheel_state) {
+        if let Some(wheels) = wheels {
             time_on_wheels[wheels] += dt;
         }
-        if previous_frame.slipping_wheel_state.unwrap_or_default() != 0 {
+        if slipping {
             time_slipping += dt;
         }
         if previous_frame.paraglider == Some(true) {
@@ -435,17 +443,6 @@ fn any_driver_input(frame: &GhostFrame) -> bool {
         || frame
             .steering
             .is_some_and(|value| value.abs() > TURN_DEADZONE)
-}
-
-fn wheel_count(value: Option<i32>) -> Option<usize> {
-    let value = value?;
-    if value <= 0 {
-        return None;
-    }
-    match value.count_ones() as usize {
-        count @ 1..=4 => Some(count),
-        _ => None,
-    }
 }
 
 fn distance(left: Vector3, right: Vector3) -> f64 {

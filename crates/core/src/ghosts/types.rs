@@ -1,4 +1,57 @@
 bitflags::bitflags! {
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+    pub struct InputFlags: i32 {
+        const ARMS_UP = 1 << 0;
+        const BRAKING = 1 << 1;
+        const HORN = 1 << 2;
+    }
+
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+    pub struct SoapboxFlags: i32 {
+        const SOAP = 1 << 0;
+        const OFFROAD = 1 << 1;
+        const PARAGLIDER = 1 << 2;
+        const FRONT_LEFT = 1 << 3;
+        const FRONT_RIGHT = 1 << 4;
+        const REAR_LEFT = 1 << 5;
+        const REAR_RIGHT = 1 << 6;
+    }
+
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+    pub struct WheelFlags: i32 {
+        const FRONT_LEFT = 1 << 0;
+        const FRONT_RIGHT = 1 << 1;
+        const REAR_LEFT = 1 << 2;
+        const REAR_RIGHT = 1 << 3;
+    }
+
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+    pub struct V6SurfaceState: i32 {
+        const TARMAC = 1 << 0;
+        const GRASS = 1 << 1;
+        const SAND = 1 << 2;
+        const SNOW = 1 << 3;
+        const ICE = 1 << 4;
+        const SOAP = 1 << 5;
+        const METAL = 1 << 6;
+        const WOOD = 1 << 7;
+        const MUD = 1 << 8;
+        const FLESH = 1 << 9;
+    }
+
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+    pub struct MaterialPhysicsState: i32 {
+        const TARMAC = 1 << 0;
+        const GRASS = 1 << 1;
+        const SAND = 1 << 2;
+        const SOAP = 1 << 3;
+        const WOOD = 1 << 4;
+        const MUD = 1 << 5;
+        const ICE1 = 1 << 6;
+        const ICE2 = 1 << 7;
+        const ICE3 = 1 << 8;
+    }
+
     /// V9 driving controls, shared by frame masks and the cumulative ghost header.
     #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
     pub struct InputDevice: i32 {
@@ -100,8 +153,8 @@ pub struct GhostFrame {
     pub soap: Option<bool>,
     pub offroad: Option<bool>,
     pub paraglider: Option<bool>,
-    pub grounded_wheel_state: Option<i32>,
-    pub slipping_wheel_state: Option<i32>,
+    pub grounded_wheel_state: Option<WheelFlags>,
+    pub slipping_wheel_state: Option<WheelFlags>,
     pub surfaces: Vec<Surface>,
     pub local_velocity: Option<Vector3>,
     pub local_angular_velocity: Option<Vector3>,
