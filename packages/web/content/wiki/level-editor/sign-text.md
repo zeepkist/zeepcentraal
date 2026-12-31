@@ -359,227 +359,67 @@ Copy these characters into sign text. They display in-game without sprite tags.
 
 ## Emoji text codes
 
-Type these codes into sign text to insert sprites. Codes are case-insensitive. Zeepkist replaces each code with its matching sprite tag. They also work in player chat messages.
+Select a code to copy it. Paste it into sign text to insert sprites. Codes are case-insensitive. Zeepkist replaces each code with its matching sprite tag. They also work in player chat messages.
 
 ### Zeepkist emoji codes
 
-```text
-:YannicS:
-:YannicSmile:
-:YannicMegaS:
-:eyes:
-:smile:
-:skull:
-:amaze:
-:good:
-:sparkle:
-:heart:
-:love:
-:cry:
-:party:
-```
+::content-sprite-list{sheet="zeepkist" codes=":YannicS: :YannicSmile: :YannicMegaS: :eyes: :smile: :skull: :amaze: :good: :sparkle: :heart: :love: :cry: :party:"}
+::
 
 ### moremojis emoji codes
 
-```text
-:CoolOrange:
-:WhereMoney:
-:RainbowMoney:
-:Money:
-:ZaagBladPadRood2:
-:ZaagBladPadRood:
-:ZaagBladPad2:
-:ZaagBladPad:
-:Work:
-:Euro:
-:!!:
-:<3:
-:T_:
-:S_:
-:I_:
-:K_:
-:P_:
-:E_:
-:E2_:
-:Z_:
-```
+::content-sprite-list{sheet="moremojis" codes=":CoolOrange: :WhereMoney: :RainbowMoney: :Money: :ZaagBladPadRood2: :ZaagBladPadRood: :ZaagBladPad2: :ZaagBladPad: :Work: :Euro: :!!: :<3: :T_: :S_: :I_: :K_: :P_: :E_: :E2_: :Z_:"}
+::
 
 ### Zeepkist2 emoji codes
 
-```text
-:wisdom:
-:ohno:
-:anchor:
-:coin1:
-:coin2:
-:supercoin:
-:guy:
-:wrench:
-:bronze:
-:silver:
-:gold:
-:author:
-:expert:
-:apex:
-```
+::content-sprite-list{sheet="zeepkist2" codes=":wisdom: :ohno: :anchor: :coin1: :coin2: :supercoin: :guy: :wrench: :bronze: :silver: :gold: :author: :expert: :apex:"}
+::
 
 ## Built-in V18 sprites
 
-Copy a line to use one sprite. Use **Copy grid for game** to copy a whole sheet as a grid with up to four columns and double line spacing. Paste the grid into a sign to preview the sprites in-game. Reduce the sign's text size if the grid does not fit.
+Select a sprite to copy its tag. Use **Copy grid for game** to copy a whole sheet as a grid with up to four columns and double line spacing. Paste the grid into a sign to preview the sprites in-game. Reduce the sign's text size if the grid does not fit.
 
 There are 97 sprites across eight sheets. Some names look unusual. Keep their spelling.
 
 ### achievement 2
 
 ::content-sprite-list{sheet="achievement 2"}
-```text
-<sprite="achievement 2" name="host_client">
-```
 ::
 
 ### Default Sprite Asset
 
 ::content-sprite-list{sheet="Default Sprite Asset"}
-```text
-<sprite="Default Sprite Asset" name="Smiley">
-<sprite="Default Sprite Asset" name="Default Sprite Asset_1">
-<sprite="Default Sprite Asset" name="Wink">
-<sprite="Default Sprite Asset" name="Default Sprite Asset_3">
-<sprite="Default Sprite Asset" name="Whaaat!">
-<sprite="Default Sprite Asset" name="Default Sprite Asset_5">
-<sprite="Default Sprite Asset" name="Default Sprite Asset_6">
-<sprite="Default Sprite Asset" name="Default Sprite Asset_7">
-<sprite="Default Sprite Asset" name="Default Sprite Asset_8">
-<sprite="Default Sprite Asset" name="Unity Logo">
-<sprite="Default Sprite Asset" name="Default Sprite Asset_12">
-<sprite="Default Sprite Asset" name="Default Sprite Asset_13">
-<sprite="Default Sprite Asset" name="Default Sprite Asset_14">
-<sprite="Default Sprite Asset" name="Default Sprite Asset_15">
-```
 ::
 
 ### DropCap Numbers
 
 ::content-sprite-list{sheet="DropCap Numbers"}
-```text
-<sprite="DropCap Numbers" name="03A5">
-<sprite="DropCap Numbers" name="1">
-<sprite="DropCap Numbers" name="2">
-<sprite="DropCap Numbers" name="3">
-<sprite="DropCap Numbers" name="4">
-<sprite="DropCap Numbers" name="5">
-<sprite="DropCap Numbers" name="6">
-<sprite="DropCap Numbers" name="7">
-<sprite="DropCap Numbers" name="8">
-<sprite="DropCap Numbers" name="9">
-<sprite="DropCap Numbers" name="0-Large">
-<sprite="DropCap Numbers" name="1-Large">
-<sprite="DropCap Numbers" name="2-Large">
-<sprite="DropCap Numbers" name="3-Large">
-```
 ::
 
 ### EmojiOne
 
 ::content-sprite-list{sheet="EmojiOne"}
-```text
-<sprite="EmojiOne" name="Smiling face with smiling eyes">
-<sprite="EmojiOne" name="1f60b">
-<sprite="EmojiOne" name="1f60d">
-<sprite="EmojiOne" name="1f60e">
-<sprite="EmojiOne" name="Grinning face">
-<sprite="EmojiOne" name="1f601">
-<sprite="EmojiOne" name="Face with tears of joy">
-<sprite="EmojiOne" name="1f603">
-<sprite="EmojiOne" name="1f604">
-<sprite="EmojiOne" name="1f605">
-<sprite="EmojiOne" name="1f606">
-<sprite="EmojiOne" name="1f609">
-<sprite="EmojiOne" name="1f618">
-<sprite="EmojiOne" name="1f923">
-<sprite="EmojiOne" name="263a">
-<sprite="EmojiOne" name="2639">
-```
 ::
 
 ### moremojis
 
 ::content-sprite-list{sheet="moremojis"}
-```text
-<sprite="moremojis" name="CoolOrange">
-<sprite="moremojis" name="WhereMoney">
-<sprite="moremojis" name="RainbowMoney">
-<sprite="moremojis" name="Money">
-<sprite="moremojis" name="ZaagBladPadRood2">
-<sprite="moremojis" name="ZaagBladPadRood">
-<sprite="moremojis" name="ZaagBladPad2">
-<sprite="moremojis" name="ZaagBladPad">
-<sprite="moremojis" name="Work">
-<sprite="moremojis" name="Euro">
-<sprite="moremojis" name="Exclemation">
-<sprite="moremojis" name="Love">
-<sprite="moremojis" name="Z">
-<sprite="moremojis" name="E2">
-<sprite="moremojis" name="E">
-<sprite="moremojis" name="P">
-<sprite="moremojis" name="K">
-<sprite="moremojis" name="I">
-<sprite="moremojis" name="S">
-<sprite="moremojis" name="T">
-```
 ::
 
 ### zeepkist
 
 ::content-sprite-list{sheet="zeepkist"}
-```text
-<sprite="zeepkist" name="YannicScared">
-<sprite="zeepkist" name="YannicSmile">
-<sprite="zeepkist" name="YannicEyes">
-<sprite="zeepkist" name="Eyes">
-<sprite="zeepkist" name="Host">
-<sprite="zeepkist" name="Question">
-<sprite="zeepkist" name="Smile">
-<sprite="zeepkist" name="Skull">
-<sprite="zeepkist" name="Amaze">
-<sprite="zeepkist" name="Good">
-<sprite="zeepkist" name="Sparkle">
-<sprite="zeepkist" name="Heart">
-<sprite="zeepkist" name="Love">
-<sprite="zeepkist" name="Cry">
-<sprite="zeepkist" name="Party">
-```
 ::
 
 ### zeepkist2
 
 ::content-sprite-list{sheet="zeepkist2"}
-```text
-<sprite="zeepkist2" name="Wisdom">
-<sprite="zeepkist2" name="OhNo">
-<sprite="zeepkist2" name="Anchor">
-<sprite="zeepkist2" name="Coin1">
-<sprite="zeepkist2" name="Coin2">
-<sprite="zeepkist2" name="Supercoin">
-<sprite="zeepkist2" name="Guy">
-<sprite="zeepkist2" name="Wrench">
-<sprite="zeepkist2" name="ApexMedal">
-<sprite="zeepkist2" name="ExpertMedal">
-<sprite="zeepkist2" name="BronzeMedal">
-<sprite="zeepkist2" name="SilverMedal">
-<sprite="zeepkist2" name="GoldMedal">
-<sprite="zeepkist2" name="AuthorMedal">
-```
 ::
 
 ### zeepui
 
 ::content-sprite-list{sheet="zeepui"}
-```text
-<sprite="zeepui" name="axis">
-<sprite="zeepui" name="button">
-<sprite="zeepui" name="axisbutton">
-```
 ::
 
 ## Built-in V18 styles

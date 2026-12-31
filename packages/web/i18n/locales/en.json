@@ -487,6 +487,8 @@
 		"edit": "Edit this page",
 		"spriteGrid": {
 			"copy": "Copy grid for game",
+			"copyItem": "Copy {text}",
+			"clipboard": "Copied to clipboard",
 			"copyLabel": "Copy {sheet} grid for game",
 			"copied": "Grid copied",
 			"failed": "Could not copy. Allow clipboard access and try again."

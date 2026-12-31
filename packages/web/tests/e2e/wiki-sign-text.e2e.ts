@@ -48,7 +48,7 @@ test('lists sprites individually and copies complete grids with double line spac
 			)
 		}
 	}
-	expect(total).toBe(86)
+	expect(total).toBe(97)
 })
 
 test('keeps copied feedback while another clipboard write is pending', async ({ page }) => {
@@ -82,7 +82,7 @@ test('keeps copied feedback while another clipboard write is pending', async ({ 
 	await expect(button).toHaveText('Grid copied')
 })
 
-test('resets copied feedback three seconds after the latest successful copy', async ({ page }) => {
+test('resets copied feedback one second after the latest successful copy', async ({ page }) => {
 	await page.addInitScript(() => {
 		Object.defineProperty(navigator, 'clipboard', {
 			value: { writeText: () => Promise.resolve() },
@@ -95,9 +95,9 @@ test('resets copied feedback three seconds after the latest successful copy', as
 	const button = group.getByRole('button', { name: /grid for game/ })
 	await button.click()
 	await expect(button).toHaveText('Grid copied')
-	await page.clock.fastForward(2000)
+	await page.clock.fastForward(500)
 	await button.click()
-	await page.clock.fastForward(2999)
+	await page.clock.fastForward(999)
 	await expect(button).toHaveText('Grid copied')
 	await page.clock.fastForward(1)
 	await expect(button).toHaveText('Copy grid for game')
@@ -128,4 +128,43 @@ test('reports clipboard failure and allows retry', async ({ page }) => {
 	})
 	await group.getByRole('button', { name: /grid for game/ }).click()
 	await expect(group.getByRole('status')).toHaveText('Grid copied')
+})
+
+test('shows all sign previews and shares sprite positions with emoji codes', async ({ page }) => {
+	await openSignText(page)
+	const previews = page.locator('fieldset pre code .preview')
+	await expect(previews).toHaveCount(144)
+	const positions = await previews.evaluateAll((rows) =>
+		rows.map((row) => {
+			const style = getComputedStyle(row, '::before')
+			return {
+				text: row.textContent?.trim(),
+				position: style.backgroundPosition,
+				image: style.backgroundImage,
+			}
+		}),
+	)
+	expect(positions.every((row) => row.image.includes('/assets/wiki/sign-sprites.avif'))).toBe(
+		true,
+	)
+	expect(new Set(positions.map((row) => row.position)).size).toBe(97)
+	const position = (text: string) => positions.find((row) => row.text === text)?.position
+	expect(position(':<3:')).toBeDefined()
+	expect(position(':<3:')).toBe(position('<sprite="moremojis" name="Love">'))
+	expect(position(':love:')).toBe(position('<sprite="zeepkist" name="Love">'))
+})
+
+test('copies only the selected emoji code or sprite tag', async ({
+	page,
+	context,
+	browserName,
+}) => {
+	test.skip(browserName !== 'chromium', 'Native clipboard permissions require Chromium')
+	await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+	await openSignText(page)
+	for (const text of [':guy:', '<sprite="zeepkist2" name="Guy">', ':<3:']) {
+		await page.getByRole('button', { name: `Copy ${text}`, exact: true }).click()
+		await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(text)
+		await expect(page.getByText('Copied to clipboard', { exact: true }).last()).toBeVisible()
+	}
 })
