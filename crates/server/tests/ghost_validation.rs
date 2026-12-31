@@ -127,12 +127,20 @@ async fn v9_submission_stores_driving_statistics() -> Result<()> {
         "Dedicated local fixture DB required"
     );
     let state = support::state(&url, Arc::new(Storage::default()), true)?;
-    state.database.get_or_insert_user(42).await?;
-    let token = state
-        .config
-        .jwt
-        .issue(Provider::Gtr, "42", None)?
-        .access_token;
+    let user = state.database.get_or_insert_user(42).await?;
+    let pair = state.config.jwt.issue(Provider::Gtr, "42", None)?;
+    state
+        .database
+        .insert_auth(zc_database::services::AuthRecord {
+            id_user: user.id,
+            access_token: &pair.access_token,
+            access_token_expiry: pair.access_token_expiry,
+            refresh_token: &pair.refresh_token,
+            refresh_token_expiry: pair.refresh_token_expiry,
+            provider: "gtr",
+        })
+        .await?;
+    let token = pair.access_token;
     let (client, connection) = tokio_postgres::connect(&url, tokio_postgres::NoTls).await?;
     tokio::spawn(async move { connection.await.expect("fixture connection") });
     let hash = "A".repeat(32);

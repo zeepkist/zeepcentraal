@@ -4,6 +4,24 @@ mod proto;
 mod statistics;
 mod types;
 
+/// V9 driving controls, shared by frame masks and the cumulative ghost header.
+pub mod driving_device {
+    pub const NONE: i32 = 0;
+    pub const KEYBOARD: i32 = 1;
+    pub const CONTROLLER: i32 = 2;
+    pub const STEERING_WHEEL: i32 = 4;
+    pub const OTHER: i32 = 8;
+    pub const ALL: i32 = KEYBOARD | CONTROLLER | STEERING_WHEEL | OTHER;
+
+    pub(super) fn mask(value: i32) -> Option<i32> {
+        (value & !ALL == NONE).then_some(value)
+    }
+
+    pub(super) fn active(value: i32) -> Option<i32> {
+        mask(value).filter(|&bits| bits != NONE)
+    }
+}
+
 pub const MAX_GHOST_COMPRESSED_BYTES: usize = 24 * 1024 * 1024;
 pub const MAX_GHOST_DECOMPRESSED_BYTES: usize = 64 * 1024 * 1024;
 pub const MAX_GHOST_FRAMES: usize = 120_000;
@@ -54,6 +72,66 @@ mod tests {
         )
         .expect("compress protobuf ghost");
         compressed
+    }
+
+    #[test]
+    fn v9_frame_devices_include_held_controls_and_clear_on_release() {
+        use driving_device::{CONTROLLER, KEYBOARD};
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../test/fixtures/ghost-v9-device.json"
+        ))
+        .unwrap();
+        let bytes = hex::decode(fixture["lzmaHex"].as_str().unwrap()).unwrap();
+        let parsed = parse_ghost(&bytes).unwrap();
+        assert_eq!(parsed.frames[0].device_type, Some(KEYBOARD));
+        assert_eq!(parsed.frames[1].device_type, Some(CONTROLLER));
+        assert_eq!(
+            record_statistics(&parsed).device_type,
+            Some(KEYBOARD | CONTROLLER)
+        );
+
+        let raw = hex::decode(fixture["protobufHex"].as_str().unwrap()).unwrap();
+        let mut ghost = proto::Ghost::decode(raw.as_slice()).unwrap();
+        ghost.initial_frame.as_mut().unwrap().device_type = None;
+        let mixed = KEYBOARD | CONTROLLER;
+        ghost.delta_frames = [
+            Some(KEYBOARD),
+            Some(KEYBOARD),
+            Some(mixed),
+            Some(KEYBOARD),
+            None,
+            Some(16),
+        ]
+        .into_iter()
+        .enumerate()
+        .map(|(i, device_type)| proto::DeltaFrame {
+            time: (i + 2) as f32,
+            position: Some(proto::Vector3Int::default()),
+            device_type,
+            ..Default::default()
+        })
+        .collect();
+        let mut bytes = Vec::new();
+        lzma_rs::lzma_compress(&mut std::io::Cursor::new(ghost.encode_to_vec()), &mut bytes)
+            .unwrap();
+        let parsed = parse_ghost(&bytes).unwrap();
+        assert_eq!(
+            parsed
+                .frames
+                .iter()
+                .map(|f| f.device_type)
+                .collect::<Vec<_>>(),
+            [
+                None,
+                Some(KEYBOARD),
+                Some(KEYBOARD),
+                Some(mixed),
+                Some(KEYBOARD),
+                None,
+                None
+            ]
+        );
+        assert_eq!(record_statistics(&parsed).device_type, Some(mixed));
     }
 
     #[test]

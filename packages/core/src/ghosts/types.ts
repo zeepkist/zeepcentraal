@@ -65,6 +65,7 @@ export type GhostFrame = {
 	parkingBlock?: boolean
 	monorail?: boolean
 	cameraType?: number
+	deviceType?: 1 | 2 | 4 | 8
 	ragdoll?: boolean
 	ragdollPosition?: Vector3
 	ragdollRotation?: Vector3

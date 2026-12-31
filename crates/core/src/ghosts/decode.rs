@@ -3,12 +3,12 @@ use std::io::{self, Cursor, Read, Write};
 use flate2::read::GzDecoder;
 use prost::Message;
 
-use super::proto;
 use super::types::{
     GhostCapabilities, GhostCosmetics, GhostFrame, GhostMetadata, ParsedGhost, Quaternion, Surface,
     Vector2, Vector3,
 };
 use super::{MAX_GHOST_COMPRESSED_BYTES, MAX_GHOST_DECOMPRESSED_BYTES, MAX_GHOST_FRAMES};
+use super::{driving_device, proto};
 
 const POSITION_MULTIPLIER: f64 = 100_000.0;
 const ROTATION_MULTIPLIER: f64 = 100.0;
@@ -328,6 +328,9 @@ fn parse_protobuf(decoded: proto::Ghost) -> Result<ParsedGhost, GhostError> {
     )?;
     let mut camera = (version == 9).then_some(initial.camera_type).flatten();
     first.camera_type = camera;
+    if version == 9 {
+        first.device_type = initial.device_type.and_then(driving_device::active);
+    }
     frames.push(first);
 
     for delta in &decoded.delta_frames {
@@ -388,6 +391,7 @@ fn parse_protobuf(decoded: proto::Ghost) -> Result<ParsedGhost, GhostError> {
         if version == 9 {
             camera = delta.camera_type.or(camera);
             frame.camera_type = camera;
+            frame.device_type = delta.device_type.and_then(driving_device::active);
         }
         frames.push(frame);
     }
@@ -409,7 +413,7 @@ fn parse_protobuf(decoded: proto::Ghost) -> Result<ParsedGhost, GhostError> {
     };
     let mut metadata = protobuf_metadata(&decoded);
     if version == 9 {
-        metadata.device_type = decoded.device_type.filter(|v| (0..=15).contains(v));
+        metadata.device_type = decoded.device_type.and_then(driving_device::mask);
     }
     let capabilities = detect_capabilities(&frames, version);
     Ok(ParsedGhost {
@@ -576,6 +580,7 @@ fn frame_from_wire(
         parking_block: extended.then_some(parking_block),
         monorail: extended.then_some(monorail),
         camera_type: None,
+        device_type: None,
         ragdoll: extended.then_some(ragdoll),
         ragdoll_position: extended.then_some(ragdoll_position).flatten(),
         ragdoll_rotation: extended.then_some(ragdoll_rotation).flatten(),

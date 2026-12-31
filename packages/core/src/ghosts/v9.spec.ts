@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test'
 import { decompress } from '@napi-rs/lzma/lzma'
 
 import previous from '../../../../test/fixtures/ghost-v8.json'
+import devices from '../../../../test/fixtures/ghost-v9-device.json'
 import fixture from '../../../../test/fixtures/ghost-v9.json'
 import { parseGhostBrowser } from './browser'
 import { parseGhost, parseGhostStatistics } from './index'
@@ -16,12 +17,42 @@ test('V9 C# fixture preserves inputs, camera defaults and V8 evidence', async ()
 	const ghost = await parseGhost(bytes)
 	expect(await parseGhostBrowser(bytes, { decompressLzma: decompress })).toEqual(ghost)
 	expect(ghost.deviceType).toBe(3)
+	expect(ghost.frames.every((frame) => frame.deviceType === undefined)).toBe(true)
 	expect(ghost.frames.map((frame) => frame.cameraType)).toEqual([1, 0])
 	expect(ghost.evidence?.initialTime).toBe(1.2)
 	const stats = await parseGhostStatistics(bytes)
 	expect(stats.deviceType).toBe(3)
 	expect(stats.percentFirstPerson).toBe('1.0000')
 	expect(stats).toEqual(calculateGhostStatisticsFromIterable(ghost.frames, 9, ghost.deviceType))
+})
+
+test('V9 stores active devices independently on every frame', async () => {
+	const bytes = Uint8Array.fromHex(devices.lzmaHex)
+	const ghost = await parseGhost(bytes)
+	expect(await parseGhostBrowser(bytes, { decompressLzma: decompress })).toEqual(ghost)
+	expect(ghost.frames.map((frame) => frame.deviceType)).toEqual([1, 2])
+	expect((await parseGhostStatistics(bytes)).deviceType).toBe(3)
+
+	const decoded = decodeProtobufGhostPayload(Uint8Array.fromHex(devices.protobufHex))
+	const delta = decoded.deltaFrames?.[0]
+	if (!decoded.initialFrame || !delta) throw new Error('Missing fixture frames')
+	Reflect.deleteProperty(decoded.initialFrame, 'deviceType')
+	Reflect.deleteProperty(delta, 'deviceType')
+	decoded.deltaFrames = [1, 1, 3, 1, undefined, 0, 16].map((deviceType, index) => ({
+		...delta,
+		time: index + 2,
+		...(deviceType === undefined ? {} : { deviceType }),
+	}))
+	expect(parseDecodedV9(decoded).frames.map((frame) => frame.deviceType)).toEqual([
+		undefined,
+		1,
+		1,
+		3,
+		1,
+		undefined,
+		undefined,
+		undefined,
+	])
 })
 
 test('omitted ragdoll states default to false only with extended telemetry', () => {

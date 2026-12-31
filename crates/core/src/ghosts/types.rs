@@ -81,6 +81,8 @@ pub struct GhostFrame {
     pub parking_block: Option<bool>,
     pub monorail: Option<bool>,
     pub camera_type: Option<i32>,
+    /// Active device flags for this frame. Absent when idle.
+    pub device_type: Option<i32>,
     pub ragdoll: Option<bool>,
     pub ragdoll_position: Option<Vector3>,
     pub ragdoll_rotation: Option<Vector3>,

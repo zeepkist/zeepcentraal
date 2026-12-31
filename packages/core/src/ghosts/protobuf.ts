@@ -58,6 +58,7 @@ const initialFrameType = new protobuf.Type('InitialFrame')
 	.add(new protobuf.Field('ragdollPosition', 16, 'Vector3Int'))
 	.add(new protobuf.Field('ragdollRotation', 17, 'Vector3Int'))
 	.add(new protobuf.Field('cameraType', 18, 'int32'))
+	.add(new protobuf.Field('deviceType', 19, 'int32'))
 const deltaFrameType = new protobuf.Type('DeltaFrame')
 	.add(new protobuf.Field('time', 1, 'float'))
 	.add(new protobuf.Field('position', 2, 'Vector3Int'))
@@ -78,6 +79,7 @@ const deltaFrameType = new protobuf.Type('DeltaFrame')
 	.add(new protobuf.Field('ragdollPosition', 17, 'Vector3Int'))
 	.add(new protobuf.Field('ragdollRotation', 18, 'Vector3Int'))
 	.add(new protobuf.Field('cameraType', 19, 'int32'))
+	.add(new protobuf.Field('deviceType', 20, 'int32'))
 const ghostType = new protobuf.Type('Ghost')
 	.add(new protobuf.Field('version', 1, 'int32'))
 	.add(new protobuf.Field('steamId', 2, 'uint64'))
@@ -136,6 +138,7 @@ export type DecodedProtobufGhost = {
 		parkingBlockState?: boolean
 		monorailState?: boolean
 		cameraType?: number
+		deviceType?: number
 		ragdollState?: boolean
 		ragdollPosition?: Vector3
 		ragdollRotation?: Vector3
@@ -157,6 +160,7 @@ export type DecodedProtobufGhost = {
 		parkingBlockState?: boolean
 		monorailState?: boolean
 		cameraType?: number
+		deviceType?: number
 		ragdollState?: boolean
 		ragdollPosition?: Vector3
 		ragdollRotation?: Vector3
@@ -180,7 +184,7 @@ export function readProtobufMetadata(decoded: DecodedProtobufGhost): GhostMetada
 	}
 }
 
-export function readDeviceType(decoded: DecodedProtobufGhost): number | null {
+export function readDeviceType(decoded: { deviceType?: number }): number | null {
 	if (!Object.hasOwn(decoded, 'deviceType')) return null
 	const device = decoded.deviceType
 	return device !== undefined && Number.isInteger(device) && device >= 0 && device <= 15
@@ -324,6 +328,7 @@ function frameFromProtobuf(
 		parkingBlockState?: boolean
 		monorailState?: boolean
 		cameraType?: number
+		deviceType?: number
 		ragdollState?: boolean
 		ragdollPosition?: Vector3
 		ragdollRotation?: Vector3
@@ -356,7 +361,9 @@ function frameFromProtobuf(
 		position,
 		rotation,
 		orientation: rotation ? unityEulerToQuaternion(rotation) : undefined,
-		...(version >= 9 ? { cameraType: source.cameraType } : {}),
+		...(version >= 9
+			? { cameraType: source.cameraType, deviceType: readDeviceType(source) || undefined }
+			: {}),
 		speed: source.speed,
 		steering: remapByte(source.steering ?? 128, -1, 1),
 		armsUp: (inputFlags & InputFlags.ArmsUp) !== 0,
