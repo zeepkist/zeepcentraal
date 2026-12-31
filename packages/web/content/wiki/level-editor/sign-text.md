@@ -28,7 +28,7 @@ Some tags take a value after `=`:
 
 Others, such as `<br>`, need no closing tag.
 
-The tags below cover [Unity's rich text list](https://docs.unity3d.com/2021.3/Documentation/Manual/UIE-supported-tags.html). The built-in fonts, gradients and sprites listed here were checked in Zeepkist v18p17's game files and code. These examples have not been tested in a running game.
+The tags below cover [Unity's rich text list](https://docs.unity3d.com/2021.3/Documentation/Manual/UIE-supported-tags.html). The built-in fonts, gradients and sprites listed here were checked in Zeepkist v18p18 game files and code.
 
 ## Letter styles
 
@@ -357,11 +357,77 @@ Copy these characters into sign text. They display in-game without sprite tags.
 ➠ ➡ ➢ ➣ ➤ ➥ ➦ ➧ ➨ ➩ ➪ ➫ ➬ ➭ ➮ ➯ ➰ ➱ ➲ ➳ ➴ ➵ ➶ ➷ ➸ ➹ ➺ ➻ ➼ ➽ ➾ ➿
 ```
 
+## Emoji text codes
+
+Type these codes into sign text to insert sprites. Codes are case-insensitive. Zeepkist replaces each code with its matching sprite tag. They also work in player chat messages.
+
+### Zeepkist emoji codes
+
+```text
+:YannicS:
+:YannicSmile:
+:YannicMegaS:
+:eyes:
+:smile:
+:skull:
+:amaze:
+:good:
+:sparkle:
+:heart:
+:love:
+:cry:
+:party:
+```
+
+### moremojis emoji codes
+
+```text
+:CoolOrange:
+:WhereMoney:
+:RainbowMoney:
+:Money:
+:ZaagBladPadRood2:
+:ZaagBladPadRood:
+:ZaagBladPad2:
+:ZaagBladPad:
+:Work:
+:Euro:
+:!!:
+:<3:
+:T_:
+:S_:
+:I_:
+:K_:
+:P_:
+:E_:
+:E2_:
+:Z_:
+```
+
+### Zeepkist2 emoji codes
+
+```text
+:wisdom:
+:ohno:
+:anchor:
+:coin1:
+:coin2:
+:supercoin:
+:guy:
+:wrench:
+:bronze:
+:silver:
+:gold:
+:author:
+:expert:
+:apex:
+```
+
 ## Built-in V18 sprites
 
 Copy a line to use one sprite. Use **Copy grid for game** to copy a whole sheet as a grid with up to four columns and double line spacing. Paste the grid into a sign to preview the sprites in-game. Reduce the sign's text size if the grid does not fit.
 
-There are 86 visible sprites across eight sheets. The extra unnamed slots in `zeepkist2` are transparent, so they are not listed. Some names look unusual. Keep their spelling.
+There are 97 sprites across eight sheets. Some names look unusual. Keep their spelling.
 
 ### achievement 2
 
@@ -492,6 +558,17 @@ There are 86 visible sprites across eight sheets. The extra unnamed slots in `ze
 <sprite="zeepkist2" name="Wisdom">
 <sprite="zeepkist2" name="OhNo">
 <sprite="zeepkist2" name="Anchor">
+<sprite="zeepkist2" name="Coin1">
+<sprite="zeepkist2" name="Coin2">
+<sprite="zeepkist2" name="Supercoin">
+<sprite="zeepkist2" name="Guy">
+<sprite="zeepkist2" name="Wrench">
+<sprite="zeepkist2" name="ApexMedal">
+<sprite="zeepkist2" name="ExpertMedal">
+<sprite="zeepkist2" name="BronzeMedal">
+<sprite="zeepkist2" name="SilverMedal">
+<sprite="zeepkist2" name="GoldMedal">
+<sprite="zeepkist2" name="AuthorMedal">
 ```
 ::
 
