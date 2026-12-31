@@ -21,6 +21,20 @@ export const USER_SORTS = {
 	bronze: 'MEDAL_BRONZE_DESC',
 } as const satisfies Record<string, UserPointsOrderBy>
 
+export function playerFilter(sort: UserPointsOrderBy, search: string): UserPointFilter | undefined {
+	const filter: UserPointFilter = {}
+	if (sort === USER_SORTS.rank) filter.rank = { notEqualTo: -1 }
+	if (search) {
+		filter.user = {
+			or: [
+				{ steamName: { includesInsensitive: search } },
+				...(/^\d+$/.test(search) ? [{ steamId: { equalTo: search } }] : []),
+			],
+		}
+	}
+	return filter.rank || filter.user ? filter : undefined
+}
+
 export function usePlayers() {
 	const route = useRoute()
 	const pagination = useCursorPagination(50)
@@ -38,26 +52,11 @@ export function usePlayers() {
 		sort.value = values[1]
 	})
 
-	const filter = computed<UserPointFilter>(() => ({
-		...(appliedSort.value === USER_SORTS.rank ? { rank: { notEqualTo: -1 } } : {}),
-		user: {
-			...(appliedSearch.value
-				? {
-						or: [
-							{ steamName: { includesInsensitive: appliedSearch.value } },
-							...(/^\d+$/.test(appliedSearch.value)
-								? [{ steamId: { equalTo: appliedSearch.value } }]
-								: []),
-						],
-					}
-				: {}),
-		},
-	}))
 	const result = useQuery({
 		query: Zc_UsersDocument,
 		variables: computed(() => ({
 			...pagination.variables.value,
-			filter: filter.value,
+			filter: playerFilter(appliedSort.value, appliedSearch.value),
 			orderBy: [appliedSort.value, 'PRIMARY_KEY_ASC'] satisfies UserPointsOrderBy[],
 		})),
 	})
