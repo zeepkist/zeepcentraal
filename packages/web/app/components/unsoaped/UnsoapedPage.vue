@@ -19,15 +19,17 @@ if (import.meta.server && error.value) {
 	useResponseHeader('cache-control').value = 'no-store'
 	setResponseStatus(error.value.statusCode ?? 502)
 }
-useSeoMeta({
-	title: () => {
+useUnsoapedPreview(
+	() => {
 		const story = recap.value?.story
 		return story
 			? `${story.story === 'player' ? story.player.name : 'Zeepkist'} Unsoaped ${story.year}`
 			: 'Zeepkist Unsoaped'
 	},
-	robots: 'noindex',
-})
+	props.steamId
+		? 'A year of chasing author times and losing the occasional wheel.'
+		: 'Discover the Unsoaped award winners and explore a year of levels you built and raced',
+)
 </script>
 
 <template>

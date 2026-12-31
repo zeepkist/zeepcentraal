@@ -2,7 +2,10 @@
 definePageMeta({ layout: 'unsoaped' })
 const session = useSessionStore()
 const route = useRoute()
-useSeoMeta({ title: 'Your Zeepkist Unsoaped', robots: 'noindex' })
+useUnsoapedPreview(
+	() => 'Your Zeepkist Unsoaped',
+	'How many times did you say “one more run” this year?',
+)
 watchEffect(() => {
 	if (import.meta.client && session.user?.steamId)
 		void navigateTo(

@@ -5,6 +5,34 @@ import { buildDiscordEmbed } from '../../app/utils/discordPreview'
 
 afterEach(() => vi.unstubAllGlobals())
 
+test.each(['/unsoaped', '/unsoaped/me', '/unsoaped/76561198000000000'])(
+	'%s shares the Unsoaped image and preserves only the recap year',
+	async (path) => {
+		const { head, route } = await fixture(path, { year: '2025', utm_source: 'discord' })
+		vi.stubGlobal('useRoute', () => route.value)
+		vi.stubGlobal('useSeoMeta', vi.fn())
+		vi.stubGlobal('useHead', (source: () => object) => head.push(source()))
+		const { useDiscordComponentEmbed } =
+			await import('../../app/composables/useDiscordComponentEmbed')
+		vi.stubGlobal('useDiscordComponentEmbed', useDiscordComponentEmbed)
+		const { useUnsoapedPreview } = await import('../../app/composables/useUnsoapedPreview')
+		useUnsoapedPreview(() => 'Zeepkist Unsoaped', 'Year in review')
+		const { headTags } = await renderSSRHead(head)
+		expect(headTags.match(/ id="discord:component-embed"/g)).toHaveLength(1)
+		const { component } = JSON.parse(headTags.match(/<script[^>]+>(.*?)<\/script>/)![1]!)
+		expect(component.accent_color).toBe(0xe6ff55)
+		expect(component.components[0].accessory.media.url).toBe(
+			'https://zeepki.st/assets/unsoaped/og-image.avif',
+		)
+		const buttons = component.components[1].components
+		expect(buttons.map((button: { url: string }) => button.url)).toEqual([
+			...new Set(
+				[path, '/unsoaped', '/unsoaped/me'].map((p) => `https://zeepki.st${p}?year=2025`),
+			),
+		])
+	},
+)
+
 async function fixture(path = '/wiki/level-editor', query = {}) {
 	const head = createHead()
 	const route = { value: { path, query, matched: [{}] } }

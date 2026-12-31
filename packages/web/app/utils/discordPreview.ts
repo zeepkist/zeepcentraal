@@ -44,6 +44,7 @@ export function discordStandingRow(row: {
 }
 
 export interface DiscordPreview {
+	accentColor?: number
 	description?: string | null
 	image?: string | null
 	links?: Array<{ label: string; url: string }>
@@ -191,7 +192,7 @@ export function buildDiscordEmbed(preview: DiscordPreview, pageUrl: string): str
 			components: buttons.slice(0, budget >= 100 ? 5 : budget >= 50 ? 2 : 1),
 		})
 		const serialized = serializeDiscordEmbed({
-			component: { type: 17, accent_color: 0xeab308, components },
+			component: { type: 17, accent_color: preview.accentColor ?? 0xeab308, components },
 		})
 		if (new TextEncoder().encode(serialized).byteLength <= DISCORD_EMBED_LIMIT)
 			return serialized
@@ -247,6 +248,11 @@ export function discordPageUrl(
 	origin: string,
 ): string {
 	const url = new URL(path, origin)
+	if (/^\/unsoaped(?:\/|$)/.test(path)) {
+		if (typeof query.year === 'string' && /^\d{4}$/.test(query.year))
+			url.searchParams.set('year', query.year)
+		return url.href
+	}
 	for (const [key, value] of Object.entries(query)) {
 		if (
 			!publicQueryKeys.has(key) &&
