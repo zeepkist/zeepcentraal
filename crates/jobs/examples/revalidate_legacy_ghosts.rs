@@ -6,10 +6,10 @@ use std::sync::Arc;
 use zc_core::{
     config::{DatabaseConfig, DatabaseProfile, ObjectStorageConfig},
     ghost_validation::VALIDATOR_VERSION,
-    object_storage::S3ObjectStorage,
 };
 use zc_database::{Database, DatabasePool, PoolBudget, PoolSettings};
 use zc_jobs::{ghost_audit::GhostAuditService, queue::Queue};
+use zc_storage::S3ObjectStorage;
 
 #[tokio::main]
 async fn main() {

@@ -4059,14 +4059,10 @@ dependencies = [
  "bitflags",
  "bytes",
  "http",
- "http-body",
- "http-body-util",
  "percent-encoding",
  "pin-project-lite",
  "tower-layer",
  "tower-service",
- "tracing",
- "uuid",
 ]
 
 [[package]]
@@ -4819,7 +4815,6 @@ dependencies = [
  "rust-env",
  "rustls",
  "ryu-js",
- "s3",
  "serde",
  "serde_json",
  "sha1 0.11.0",
@@ -4887,7 +4882,6 @@ dependencies = [
  "async-trait",
  "flate2",
  "hex",
- "jiff",
  "regex",
  "reqwest 0.13.5",
  "serde",
@@ -4901,6 +4895,7 @@ dependencies = [
  "url",
  "zc-core",
  "zc-database",
+ "zc-storage",
  "zc-telemetry",
  "zc-workshop",
 ]
@@ -4931,6 +4926,7 @@ dependencies = [
  "url",
  "zc-core",
  "zc-database",
+ "zc-storage",
  "zc-telemetry",
  "zc-workshop",
 ]
@@ -4957,6 +4953,7 @@ dependencies = [
  "zc-core",
  "zc-database",
  "zc-jobs",
+ "zc-storage",
  "zc-telemetry",
 ]
 
@@ -5005,7 +5002,20 @@ dependencies = [
  "zc-core",
  "zc-database",
  "zc-jobs",
+ "zc-storage",
  "zc-telemetry",
+]
+
+[[package]]
+name = "zc-storage"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "hex",
+ "s3",
+ "sha2 0.11.3",
+ "zc-core",
 ]
 
 [[package]]

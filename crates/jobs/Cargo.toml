@@ -23,6 +23,7 @@ tracing-opentelemetry.workspace = true
 zc-core.workspace = true
 zc-database.workspace = true
 zc-telemetry.workspace = true
+zc-storage.workspace = true
 zc-workshop.workspace = true
 
 [[bin]]

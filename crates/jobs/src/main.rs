@@ -37,9 +37,8 @@ async fn main() -> anyhow::Result<()> {
         scheduler_connection,
     } = prepared;
     let storage_config = zc_core::config::ObjectStorageConfig::from_env()?;
-    let storage: Arc<dyn zc_core::object_storage::ObjectStorage> = Arc::new(
-        zc_core::object_storage::S3ObjectStorage::new(&storage_config)?,
-    );
+    let storage: Arc<dyn zc_core::object_storage::ObjectStorage> =
+        Arc::new(zc_storage::S3ObjectStorage::new(&storage_config)?);
     let app_id = zc_core::environment::var("STEAM_APP_ID").unwrap_or_else(|_| "1440670".to_owned());
     let metadata: Arc<dyn zc_workshop::WorkshopMetadataAdapter> =
         Arc::new(zc_workshop::metadata::SteamWebApiMetadata::new(

@@ -23,6 +23,7 @@ zc-core.workspace = true
 zc-database.workspace = true
 zc-jobs.workspace = true
 zc-telemetry.workspace = true
+zc-storage.workspace = true
 
 [dev-dependencies]
 tokio-postgres.workspace = true

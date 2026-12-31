@@ -9,6 +9,7 @@ members = [
     "crates/lobby-host",
     "crates/migrate",
     "crates/server",
+    "crates/storage",
     "crates/streamkist",
     "crates/telemetry",
     "crates/test-support",
@@ -66,7 +67,7 @@ tokio-postgres = { version = "0.7.19", features = ["with-jiff-1"] }
 tokio-stream = { version = "0.1", features = ["sync"] }
 tonic = { version = "0.14.10", default-features = false, features = ["channel", "tls-webpki-roots"] }
 tower = "0.5"
-tower-http = { version = "0.7", features = ["cors", "limit", "request-id", "trace"] }
+tower-http = { version = "0.7", features = ["cors"] }
 tracing = "0.1"
 tracing-opentelemetry = "0.34"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
@@ -79,6 +80,7 @@ serenity = { git = "https://github.com/serenity-rs/serenity.git", rev = "86866e9
 zc-core = { path = "crates/core" }
 zc-database = { path = "crates/database" }
 zc-jobs = { path = "crates/jobs" }
+zc-storage = { path = "crates/storage" }
 zc-telemetry = { path = "crates/telemetry" }
 zc-workshop = { path = "crates/workshop" }
 

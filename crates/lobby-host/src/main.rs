@@ -25,10 +25,9 @@ async fn main() -> anyhow::Result<()> {
     )
     .await?;
     let database = zc_database::Database::from_partition(pool.application());
-    let storage: std::sync::Arc<dyn zc_core::object_storage::ObjectStorage> =
-        std::sync::Arc::new(zc_core::object_storage::S3ObjectStorage::new(
-            &zc_core::config::ObjectStorageConfig::from_env()?,
-        )?);
+    let storage: std::sync::Arc<dyn zc_core::object_storage::ObjectStorage> = std::sync::Arc::new(
+        zc_storage::S3ObjectStorage::new(&zc_core::config::ObjectStorageConfig::from_env()?)?,
+    );
     let broker = zc_lobby_host::broker::RoomBrokerClient::new(
         &zc_core::environment::var("ZEEPKIST_ROOM_BROKER_URL")
             .unwrap_or_else(|_| "http://localhost:3001".into()),

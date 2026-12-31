@@ -10,7 +10,6 @@ hex.workspace = true
 thiserror.workspace = true
 anyhow.workspace = true
 async-trait.workspace = true
-jiff.workspace = true
 regex.workspace = true
 reqwest.workspace = true
 serde.workspace = true
@@ -24,6 +23,7 @@ url.workspace = true
 zc-core.workspace = true
 zc-database.workspace = true
 zc-telemetry.workspace = true
+zc-storage.workspace = true
 zc-workshop.workspace = true
 
 [dev-dependencies]

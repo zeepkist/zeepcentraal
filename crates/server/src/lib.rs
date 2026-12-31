@@ -67,9 +67,7 @@ pub async fn run() -> anyhow::Result<()> {
     let database_readiness = readiness::DatabaseReadiness::default();
     let address = config.runtime.address;
     let lobby_config = config.lobby.clone();
-    let object_storage = Arc::new(zc_core::object_storage::S3ObjectStorage::new(
-        &config.object_storage,
-    )?);
+    let object_storage = Arc::new(zc_storage::S3ObjectStorage::new(&config.object_storage)?);
     let state = Arc::new(AppState {
         config,
         database,

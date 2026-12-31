@@ -53,9 +53,7 @@ async fn run() -> anyhow::Result<()> {
         zc_core::config::required("STEAMCMD_PATH")?,
     );
     let storage_config = zc_core::config::ObjectStorageConfig::from_env()?;
-    let storage = std::sync::Arc::new(zc_core::object_storage::S3ObjectStorage::new(
-        &storage_config,
-    )?);
+    let storage = std::sync::Arc::new(zc_storage::S3ObjectStorage::new(&storage_config)?);
     let persistence = zc_workshop::persistence::DatabaseWorkshopPersistence::new(
         database.clone(),
         storage.clone(),
