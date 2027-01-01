@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { adventureRecordMilliseconds, formatAdventureTime } from '~/utils/adventureLeaderboard'
-
 defineProps<{ series?: string }>()
 const { t, locale } = useAppI18n()
 const adventure = useAdventureContext()
@@ -101,16 +99,11 @@ const number = computed(() => new Intl.NumberFormat(locale.value))
 												class="font-bold text-primary no-underline"
 												>WR</abbr
 											>
-											<strong
-												class="font-black text-highlighted tabular-nums"
-												>{{
-													formatAdventureTime(
-														adventureRecordMilliseconds(
-															level.worldRecordTime,
-														),
-													)
-												}}</strong
-											>
+											<strong class="font-black text-highlighted tabular-nums"
+												><RecordTime
+													adventure
+													:time="level.worldRecordTime"
+											/></strong>
 										</span>
 										<span
 											class="mt-1 block truncate text-sm leading-none text-muted-foreground [contain:inline-size]"

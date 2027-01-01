@@ -53,16 +53,6 @@ export function formatOgDistance(metres: number | null | undefined): string {
 	return `${kilometres >= 100_000 ? formatCompactNumber(kilometres) : numberFormatter.format(kilometres)} km`
 }
 
-export function formatOgTime(seconds: number | null | undefined): string {
-	if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return '—'
-	const hours = Math.floor(seconds / 3600)
-	const minutes = Math.floor((seconds % 3600) / 60)
-	const remainder = (seconds % 60).toFixed(3).padStart(6, '0')
-	return hours > 0
-		? `${hours}:${String(minutes).padStart(2, '0')}:${remainder}`
-		: `${minutes}:${remainder}`
-}
-
 export function normaliseOgImageUrl(value: string | null | undefined): string | undefined {
 	if (!value) return undefined
 	if (/^(?:assets|thumbnails)\//.test(value)) {

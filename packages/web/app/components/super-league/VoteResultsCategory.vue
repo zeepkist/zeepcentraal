@@ -19,11 +19,8 @@ function moveTooltip(event: PointerEvent) {
 		y: Math.max(16, Math.min(event.clientY + 12, window.innerHeight - 170)),
 	}
 }
-const { t, locale } = useAppI18n()
-const numberFormat = computed(
-	() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 0 }),
-)
-const formatNumber = (value: number) => numberFormat.value.format(value)
+const { t } = useAppI18n()
+const formatNumber = useFormatNumber('integer')
 const chartDuration = useMotionDuration(450)
 const failedImages = shallowRef(new Set<number>())
 function imageFailed(id: number) {

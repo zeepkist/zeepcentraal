@@ -105,12 +105,10 @@ describe('Super League standings loading', () => {
 			'level.value?.zslLevelResults.aggregates?.min?.time ?? undefined',
 		)
 		expect(levelPage).toContain(':fastest-time="fastestTime"')
-		expect(levelPage).toContain('show-delta')
-		expect(seasonPage).not.toContain('show-delta')
-		expect(roundPage).not.toContain('show-delta')
-		expect(table).toContain('props.showDelta && props.fastestTime !== undefined')
-		expect(table).toContain('formatTournamentDelta(row.time, fastestTime)')
-		expect(table).toContain('class="p-0 tabular-nums text-muted"')
+		expect(seasonPage).not.toContain(':fastest-time=')
+		expect(roundPage).not.toContain(':fastest-time=')
+		expect(table).toContain(':delta-from="fastestTime"')
+		expect(table).not.toContain('showDeltaColumn')
 	})
 })
 

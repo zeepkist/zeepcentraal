@@ -4,12 +4,12 @@ import {
 	formatOgCompactNumber,
 	formatOgDistance,
 	formatOgNumber,
-	formatOgTime,
 	getOgTournamentStatus,
 	normaliseOgImageUrl,
 	preserveOgStringProp,
 	titleCaseSlug,
 } from '../../app/utils/ogImage'
+import { formatTime } from '../../app/utils/recordTime'
 
 describe('OG image formatting', () => {
 	test('formats numeric metrics consistently', () => {
@@ -30,11 +30,11 @@ describe('OG image formatting', () => {
 	})
 
 	test('formats record times with milliseconds and optional hours', () => {
-		expect(formatOgTime(0)).toBe('0:00.000')
-		expect(formatOgTime(65.4321)).toBe('1:05.432')
-		expect(formatOgTime(3661.2)).toBe('1:01:01.200')
-		expect(formatOgTime(-1)).toBe('—')
-		expect(formatOgTime(Number.NaN)).toBe('—')
+		expect(formatTime(0, { clock: 'hours' })).toBe('0:00.000')
+		expect(formatTime(65.4321, { clock: 'hours' })).toBe('1:05.432')
+		expect(formatTime(3661.2, { clock: 'hours' })).toBe('1:01:01.200')
+		expect(formatTime(-1, { clock: 'hours' })).toBe('—')
+		expect(formatTime(Number.NaN, { clock: 'hours' })).toBe('—')
 	})
 
 	test('turns composite route slugs into readable labels', () => {

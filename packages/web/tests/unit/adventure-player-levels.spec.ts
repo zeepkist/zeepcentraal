@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest'
 
 import {
 	adventureRecordMilliseconds,
-	formatAdventureDelta,
 	pinAdventureViewer,
 } from '../../app/utils/adventureLeaderboard'
 import {
@@ -75,12 +74,12 @@ describe('Adventure player rows and level comparisons', () => {
 		expect(entries).toHaveLength(2)
 		expect(pinAdventureViewer([], null)).toEqual([])
 	})
-	it('matches real-precision PB rounding and signed WR deltas', () => {
+	it('keeps raw times for precision tooltips alongside Adventure rounding', () => {
+		const [level] = mapAdventurePlayerLevels([membership('a', 1, 'A-01', 60.0005, 60.0001)])
+		expect(level?.pb?.time).toBe(60.0005)
+		expect(level?.worldRecord?.time).toBe(60.0001)
 		expect(adventureRecordMilliseconds(60.0005)).toBe(60000)
 		expect(adventureRecordMilliseconds(60.0006)).toBe(60001)
-		expect(formatAdventureDelta(4)).toBe('+00:00.004')
-		expect(formatAdventureDelta(-4)).toBe('−00:00.004')
-		expect(formatAdventureDelta(0)).toBe('00:00.000')
 	})
 	it('deduplicates shared levels into first matching series and sorts naturally', () => {
 		const levels = mapAdventurePlayerLevels([

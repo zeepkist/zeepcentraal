@@ -20,7 +20,7 @@
 			>
 			<span class="flex-1 px-1">{{ t('pages.recordDetail.replay.telemetry.hint') }}</span>
 			<span class="font-semibold tabular-nums text-highlighted">{{
-				telemetryTime(currentTime)
+				formatTime(currentTime)
 			}}</span>
 		</div>
 		<div class="max-h-96 overflow-y-auto">
@@ -48,7 +48,7 @@
 							class="size-4 shrink-0 text-primary"
 						/>
 					</button>
-					<span class="text-muted">{{ telemetryTime(run.record.time) }}</span>
+					<span class="text-muted"><RecordTime :time="run.record.time" /></span>
 					<strong class="ml-auto shrink-0 text-sm text-sky-600 dark:text-sky-400">{{
 						currentTime > run.record.time
 							? t('pages.recordDetail.replay.telemetry.finished')
@@ -169,14 +169,14 @@
 									name: run.identity.label,
 								})
 							"
-							:aria-valuetext="telemetryTime(currentTime)"
+							:aria-valuetext="formatTime(currentTime)"
 							class="absolute inset-0 size-full cursor-crosshair appearance-none bg-transparent focus-visible:outline-2 focus-visible:outline-primary"
 							@input="emit('seek', Number(($event.target as HTMLInputElement).value))"
 						/>
 					</div>
 					<div class="col-start-2 mt-1 flex justify-between text-[10px] text-muted">
 						<span v-for="tick in [0, 0.5, 1]" :key="tick">{{
-							telemetryTime(windowStart + tick * (windowEnd - windowStart))
+							formatTime(windowStart + tick * (windowEnd - windowStart))
 						}}</span>
 					</div>
 				</div>
@@ -192,10 +192,10 @@ import {
 	telemetryReading,
 	telemetrySamples,
 	telemetryScale,
-	telemetryTime,
 	telemetryWindow,
 	telemetryY,
 } from '~/utils/ghostTelemetry'
+import { formatTime } from '~/utils/recordTime'
 const props = defineProps<{
 	ghosts: LoadedPlaybackGhost[]
 	selectedRecordId: number | null

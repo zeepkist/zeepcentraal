@@ -94,7 +94,7 @@ export function applyMedalFixtures(
 						personalBestGlobals: connection(
 							entry.pb === null
 								? []
-								: [{ record: { id: entry.id, time: 55, medal: entry.pb } }],
+								: [{ record: { id: entry.id, time: 55.123456, medal: entry.pb } }],
 						),
 						worldRecordGlobal: {
 							record: { id: entry.id + 100, time: 35, medal: entry.wr },

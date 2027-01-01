@@ -41,14 +41,9 @@ const timeFormatter = computed(
 			...(!mounted.value ? { timeZone: 'UTC' } : {}),
 		}),
 )
-const numberFormatter = computed(
-	() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }),
-)
-const axisNumberFormatter = computed(
-	() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }),
-)
-const formatTime = (time: number) => timeFormatter.value.format(new Date(time))
-const formatNumber = (value: number) => axisNumberFormatter.value.format(value)
+const formatValue = useFormatNumber('two-decimal')
+const formatNumber = useFormatNumber('one-decimal')
+const formatTimestamp = (time: number) => timeFormatter.value.format(new Date(time))
 function toggle(key: string) {
 	hidden.value = hidden.value.includes(key)
 		? hidden.value.filter((item) => item !== key)
@@ -63,7 +58,7 @@ function tooltip(values: unknown) {
 						key: series.key,
 						label: series.label,
 						value: row[series.key] as number,
-						formattedValue: numberFormatter.value.format(row[series.key] as number),
+						formattedValue: formatValue(row[series.key] as number),
 						color: series.color,
 					},
 				]
@@ -72,7 +67,7 @@ function tooltip(values: unknown) {
 }
 function tooltipTime(values: unknown) {
 	const time = (values as LobbyChartPoint | undefined)?.time
-	return typeof time === 'number' ? formatTime(time) : ''
+	return typeof time === 'number' ? formatTimestamp(time) : ''
 }
 function renderTooltip(value: { active?: boolean; payload?: readonly { payload?: unknown }[] }) {
 	if (!value.active) return null
@@ -123,7 +118,7 @@ function renderTooltip(value: { active?: boolean; payload?: readonly { payload?:
 							type="number"
 							scale="time"
 							:domain="timeDomain"
-							:tick-formatter="formatTime"
+							:tick-formatter="formatTimestamp"
 							:tick-count="4"
 							:tick="axisTick"
 							:min-tick-gap="35"

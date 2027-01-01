@@ -82,11 +82,12 @@
 						"
 					>
 						<span class="truncate font-semibold text-highlighted">{{ user.name }}</span>
-						<span class="shrink-0 text-xs text-muted">{{
-							user.personalBest
-								? formatTime(user.personalBest.time)
-								: labels.noPersonalBest
-						}}</span>
+						<span class="shrink-0 text-xs text-muted"
+							><RecordTime
+								v-if="user.personalBest"
+								:time="user.personalBest.time"
+							/><template v-else>{{ labels.noPersonalBest }}</template></span
+						>
 					</button>
 				</div>
 			</div>
@@ -119,7 +120,9 @@
 						<p class="truncate font-semibold text-highlighted">
 							{{ record.userName ?? labels.unknownPlayer }}
 						</p>
-						<p class="text-xs tabular-nums text-muted">{{ formatTime(record.time) }}</p>
+						<p class="text-xs tabular-nums text-muted">
+							<RecordTime :time="record.time" />
+						</p>
 					</div>
 					<UButton
 						color="neutral"
@@ -183,9 +186,4 @@ defineEmits<{
 }>()
 
 const presetCounts = [3, 5, 10] as const
-
-function formatTime(seconds: number) {
-	const minutes = Math.floor(seconds / 60)
-	return `${minutes}:${(seconds - minutes * 60).toFixed(3).padStart(6, '0')}`
-}
 </script>

@@ -52,7 +52,6 @@
 							:fastest-time="fastestTime"
 							:labels="tableLabels"
 							show-time
-							show-delta
 						/>
 					</DataState>
 					<CursorPagination

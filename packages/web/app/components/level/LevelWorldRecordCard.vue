@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { LevelWorldRecordDisplay } from '~/types/app'
-import { formatTournamentTime } from '~/utils/tournament'
 
 const props = defineProps<{
 	record?: LevelWorldRecordDisplay | null
@@ -50,11 +49,11 @@ const transitionStyle = computed(() =>
 				v-if="record.recordId != null"
 				:to="`/record/${record.recordId}`"
 				class="shrink-0 text-2xl font-black tabular-nums hover:text-primary"
-				>{{ formatTournamentTime(record.time) }}</NuxtLink
-			>
-			<span v-else class="shrink-0 text-2xl font-black tabular-nums">{{
-				formatTournamentTime(record.time)
-			}}</span>
+				><RecordTime :time="record.time"
+			/></NuxtLink>
+			<span v-else class="shrink-0 text-2xl font-black tabular-nums"
+				><RecordTime :time="record.time"
+			/></span>
 		</div>
 		<template v-else>
 			<h2 class="font-bold">{{ labels.noWorldRecordTitle }}</h2>

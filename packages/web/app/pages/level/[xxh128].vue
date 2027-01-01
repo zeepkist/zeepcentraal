@@ -184,7 +184,6 @@
 												live-update-label=""
 												rank-first
 												show-player
-												show-delta
 												:fastest-time="levelData.worldRecord.value?.time"
 												status-mode="none"
 											/>

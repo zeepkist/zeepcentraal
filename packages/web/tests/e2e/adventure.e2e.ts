@@ -136,7 +136,7 @@ test('viewer is pinned with inline supporter and You badges, and expands PB/WR d
 	const progress = page.getByTestId('adventure-progress')
 	await expect(progress).toContainText('1/2')
 	await expect(progress).toContainText(
-		'Combined gap to #64 Adventure Player 64: 00:00.010 (levels compared: 1).',
+		'Combined gap to #64 Adventure Player 64: +0.010 (levels compared: 1).',
 	)
 	await progress.screenshot({ path: test.info().outputPath('adventure-summary.png') })
 	await request.post('http://127.0.0.1:55440/__test/long-player')
@@ -156,10 +156,10 @@ test('viewer is pinned with inline supporter and You badges, and expands PB/WR d
 	await progress.getByRole('button', { name: 'View your level times' }).click()
 	const detail = page.getByTestId('adventure-player-levels')
 	await expect(detail.locator('tr[data-adventure-level]')).toHaveCount(2)
-	await expect(detail.locator('tr[data-adventure-level="1"]')).toContainText('+00:00.620')
+	await expect(detail.locator('tr[data-adventure-level="1"]')).toContainText('+0.620')
 	await expect(detail.locator('tr[data-adventure-level="2"]')).toContainText('Not completed')
 	await request.post('http://127.0.0.1:55440/__test/advance-wr')
-	await expect(detail.locator('tr[data-adventure-level="1"]')).toContainText('+00:00.650')
+	await expect(detail.locator('tr[data-adventure-level="1"]')).toContainText('+0.650')
 	await detail.getByRole('combobox').click()
 	await page.getByRole('option', { name: 'Largest WR gap' }).click()
 	await expect(detail.locator('tr[data-adventure-level]').first()).toHaveAttribute(

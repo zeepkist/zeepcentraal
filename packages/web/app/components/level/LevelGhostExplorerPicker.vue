@@ -65,7 +65,7 @@
 								candidate.name
 							}}</span>
 							<span class="shrink-0 text-xs tabular-nums text-muted">
-								{{ formatTime(candidate.personalBest.time) }}
+								<RecordTime :time="candidate.personalBest.time" />
 							</span>
 						</button>
 					</div>
@@ -157,7 +157,9 @@
 						<p class="truncate font-semibold text-highlighted">
 							{{ record.userName ?? labels.unknownPlayer }}
 						</p>
-						<p class="text-xs tabular-nums text-muted">{{ formatTime(record.time) }}</p>
+						<p class="text-xs tabular-nums text-muted">
+							<RecordTime :time="record.time" />
+						</p>
 					</div>
 					<UButton
 						color="neutral"
@@ -259,10 +261,5 @@ function setPresetCount(kind: LevelGhostPresetKind, value: unknown) {
 	if (LEVEL_GHOST_PRESET_COUNTS.includes(count as LevelGhostPresetCount)) {
 		presetCounts[kind] = count as LevelGhostPresetCount
 	}
-}
-
-function formatTime(seconds: number) {
-	const minutes = Math.floor(seconds / 60)
-	return `${minutes}:${(seconds - minutes * 60).toFixed(3).padStart(6, '0')}`
 }
 </script>

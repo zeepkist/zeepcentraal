@@ -101,7 +101,7 @@ useDiscordComponentEmbed(() => ({
 				name: `${row.userName ?? row.userSteamId ?? 'Unknown player'} | ${row.levelName}`,
 				url: `/record/${row.id}`,
 				rank: row.levelPosition,
-				value: formatOgTime(row.time),
+				value: formatTime(row.time, { clock: 'hours' }),
 			})),
 }))
 

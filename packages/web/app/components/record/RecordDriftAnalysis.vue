@@ -80,7 +80,7 @@
 									</span>
 								</th>
 								<td class="px-3 py-2.5 text-right tabular-nums">
-									{{ integerFormat.format(run.eventCount) }}
+									{{ formatCount(run.eventCount) }}
 								</td>
 								<td class="px-3 py-2.5 text-right tabular-nums">
 									{{ formatDuration(run.totalDuration) }}
@@ -113,11 +113,11 @@
 						<span
 							class="grid size-8 place-items-center rounded-lg bg-primary/10 font-bold tabular-nums text-primary"
 						>
-							{{ integerFormat.format(index + 1) }}
+							{{ formatCount(index + 1) }}
 						</span>
 						<span class="min-w-0">
 							<span class="block text-sm font-semibold text-highlighted">
-								{{ formatElapsed(event.start) }} – {{ formatElapsed(event.end) }}
+								{{ formatTime(event.start) }} – {{ formatTime(event.end) }}
 							</span>
 							<span class="mt-0.5 block text-xs text-muted-foreground">
 								{{ labels.labels.distance }} {{ formatDistance(event.distance) }} ·
@@ -149,6 +149,7 @@ import type { DashboardChartEntry } from '~/types/app'
 import type { GhostSlipEvent, LoadedPlaybackGhost } from '~/types/ghost'
 import type { RecordAnalysisLabels } from '~/utils/recordAnalysisLabels'
 import { buildRecordDriftRuns, type RecordDriftRun } from '~/utils/recordGhostAnalysis'
+import { formatTime } from '~/utils/recordTime'
 
 const props = withDefaults(
 	defineProps<{
@@ -162,14 +163,9 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{ seek: [time: number] }>()
-const { locale } = useAppI18n()
-const integerFormat = computed(() => new Intl.NumberFormat(locale.value))
-const decimalFormat = computed(
-	() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }),
-)
-const percentageFormat = computed(
-	() => new Intl.NumberFormat(locale.value, { style: 'percent', maximumFractionDigits: 1 }),
-)
+const formatCount = useFormatNumber()
+const formatDecimal = useFormatNumber('two-decimal')
+const formatPercentage = useFormatNumber('percent-one-decimal', () => props.labels.unavailableLabel)
 const chartDuration = useMotionDuration(500)
 const runAxisConfig = {
 	tickTextAlign: 'right' as const,
@@ -212,22 +208,12 @@ const comparisonCategories = computed(() =>
 	),
 )
 
-function formatElapsed(seconds: number) {
-	const minutes = Math.floor(seconds / 60)
-	const remainder = seconds - minutes * 60
-	return `${minutes}:${remainder.toFixed(3).padStart(6, '0')}`
-}
-
 function formatDuration(seconds: number) {
-	return `${decimalFormat.value.format(seconds)} ${props.labels.units.seconds}`
+	return `${formatDecimal(seconds)} ${props.labels.units.seconds}`
 }
 
 function formatDistance(distance: number) {
-	return `${decimalFormat.value.format(distance)} ${props.labels.units.metres}`
-}
-
-function formatPercentage(value: number | null) {
-	return value === null ? props.labels.unavailableLabel : percentageFormat.value.format(value)
+	return `${formatDecimal(distance)} ${props.labels.units.metres}`
 }
 
 function formatRunAxis(value: number | Date) {
@@ -244,7 +230,7 @@ function comparisonTooltipEntries(values: unknown): DashboardChartEntry[] {
 			label: props.labels.labels.eventCount,
 			value: run.eventCount,
 			color: run.color,
-			formattedValue: integerFormat.value.format(run.eventCount),
+			formattedValue: formatCount(run.eventCount),
 		},
 		{
 			key: 'duration',

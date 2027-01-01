@@ -1,5 +1,5 @@
 import { formatAdventureTime } from './adventureLeaderboard'
-import { formatOgTime } from './ogImage'
+import { formatTime } from './recordTime'
 
 export interface DiscordPreviewRow {
 	name: string
@@ -35,7 +35,7 @@ export function discordStandingRow(row: {
 			row.completedLevels != null
 				? `${row.completedLevels}/${row.totalLevels ?? '?'} levels | ${formatAdventureTime(row.totalTimeMs)}`
 				: [
-						row.time == null ? undefined : formatOgTime(row.time),
+						row.time == null ? undefined : formatTime(row.time, { clock: 'hours' }),
 						points == null ? undefined : `${points.toLocaleString('en-GB')} points`,
 					]
 						.filter(Boolean)

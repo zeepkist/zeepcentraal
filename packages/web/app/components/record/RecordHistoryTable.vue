@@ -17,8 +17,9 @@
 						v-for="column in columns"
 						:key="column"
 						:class="[
-							compact ? (compactHeaderPadding[column] ?? 'px-2 py-3') : 'px-4 py-3',
-							column === 'date' && 'text-right',
+							compact ? compactHeaderPadding[column] : 'px-4 py-3',
+							['time', 'points', 'rankedPoints', 'date'].includes(column) &&
+								'text-right',
 						]"
 						scope="col"
 					>
@@ -32,9 +33,7 @@
 							:label="labels.rankedPoints"
 							:help="labels.rankedPointsHelp"
 						/>
-						<span v-else-if="compact && column === 'medal'" class="sr-only">{{
-							columnLabel(column)
-						}}</span>
+						<span v-else-if="column === 'time'" class="mr-9">{{ labels.time }}</span>
 						<template v-else>{{ columnLabel(column) }}</template>
 					</th>
 				</tr>
@@ -51,11 +50,8 @@
 						:key="column"
 						:class="compact ? (compactHeaderPadding[column] ?? 'px-2') : 'px-4'"
 					>
-						<USkeleton v-if="column === 'medal'" class="mx-auto size-6 rounded-full" />
 						<template
-							v-else-if="
-								compact && (column === 'points' || column === 'rankedPoints')
-							"
+							v-if="compact && (column === 'points' || column === 'rankedPoints')"
 						>
 							<USkeleton class="h-4 w-9" />
 							<USkeleton class="mt-1 h-3 w-7" />
@@ -65,9 +61,12 @@
 							class="h-4 max-w-full"
 							:class="{
 								'w-3/4 max-w-40': column === 'level' || column === 'player',
-								'ml-auto w-20': column === 'date',
+								'ml-auto w-20': column === 'date' || column === 'time',
 								'w-9':
-									column !== 'level' && column !== 'player' && column !== 'date',
+									column !== 'level' &&
+									column !== 'player' &&
+									column !== 'date' &&
+									column !== 'time',
 							}"
 						/>
 					</td>
@@ -130,22 +129,30 @@
 								:class="compact ? ['truncate', compactRankPadding] : 'px-4 py-3'"
 							>
 								<span v-if="record.levelPosition != null">
-									#{{ number.format(record.levelPosition) }}
+									#{{ formatNumber(record.levelPosition) }}
 								</span>
 								<span v-else class="text-muted-foreground">{{
 									labels.notRanked
 								}}</span>
 							</DataTableCellLink>
 						</td>
-						<td v-else-if="column === 'time'" class="p-0 font-semibold tabular-nums">
+						<td
+							v-else-if="column === 'time'"
+							class="p-0 text-right font-semibold tabular-nums"
+						>
 							<DataTableCellLink
 								:to="recordPath(record)"
 								:aria-label="recordAriaLabel(record)"
 								focusable
-								:class="compact ? 'whitespace-nowrap py-3 pl-1 pr-2' : 'px-4 py-3'"
+								class="flex items-center justify-end"
+								:class="compact ? 'pl-1 pr-2' : 'px-4'"
 								@click.capture="beginTransition($event, record)"
 							>
-								<span
+								<RecordTime
+									:time="record.time"
+									:medal="record.medal"
+									:delta-from="fastestTime"
+									:delta-label="labels.delta"
 									:style="
 										transition.sourceStyle(
 											transitionScope,
@@ -155,26 +162,7 @@
 										)
 									"
 									data-shared-transition-source="metric"
-								>
-									{{ formatTime(record.time) }}
-								</span>
-							</DataTableCellLink>
-						</td>
-						<td v-else-if="column === 'medal'" :class="compact ? 'p-0' : 'px-4 py-3'">
-							<MedalBadge :tier="record.medal" :compact="compact" />
-						</td>
-						<td v-else-if="column === 'delta'" class="p-0 tabular-nums text-muted">
-							<DataTableCellLink
-								:to="recordPath(record)"
-								:aria-label="recordAriaLabel(record)"
-								:class="compact ? 'truncate px-2 py-3' : 'px-4 py-3'"
-							>
-								{{
-									fastestTime === undefined
-										? labels.notRanked
-										: (formatTournamentDelta(record.time, fastestTime) ??
-											labels.notRanked)
-								}}
+								/>
 							</DataTableCellLink>
 						</td>
 						<td v-else-if="column === 'status'" class="p-0">
@@ -190,7 +178,7 @@
 								/>
 							</DataTableCellLink>
 						</td>
-						<td v-else-if="column === 'points'" class="p-0">
+						<td v-else-if="column === 'points'" class="p-0 text-right">
 							<DataTableCellLink
 								:to="recordPath(record)"
 								:aria-label="recordAriaLabel(record)"
@@ -198,20 +186,14 @@
 								<RecordPointValue
 									:points="record.levelDecayedPoints"
 									:compact="compact"
-									:decay-multiplier="
-										compact
-											? recordPointsRatio(
-													record.levelDecayedPoints,
-													record.levelPoints,
-												)
-											: record.levelDecayMultiplier
-									"
+									:base-points="record.levelPoints"
+									:decay-multiplier="record.levelDecayMultiplier"
 									:not-ranked-label="labels.notRanked"
 									:decay-label="labels.decayPercentage"
 								/>
 							</DataTableCellLink>
 						</td>
-						<td v-else-if="column === 'rankedPoints'" class="p-0">
+						<td v-else-if="column === 'rankedPoints'" class="p-0 text-right">
 							<DataTableCellLink
 								:to="recordPath(record)"
 								:aria-label="recordAriaLabel(record)"
@@ -219,14 +201,9 @@
 								<RecordPointValue
 									:points="record.playerDecayedPoints"
 									:compact="compact"
-									:decay-multiplier="
-										compact
-											? recordPointsRatio(
-													record.playerDecayedPoints,
-													record.levelDecayedPoints,
-												)
-											: record.globalDecayMultiplier
-									"
+									ranked
+									:base-points="record.levelDecayedPoints"
+									:decay-multiplier="record.globalDecayMultiplier"
 									:not-ranked-label="labels.notRanked"
 									:decay-label="labels.decayPercentage"
 								/>
@@ -254,10 +231,9 @@ import {
 	DETAIL_TABLE_WIDTHS,
 	getRecordHistoryColumns,
 	type RecordHistoryColumn,
-	recordPointsRatio,
 } from '~/utils/recordHistoryColumns'
+import { formatTime } from '~/utils/recordTime'
 import type { SupporterMap } from '~/utils/supporters'
-import { formatTournamentDelta } from '~/utils/tournament'
 
 const props = withDefaults(
 	defineProps<{
@@ -270,7 +246,6 @@ const props = withDefaults(
 		showLevel?: boolean
 		showPlayer?: boolean
 		rankFirst?: boolean
-		showDelta?: boolean
 		compact?: boolean
 		fastestTime?: number
 		viewerUserId?: number
@@ -300,51 +275,51 @@ const props = withDefaults(
 		showLevel: true,
 		showPlayer: false,
 		rankFirst: false,
-		showDelta: false,
 		statusMode: 'none',
 	},
 )
 
-const { locale, t } = useAppI18n()
+const { t } = useAppI18n()
 const transition = useSharedViewTransition()
-const number = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }))
+const formatNumber = useFormatNumber('one-decimal')
 const compactRankPadding = 'py-3 pl-4 pr-1'
-const compactHeaderPadding: Partial<Record<RecordHistoryColumn, string>> = {
-	medal: 'relative p-0',
+const compactHeaderPadding: Record<RecordHistoryColumn, string> = {
 	rank: compactRankPadding,
+	level: 'px-4 py-3',
+	player: 'px-4 py-3',
+	time: 'pl-1 pr-2 py-3',
+	status: 'px-1 py-3',
+	points: 'px-2 py-3 sm:pr-3',
+	rankedPoints: 'px-2 py-3 sm:pr-3',
+	date: 'px-2 py-3',
 }
 const showStatus = computed(() => props.statusMode !== 'none')
-const showDeltaColumn = computed(() => props.showDelta && props.fastestTime !== undefined)
 const columns = computed(() =>
 	getRecordHistoryColumns({
 		showLevel: props.showLevel,
 		showPlayer: props.showPlayer,
 		rankFirst: props.rankFirst,
 		showStatus: showStatus.value,
-		showDelta: showDeltaColumn.value,
 	}),
 )
 const tableMinWidth = computed(() => {
-	if (props.compact && props.showLevel && props.showPlayer)
-		return showDeltaColumn.value ? 'min-w-[66rem]' : 'min-w-[61rem]'
-	if (props.compact) return showDeltaColumn.value ? 'min-w-[47rem]' : 'min-w-[42rem]'
+	if (props.compact && props.showLevel && props.showPlayer) return 'min-w-[61rem]'
+	if (props.compact) return 'min-w-[42rem]'
 	if (props.showLevel && props.showPlayer) {
-		if (showStatus.value) return showDeltaColumn.value ? 'min-w-[75rem]' : 'min-w-[68rem]'
-		return showDeltaColumn.value ? 'min-w-[71rem]' : 'min-w-[64rem]'
+		if (showStatus.value) return 'min-w-[68rem]'
+		return 'min-w-[64rem]'
 	}
-	if (showStatus.value) return showDeltaColumn.value ? 'min-w-[64rem]' : 'min-w-[57rem]'
-	return showDeltaColumn.value ? 'min-w-[60rem]' : 'min-w-[53rem]'
+	if (showStatus.value) return 'min-w-[57rem]'
+	return 'min-w-[53rem]'
 })
 
 function columnWidth(column: RecordHistoryColumn) {
 	if (props.compact && column === 'rank') return 'w-16 sm:w-[4.5rem]'
 	if (props.compact && column !== 'level' && column !== 'player')
-		return DETAIL_TABLE_WIDTHS[column]
-	if (column === 'medal') return 'w-[5rem]'
+		return column === 'time' ? 'w-32 sm:w-36' : DETAIL_TABLE_WIDTHS[column]
 	if (column === 'player' && props.showLevel) return 'w-[11rem]'
 	if (column === 'rank') return 'w-[5rem]'
-	if (column === 'time') return 'w-[5rem]'
-	if (column === 'delta') return 'w-[7rem]'
+	if (column === 'time') return 'w-36'
 	if (column === 'status') return 'w-[4rem]'
 	if (column === 'points' || column === 'rankedPoints') return 'w-[8rem]'
 	if (column === 'date') return 'w-[10rem]'
@@ -352,12 +327,9 @@ function columnWidth(column: RecordHistoryColumn) {
 }
 
 function columnLabel(column: RecordHistoryColumn) {
-	if (column === 'medal') return t('medals.column')
 	if (column === 'level') return props.labels.level
 	if (column === 'player') return props.labels.player
 	if (column === 'rank') return props.labels.rank
-	if (column === 'time') return props.labels.time
-	if (column === 'delta') return props.labels.delta
 	if (column === 'status') return props.labels.status
 	return props.labels.date
 }
@@ -365,11 +337,6 @@ function columnLabel(column: RecordHistoryColumn) {
 function visibleStatus(record: RecordHistoryRow) {
 	if (props.statusMode === 'all') return record.pbOrWr
 	return record.pbOrWr === 'world-record' ? record.pbOrWr : null
-}
-
-function formatTime(seconds: number) {
-	const minutes = Math.floor(seconds / 60)
-	return `${minutes}:${(seconds - minutes * 60).toFixed(3).padStart(6, '0')}`
 }
 
 function recordPath(record: RecordHistoryRow) {

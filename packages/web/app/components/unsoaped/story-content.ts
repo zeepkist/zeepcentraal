@@ -16,7 +16,9 @@ import {
 import { playerSeasons, seasonHighlights, tournamentMargins, trackResults } from './tournaments'
 
 type Value = number | string | null
-type MetricCopy = string | [label: string, unit: UnsoapedMetric['unit'], reference?: 'record']
+type MetricCopy =
+	| string
+	| [label: string, unit: Exclude<UnsoapedMetric['unit'], 'record-time'>, reference?: 'record']
 type Block<T extends UnsoapedBlock['type']> = Extract<UnsoapedBlock, { type: T }>
 type TopLevels = Pick<Block<'preview'>, 'id' | 'concept' | 'title' | 'description' | 'image'> & {
 	type: 'top-levels'

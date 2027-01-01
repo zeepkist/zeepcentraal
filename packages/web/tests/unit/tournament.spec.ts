@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest'
 
 import type { TournamentStanding } from '../../app/types/tournament'
+import { formatTime } from '../../app/utils/recordTime'
 import {
-	formatTournamentDelta,
 	formatTournamentPeriod,
 	isTrackTournamentActive,
 	nextTournamentBoundary,
@@ -89,15 +89,15 @@ describe('formatTournamentPeriod', () => {
 	})
 })
 
-describe('formatTournamentDelta', () => {
+describe('tournament deltas', () => {
 	test('uses positive gaps from first place and hides tied leaders', () => {
-		expect(formatTournamentDelta(42.123, 42.123)).toBeNull()
-		expect(formatTournamentDelta(42.1234, 42.123)).toBeNull()
-		expect(formatTournamentDelta(42.246, 42.123)).toBe('+0.123')
+		expect(formatTime(42.123, { deltaFrom: 42.123 })).toBe('—')
+		expect(formatTime(42.1234, { deltaFrom: 42.123 })).toBe('< +0.001')
+		expect(formatTime(42.246, { deltaFrom: 42.123 })).toBe('+0.123')
 	})
 
 	test('uses race-time formatting for gaps of at least one minute', () => {
-		expect(formatTournamentDelta(112.123, 42.123)).toBe('+1:10.000')
+		expect(formatTime(112.123, { deltaFrom: 42.123 })).toBe('+1:10.000')
 	})
 })
 

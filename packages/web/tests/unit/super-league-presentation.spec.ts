@@ -143,7 +143,7 @@ describe('Super League standings presentation', () => {
 		expect(standings).toContain('table-fixed')
 		expect(standings).toContain('<colgroup>')
 		expect(standings).toContain('scope="col"')
-		expect(standings).toContain('new Intl.NumberFormat(locale.value)')
+		expect(standings).toContain('const formatNumber = useFormatNumber()')
 		expect(standings).toContain('labels.emptyValue')
 		expect(standings).toContain('row.steamId')
 	})

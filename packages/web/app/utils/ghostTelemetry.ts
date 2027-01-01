@@ -119,11 +119,6 @@ export function telemetryPaths(
 	return { speed, armsUp: band('armsUp', 49), braking: band('braking', 61) }
 }
 
-export function telemetryTime(seconds: number) {
-	const ms = Math.round(seconds * 1000)
-	return Math.floor(ms / 60000) + ':' + ((ms % 60000) / 1000).toFixed(3).padStart(6, '0')
-}
-
 export function telemetryReading(
 	frame: GhostPlaybackFrame | null,
 	time: number,

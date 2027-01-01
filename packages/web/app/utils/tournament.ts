@@ -138,17 +138,6 @@ export function formatTournamentPeriod(
 	}).format(new Date(Date.UTC(year, month - 1, 1)))
 }
 
-export function formatTournamentTime(seconds: number): string {
-	const minutes = Math.floor(seconds / 60)
-	return `${minutes}:${(seconds - minutes * 60).toFixed(3).padStart(6, '0')}`
-}
-
-export function formatTournamentDelta(time: number, fastestTime: number): string | null {
-	const delta = Math.max(0, time - fastestTime)
-	if (delta < 0.0005) return null
-	return delta < 60 ? `+${delta.toFixed(3)}` : `+${formatTournamentTime(delta)}`
-}
-
 export function validTournamentSlug(type: TrackTournamentType, slug: string): boolean {
 	if (type === 0) return /^\d{4}-w(?:0[1-9]|[1-4]\d|5[0-3])$/.test(slug)
 	if (type === 1) return /^\d{4}-(?:0[1-9]|1[0-2])$/.test(slug)

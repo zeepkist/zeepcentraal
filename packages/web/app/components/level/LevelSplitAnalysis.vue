@@ -21,7 +21,7 @@
 				/>
 				<span class="text-sm font-semibold text-highlighted">{{ player.userName }}</span>
 				<span class="font-mono text-xs tabular-nums text-muted-foreground">
-					{{ formatTime(player.time) }}
+					<RecordTime :time="player.time" />
 				</span>
 			</NuxtLink>
 		</div>
@@ -114,13 +114,8 @@ const props = withDefaults(
 	{ showViewerComparison: false },
 )
 
-const { locale } = useAppI18n()
-const deltaFormat = computed(
-	() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 0 }),
-)
-const speedFormat = computed(
-	() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }),
-)
+const formatMilliseconds = useFormatNumber('integer')
+const formatSpeed = useFormatNumber('one-decimal')
 const visibleSeries = computed(() =>
 	props.analysis.series.filter(
 		(player) => !player.viewerComparison || props.showViewerComparison,
@@ -158,7 +153,7 @@ function formatCheckpoint(index: number) {
 
 function formatDeltaTick(value: number | Date) {
 	return typeof value === 'number'
-		? `${deltaFormat.value.format(value)}${props.labels.millisecondsUnit}`
+		? `${formatMilliseconds(value)}${props.labels.millisecondsUnit}`
 		: ''
 }
 
@@ -181,7 +176,7 @@ function resolveTooltipEntries(values: unknown, mode: 'delta' | 'speed'): Dashbo
 		const formattedValue =
 			mode === 'delta'
 				? `${value > 0 ? '+' : ''}${formatDeltaTick(value)}`
-				: `${speedFormat.value.format(value)} ${props.labels.speedUnit}`
+				: `${formatSpeed(value)} ${props.labels.speedUnit}`
 		return [
 			{
 				key: player.key,
@@ -204,10 +199,5 @@ function selectVisibleData(data: Array<Record<string, number>>, scale = 1) {
 			}),
 		),
 	}))
-}
-
-function formatTime(seconds: number) {
-	const minutes = Math.floor(seconds / 60)
-	return `${minutes}:${(seconds - minutes * 60).toFixed(3).padStart(6, '0')}`
 }
 </script>

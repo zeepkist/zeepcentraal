@@ -6,12 +6,12 @@ import { test } from '../support/browser'
 test.setTimeout(90_000)
 
 for (const path of ['/adventure', '/adventure/a']) {
-	test(`Adventure level times show earned medals before PB and WR times on ${path}`, async ({
+	test(`Adventure level times show earned medals after PB and WR times on ${path}`, async ({
 		page,
 	}) => {
 		await page.goto(path, { waitUntil: 'domcontentloaded' })
 		await waitForHydration(page)
-		await page.getByRole('button', { name: 'Show level times for Preview player 1' }).click()
+		await page.getByRole('button', { name: 'Show level times for Fixture Racer One' }).click()
 		const details = page.getByTestId('adventure-player-levels')
 		const rows = details.locator('tr[data-adventure-level]')
 		await expect(rows).toHaveCount(path === '/adventure' ? 4 : 2)
@@ -20,6 +20,28 @@ for (const path of ['/adventure', '/adventure/a']) {
 			[9202, 'Silver', 'Expert'],
 		] as const) {
 			const row = details.locator(`tr[data-adventure-level="${id}"]`)
+			await expect(row.getByRole('cell')).toHaveCount(3)
+			const best = row.getByRole('cell').nth(1)
+			const timeValue = best.getByText('00:55.123', { exact: true })
+			const gap = best.getByText('+20.123')
+			await expect(timeValue).toHaveText('00:55.123')
+			await expect(gap).toContainText('+20.123')
+			for (const target of [timeValue, gap]) {
+				await target.hover()
+				const tooltip = page.getByRole('tooltip')
+				await expect(tooltip).toHaveCount(1)
+				await expect(tooltip).toContainText('00:55.123456')
+				await expect(tooltip).toContainText('+20.123456')
+			}
+			await page.mouse.move(0, 0)
+			await expect(page.getByRole('tooltip')).toHaveCount(0)
+			await expect(timeValue).toHaveCSS('text-align', 'right')
+			await expect(gap).toHaveCSS('text-align', 'right')
+			const timeBox = await timeValue.boundingBox()
+			const gapBox = await gap.boundingBox()
+			expect(gapBox!.y).toBeGreaterThan(timeBox!.y)
+			const size = (element: Element) => Number.parseFloat(getComputedStyle(element).fontSize)
+			expect(await gap.evaluate(size)).toBe(await timeValue.evaluate(size))
 			for (const [index, medal] of [
 				[1, pb],
 				[2, wr],
@@ -28,10 +50,11 @@ for (const path of ['/adventure', '/adventure/a']) {
 				const image = cell.getByRole('img', { name: medal, exact: true })
 				await expect(image).toBeVisible()
 				const icon = await image.boundingBox()
-				const time = await cell.locator('a > span:last-child').boundingBox()
-				expect(icon!.x + icon!.width).toBeLessThanOrEqual(time!.x)
+				const time = await cell.locator('[data-record-time]').boundingBox()
+				expect(icon!.x - time!.x - time!.width).toBeCloseTo(8, 0)
 			}
 			const height = await row.evaluate((element) => element.getBoundingClientRect().height)
+			expect(height).toBeLessThanOrEqual(37)
 			await row.locator('img').evaluateAll((images) => {
 				for (const image of images) image.style.display = 'none'
 			})
@@ -149,35 +172,38 @@ test('user leaderboard displays six medal counts and supports medal sorting', as
 			.screenshot({ path: test.info().outputPath('medal-leaderboard.png') })
 })
 
-test('level shows calculated targets and one medal immediately before time', async ({ page }) => {
+test('level shows calculated targets and one medal immediately after time', async ({ page }) => {
 	await page.goto('/level/medal-fixture-level', { waitUntil: 'domcontentloaded' })
 	await waitForHydration(page)
 	await expect(page.getByText('0:38.251', { exact: true })).toBeVisible()
 	await expect(page.getByText('0:36.433', { exact: true })).toBeVisible()
 	await expect(
-		page.locator('.level-hero').getByRole('img', { name: 'Apex', exact: true }),
+		page
+			.getByRole('region', { name: 'World Record' })
+			.getByRole('img', { name: 'Apex', exact: true }),
 	).toBeVisible()
 	await page.getByRole('tab', { name: 'Records', exact: true }).click()
-	await page.locator('section[aria-labelledby="personal-bests-heading"]').scrollIntoViewIfNeeded()
-	const table = page.locator('table').first()
+	const table = page.getByRole('region', { name: 'Personal Bests' }).getByRole('table')
+	await table.scrollIntoViewIfNeeded()
 	await expect(table).toBeVisible({ timeout: 20_000 })
 	const row = table.getByRole('row').filter({ hasText: 'Medal fixture' })
 	await expect(row.getByRole('img', { name: 'Apex', exact: true })).toBeVisible()
 	await expect(row.getByRole('img', { name: 'World Record', exact: true })).toHaveCount(0)
 	const headers = await table.getByRole('columnheader').allTextContents()
-	const medalIndex = headers.findIndex((header) => header.trim() === 'Medal')
-	expect(medalIndex).toBeGreaterThanOrEqual(0)
-	expect(headers[medalIndex + 1]?.trim()).toBe('Time')
-	const medalCell = row.getByRole('cell').nth(medalIndex)
-	await expect(medalCell.getByRole('img')).toHaveCount(1)
-	const medalSize = await medalCell.getByRole('img').evaluate((image) => ({
+	const timeIndex = headers.findIndex((header) => header.trim() === 'Time')
+	expect(timeIndex).toBeGreaterThanOrEqual(0)
+	expect(headers.map((header) => header.trim())).not.toContain('Medal')
+	const timeCell = row.getByRole('cell').nth(timeIndex)
+	await expect(timeCell.getByRole('img')).toHaveCount(1)
+	const medalSize = await timeCell.getByRole('img').evaluate((image) => ({
 		height: image.getBoundingClientRect().height,
 		rowHeight: image.closest('tr')?.getBoundingClientRect().height ?? 0,
 	}))
 	expect(medalSize.height).toBe(32)
 	expect(medalSize.height).toBeLessThan(medalSize.rowHeight)
 	const rowHeight = await row.evaluate((element) => element.getBoundingClientRect().height)
-	const badge = medalCell.locator('span').first()
+	expect(rowHeight).toBe(52)
+	const badge = timeCell.locator('img')
 	await badge.evaluate((element) => {
 		element.style.display = 'none'
 	})
@@ -185,9 +211,13 @@ test('level shows calculated targets and one medal immediately before time', asy
 	await badge.evaluate((element) => {
 		element.style.removeProperty('display')
 	})
-	expect(
-		await medalCell.evaluate((cell) => cell.getBoundingClientRect().width),
-	).toBeLessThanOrEqual(80)
+	const time = await timeCell.locator('[data-record-time]').boundingBox()
+	const title = await table
+		.getByRole('columnheader', { name: 'Time' })
+		.locator('span')
+		.boundingBox()
+	expect(title!.x + title!.width).toBeCloseTo(time!.x + time!.width, 0)
+	expect((await badge.boundingBox())!.x).toBeGreaterThan(time!.x + time!.width)
 	if (test.info().project.name === 'chromium')
 		await table.screenshot({ path: test.info().outputPath('record-medal.png') })
 })
@@ -357,18 +387,36 @@ for (const path of [
 	'/totm/2026-01',
 	'/super-league/season-777/round-1/level-777',
 ]) {
-	test(`${path} shows earned medals before time`, async ({ page }) => {
+	test(`${path} shows earned medals after time`, async ({ page }) => {
 		await page.goto(path, { waitUntil: 'domcontentloaded' })
 		await waitForHydration(page)
 		const table = page.locator('table').first()
 		await table.scrollIntoViewIfNeeded()
 		const headers = await table.getByRole('columnheader').allTextContents()
-		const medalIndex = headers.findIndex((header) => header.trim() === 'Medal')
-		expect(medalIndex).toBeGreaterThanOrEqual(0)
-		expect(headers[medalIndex + 1]?.trim()).toBe('Time')
+		const timeIndex = headers.findIndex((header) => header.trim() === 'Time')
+		expect(timeIndex).toBeGreaterThanOrEqual(0)
+		expect(headers.map((header) => header.trim())).not.toContain('Medal')
 		for (const [index, medal] of ['Apex', 'Expert', 'Bronze'].entries()) {
-			const cell = table.locator('tbody tr').nth(index).getByRole('cell').nth(medalIndex)
-			await expect(cell.getByRole('img', { name: medal, exact: true })).toBeVisible()
+			const row = table.locator('tbody tr').nth(index)
+			const cell = row.getByRole('cell').nth(timeIndex)
+			const image = cell.getByRole('img', { name: medal, exact: true })
+			await expect(image).toBeVisible()
+			const icon = await image.boundingBox()
+			const time = await cell.locator('[data-record-time]').boundingBox()
+			const title = await table
+				.getByRole('columnheader')
+				.nth(timeIndex)
+				.locator('span')
+				.boundingBox()
+			expect(title!.x + title!.width).toBeCloseTo(time!.x + time!.width, 0)
+			expect(icon!.width).toBe(32)
+			expect(icon!.x - time!.x - time!.width).toBeCloseTo(8, 0)
+			const mobileTrack = test.info().project.name === 'mobile' && path.startsWith('/tot')
+			// The final row has no following row to share a collapsed border with.
+			const last = await row.evaluate((element) => element.matches(':last-child'))
+			expect((await row.boundingBox())!.height).toBe(
+				(mobileTrack ? 41 : 45) - (last ? 0.5 : 0),
+			)
 		}
 	})
 }

@@ -16,9 +16,9 @@
 			<UBadge color="neutral" variant="soft">{{ labels.record(record.recordId) }}</UBadge>
 		</div>
 		<ShowcaseTitle
-			:title="formatTime(record.time)"
+			:title="recordTime"
 			class="tabular-nums"
-			:aria-label="`${labels.recordTime} ${formatTime(record.time)}`"
+			:aria-label="`${labels.recordTime} ${recordTime}`"
 			:style="transition.targetStyle('record', record.recordId, 'metric')"
 			data-shared-transition-target="metric"
 		/>
@@ -48,7 +48,7 @@
 <script setup lang="ts">
 import { NuxtLink } from '#components'
 import type { RecordHeroSource } from '~/types/recordDetail'
-import { getNumberFormatter } from '~/utils/intlFormatters'
+import { formatTime } from '~/utils/recordTime'
 
 const props = defineProps<{
 	record: RecordHeroSource
@@ -76,15 +76,13 @@ const props = defineProps<{
 	}
 }>()
 
-const { locale } = useAppI18n()
 const transition = useSharedViewTransition()
-const numberFormat = computed(() => getNumberFormatter(locale.value, 'one-decimal'))
+const formatNumber = useFormatNumber('one-decimal', () => props.labels.unavailable)
+const recordTime = computed(() => formatTime(props.record.time, { fullPrecision: true }))
 const metrics = computed(() => [
 	{
 		label: props.labels.levelRank,
-		value: props.levelRank
-			? `#${numberFormat.value.format(props.levelRank)}`
-			: props.labels.unavailable,
+		value: props.levelRank ? `#${formatNumber(props.levelRank)}` : props.labels.unavailable,
 	},
 	{ label: props.labels.rankedPoints, value: formatNumber(props.rankedPoints) },
 	{
@@ -97,13 +95,4 @@ const metrics = computed(() => [
 	},
 	{ label: props.labels.modVersion, value: props.modVersion || props.labels.unavailable },
 ])
-
-function formatNumber(value: number | null | undefined) {
-	return value == null ? props.labels.unavailable : numberFormat.value.format(value)
-}
-
-function formatTime(seconds: number) {
-	const minutes = Math.floor(seconds / 60)
-	return `${minutes}:${(seconds - minutes * 60).toFixed(3).padStart(6, '0')}`
-}
 </script>

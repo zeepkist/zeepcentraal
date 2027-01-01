@@ -24,6 +24,7 @@ const entityLink = z
 	.regex(/^\/(?:level\/[A-F0-9]{32}|record\/[1-9][0-9]*|user\/[0-9]{17})$/)
 	.optional()
 const metric = z.discriminatedUnion('unit', [
+	z.strictObject({ label, unit: z.literal('record-time'), value: number, deltaFrom: number }),
 	z.strictObject({
 		label,
 		unit: z.enum([

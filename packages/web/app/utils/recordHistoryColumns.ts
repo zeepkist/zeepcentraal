@@ -1,23 +1,12 @@
 export type RecordHistoryColumn =
-	| 'level'
-	| 'player'
-	| 'rank'
-	| 'time'
-	| 'medal'
-	| 'delta'
-	| 'status'
-	| 'points'
-	| 'rankedPoints'
-	| 'date'
+	'level' | 'player' | 'rank' | 'time' | 'status' | 'points' | 'rankedPoints' | 'date'
 
 export const DETAIL_TABLE_WIDTHS = {
 	rank: 'w-14 sm:w-[4.5rem]',
-	medal: 'w-6',
 	time: 'w-[6.25rem] sm:w-[7.5rem]',
 	points: 'w-15 sm:w-22',
 	rankedPoints: 'w-15 sm:w-22',
 	date: 'w-20 sm:w-34',
-	delta: 'w-19',
 	status: 'w-16',
 } as const
 
@@ -39,7 +28,6 @@ export type RecordHistoryColumnOptions = {
 	showPlayer?: boolean
 	rankFirst?: boolean
 	showStatus?: boolean
-	showDelta?: boolean
 }
 
 export function getRecordHistoryColumns({
@@ -47,7 +35,6 @@ export function getRecordHistoryColumns({
 	showPlayer = false,
 	rankFirst = false,
 	showStatus = false,
-	showDelta = false,
 }: RecordHistoryColumnOptions = {}): RecordHistoryColumn[] {
 	const entityColumns: RecordHistoryColumn[] = []
 	if (showLevel) entityColumns.push('level')
@@ -58,9 +45,7 @@ export function getRecordHistoryColumns({
 		...entityColumns,
 		...(showStatus ? (['status'] as const) : []),
 		...(!rankFirst ? (['rank'] as const) : []),
-		'medal',
 		'time',
-		...(showDelta ? (['delta'] as const) : []),
 		'points',
 		'rankedPoints',
 		'date',

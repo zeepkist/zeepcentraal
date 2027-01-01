@@ -2,7 +2,6 @@
 import type { TournamentStanding } from '~/types/tournament'
 import { MedalTier } from '~/utils/medals'
 import type { SupporterMap } from '~/utils/supporters'
-import { formatTournamentTime } from '~/utils/tournament'
 
 defineProps<{ standings: TournamentStanding[]; supporters: SupporterMap }>()
 const { locale, t } = useAppI18n()
@@ -40,7 +39,7 @@ const podiumMedals: Partial<Record<number, MedalTier>> = {
 				<p
 					class="text-2xl leading-none font-black tracking-tight text-highlighted tabular-nums"
 				>
-					{{ formatTournamentTime(entry.time) }}
+					<RecordTime :time="entry.time" />
 				</p>
 			</div>
 			<span class="text-right text-xs font-semibold text-muted-foreground tabular-nums">

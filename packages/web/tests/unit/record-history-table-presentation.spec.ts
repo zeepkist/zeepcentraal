@@ -13,7 +13,6 @@ describe('record history table presentation', () => {
 			'player',
 			'status',
 			'rank',
-			'medal',
 			'time',
 			'points',
 			'rankedPoints',
@@ -25,7 +24,6 @@ describe('record history table presentation', () => {
 		expect(getRecordHistoryColumns({ rankFirst: true })).toEqual([
 			'rank',
 			'level',
-			'medal',
 			'time',
 			'points',
 			'rankedPoints',
@@ -33,18 +31,15 @@ describe('record history table presentation', () => {
 		])
 		expect(
 			getRecordHistoryColumns({ showLevel: false, showPlayer: true, rankFirst: true }),
-		).toEqual(['rank', 'player', 'medal', 'time', 'points', 'rankedPoints', 'date'])
+		).toEqual(['rank', 'player', 'time', 'points', 'rankedPoints', 'date'])
 	})
 
-	it('places an enabled delta column directly after time', () => {
-		expect(
-			getRecordHistoryColumns({
-				showLevel: false,
-				showPlayer: true,
-				rankFirst: true,
-				showDelta: true,
-			}),
-		).toEqual(['rank', 'player', 'medal', 'time', 'delta', 'points', 'rankedPoints', 'date'])
+	it('stacks the gap in the time cell without a separate column', () => {
+		const table = read('../../app/components/record/RecordHistoryTable.vue')
+		expect(table).not.toContain("column === 'delta'")
+		expect(table).toMatch(
+			/<RecordTime\s+:time="record.time"\s+:medal="record.medal"\s+:delta-from="fastestTime"/,
+		)
 	})
 
 	it('supports status modes, pinned rows, and data-fed point help', () => {

@@ -20,7 +20,9 @@
 					class="font-bold tabular-nums"
 					:class="{ 'text-xs text-muted-foreground': medal.time == null }"
 				>
-					{{ medal.time == null ? pendingLabel : formatTime(medal.time) }}
+					<RecordTime v-if="medal.time != null" :time="medal.time" /><template v-else>{{
+						pendingLabel
+					}}</template>
 				</p>
 			</div>
 		</div>
@@ -77,9 +79,4 @@ const medals = computed(() =>
 		time: props.times[medal.key],
 	})).filter(({ key, time }) => time != null || key === 'apex' || key === 'expert'),
 )
-
-function formatTime(seconds: number) {
-	const minutes = Math.floor(seconds / 60)
-	return `${minutes}:${(seconds - minutes * 60).toFixed(3).padStart(6, '0')}`
-}
 </script>

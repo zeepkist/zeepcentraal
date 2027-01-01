@@ -20,7 +20,8 @@
 				"
 			/>
 			<span class="w-28 text-right text-sm font-bold tabular-nums text-highlighted">
-				{{ formatTime(currentTime) }} / {{ formatTime(duration) }}
+				{{ formatTime(Math.max(0, currentTime)) }} /
+				<RecordTime :time="Math.max(0, duration)" />
 			</span>
 		</div>
 		<div class="flex flex-wrap items-center gap-2">
@@ -119,6 +120,7 @@
 
 <script setup lang="ts">
 import type { GhostCameraMode } from '~/types/ghost'
+import { formatTime } from '~/utils/recordTime'
 
 const { t } = useI18n()
 const dynamicModes = ['strict', 'broadcast'] as const
@@ -160,10 +162,4 @@ defineEmits<{
 }>()
 
 const rateItems = [0.25, 0.5, 1, 2].map((value) => ({ label: `${value}×`, value }))
-
-function formatTime(seconds: number) {
-	const safe = Math.max(0, seconds)
-	const minutes = Math.floor(safe / 60)
-	return `${minutes}:${(safe - minutes * 60).toFixed(3).padStart(6, '0')}`
-}
 </script>

@@ -9,8 +9,8 @@ export type AdventurePlayerLevel = {
 	xxHash: string
 	name: string
 	item: Zc_AdventurePlayerLevelFragment['levelItem']
-	pb: { id: number; milliseconds: number; medal?: number | null } | null
-	worldRecord: { id: number; milliseconds: number; medal?: number | null } | null
+	pb: { id: number; time: number; medal?: number | null } | null
+	worldRecord: { id: number; time: number; medal?: number | null } | null
 	delta: number | null
 }
 
@@ -30,13 +30,11 @@ export function mapAdventurePlayerLevels(
 		const pb = personalBest
 			? {
 					id: personalBest.id,
-					milliseconds: adventureRecordMilliseconds(personalBest.time),
+					time: personalBest.time,
 					medal: personalBest.medal,
 				}
 			: null
-		const worldRecord = wr
-			? { id: wr.id, milliseconds: adventureRecordMilliseconds(wr.time), medal: wr.medal }
-			: null
+		const worldRecord = wr ? { id: wr.id, time: wr.time, medal: wr.medal } : null
 		unique.set(level.id, {
 			id: level.id,
 			series: membership.series,
@@ -45,7 +43,11 @@ export function mapAdventurePlayerLevels(
 			item: membership.levelItem,
 			pb,
 			worldRecord,
-			delta: pb && worldRecord ? pb.milliseconds - worldRecord.milliseconds : null,
+			delta:
+				pb && worldRecord
+					? adventureRecordMilliseconds(pb.time) -
+						adventureRecordMilliseconds(worldRecord.time)
+					: null,
 		})
 	}
 	return [...unique.values()]

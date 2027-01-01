@@ -68,7 +68,6 @@
 
 <script setup lang="ts">
 import type { LevelSummary } from '~/types/app'
-import { getNumberFormatter } from '~/utils/intlFormatters'
 import { isLevelRatingAvailable } from '~/utils/levelRating'
 
 const props = defineProps<{
@@ -95,9 +94,9 @@ const props = defineProps<{
 
 const { locale, t } = useAppI18n()
 const transition = useSharedViewTransition()
-const numberFormat = computed(() => getNumberFormatter(locale.value))
-const percentFormat = computed(() => getNumberFormatter(locale.value, 'percent-one-decimal'))
-const distanceFormat = computed(() => getNumberFormatter(locale.value, 'one-decimal'))
+const formatNumber = useFormatNumber('default', () => props.labels.unavailable)
+const percentFormat = useFormatNumber('percent-one-decimal')
+const distanceFormat = useFormatNumber('one-decimal')
 const metrics = computed(() => [
 	{ label: props.labels.points, value: formatNumber(props.level.points) },
 	{
@@ -109,19 +108,15 @@ const metrics = computed(() => [
 	{ label: props.labels.trackLength, value: formatDistance(props.level.trackLength) },
 ])
 
-function formatNumber(value: number | null | undefined) {
-	return value == null ? props.labels.unavailable : numberFormat.value.format(value)
-}
-
 function formatRating(value: number | null | undefined, voteCount: number | undefined) {
 	return isLevelRatingAvailable(value, voteCount)
-		? percentFormat.value.format(value)
+		? percentFormat(value)
 		: props.labels.unavailable
 }
 
 function formatDistance(value: number | null | undefined) {
 	if (value == null) return props.labels.unavailable
-	if (value >= 1000) return `${distanceFormat.value.format(value / 1000)} km`
-	return `${distanceFormat.value.format(value)} m`
+	if (value >= 1000) return `${distanceFormat(value / 1000)} km`
+	return `${distanceFormat(value)} m`
 }
 </script>

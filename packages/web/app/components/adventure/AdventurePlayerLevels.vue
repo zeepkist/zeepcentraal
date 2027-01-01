@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { formatAdventureDelta, formatAdventureTime } from '~/utils/adventureLeaderboard'
 import { groupAdventurePlayerLevels } from '~/utils/adventurePlayerLevels'
 
 const props = defineProps<{ series?: string; playerId: number }>()
@@ -41,25 +40,26 @@ const options = computed(() => [
 				:aria-label="t('adventure.leaderboard.levelTimes')"
 				tabindex="0"
 			>
-				<table class="w-full min-w-[32rem] text-sm">
+				<table class="w-full min-w-[26rem] text-sm">
 					<thead class="sticky top-0 z-10 bg-card text-muted-foreground">
 						<tr>
 							<th scope="col" class="px-3 py-2 text-left">{{ t('common.level') }}</th>
 							<th scope="col" class="px-3 py-2 text-right">
-								{{ t('adventure.leaderboard.personalBest') }}
+								<span class="relative right-9">{{
+									t('adventure.leaderboard.personalBest')
+								}}</span>
 							</th>
 							<th scope="col" class="px-3 py-2 text-right">
-								{{ t('adventure.leaderboard.worldRecord') }}
-							</th>
-							<th scope="col" class="px-3 py-2 text-right">
-								{{ t('adventure.leaderboard.wrDelta') }}
+								<span class="relative right-9">{{
+									t('adventure.leaderboard.worldRecord')
+								}}</span>
 							</th>
 						</tr>
 					</thead>
 					<tbody v-for="group in groups" :key="group.series.slug">
 						<tr v-if="!series">
 							<th
-								colspan="4"
+								colspan="3"
 								scope="colgroup"
 								class="border-t border-border px-3 py-2 text-left font-semibold"
 							>
@@ -79,14 +79,19 @@ const options = computed(() => [
 									>{{ level.name }}</NuxtLink
 								>
 							</td>
-							<td class="px-3 py-2 text-right tabular-nums">
+							<td class="px-3 text-right tabular-nums">
 								<NuxtLink
 									v-if="level.pb"
 									:to="`/record/${level.pb.id}`"
 									class="flex items-center justify-end gap-2 hover:text-primary"
-									><MedalBadge :tier="level.pb.medal" /><span>{{
-										formatAdventureTime(level.pb.milliseconds)
-									}}</span></NuxtLink
+									><RecordTime
+										:medal="level.pb.medal"
+										adventure
+										:time="level.pb.time"
+										:delta-from="level.worldRecord?.time"
+										:delta-label="
+											t('adventure.leaderboard.wrDelta')
+										" /></NuxtLink
 								><span v-else class="text-muted-foreground">{{
 									t('adventure.leaderboard.notCompleted')
 								}}</span>
@@ -96,20 +101,11 @@ const options = computed(() => [
 									v-if="level.worldRecord"
 									:to="`/record/${level.worldRecord.id}`"
 									class="flex items-center justify-end gap-2 hover:text-primary"
-									><MedalBadge :tier="level.worldRecord.medal" /><span>{{
-										formatAdventureTime(level.worldRecord.milliseconds)
-									}}</span></NuxtLink
+									><RecordTime
+										:medal="level.worldRecord.medal"
+										adventure
+										:time="level.worldRecord.time" /></NuxtLink
 								><span v-else>—</span>
-							</td>
-							<td
-								class="px-3 py-2 text-right tabular-nums"
-								:class="
-									level.delta && level.delta > 0
-										? 'text-muted-foreground'
-										: undefined
-								"
-							>
-								{{ level.delta === null ? '—' : formatAdventureDelta(level.delta) }}
 							</td>
 						</tr>
 					</tbody>

@@ -110,8 +110,14 @@ function medalImage(label: string) {
 					alt=""
 					class="medal-image"
 				/>
+				<RecordTime
+					v-if="metric.unit === 'record-time'"
+					:time="metric.value"
+					:delta-from="metric.deltaFrom"
+					delta-label="Gap to first"
+				/>
 				<UnsoapedLevelCard
-					v-if="'image' in metric && metric.image && metric.to"
+					v-else-if="'image' in metric && metric.image && metric.to"
 					:name="formatMetric(metric)"
 					:to="metric.to"
 					:image="metric.image"

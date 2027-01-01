@@ -77,7 +77,7 @@ test('Lobby played levels fit four cards per row on wide screens', async ({ page
 	await expect.poll(columns).toBe(1)
 })
 
-test('Record tables keep Medal next to Time and show both score percentages', async ({ page }) => {
+test('Record tables show medals inside Time and show both score percentages', async ({ page }) => {
 	await page.route('**/api/session', (route) =>
 		route.fulfill({
 			json: {
@@ -89,10 +89,30 @@ test('Record tables keep Medal next to Time and show both score percentages', as
 	)
 	await openHydrated(page, '/records')
 	const row = page.getByRole('row').filter({ hasText: 'Score fixture track' })
-	await expect(row.getByText('75%', { exact: true })).toBeVisible()
-	await expect(row.getByText('40%', { exact: true })).toBeVisible()
+	for (const [value, amount, share] of [
+		['75%', '75.0037 points', '75.0037% of 100 level points'],
+		['40%', '30.003730111 ranked points', '40.003% of 75.0037 points'],
+	] as const) {
+		const percentage = row.getByText(value, { exact: true })
+		await expect(percentage).toBeVisible()
+		await expect(percentage).toHaveCSS('text-align', 'right')
+		const column = await percentage.evaluate((element) => element.closest('td')!.cellIndex)
+		await expect(page.getByRole('columnheader').nth(column)).toHaveCSS('text-align', 'right')
+		const size = await percentage.evaluate(
+			(element) => getComputedStyle(element.previousElementSibling!).fontSize,
+		)
+		await expect(percentage).toHaveCSS('font-size', size)
+		await percentage.hover()
+		const tooltip = page.getByRole('tooltip')
+		await expect(tooltip).toHaveCount(1)
+		await expect(tooltip).toContainText(amount)
+		await expect(tooltip).toContainText(share)
+	}
 	const columns = await page.getByRole('table').getByRole('columnheader').allTextContents()
-	expect(columns.indexOf('Medal')).toBe(columns.indexOf('Time') - 1)
+	expect(columns).not.toContain('Medal')
+	expect(columns).toContain('Time')
+	await expect(row.getByRole('cell').nth(columns.indexOf('Time')).getByRole('img')).toBeVisible()
+	expect((await row.boundingBox())!.height).toBe(52)
 	const tab = page.getByRole('tab', { name: 'Personal bests', exact: true })
 	await tab.click()
 	await expect(page).toHaveURL(/view=personal-bests/)

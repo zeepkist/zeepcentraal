@@ -95,6 +95,15 @@ describe('record history', () => {
 		expect(createDecayPercentageFormatter('en-GB', 3, 3).format(0.985)).toBe('98.500%')
 	})
 
+	it('reserves 0% for exact zero and preserves tiny percentages in tooltips', () => {
+		const percentage = createDecayPercentageFormatter('en-GB')
+		expect(percentage.format(0)).toBe('0%')
+		expect(percentage.format(4e-14)).toBe('< 0.1%')
+		expect(percentage.format(0.00099)).toBe('< 0.1%')
+		expect(percentage.format(0.001)).toBe('0.1%')
+		expect(createDecayPercentageFormatter('en-GB', 20).format(4e-14)).toBe('0.000000000004%')
+	})
+
 	it('keeps fixed columns with optional status and independent row/level navigation', () => {
 		const component = readFileSync(
 			new URL('../../app/components/record/RecordHistoryTable.vue', import.meta.url),

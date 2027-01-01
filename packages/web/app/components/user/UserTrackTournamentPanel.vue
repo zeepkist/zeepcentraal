@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import type { UserTrackTournamentResult } from '~/types/tournament'
-import {
-	formatTournamentPeriod,
-	formatTournamentTime,
-	isTrackTournamentActive,
-	tournamentPath,
-} from '~/utils/tournament'
+import { formatTime } from '~/utils/recordTime'
+import { formatTournamentPeriod, isTrackTournamentActive, tournamentPath } from '~/utils/tournament'
 
 const props = defineProps<{
 	results: UserTrackTournamentResult[]
@@ -16,7 +12,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ previous: []; next: [] }>()
 const { locale, t } = useAppI18n()
-const number = computed(() => new Intl.NumberFormat(locale.value))
+const formatNumber = useFormatNumber()
 const rows = computed(() =>
 	props.results.map((result) => ({
 		...result,
@@ -25,7 +21,7 @@ const rows = computed(() =>
 		period: formatTournamentPeriod(result.type, result.slug, locale.value, (period) =>
 			t('tournaments.weeklyPeriod', period),
 		),
-		formattedTime: formatTournamentTime(result.time),
+		formattedTime: formatTime(result.time, { fullPrecision: true }),
 	})),
 )
 
@@ -96,19 +92,24 @@ function next() {
 									{{ row.period }}
 								</p>
 							</div>
-							<div
-								class="shrink-0 text-right tabular-nums"
-								:title="`${t('tournaments.time')} ${row.formattedTime}`"
+							<UTooltip
+								><div class="shrink-0 text-right tabular-nums">
+									<p class="text-sm font-black">#{{ formatNumber(row.rank) }}</p>
+									<p class="text-xs text-muted-foreground">
+										{{
+											t('tournaments.pointsValue', {
+												points: formatNumber(row.points),
+											})
+										}}
+									</p>
+								</div>
+								<template #content
+									><span class="tabular-nums"
+										>{{ t('tournaments.time') }}
+										<strong>{{ row.formattedTime }}</strong></span
+									></template
+								></UTooltip
 							>
-								<p class="text-sm font-black">#{{ number.format(row.rank) }}</p>
-								<p class="text-xs text-muted-foreground">
-									{{
-										t('tournaments.pointsValue', {
-											points: number.format(row.points),
-										})
-									}}
-								</p>
-							</div>
 						</div>
 					</NuxtLink>
 				</li>

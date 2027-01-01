@@ -5,10 +5,10 @@
 				<tr>
 					<th class="px-1 py-3 sm:px-4">{{ t('tournaments.rank') }}</th>
 					<th class="px-1 py-3 sm:px-4">{{ t('tournaments.player') }}</th>
-					<th class="hidden px-4 py-3 sm:table-cell">{{ t('medals.column') }}</th>
-					<th class="px-1 py-3 sm:px-4">{{ t('tournaments.time') }}</th>
-					<th class="hidden px-4 py-3 sm:table-cell">{{ t('tournaments.delta') }}</th>
-					<th class="px-1 py-3 sm:px-4">{{ t('tournaments.points') }}</th>
+					<th class="px-1 py-3 sm:px-4 text-right">
+						<span class="mr-9">{{ t('tournaments.time') }}</span>
+					</th>
+					<th class="px-1 py-3 sm:px-4 text-right">{{ t('tournaments.points') }}</th>
 					<th class="px-1 py-3 sm:px-4 text-right">{{ t('common.set') }}</th>
 				</tr>
 			</thead>
@@ -55,13 +55,16 @@
 							}}</UBadge></DataTableCellLink
 						>
 					</td>
-					<td class="hidden px-4 py-3 sm:table-cell"><MedalBadge :tier="row.medal" /></td>
-					<td class="p-0 font-semibold tabular-nums">
+					<td class="p-0 text-right font-semibold tabular-nums">
 						<DataTableCellLink
 							:to="recordPath(row)"
-							class="px-1 py-3 sm:px-4"
+							class="flex items-center justify-end px-1 sm:px-4"
 							@click.capture="beginTransition($event, row)"
-							><span
+							><RecordTime
+								:time="row.time"
+								:medal="row.medal"
+								:delta-from="fastestTime"
+								:delta-label="t('tournaments.delta')"
 								:style="
 									transition.sourceStyle(
 										transitionScope,
@@ -71,18 +74,9 @@
 									)
 								"
 								data-shared-transition-source="metric"
-								>{{ formatTournamentTime(row.time) }}</span
-							></DataTableCellLink
-						>
+						/></DataTableCellLink>
 					</td>
-					<td class="hidden p-0 tabular-nums text-muted sm:table-cell">
-						<DataTableCellLink :to="recordPath(row)" class="px-1 py-3 sm:px-4">{{
-							fastestTime === undefined
-								? '—'
-								: (formatTournamentDelta(row.time, fastestTime) ?? '—')
-						}}</DataTableCellLink>
-					</td>
-					<td class="p-0 font-bold tabular-nums">
+					<td class="p-0 text-right font-bold tabular-nums">
 						<DataTableCellLink :to="recordPath(row)" class="px-1 py-3 sm:px-4">{{
 							number.format(row.points)
 						}}</DataTableCellLink>
@@ -109,8 +103,8 @@
 
 <script setup lang="ts">
 import type { TournamentStanding } from '~/types/tournament'
+import { formatTime } from '~/utils/recordTime'
 import type { SupporterMap } from '~/utils/supporters'
-import { formatTournamentDelta, formatTournamentTime } from '~/utils/tournament'
 
 const props = defineProps<{
 	standings: TournamentStanding[]
@@ -124,9 +118,7 @@ const props = defineProps<{
 const skeletonCells = [
 	{ width: 'w-8' },
 	{ width: 'w-24' },
-	{ width: 'w-5', class: 'hidden sm:table-cell' },
-	{ width: 'w-16' },
-	{ width: 'w-12', class: 'hidden sm:table-cell' },
+	{ width: 'ml-auto w-16' },
 	{ width: 'w-10' },
 	{ width: 'ml-auto w-16' },
 ]
@@ -146,7 +138,7 @@ function beginTransition(event: MouseEvent, row: TournamentStanding) {
 		targetRoute: recordPath(row),
 		preview: {
 			title: row.steamName ?? row.steamId ?? t('tournaments.unknownPlayer'),
-			metric: formatTournamentTime(row.time),
+			metric: formatTime(row.time),
 		},
 	})
 }

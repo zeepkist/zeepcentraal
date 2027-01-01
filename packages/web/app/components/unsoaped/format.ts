@@ -1,3 +1,4 @@
+import { formatTime } from '../../utils/recordTime'
 import type { UnsoapedMetric } from './story-schema'
 
 const number = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 })
@@ -28,6 +29,7 @@ export function formatMetric({ unit, value }: UnsoapedMetric): string {
 	if (unit === 'seconds') return formatDuration(value)
 	if (unit === 'hours') return formatDuration(value * 3_600)
 	if (unit === 'date') return date.format(new Date(value))
+	if (unit === 'record-time') return formatTime(value)
 	if (unit === 'text') return value
 	if (unit === 'km/h') return `${speed.format(value)} km/h`
 	if (unit === 'block-id') return `Block #${value}`

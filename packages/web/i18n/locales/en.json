@@ -630,6 +630,10 @@
 				"pointsHelp": "Points earned from this level based on leaderboard position.",
 				"rankedPointsHelp": "Points contributing toward global ranking. Each PB is weighted by its strength compared to the player's other PBs.",
 				"decayPercentage": "Remaining after decay",
+				"pointsValue": "{points} points",
+				"rankedPointsValue": "{points} ranked points",
+				"levelShare": "{percentage} of {base} level points",
+				"rankedShare": "{percentage} of {base} points",
 				"openRecord": "Open record for {level}",
 				"status": ""
 			},

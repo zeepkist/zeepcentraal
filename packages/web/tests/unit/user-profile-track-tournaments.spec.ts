@@ -9,11 +9,8 @@ import { computed, effectScope, nextTick, reactive, ref, toValue, watch } from '
 import { useCursorPagination } from '../../app/composables/useCursorPagination'
 import type { UserProfileSummaryModel } from '../../app/composables/useUserProfileSummary'
 import { useUserTrackTournaments } from '../../app/composables/useUserTrackTournaments'
-import {
-	formatTournamentPeriod,
-	formatTournamentTime,
-	tournamentPath,
-} from '../../app/utils/tournament'
+import { formatTime } from '../../app/utils/recordTime'
+import { formatTournamentPeriod, tournamentPath } from '../../app/utils/tournament'
 import {
 	mapUserTrackTournamentPage,
 	mapUserTrackTournamentResults,
@@ -198,7 +195,7 @@ describe('profile tournament mapping', () => {
 		expect(rows[0]).toMatchObject({ rank: 3, points: 26, time: 61.125, finalizedAt: null })
 		expect(rows[0]).toMatchObject({ imageUrl: '/weekly-track.png', authorName: 'Track author' })
 		expect(rows[1]?.finalizedAt).toBe(final.finalizedAt)
-		expect(formatTournamentTime(rows[0]?.time ?? 0)).toBe('1:01.125')
+		expect(formatTime(rows[0]?.time ?? 0)).toBe('1:01.125')
 	})
 
 	it('maps daily tournament results and links independently', () => {

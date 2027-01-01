@@ -21,9 +21,9 @@
 				<span class="block truncate text-sm font-bold text-highlighted">{{
 					ghost.identity.label
 				}}</span>
-				<span class="block text-xs tabular-nums text-muted">{{
-					formatTime(ghost.record.time)
-				}}</span>
+				<span class="block text-xs tabular-nums text-muted"
+					><RecordTime :time="ghost.record.time"
+				/></span>
 			</span>
 			<TablerIcon
 				v-if="ghost.record.recordId === selectedRecordId"
@@ -43,9 +43,4 @@ defineProps<{
 }>()
 
 defineEmits<{ select: [recordId: number] }>()
-
-function formatTime(seconds: number) {
-	const minutes = Math.floor(seconds / 60)
-	return `${minutes}:${(seconds - minutes * 60).toFixed(3).padStart(6, '0')}`
-}
 </script>

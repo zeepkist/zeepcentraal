@@ -9,9 +9,9 @@ import {
 	telemetryReading,
 	telemetrySamples,
 	telemetryScale,
-	telemetryTime,
 	telemetryWindow,
 } from '../../app/utils/ghostTelemetry'
+import { formatTime } from '../../app/utils/recordTime'
 
 function frame(
 	time: number,
@@ -94,6 +94,6 @@ describe('ghost telemetry', () => {
 		expect(telemetryPaths([frame(1, 20, true), frame(9, 25, true)], 8, 30, 3).armsUp).toBe(
 			'M-400 49H1000',
 		)
-		expect(telemetryTime(59.9998)).toBe('1:00.000')
+		expect(formatTime(59.9998)).toBe('1:00.000')
 	})
 })

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { MEDALS } from '~/utils/medals'
+import { formatTime } from '~/utils/recordTime'
 
 const props = defineProps<{
 	tier?: number | null
@@ -8,11 +9,11 @@ const props = defineProps<{
 }>()
 const { t } = useAppI18n()
 const medal = computed(() => MEDALS.find((value) => value.tier === props.tier))
-const title = computed(() =>
-	medal.value
-		? `${t(medal.value.labelKey)}${props.thresholdMs != null ? ` · ${(props.thresholdMs / 1000).toFixed(3)}s` : ''}`
-		: t('medals.none'),
-)
+const title = computed(() => {
+	if (!medal.value) return t('medals.none')
+	const label = t(medal.value.labelKey)
+	return props.thresholdMs == null ? label : `${label} · ${formatTime(props.thresholdMs / 1000)}`
+})
 </script>
 
 <template>

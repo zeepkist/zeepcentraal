@@ -30,7 +30,7 @@ export function useRecordDetailSummary(recordId: Ref<number>) {
 		if (!value) return
 		const item = value.level?.publiclyVisible ? levelItem.value : null
 		return {
-			title: `${formatOgTime(value.time)} | ${item?.name ?? value.level?.xxHash ?? 'Record'}`,
+			title: `${formatTime(value.time, { clock: 'hours' })} | ${item?.name ?? value.level?.xxHash ?? 'Record'}`,
 			description: `${value.user?.steamName ?? value.user?.steamId ?? 'Unknown player'} | ${String(value.dateCreated)}`,
 			image: item?.imageUrl,
 			rows: [

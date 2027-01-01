@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import type { UnsoapedSnapshot } from '../../../shared/unsoaped/schema'
-import { formatTournamentDelta, formatTournamentTime, tournamentPath } from '../../utils/tournament'
+import { tournamentPath } from '../../utils/tournament'
 import { currentTournamentSeason, tournamentSeasonName } from '../../utils/tournamentSeason'
 import { formatAwardMetric, formatMetric } from './format'
 import type { UnsoapedBlock, UnsoapedMetric, UnsoapedRanking } from './story-schema'
@@ -143,15 +143,11 @@ export function trackResults(
 							},
 							{
 								label: 'Finish time',
-								unit: 'text',
-								value: formatTournamentTime(time),
+								unit: 'record-time',
+								value: time,
+								deltaFrom: fastest,
 							},
 							{ label: 'Points', unit: 'count', value: points },
-							{
-								label: 'Gap to first',
-								unit: 'text',
-								value: formatTournamentDelta(time, fastest) ?? '+0.000',
-							},
 						],
 					},
 				],

@@ -3,7 +3,6 @@ import { NuxtLink } from '#components'
 import type { ZslStanding } from '~/types/app'
 import { MedalTier } from '~/utils/medals'
 import type { SupporterMap } from '~/utils/supporters'
-import { formatTournamentTime } from '~/utils/tournament'
 
 defineProps<{ standings: ZslStanding[]; supporters: SupporterMap }>()
 const { t, locale } = useAppI18n()
@@ -35,11 +34,12 @@ const medals = [MedalTier.Gold, MedalTier.Silver, MedalTier.Bronze]
 				<p
 					class="text-2xl leading-none font-black tracking-tight text-highlighted tabular-nums"
 				>
-					{{
-						entry.time === undefined
-							? t('tournaments.pointsValue', { points: number.format(entry.points) })
-							: formatTournamentTime(entry.time)
-					}}
+					<RecordTime v-if="entry.time !== undefined" :time="entry.time" /><template
+						v-else
+						>{{
+							t('tournaments.pointsValue', { points: number.format(entry.points) })
+						}}</template
+					>
 				</p>
 			</div>
 			<span

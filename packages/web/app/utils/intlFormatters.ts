@@ -1,5 +1,7 @@
 export type NumberFormatPreset =
 	| 'default'
+	| 'integer'
+	| 'precise'
 	| 'one-decimal'
 	| 'two-decimal'
 	| 'compact-one-decimal'
@@ -15,6 +17,8 @@ const dateTimeFormats = new Map<string, Intl.DateTimeFormat>()
 
 const numberOptions: Record<NumberFormatPreset, Intl.NumberFormatOptions> = {
 	default: {},
+	precise: { maximumSignificantDigits: 21 },
+	integer: { maximumFractionDigits: 0 },
 	'one-decimal': { maximumFractionDigits: 1 },
 	'two-decimal': { maximumFractionDigits: 2 },
 	'compact-one-decimal': { notation: 'compact', maximumFractionDigits: 1 },

@@ -2,6 +2,7 @@
 import type { Zc_AdventureLeaderboardFragment } from '@zeepkist/graphql/generated'
 
 import { formatAdventureTime } from '~/utils/adventureLeaderboard'
+import { formatTime } from '~/utils/recordTime'
 
 const props = defineProps<{ leaderboard: Zc_AdventureLeaderboardFragment; series?: string }>()
 defineEmits<{ viewLevels: [] }>()
@@ -82,7 +83,9 @@ const missing = computed(
 			>
 				{{
 					t('adventure.leaderboard.timeGap', {
-						time: formatAdventureTime(leaderboard.playerEntry.gapMs),
+						time: formatTime(Number(leaderboard.playerEntry.gapMs) / 1000, {
+							deltaFrom: 0,
+						}),
 						rank: next.rank,
 						player: nextName,
 						count: leaderboard.playerEntry.completedLevels,

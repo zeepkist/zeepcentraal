@@ -68,7 +68,7 @@ describe('level card presentation', () => {
 		expect(card).toMatch(
 			/common\.points[\s\S]*levels\.card\.personalBests[\s\S]*common\.records[\s\S]*levels\.card\.rating/,
 		)
-		expect(card).toContain('formatMetric(props.level.points)')
+		expect(card).toContain('formatNumber(props.level.points)')
 		expect(card).toContain('isLevelRatingAvailable(props.level.rating, props.level.voteCount)')
 		expect(card).toContain("t('levels.card.unavailable')")
 	})

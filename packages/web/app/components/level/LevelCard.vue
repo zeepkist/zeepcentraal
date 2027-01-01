@@ -85,7 +85,7 @@
 					>{{ bestTimeAuthor }}</span
 				>
 			</span>
-			<strong class="shrink-0 text-sm tabular-nums">{{ formatTime(bestTime) }}</strong>
+			<strong class="shrink-0 text-sm tabular-nums"><RecordTime :time="bestTime" /></strong>
 		</component>
 		<template #actions>
 			<slot name="actions">
@@ -99,7 +99,6 @@
 <script setup lang="ts">
 import { NuxtLink } from '#components'
 import type { LevelSummary } from '~/types/app'
-import { getNumberFormatter } from '~/utils/intlFormatters'
 import { createLevelRatingFormatter, isLevelRatingAvailable } from '~/utils/levelRating'
 import { MEDALS } from '~/utils/medals'
 
@@ -110,7 +109,7 @@ const props = defineProps<{
 
 const { locale, t } = useAppI18n()
 const transition = useSharedViewTransition()
-const numberFormat = computed(() => getNumberFormatter(locale.value))
+const formatNumber = useFormatNumber('default', () => t('levels.card.unavailable'))
 const ratingFormat = computed(() => createLevelRatingFormatter(locale.value))
 const bestTime = computed(() => props.level.worldRecordTime ?? props.level.medals?.author)
 const isWorldRecord = computed(() => props.level.worldRecordTime != null)
@@ -127,9 +126,9 @@ const recordTo = computed(() =>
 )
 const publishDate = computed(() => props.level.publishedAt ?? props.level.dateCreated)
 const cardMetrics = computed(() => [
-	{ label: t('common.points'), value: formatMetric(props.level.points) },
-	{ label: t('levels.card.personalBests'), value: formatMetric(props.level.personalBestCount) },
-	{ label: t('common.records'), value: formatMetric(props.level.recordCount) },
+	{ label: t('common.points'), value: formatNumber(props.level.points) },
+	{ label: t('levels.card.personalBests'), value: formatNumber(props.level.personalBestCount) },
+	{ label: t('common.records'), value: formatNumber(props.level.recordCount) },
 	{
 		label: t('levels.card.rating'),
 		value: isLevelRatingAvailable(props.level.rating, props.level.voteCount)
@@ -137,10 +136,6 @@ const cardMetrics = computed(() => [
 			: t('levels.card.unavailable'),
 	},
 ])
-
-function formatMetric(value?: number | null) {
-	return value == null ? t('levels.card.unavailable') : numberFormat.value.format(value)
-}
 
 function beginTransition(event: MouseEvent) {
 	transition.begin({
@@ -166,10 +161,5 @@ function beginTransition(event: MouseEvent) {
 						},
 		},
 	})
-}
-
-function formatTime(seconds: number) {
-	const minutes = Math.floor(seconds / 60)
-	return `${minutes}:${(seconds - minutes * 60).toFixed(3).padStart(6, '0')}`
 }
 </script>

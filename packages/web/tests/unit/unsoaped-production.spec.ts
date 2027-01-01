@@ -257,14 +257,13 @@ describe('Published recaps', () => {
 					label: '3 Jan 2028',
 					metrics: [
 						{ label: 'Top 1%', value: '#5 of 500' },
-						{ value: '0:32.418' },
+						{ unit: 'record-time', value: 32.418, deltaFrom: 32.292 },
 						{ value: 840 },
-						{ value: '+0.126' },
 					],
 				},
 			],
 		})
-		expect(items[1]?.panels[0]?.metrics[3]?.value).toBe('+0.000')
+		expect(items[1]?.panels[0]?.metrics[1]).toMatchObject({ value: 35, deltaFrom: 35 })
 		expect(items[2]?.panels[0]?.metrics[2]?.value).toBe(0)
 	})
 	it('keeps zero points and omits missing ranks', () => {
