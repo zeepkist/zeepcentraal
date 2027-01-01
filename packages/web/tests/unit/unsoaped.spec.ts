@@ -43,6 +43,7 @@ describe('Unsoaped fixture', () => {
 		expect(formatAwardMetric({ label: 'Time', unit: 'hours', value: 0.51 }, false)).toBe(
 			'31 min',
 		)
+		expect(formatAwardMetric({ label: 'Time', unit: 'hours', value: 1.6 }, false)).toBe('2 hr')
 	})
 	it('keeps the award standings heading independent of the top award', () => {
 		const chapter = storyChapters(player).find((c) => c.id === 'personality')
@@ -536,9 +537,9 @@ describe('Unsoaped fixture', () => {
 
 	it('preserves zeroes and award placements and rounds durations', () => {
 		expect(formatMetric({ label: 'Braking', unit: 'seconds', value: 0 })).toBe('0 s')
-		expect(formatMetric({ label: 'Braking', unit: 'seconds', value: 15_594.1 })).toBe('4.33 h')
+		expect(formatMetric({ label: 'Braking', unit: 'seconds', value: 15_594.1 })).toBe('4.33 hr')
 		expect(formatMetric({ label: 'Time', unit: 'seconds', value: 604_800 })).toBe('7 d')
-		expect(formatMetric({ label: 'Time', unit: 'hours', value: 0.08 })).toBe('4.8 m')
+		expect(formatMetric({ label: 'Time', unit: 'hours', value: 0.08 })).toBe('4.8 min')
 		expect(formatMetric({ label: 'Time', unit: 'seconds', value: 2_592_000 })).toBe('1 mo')
 		expect(formatMetric({ label: 'Run time', unit: 'milliseconds', value: 31482 })).toBe(
 			'31.48 s',

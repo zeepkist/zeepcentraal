@@ -6,7 +6,7 @@ import { unsoapedFixture } from '../unsoaped/fixture'
 
 describe('Unsoaped scenes', () => {
 	for (const story of [unsoapedFixture.community, unsoapedFixture.player]) {
-		it(`keeps ${story.story} results and repeats only the contextual winning margin`, () => {
+		it(`keeps ${story.story} results and repeats only award standings and winning margins`, () => {
 			for (const chapter of storyChapters(story)) {
 				const scenes = storyScenes(story.story, chapter)
 				const blocks = scenes.flatMap((scene) => scene.blocks)
@@ -14,13 +14,14 @@ describe('Unsoaped scenes', () => {
 					Array.from(scene.highlight?.promoted ?? []),
 				)
 				const visible = blocks.flatMap((b) => ('metrics' in b ? (b.metrics ?? []) : []))
-				const victory = chapter.blocks.find(
-					(b) => b.id === 'your-finest-competitive-moment',
+				const contextual = chapter.blocks.flatMap((b) =>
+					b.type === 'stats' &&
+					(b.awardGroup || b.id === 'your-finest-competitive-moment')
+						? b.metrics
+						: [],
 				)
 				for (const metric of promoted)
-					expect(visible.includes(metric)).toBe(
-						victory?.type === 'stats' && victory.metrics.includes(metric),
-					)
+					expect(visible.includes(metric)).toBe(contextual.includes(metric))
 				for (const block of chapter.blocks) {
 					const matches = blocks.filter((b) => b.id === block.id)
 					if (matches.length === 0 && block.type === 'stats') {
@@ -49,6 +50,23 @@ describe('Unsoaped scenes', () => {
 			}
 		})
 	}
+	it('keeps the highlighted percentile on every tied player award', () => {
+		const chapter = unsoapedFixture.player.chapters[0]!
+		const blocks = ['The Lumberjack', 'Another award'].map((title, index) => ({
+			...chapter.blocks[0]!,
+			id: `award-${index}`,
+			title,
+			type: 'stats' as const,
+			awardGroup: 'surfaces',
+			metrics: [
+				{ label: 'Distance', unit: 'km' as const, value: 100 },
+				{ label: 'Top percentile', unit: 'percent' as const, value: 0.05 },
+			],
+		}))
+		const [scene] = storyScenes('player', { ...chapter, blocks })
+		expect(scene?.highlight?.value).toBe('Top 0.05%')
+		expect(scene?.blocks).toEqual(blocks)
+	})
 	it('highlights straight driving and keeps both steering directions together', () => {
 		const chapter = structuredClone(
 			unsoapedFixture.community.chapters.find((c) => c.id === 'telemetry')!,

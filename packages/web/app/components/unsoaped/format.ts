@@ -14,8 +14,8 @@ const suffixes = {
 function formatDuration(seconds: number) {
 	if (seconds >= 2_592_000) return `${number.format(seconds / 2_592_000)} mo`
 	if (seconds >= 86_400) return `${number.format(seconds / 86_400)} d`
-	if (seconds >= 3_600) return `${number.format(seconds / 3_600)} h`
-	if (seconds >= 60) return `${number.format(seconds / 60)} m`
+	if (seconds >= 3_600) return `${number.format(seconds / 3_600)} hr`
+	if (seconds >= 60) return `${number.format(seconds / 60)} min`
 	if (seconds > 0.09999 || seconds === 0) return `${number.format(seconds)} s`
 	if (seconds > 9.999e-5) return `${number.format(seconds * 1e3)} ms`
 	if (seconds > 9.999e-8) return `${number.format(seconds * 1e6)} μs`
@@ -50,7 +50,7 @@ export function formatAwardMetric(metric: UnsoapedMetric, isStanding: boolean): 
 	if (metric.unit === 'hours') {
 		return metric.value < 1
 			? `${Math.round(metric.value * 60)} min`
-			: `${number.format(Math.round(metric.value))} h`
+			: `${number.format(Math.round(metric.value))} hr`
 	}
 	if (metric.unit === 'km/h' || metric.unit === 'km' || metric.unit === 'percent')
 		return formatMetric({ ...metric, value: Math.round(metric.value) })

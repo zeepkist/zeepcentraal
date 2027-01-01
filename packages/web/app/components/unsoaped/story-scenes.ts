@@ -143,8 +143,8 @@ export function storyScenes(kind: UnsoapedStory['story'], chapter: UnsoapedChapt
 	return scenes.map((scene) => {
 		const highlight = sceneHighlight(scene.blocks, repeated)
 		const blocks = scene.blocks.flatMap<UnsoapedBlock>((block) => {
-			// Keep the winning margin alongside its event and level.
-			if (block.id === 'your-finest-competitive-moment') return [block]
+			// Keep standings with their awards and the winning margin with its event.
+			if (block.awardGroup || block.id === 'your-finest-competitive-moment') return [block]
 			if (!('metrics' in block) || !block.metrics) return [block]
 			const metrics = block.metrics.filter(
 				(m) => !highlight?.promoted.has(m) && !repeated.has(m),
