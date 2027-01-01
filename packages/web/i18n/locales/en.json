@@ -35,6 +35,7 @@
 		}
 	},
 	"common": {
+		"dateAtTime": "{date} at {time}",
 		"brand": "ZeepCentraal",
 		"breadcrumbs": "Breadcrumb navigation",
 		"adventure": "Adventure",

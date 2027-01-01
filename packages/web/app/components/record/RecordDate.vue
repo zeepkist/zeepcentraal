@@ -49,11 +49,10 @@ const dateStyle = computed(() => {
 		date-style="medium"
 		time-style="short"
 	/>
-	<NuxtTime
+	<RelativeDate
 		v-else
 		:datetime="datetime"
 		:style="dateStyle"
-		relative
 		:numeric="tournament ? 'always' : 'auto'"
 		relative-style="short"
 	/>

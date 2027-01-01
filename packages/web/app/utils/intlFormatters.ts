@@ -9,7 +9,8 @@ export type NumberFormatPreset =
 	| 'percent-one-decimal'
 	| 'megabyte-one-decimal'
 
-export type DateTimeFormatPreset = 'medium-london' | 'month-london' | 'year-london'
+export type DateTimeFormatPreset =
+	'medium' | 'short-time' | 'medium-london' | 'month-london' | 'year-london'
 
 const maximumEntries = 32
 const numberFormats = new Map<string, Intl.NumberFormat>()
@@ -32,6 +33,8 @@ const numberOptions: Record<NumberFormatPreset, Intl.NumberFormatOptions> = {
 }
 
 const dateTimeOptions: Record<DateTimeFormatPreset, Intl.DateTimeFormatOptions> = {
+	medium: { dateStyle: 'medium' },
+	'short-time': { timeStyle: 'short', hour12: false },
 	'medium-london': { dateStyle: 'medium', timeZone: 'Europe/London' },
 	'month-london': { month: 'long', timeZone: 'Europe/London' },
 	'year-london': { year: 'numeric', timeZone: 'Europe/London' },

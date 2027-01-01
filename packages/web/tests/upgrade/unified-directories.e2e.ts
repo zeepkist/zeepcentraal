@@ -97,7 +97,11 @@ test('Record tables show medals inside Time and show both score percentages', as
 		await expect(percentage).toBeVisible()
 		await expect(percentage).toHaveCSS('text-align', 'right')
 		const column = await percentage.evaluate((element) => element.closest('td')!.cellIndex)
-		await expect(page.getByRole('columnheader').nth(column)).toHaveCSS('text-align', 'right')
+		const header = page.getByRole('columnheader').nth(column)
+		await expect(header).toHaveCSS('text-align', 'right')
+		const label = header.getByRole('button', { name: /points/i })
+		await expect(label).toHaveCSS('text-decoration-style', 'dotted')
+		await expect(label.locator('svg')).toHaveCount(0)
 		const size = await percentage.evaluate(
 			(element) => getComputedStyle(element.previousElementSibling!).fontSize,
 		)
@@ -113,6 +117,15 @@ test('Record tables show medals inside Time and show both score percentages', as
 	expect(columns).toContain('Time')
 	await expect(row.getByRole('cell').nth(columns.indexOf('Time')).getByRole('img')).toBeVisible()
 	expect((await row.boundingBox())!.height).toBe(52)
+	await page.mouse.move(0, 0)
+	await expect(page.getByRole('tooltip')).toHaveCount(0)
+	const date = row.locator('time')
+	const formatted = await date.evaluate((element) => {
+		const value = new Date(element.dateTime)
+		return `${value.toLocaleDateString('en-GB', { dateStyle: 'medium' })} at ${value.toLocaleTimeString('en-GB', { timeStyle: 'short' })}`
+	})
+	await date.hover()
+	await expect(page.getByRole('tooltip')).toHaveText(formatted)
 	const tab = page.getByRole('tab', { name: 'Personal bests', exact: true })
 	await tab.click()
 	await expect(page).toHaveURL(/view=personal-bests/)

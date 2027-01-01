@@ -56,7 +56,7 @@
 
 			<p class="mt-5 flex items-center gap-2 text-xs text-muted-foreground">
 				<TablerIcon name="calendar" class="size-4 text-primary/80" />
-				<NuxtTime :datetime="item.date" relative />
+				<RelativeDate :datetime="item.date" />
 			</p>
 		</NuxtLink>
 	</div>

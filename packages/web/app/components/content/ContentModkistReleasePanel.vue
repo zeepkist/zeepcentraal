@@ -13,10 +13,9 @@
 				</div>
 				<p class="mt-1 text-sm text-muted-foreground">{{ description }}</p>
 			</div>
-			<NuxtTime
+			<RelativeDate
 				v-if="release"
 				:datetime="release.publishedAt"
-				relative
 				class="text-xs text-muted-foreground"
 			/>
 		</div>

@@ -39,7 +39,7 @@ describe('Steam announcement cards', () => {
 		expect(component).toContain('{{ item.contents }}')
 		expect(component).toContain('v-if="item.author"')
 		expect(component).toContain('{{ item.author }}')
-		expect(component).toContain('<NuxtTime :datetime="item.date" relative />')
+		expect(component).toContain('<RelativeDate :datetime="item.date" />')
 		expect(component).toContain('name="external-link"')
 		expect(component).not.toContain('useFetch')
 		expect(component).not.toContain('$fetch')

@@ -32,7 +32,7 @@
 				data-shared-transition-target="title"
 				>{{ record.userName ?? labels.unknownPlayer }}</component
 			>
-			<span>{{ labels.set }} <NuxtTime :datetime="record.dateCreated" relative /></span>
+			<span>{{ labels.set }} <RelativeDate :datetime="record.dateCreated" /></span>
 		</div>
 		<template #facts>
 			<ShowcaseFact v-for="metric in metrics" :key="metric.label" :label="metric.label">{{

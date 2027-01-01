@@ -337,9 +337,8 @@ await Promise.all([initial, import.meta.server ? previewOverview.initial : undef
 										/>
 										<span
 											>Voting closes
-											<NuxtTime
+											<RelativeDate
 												:datetime="voteDeadline"
-												relative
 												numeric="always"
 											/>.</span
 										>

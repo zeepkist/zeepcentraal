@@ -41,7 +41,7 @@ const transitionStyle = computed(() =>
 					{{ record.userName ?? labels.unknownAuthor }}
 				</p>
 				<p v-if="record.dateCreated" class="text-xs text-muted-foreground">
-					{{ labels.worldRecordSet }} <NuxtTime :datetime="record.dateCreated" relative />
+					{{ labels.worldRecordSet }} <RelativeDate :datetime="record.dateCreated" />
 				</p>
 				<div v-else class="h-4" aria-hidden="true" />
 			</div>
