@@ -15,6 +15,7 @@
 					</template>
 				</PageHeader>
 			</template>
+			<template #footer><slot name="footer" /></template>
 		</ContentDocument>
 	</ShowcasePage>
 </template>

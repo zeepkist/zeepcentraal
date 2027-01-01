@@ -48,6 +48,7 @@
 			>
 				<ContentRenderer :value="document" />
 			</article>
+			<slot name="footer" />
 		</component>
 	</DetailColumns>
 </template>

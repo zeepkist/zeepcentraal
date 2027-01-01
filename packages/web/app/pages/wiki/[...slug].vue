@@ -6,12 +6,21 @@
 		:document="document"
 		:table-of-contents-title="t('common.tableOfContents')"
 		show-table-of-contents
-	/>
+	>
+		<template #footer>
+			<ContentWikiPageNavigation
+				v-if="pageNavigation"
+				:previous="pageNavigation.previous"
+				:next="pageNavigation.next"
+			/>
+		</template>
+	</ContentPage>
 </template>
 
 <script setup lang="ts">
 import { modkistReleasesKey } from '~/composables/useModkistReleasesContext'
 import type { ModkistReleases } from '~/types/modkist'
+import { getWikiPageNavigation } from '~/utils/orderedWikiPages'
 
 const route = useRoute('wiki-slug')
 const { t } = useAppI18n()
@@ -28,6 +37,9 @@ const documentRequest = useAsyncData(
 	() => queryCollection('wiki').path(path.value).first(),
 )
 const { data: document } = documentRequest
+const folder = computed(() => path.value.slice(1, path.value.lastIndexOf('/')))
+const categoryRequest = useOrderedWikiPages(folder)
+const pageNavigation = computed(() => getWikiPageNavigation(categoryRequest.data.value, path.value))
 
 const isSetupPage = computed(() => path.value === '/wiki/setup-modkist')
 const releaseQuery = useFetch<ModkistReleases>('/api/modkist/releases', {
@@ -53,7 +65,8 @@ if (import.meta.client) {
 useSeoMeta({ title: () => document.value?.title, description: () => document.value?.description })
 defineOgImage('WikiContent.takumi', { slug: path })
 
-await Promise.all([documentRequest, releaseQuery])
+await Promise.all([documentRequest, releaseQuery, categoryRequest])
+if (categoryRequest.error.value) throw categoryRequest.error.value
 if (!document.value) {
 	throw createError({ statusCode: 404, statusMessage: t('pages.wiki.notFound') })
 }
