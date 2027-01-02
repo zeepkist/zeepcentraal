@@ -106,11 +106,10 @@ describe('user profile record results', () => {
 	it('maps complete contribution points and resolves missing current PB ranks', () => {
 		expect(resultsQuery).toContain('levelPoints {')
 		expect(resultsQuery).toContain('points')
-		expect(composable).toContain('levelPosition: contribution?.levelPosition')
-		expect(composable).toContain('contributionRank: contribution?.contributionRank')
-		expect(composable).toContain('levelDecayedPoints: contribution?.levelDecayedPoints')
-		expect(composable).toContain('playerDecayedPoints: contribution?.playerDecayedPoints')
-		expect(composable).toContain('calculateDecayMultiplier(')
+		expect(composable).toContain('mapRecordContribution(node)')
+		expect(composable).toContain(
+			'mapRecordContribution(contribution, node.level.levelPoints?.points)',
+		)
 		expect(composable).toContain('useRecordRankFallback(wrRowsSource)')
 		expect(composable).toContain('useRecordRankFallback(pbRowsSource)')
 		expect(composable).toContain('useRecordRankFallback(recentRowsSource)')

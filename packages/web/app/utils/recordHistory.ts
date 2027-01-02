@@ -1,6 +1,43 @@
+import {
+	calculateDecayMultiplier,
+	GLOBAL_DECAY_FACTOR,
+	LEVEL_DECAY_FACTOR,
+} from '@zeepkist/core/score'
 import type { RecordHistoryEntriesOrderBy } from '@zeepkist/graphql/generated'
 
 import type { RecordResultStatus } from '~/types/app'
+
+export type RecordContribution = {
+	levelPosition: number | null
+	contributionRank: number | null
+	levelPoints: number | null
+	levelDecayedPoints: number | null
+	playerDecayedPoints: number | null
+	hasContribution?: boolean | null
+}
+
+export function mapRecordContribution(
+	contribution?: RecordContribution,
+	baseLevelPoints?: number | null,
+) {
+	// Flat history rows carry an explicit flag. Nested contributions are already filtered.
+	const { levelPosition, contributionRank, hasContribution = true } = contribution ?? {}
+	return {
+		levelPosition,
+		contributionRank,
+		levelPoints: contribution ? contribution.levelPoints : baseLevelPoints,
+		levelDecayedPoints: contribution?.levelDecayedPoints,
+		playerDecayedPoints: contribution?.playerDecayedPoints,
+		levelDecayMultiplier:
+			hasContribution && levelPosition != null
+				? calculateDecayMultiplier(levelPosition, LEVEL_DECAY_FACTOR)
+				: undefined,
+		globalDecayMultiplier:
+			hasContribution && contributionRank != null
+				? calculateDecayMultiplier(contributionRank, GLOBAL_DECAY_FACTOR)
+				: undefined,
+	}
+}
 
 export const recordHistoryViews = ['recent', 'personal-bests', 'world-records'] as const
 export const recordHistorySorts = ['latest', 'valuable-levels', 'valuable-pbs'] as const

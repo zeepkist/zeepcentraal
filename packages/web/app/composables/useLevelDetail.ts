@@ -1,9 +1,5 @@
 import { useQuery } from '@urql/vue'
-import {
-	calculateDecayMultiplier,
-	GLOBAL_DECAY_FACTOR,
-	LEVEL_DECAY_FACTOR,
-} from '@zeepkist/core/score'
+import { calculateDecayMultiplier, LEVEL_DECAY_FACTOR } from '@zeepkist/core/score'
 import {
 	type RecordsOrderBy,
 	Zc_LevelDetailDocument,
@@ -28,6 +24,7 @@ import {
 } from '~/utils/levelRecordRows'
 import { mapLevelScoreInsights } from '~/utils/levelScoreInsights'
 import { buildLevelSplitAnalysis } from '~/utils/levelSplitAnalysis'
+import { mapRecordContribution, type RecordContribution } from '~/utils/recordHistory'
 import { mapTournamentFeature } from '~/utils/tournament'
 import { buildVoteDistributionCounts } from '~/utils/voteDistribution'
 
@@ -41,13 +38,7 @@ function mapRecord(
 		userId: number
 		user?: { steamId: unknown; steamName: string | null } | null
 		userPointContributions?: {
-			nodes: Array<{
-				levelPosition: number
-				contributionRank: number
-				levelPoints: number
-				levelDecayedPoints: number
-				playerDecayedPoints: number
-			}>
+			nodes: RecordContribution[]
 		} | null
 		personalBestGlobals?: { totalCount: number } | null
 		worldRecordGlobals?: { totalCount: number } | null
@@ -75,19 +66,7 @@ function mapRecord(
 		userName: record.user?.steamName,
 		levelXxHash,
 		levelName,
-		levelPosition: contribution?.levelPosition,
-		contributionRank: contribution?.contributionRank,
-		levelPoints: contribution?.levelPoints ?? baseLevelPoints,
-		levelDecayedPoints: contribution?.levelDecayedPoints,
-		playerDecayedPoints: contribution?.playerDecayedPoints,
-		levelDecayMultiplier:
-			contribution?.levelPosition == null
-				? undefined
-				: calculateDecayMultiplier(contribution.levelPosition, LEVEL_DECAY_FACTOR),
-		globalDecayMultiplier:
-			contribution?.contributionRank == null
-				? undefined
-				: calculateDecayMultiplier(contribution.contributionRank, GLOBAL_DECAY_FACTOR),
+		...mapRecordContribution(contribution, baseLevelPoints),
 		pbOrWr: status,
 		pinned: false,
 	}

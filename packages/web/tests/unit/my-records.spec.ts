@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { createDecayPercentageFormatter } from '../../app/utils/decayPercentage'
 import {
+	mapRecordContribution,
 	normalizeRecordHistorySort,
 	normalizeRecordHistoryView,
 	recordHistoryFilter,
@@ -75,19 +76,32 @@ describe('record history', () => {
 		expect(query).toContain('levelPoints')
 	})
 
-	it('maps level and global points with independent decay inputs', () => {
-		const composable = readFileSync(
-			new URL('../../app/composables/useRecordHistory.ts', import.meta.url),
-			'utf8',
-		)
-		expect(composable).toContain('levelPoints: node.levelPoints')
-		expect(composable).toContain('levelDecayedPoints: node.levelDecayedPoints')
-		expect(composable).toContain('playerDecayedPoints: node.playerDecayedPoints')
-		expect(composable).toContain(
-			'calculateDecayMultiplier(node.levelPosition, LEVEL_DECAY_FACTOR)',
-		)
-		expect(composable).toContain('node.contributionRank,')
-		expect(composable).toContain('GLOBAL_DECAY_FACTOR,')
+	it('maps persisted points with independent level and global decay', () => {
+		const contribution = {
+			levelPosition: 2,
+			contributionRank: 3,
+			levelPoints: 0,
+			levelDecayedPoints: 0,
+			playerDecayedPoints: 0,
+		}
+		const row = mapRecordContribution(contribution, 100)
+		expect(row).toMatchObject(contribution)
+		expect(row.levelDecayMultiplier).toBeCloseTo(0.985)
+		expect(row.globalDecayMultiplier).toBeCloseTo(0.95 ** 2)
+		expect(
+			mapRecordContribution({ ...contribution, levelPosition: null }).globalDecayMultiplier,
+		).toBe(row.globalDecayMultiplier)
+		expect(
+			mapRecordContribution({ ...contribution, contributionRank: null })
+				.globalDecayMultiplier,
+		).toBeUndefined()
+		expect(mapRecordContribution(undefined, 100).levelPoints).toBe(100)
+		for (const hasContribution of [false, null]) {
+			const history = mapRecordContribution({ ...contribution, hasContribution })
+			expect(history).toMatchObject(contribution)
+			expect(history.levelDecayMultiplier).toBeUndefined()
+			expect(history.globalDecayMultiplier).toBeUndefined()
+		}
 	})
 
 	it('formats localized decay percentages with precise tooltip support', () => {

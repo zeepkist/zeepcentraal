@@ -1,10 +1,5 @@
 import { useQuery } from '@urql/vue'
 import {
-	calculateDecayMultiplier,
-	GLOBAL_DECAY_FACTOR,
-	LEVEL_DECAY_FACTOR,
-} from '@zeepkist/core/score'
-import {
 	type IntFilter,
 	type RecordFilter,
 	type UserPointContributionsOrderBy,
@@ -19,7 +14,11 @@ import { normalizeCursorPage } from '~/utils/cursorPage'
 import { getLevelDisplayName } from '~/utils/levelDisplay'
 import { resolveRecordPbOrWr } from '~/utils/levelRecordRows'
 import { type MedalFilter, MEDALS, normalizeMedalFilter } from '~/utils/medals'
-import { type RecordHistorySort, recordHistorySorts } from '~/utils/recordHistory'
+import {
+	mapRecordContribution,
+	type RecordHistorySort,
+	recordHistorySorts,
+} from '~/utils/recordHistory'
 
 const defaultSort = 'valuable-pbs'
 
@@ -179,19 +178,7 @@ export function useUserResults(
 									node.level.levelItems.nodes[0]?.name,
 									node.level.xxHash,
 								),
-								levelPosition: node.levelPosition,
-								contributionRank: node.contributionRank,
-								levelPoints: node.levelPoints,
-								levelDecayedPoints: node.levelDecayedPoints,
-								playerDecayedPoints: node.playerDecayedPoints,
-								levelDecayMultiplier: calculateDecayMultiplier(
-									node.levelPosition,
-									LEVEL_DECAY_FACTOR,
-								),
-								globalDecayMultiplier: calculateDecayMultiplier(
-									node.contributionRank,
-									GLOBAL_DECAY_FACTOR,
-								),
+								...mapRecordContribution(node),
 								pbOrWr: node.levelPosition === 1 ? 'world-record' : 'personal-best',
 							},
 						]
@@ -219,25 +206,7 @@ export function useUserResults(
 							node.level.levelItems.nodes[0]?.name,
 							node.level.xxHash,
 						),
-						levelPosition: contribution?.levelPosition,
-						contributionRank: contribution?.contributionRank,
-						levelPoints: contribution?.levelPoints ?? node.level.levelPoints?.points,
-						levelDecayedPoints: contribution?.levelDecayedPoints,
-						playerDecayedPoints: contribution?.playerDecayedPoints,
-						levelDecayMultiplier:
-							contribution?.levelPosition == null
-								? undefined
-								: calculateDecayMultiplier(
-										contribution.levelPosition,
-										LEVEL_DECAY_FACTOR,
-									),
-						globalDecayMultiplier:
-							contribution?.contributionRank == null
-								? undefined
-								: calculateDecayMultiplier(
-										contribution.contributionRank,
-										GLOBAL_DECAY_FACTOR,
-									),
+						...mapRecordContribution(contribution, node.level.levelPoints?.points),
 						pbOrWr: status,
 					},
 				]

@@ -1,10 +1,5 @@
 import { useQuery, useSubscription } from '@urql/vue'
 import {
-	calculateDecayMultiplier,
-	GLOBAL_DECAY_FACTOR,
-	LEVEL_DECAY_FACTOR,
-} from '@zeepkist/core/score'
-import {
 	Zc_RecordHistoryDocument,
 	Zc_RecordHistoryLiveDocument,
 	type Zc_RecordHistoryLiveSubscription,
@@ -19,6 +14,7 @@ import { getLevelDisplayName } from '~/utils/levelDisplay'
 import {
 	getNewRecordIds,
 	getRecordResultStatus,
+	mapRecordContribution,
 	recordHistoryFilter,
 	recordHistoryOrder,
 	type RecordHistorySort,
@@ -48,19 +44,7 @@ function mapRows(edges?: Array<{ node: Zc_RecordHistoryRowFragment }>): RecordHi
 				levelId: node.levelId,
 				levelXxHash: node.levelXxHash,
 				levelName: getLevelDisplayName(node.levelName, node.levelXxHash),
-				levelPosition: node.levelPosition,
-				contributionRank: node.contributionRank,
-				levelPoints: node.levelPoints,
-				levelDecayedPoints: node.levelDecayedPoints,
-				playerDecayedPoints: node.playerDecayedPoints,
-				levelDecayMultiplier:
-					node.hasContribution && node.levelPosition != null
-						? calculateDecayMultiplier(node.levelPosition, LEVEL_DECAY_FACTOR)
-						: undefined,
-				globalDecayMultiplier:
-					node.hasContribution && node.contributionRank != null
-						? calculateDecayMultiplier(node.contributionRank, GLOBAL_DECAY_FACTOR)
-						: undefined,
+				...mapRecordContribution(node),
 				pbOrWr: getRecordResultStatus(
 					node.isPersonalBest ? 1 : 0,
 					node.isWorldRecord ? 1 : 0,
