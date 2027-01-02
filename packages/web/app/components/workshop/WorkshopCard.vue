@@ -58,12 +58,9 @@ const metrics = computed(() => [
 		</template>
 		<div v-if="workshop" class="min-w-0">
 			<h3 class="truncate font-bold" :title="workshop.name">
-				<NuxtLink
-					v-if="target"
-					:to="target"
-					class="after:absolute after:inset-0 after:rounded-xl hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary"
-					>{{ workshop.name }}</NuxtLink
-				>
+				<NuxtLink v-if="target" :to="target" class="stretched-card-link">{{
+					workshop.name
+				}}</NuxtLink>
 				<span v-else>{{ workshop.name }}</span>
 			</h3>
 			<p class="truncate text-sm text-muted-foreground">

@@ -4,26 +4,10 @@
 		class="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card/60 transition motion-hover motion-feedback hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
 		@click.capture="beginTransition"
 	>
-		<div
-			class="aspect-[2.15] w-full overflow-hidden bg-muted"
+		<TournamentCardMedia
+			:level="tournament.level"
 			:style="transition.sourceStyle(transitionScope, 'tournament', transitionId, 'media')"
-			data-shared-transition-source="media"
-		>
-			<NuxtImg
-				v-if="tournament.level.imageUrl"
-				:src="tournament.level.imageUrl"
-				:alt="tournament.level.name"
-				format="avif"
-				width="1600"
-				height="900"
-				sizes="100vw sm:50vw xl:33vw"
-				class="size-full object-cover"
-				loading="lazy"
-			/>
-			<div v-else class="grid size-full place-items-center">
-				<TablerIcon name="photo-off" class="size-10 text-muted-foreground" />
-			</div>
-		</div>
+		/>
 		<div class="min-w-0 flex-1 p-4">
 			<p class="text-xs font-bold text-muted-foreground">{{ periodLabel }}</p>
 			<TournamentLevelName

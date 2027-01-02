@@ -203,7 +203,7 @@ describe('mod presentation', () => {
 		expect(modCard).toContain('target="_blank"')
 		expect(modCard).toContain('icon="i-tabler-download"')
 		expect(modCard).not.toContain('name="plus"')
-		expect(modCard).toContain('after:absolute after:inset-0')
+		expect(modCard).toContain('stretched-card-link')
 	})
 
 	it('keeps components request-free', () => {

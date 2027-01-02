@@ -28,7 +28,7 @@
 			<h3 class="truncate font-bold" :title="level.name">
 				<NuxtLink
 					:to="`/level/${level.xxHash}`"
-					class="after:absolute after:inset-0 after:rounded-xl hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary"
+					class="stretched-card-link"
 					@click.capture="beginTransition"
 					>{{ level.name }}</NuxtLink
 				>

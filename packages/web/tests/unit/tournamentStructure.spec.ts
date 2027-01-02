@@ -105,6 +105,20 @@ describe('shared tournament web implementation', () => {
 		)
 	})
 
+	test('preserves responsive tournament media and transition source in both card sizes', () => {
+		const media = source('app/components/tournament/TournamentCardMedia.vue')
+		expect(media).toContain('data-shared-transition-source="media"')
+		expect(media).toContain("featured ? 'aspect-video' : 'aspect-[2.15]'")
+		expect(media).toContain("featured ? '100vw md:50vw' : '100vw sm:50vw xl:33vw'")
+		expect(media).toContain('name="photo-off"')
+		expect(source('app/components/tournament/TournamentCard.vue')).toContain(
+			'<TournamentCardMedia',
+		)
+		expect(source('app/components/tournament/TournamentFeatureCard.vue')).toMatch(
+			/<TournamentCardMedia[^>]*\bfeatured\b/,
+		)
+	})
+
 	test('uses lightweight shared feature cards on dashboard and level detail', () => {
 		const query = source('../graphql/documents/web/queries/trackTournaments.graphql')
 		const dashboardQuery = source('../graphql/documents/web/queries/dashboard.graphql')

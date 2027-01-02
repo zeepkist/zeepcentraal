@@ -1,7 +1,7 @@
 <template>
 	<div class="space-y-5">
 		<div class="grid gap-4 xl:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
-			<div class="rounded-2xl border border-border bg-card/60 p-4 sm:p-5">
+			<div class="ghost-picker-panel">
 				<p class="font-semibold text-highlighted">{{ labels.quickTitle }}</p>
 				<p class="mt-1 text-sm text-muted">{{ labels.quickDescription }}</p>
 				<GhostSelectionShortcuts
@@ -60,7 +60,7 @@
 				</div>
 			</div>
 
-			<div class="rounded-2xl border border-border bg-card/60 p-4 sm:p-5">
+			<div class="ghost-picker-panel">
 				<p class="font-semibold text-highlighted">{{ labels.presetsTitle }}</p>
 				<p class="mt-1 text-sm text-muted">{{ labels.presetsDescription }}</p>
 				<div class="mt-4 grid gap-3">
@@ -99,7 +99,7 @@
 			</div>
 		</div>
 
-		<div class="rounded-2xl border border-border bg-card/60 p-4 sm:p-5">
+		<div class="ghost-picker-panel">
 			<div class="flex flex-wrap items-start justify-between gap-3">
 				<div>
 					<p class="font-semibold text-highlighted">{{ labels.activeTitle }}</p>

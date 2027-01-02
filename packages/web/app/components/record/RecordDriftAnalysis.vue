@@ -1,8 +1,10 @@
 <template>
-	<div
-		class="overflow-hidden rounded-2xl border border-border bg-linear-to-br from-card to-primary/5"
+	<RecordAnalysisPanel
+		:has-data="runs.some((run) => run.eventCount > 0)"
+		:empty-label="labels.emptyLabel"
+		center-empty
 	>
-		<div v-if="runs.some((run) => run.eventCount > 0)" class="space-y-5 p-4">
+		<div class="space-y-5 p-4">
 			<div class="space-y-3">
 				<h4 class="text-sm font-bold text-highlighted">{{ labels.comparisonTitle }}</h4>
 				<div class="px-1">
@@ -133,14 +135,7 @@
 				</div>
 			</div>
 		</div>
-
-		<div
-			v-else
-			class="grid min-h-40 place-items-center px-6 text-center text-sm text-muted-foreground"
-		>
-			{{ labels.emptyLabel }}
-		</div>
-	</div>
+	</RecordAnalysisPanel>
 </template>
 
 <script setup lang="ts">

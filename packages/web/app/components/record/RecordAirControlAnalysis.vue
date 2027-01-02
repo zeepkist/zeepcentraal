@@ -12,22 +12,13 @@
 					</colgroup>
 					<thead class="border-b border-border/80 bg-muted/35">
 						<tr>
-							<th
-								scope="col"
-								class="px-4 py-3 text-xs font-bold text-muted-foreground"
-							>
+							<th scope="col" class="py-3" :class="headerClass">
 								{{ labels.labels.run }}
 							</th>
-							<th
-								scope="col"
-								class="px-4 py-3 text-xs font-bold text-muted-foreground"
-							>
+							<th scope="col" class="py-3" :class="headerClass">
 								{{ labels.labels.airborneDuration }}
 							</th>
-							<th
-								scope="col"
-								class="px-4 py-3 text-xs font-bold text-muted-foreground"
-							>
+							<th scope="col" class="py-3" :class="headerClass">
 								<span class="inline-flex items-center gap-1.5">
 									<TablerIcon
 										:name="labels.controls.braking.icon"
@@ -43,10 +34,7 @@
 									</UTooltip>
 								</span>
 							</th>
-							<th
-								scope="col"
-								class="px-4 py-3 text-xs font-bold text-muted-foreground"
-							>
+							<th scope="col" class="py-3" :class="headerClass">
 								<span class="inline-flex items-center gap-1.5">
 									<TablerIcon
 										:name="labels.controls.armsUp.icon"
@@ -62,10 +50,7 @@
 									</UTooltip>
 								</span>
 							</th>
-							<th
-								scope="col"
-								class="px-4 py-3 text-xs font-bold text-muted-foreground"
-							>
+							<th scope="col" class="py-3" :class="headerClass">
 								<span class="inline-flex items-center gap-1.5">
 									<TablerIcon name="steering-wheel" class="size-4 text-primary" />
 									{{ labels.labels.airSteering }}
@@ -201,34 +186,19 @@
 							</colgroup>
 							<thead class="border-b border-border/70 bg-muted/25">
 								<tr>
-									<th
-										scope="col"
-										class="px-4 py-2.5 text-xs font-bold text-muted-foreground"
-									>
+									<th scope="col" class="py-2.5" :class="headerClass">
 										{{ labels.labels.run }}
 									</th>
-									<th
-										scope="col"
-										class="px-4 py-2.5 text-xs font-bold text-muted-foreground"
-									>
+									<th scope="col" class="py-2.5" :class="headerClass">
 										{{ labels.controls.braking.title }}
 									</th>
-									<th
-										scope="col"
-										class="px-4 py-2.5 text-xs font-bold text-muted-foreground"
-									>
+									<th scope="col" class="py-2.5" :class="headerClass">
 										{{ labels.controls.armsUp.title }}
 									</th>
-									<th
-										scope="col"
-										class="px-4 py-2.5 text-xs font-bold text-muted-foreground"
-									>
+									<th scope="col" class="py-2.5" :class="headerClass">
 										{{ labels.labels.left }}
 									</th>
-									<th
-										scope="col"
-										class="px-4 py-2.5 text-xs font-bold text-muted-foreground"
-									>
+									<th scope="col" class="py-2.5" :class="headerClass">
 										{{ labels.labels.right }}
 									</th>
 								</tr>
@@ -331,6 +301,7 @@
 import type { RecordAnalysisLabels } from '~/utils/recordAnalysisLabels'
 import type { RecordAirControlEventSummary, RecordAirControlRun } from '~/utils/recordGhostAnalysis'
 
+const headerClass = 'px-4 text-xs font-bold text-muted-foreground'
 const props = defineProps<{
 	runs: RecordAirControlRun[]
 	labels: RecordAnalysisLabels['airControl']

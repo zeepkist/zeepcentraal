@@ -1,8 +1,10 @@
 <template>
-	<div
-		class="overflow-hidden rounded-2xl border border-border bg-linear-to-br from-card to-primary/5"
+	<RecordAnalysisPanel
+		:has-data="resolvedInsights.length > 0"
+		:empty-label="labels.emptyLabel"
+		center-empty
 	>
-		<div v-if="resolvedInsights.length > 0" class="grid gap-3 p-4 lg:grid-cols-2">
+		<div class="grid gap-3 p-4 lg:grid-cols-2">
 			<button
 				v-for="insight in resolvedInsights"
 				:key="insight.id"
@@ -41,14 +43,7 @@
 				/>
 			</button>
 		</div>
-
-		<div
-			v-else
-			class="grid min-h-40 place-items-center px-6 text-center text-sm text-muted-foreground"
-		>
-			{{ labels.emptyLabel }}
-		</div>
-	</div>
+	</RecordAnalysisPanel>
 </template>
 
 <script setup lang="ts">

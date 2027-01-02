@@ -57,11 +57,7 @@ const page = computed(() => mapLobbyPage(data.value?.lobbyPlayedLevels?.pageInfo
 							lazy
 							sizes="100vw sm:50vw lg:33vw xl:25vw"
 					/></template>
-					<NuxtLink
-						v-if="level.to"
-						:to="level.to"
-						class="min-w-0 after:absolute after:inset-0 after:rounded-xl hover:text-primary focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary"
-					>
+					<NuxtLink v-if="level.to" :to="level.to" class="min-w-0 stretched-card-link">
 						<strong class="block truncate">{{
 							level.name ?? t('common.unavailable')
 						}}</strong>

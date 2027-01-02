@@ -2,6 +2,7 @@
 import { lobbyHistoryDurationMinutes } from '~/utils/lobbyAnalytics'
 import { lobbyLabel } from '~/utils/lobbyLabels'
 
+const inputClass = 'min-h-11 rounded-md border border-border bg-background p-2 text-base'
 const props = defineProps<{ history?: boolean }>()
 const { t } = useAppI18n()
 const route = useRoute()
@@ -79,7 +80,8 @@ function clearValidation(event: Event) {
 					name="q"
 					type="search"
 					:value="route.query.q"
-					class="min-w-0 min-h-11 rounded-md border border-border bg-background p-2 text-base"
+					class="min-w-0"
+					:class="inputClass"
 			/></label>
 			<label class="grid gap-1 text-sm"
 				>{{ t('lobby.table.host')
@@ -90,7 +92,8 @@ function clearValidation(event: Event) {
 					:title="t('lobby.analytics.selectHost')"
 					list="lobby-hosts"
 					:placeholder="t('lobby.analytics.hostPlaceholder')"
-					class="min-w-0 min-h-11 rounded-md border border-border bg-background p-2 text-base"
+					class="min-w-0"
+					:class="inputClass"
 				/><datalist id="lobby-hosts">
 					<option
 						v-for="host in hostSuggestions.suggestions.value"
@@ -106,7 +109,7 @@ function clearValidation(event: Event) {
 				}}<select
 					name="visibility"
 					:value="route.query.visibility ?? 'public'"
-					class="min-h-11 rounded-md border border-border bg-background p-2 text-base"
+					:class="inputClass"
 				>
 					<option value="all">{{ t('lobby.analytics.all') }}</option>
 					<option value="public">{{ t('lobby.analytics.public') }}</option>
@@ -118,7 +121,7 @@ function clearValidation(event: Event) {
 				}}<select
 					name="sort"
 					:value="route.query.sort ?? (history ? 'closed' : 'players')"
-					class="min-h-11 rounded-md border border-border bg-background p-2 text-base"
+					:class="inputClass"
 				>
 					<option v-for="sort in sorts" :key="sort" :value="sort">
 						{{ t(lobbyLabel(`sorts.${sort}`)) }}
@@ -132,7 +135,8 @@ function clearValidation(event: Event) {
 						:name="field"
 						type="date"
 						:value="route.query[field]"
-						class="min-w-0 min-h-11 rounded-md border border-border bg-background p-2 text-base"
+						class="min-w-0"
+						:class="inputClass"
 				/></label>
 				<label
 					v-for="field in ['minPeak', 'maxPeak']"
@@ -145,7 +149,8 @@ function clearValidation(event: Event) {
 						min="0"
 						step="1"
 						:value="route.query[field]"
-						class="min-w-0 min-h-11 rounded-md border border-border bg-background p-2 text-base"
+						class="min-w-0"
+						:class="inputClass"
 				/></label>
 				<label class="grid gap-1 text-sm">
 					{{ t('lobby.analytics.duration') }}
@@ -156,7 +161,8 @@ function clearValidation(event: Event) {
 						step="1"
 						required
 						:value="lobbyHistoryDurationMinutes(route.query.duration)"
-						class="min-w-0 min-h-11 rounded-md border border-border bg-background p-2 text-base"
+						class="min-w-0"
+						:class="inputClass"
 					/>
 				</label>
 				<label class="flex min-h-11 items-center gap-2 text-sm"

@@ -4,26 +4,11 @@
 		class="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card/70 transition motion-hover motion-feedback hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 motion-safe:hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
 		@click.capture="beginTransition"
 	>
-		<div
-			class="aspect-video w-full overflow-hidden bg-muted"
+		<TournamentCardMedia
+			:level="tournament.level"
 			:style="transition.sourceStyle(transitionScope, 'tournament', transitionId, 'media')"
-			data-shared-transition-source="media"
-		>
-			<NuxtImg
-				v-if="tournament.level.imageUrl"
-				:src="tournament.level.imageUrl"
-				:alt="tournament.level.name"
-				format="avif"
-				width="1600"
-				height="900"
-				sizes="100vw md:50vw"
-				class="size-full object-cover"
-				loading="lazy"
-			/>
-			<div v-else class="flex size-full items-center justify-center">
-				<TablerIcon name="photo-off" class="size-10 text-muted-foreground" />
-			</div>
-		</div>
+			featured
+		/>
 
 		<div class="flex flex-1 flex-col p-5">
 			<div class="flex flex-wrap items-center gap-2">

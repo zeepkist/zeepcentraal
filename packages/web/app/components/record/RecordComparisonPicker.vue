@@ -1,6 +1,6 @@
 <template>
 	<div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,0.55fr)]">
-		<div class="rounded-2xl border border-border bg-card/60 p-4 sm:p-5">
+		<div class="ghost-picker-panel">
 			<div class="grid gap-5 sm:grid-cols-2">
 				<div>
 					<p class="font-semibold text-highlighted">{{ labels.quickComparisons }}</p>
@@ -81,7 +81,7 @@
 			</div>
 		</div>
 
-		<div class="rounded-2xl border border-border bg-card/60 p-4 sm:p-5">
+		<div class="ghost-picker-panel">
 			<div class="flex items-center justify-between gap-3">
 				<div>
 					<p class="font-semibold text-highlighted">{{ labels.selected }}</p>

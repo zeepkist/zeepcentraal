@@ -46,7 +46,14 @@ describe('level card presentation', () => {
 		expect(frame).toContain('aspect-[2.15]')
 		expect(card).toContain('<LevelCardFrame')
 		expect(skeleton).toContain('<LevelCardFrame')
-		expect(card).toContain('focus-visible:after:outline-primary')
+		expect(card).toContain('stretched-card-link')
+		const styles = readFileSync(
+			new URL('../../app/assets/css/tailwind.css', import.meta.url),
+			'utf8',
+		)
+		const link = styles.match(/@utility stretched-card-link\s*\{([^}]+)\}/)?.[1]
+		expect(link).toContain('after:absolute after:inset-0')
+		expect(link).toContain('focus-visible:after:outline-primary')
 		expect(card).not.toContain('showcase?:')
 		expect(grid).not.toContain('showcase?:')
 		expect(zslCard).toContain('motion-safe:hover:-translate-y-1')
