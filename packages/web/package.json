@@ -45,7 +45,7 @@
 		"@zeepkist/database": "workspace:*",
 		"@zeepkist/graphql": "workspace:*",
 		"@zeepkist/telemetry": "workspace:*",
-		"graphql": "~17.1.0",
+		"graphql": "~17.2.0",
 		"graphql-ws": "~6.5.0",
 		"lzma-wasm": "~1.0.7",
 		"meshoptimizer": "~1.3.0",
