@@ -18,7 +18,7 @@ const round = computed(() => {
 	const value = result.data.value?.zslRounds?.nodes[0]
 	return value?.seasonId === props.seasonId && value.round === props.roundNumber ? value : null
 })
-if (import.meta.server) await result
+await result
 watchEffect(() => {
 	if (!result.fetching.value && result.data.value !== undefined && !round.value) {
 		showError(createError({ statusCode: 404, statusMessage: t('zsl.notFound') }))

@@ -151,12 +151,11 @@ export function useZslSeason(id: Ref<number>, viewerId: Ref<number | undefined>)
 		() => standingsResult.data.value?.zslSeasonResults?.totalCount ?? 0,
 	)
 	async function prefetch() {
-		if (import.meta.server)
-			await Promise.all([
-				result,
-				standingsResult,
-				...(!pagination.isFirstPage.value ? [podiumResult] : []),
-			])
+		await Promise.all([
+			result,
+			standingsResult,
+			...(!pagination.isFirstPage.value ? [podiumResult] : []),
+		])
 	}
 	return {
 		competitorCount,
@@ -251,12 +250,11 @@ export function useZslRound(
 		() => standingsResult.data.value?.zslRoundResults?.totalCount ?? 0,
 	)
 	async function prefetch() {
-		if (import.meta.server)
-			await Promise.all([
-				result,
-				standingsResult,
-				...(!pagination.isFirstPage.value ? [podiumResult] : []),
-			])
+		await Promise.all([
+			result,
+			standingsResult,
+			...(!pagination.isFirstPage.value ? [podiumResult] : []),
+		])
 	}
 	return {
 		competitorCount,
@@ -352,12 +350,11 @@ export function useZslLevel(id: Ref<number>, viewerId: Ref<number | undefined>) 
 		() => standingsResult.data.value?.zslLevelResults?.totalCount ?? 0,
 	)
 	async function prefetch() {
-		if (import.meta.server)
-			await Promise.all([
-				result,
-				standingsResult,
-				...(!pagination.isFirstPage.value ? [podiumResult] : []),
-			])
+		await Promise.all([
+			result,
+			standingsResult,
+			...(!pagination.isFirstPage.value ? [podiumResult] : []),
+		])
 	}
 	return {
 		competitorCount,

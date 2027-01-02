@@ -13,3 +13,18 @@ defineProps<{ title: string }>()
 		</div>
 	</header>
 </template>
+
+<style>
+/* Reserve the fallback font's label width while DINish loads. */
+[data-section-page-header] [data-tab-label] {
+	display: grid;
+	text-align: center;
+}
+
+[data-section-page-header] [data-tab-label]::after {
+	content: attr(data-tab-label);
+	font-family: sans-serif;
+	visibility: hidden;
+	height: 0;
+}
+</style>

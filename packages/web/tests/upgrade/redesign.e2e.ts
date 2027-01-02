@@ -135,16 +135,18 @@ test('Workshop renders its metadata and record links in initial HTML', async ({
 	await expect(page).toHaveURL(route)
 })
 
-test('Adventure tabs stay in place when DINish loads and series change', async ({ page }) => {
+async function checkSectionTabs(page: Page, path: string) {
 	const font = Promise.withResolvers<void>()
 	await page.route('**/DINish.woff2', async (route) => {
 		await font.promise
 		await route.continue()
 	})
-	await openHydrated(page, '/adventure')
+	await openHydrated(page, path)
+	const tabs = page.locator('[data-section-page-header] a')
+	await expect(tabs.first()).toBeVisible()
 	const positions = () =>
-		page.locator('#adventure-series-global').evaluate((first) =>
-			Array.from(first.parentElement!.children, (tab) => {
+		tabs.evaluateAll((links) =>
+			links.map((tab) => {
 				const { x, y, width, height } = tab.getBoundingClientRect()
 				return [x, y, width, height]
 			}),
@@ -153,6 +155,17 @@ test('Adventure tabs stay in place when DINish loads and series change', async (
 	font.resolve()
 	await page.evaluate(() => document.fonts.ready)
 	expect(await positions()).toEqual(fallback)
+	return { positions, fallback }
+}
+
+for (const path of ['/totd', '/totw', '/totm', '/super-league']) {
+	test(`${path} navigation stays in place when DINish loads`, async ({ page }) => {
+		await checkSectionTabs(page, path)
+	})
+}
+
+test('Adventure tabs stay in place when DINish loads and series change', async ({ page }) => {
+	const { positions, fallback } = await checkSectionTabs(page, '/adventure')
 	for (const series of ['A', 'B']) {
 		await page.getByRole('tab', { name: series, exact: true }).click()
 		await expect(

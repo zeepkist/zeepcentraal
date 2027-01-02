@@ -162,5 +162,5 @@ const paginationLabels = computed(() => ({
 
 const { supporters } = useSupporterBadges()
 
-await Promise.all([prefetch(), import.meta.server ? covers.result : undefined])
+await Promise.all([prefetch(), covers.result])
 </script>

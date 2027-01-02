@@ -39,8 +39,9 @@ function formatClass(type: TrackTournamentType) {
 				:to="linkFor(format.type)"
 				:aria-current="modelValue === format.type ? 'page' : undefined"
 				:class="formatClass(format.type)"
-				>{{ format.label }}</NuxtLink
 			>
+				<span :data-tab-label="format.label">{{ format.label }}</span>
+			</NuxtLink>
 			<button
 				v-else
 				type="button"

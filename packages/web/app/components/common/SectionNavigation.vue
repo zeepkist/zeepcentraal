@@ -19,8 +19,9 @@ const itemClass =
 			:aria-current="link.active ? 'page' : undefined"
 			:class="itemClass"
 			class="aria-[current=page]:border-primary aria-[current=page]:text-highlighted"
-			>{{ link.label }}</NuxtLink
 		>
+			<span :data-tab-label="link.label">{{ link.label }}</span>
+		</NuxtLink>
 	</nav>
 	<slot v-else :list-class="listClass" :item-class="itemClass" />
 </template>
