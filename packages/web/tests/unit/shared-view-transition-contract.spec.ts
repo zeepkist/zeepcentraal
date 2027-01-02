@@ -17,6 +17,23 @@ describe('native shared view transition contract', () => {
 		expect(css).toContain('::view-transition-group(*)')
 	})
 
+	it('keeps section headers outside the page fade and skips height interpolation', () => {
+		expect(css).toMatch(
+			/\[data-section-page-header\]\s*{\s*view-transition-name: section-header;/,
+		)
+		for (const target of [
+			'group(page-content)',
+			'group(section-header)',
+			'new(section-header)',
+		]) {
+			expect(css).toContain(`::view-transition-${target}`)
+			expect(css.split(`::view-transition-${target}`)[1]?.split('}')[0]).toContain(
+				'animation: none',
+			)
+		}
+		expect(css).toMatch(/::view-transition-old\(section-header\)\s*{\s*display: none;/)
+	})
+
 	it('fades page content in place while animating shared elements', () => {
 		expect(layout).toContain('class="app-page-content min-w-0 flex-1 px-4 py-5"')
 		expect(css).toContain('view-transition-name: page-content')

@@ -7,8 +7,10 @@ export function useScrollableTabs(
 	items: MaybeRefOrGetter<unknown>,
 ) {
 	function revealActiveTab() {
-		const list = root.value?.querySelector<HTMLElement>('[role="tablist"]')
-		const active = list?.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
+		const list = root.value?.querySelector<HTMLElement>('[role="tablist"], :scope > nav')
+		const active = list?.querySelector<HTMLElement>(
+			'[role="tab"][data-state="active"], [aria-current="page"]',
+		)
 		if (!list || !active) return
 
 		const bounds = list.getBoundingClientRect()

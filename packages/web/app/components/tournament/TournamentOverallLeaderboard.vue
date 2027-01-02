@@ -80,7 +80,7 @@ useDiscordComponentEmbed(() => ({
 		: period.value?.standings?.nodes.slice(0, 3).map(discordStandingRow),
 	links: [{ label: t('tournaments.overall.currentEvent'), url: tournamentPath(props.type) }],
 }))
-await Promise.all([prefetch(), import.meta.server ? levels : undefined])
+await Promise.all([prefetch(), levels])
 </script>
 
 <template>

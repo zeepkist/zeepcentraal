@@ -8,7 +8,7 @@ const adventure = useAdventureContext()
 const number = computed(() => getNumberFormatter(locale.value))
 const session = useSessionStore()
 const viewerId = computed(() => session.user?.id)
-const { scope, entries, page, pagination, result, live, prefetch } = useAdventureLeaderboard(
+const { scope, entries, page, pagination, result, live } = useAdventureLeaderboard(
 	computed(() => props.series),
 	viewerId,
 )
@@ -76,7 +76,7 @@ useDiscordComponentEmbed(() => ({
 	rows: result.error.value ? undefined : podium.value.map(discordStandingRow),
 	links: [{ label: 'Global standings', url: '/adventure' }],
 }))
-await prefetch()
+await result
 </script>
 
 <template>

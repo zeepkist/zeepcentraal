@@ -17,7 +17,7 @@
 					:aria-selected="activeSlug === item.slug"
 					:data-state="activeSlug === item.slug ? 'active' : undefined"
 					aria-controls="adventure-series-panel"
-					:class="itemClass"
+					:class="[itemClass, item.width]"
 					class="shrink-0 whitespace-nowrap aria-selected:border-primary aria-selected:text-highlighted"
 				>
 					{{ item.label }}
@@ -38,8 +38,12 @@ const props = defineProps<{
 }>()
 
 const items = computed(() => [
-	{ slug: undefined, label: props.globalLabel },
-	...props.series.map(({ slug, key }) => ({ slug, label: key })),
+	{ slug: undefined, label: props.globalLabel, width: 'min-w-11 sm:min-w-14' },
+	...props.series.map(({ slug, key }) => ({
+		slug,
+		label: key,
+		width: key.length === 1 ? 'w-3.5 sm:w-4' : 'w-6 sm:w-7',
+	})),
 ])
 const navigation = useTemplateRef<HTMLElement>('navigation')
 const tabsUi = useScrollableTabs(navigation, () => props.activeSlug, items)

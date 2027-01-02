@@ -135,6 +135,33 @@ test('Workshop renders its metadata and record links in initial HTML', async ({
 	await expect(page).toHaveURL(route)
 })
 
+test('Adventure tabs stay in place when DINish loads and series change', async ({ page }) => {
+	const font = Promise.withResolvers<void>()
+	await page.route('**/DINish.woff2', async (route) => {
+		await font.promise
+		await route.continue()
+	})
+	await openHydrated(page, '/adventure')
+	const positions = () =>
+		page.locator('#adventure-series-global').evaluate((first) =>
+			Array.from(first.parentElement!.children, (tab) => {
+				const { x, y, width, height } = tab.getBoundingClientRect()
+				return [x, y, width, height]
+			}),
+		)
+	const fallback = await positions()
+	font.resolve()
+	await page.evaluate(() => document.fonts.ready)
+	expect(await positions()).toEqual(fallback)
+	for (const series of ['A', 'B']) {
+		await page.getByRole('tab', { name: series, exact: true }).click()
+		await expect(
+			page.getByRole('heading', { name: `Series ${series}`, exact: true }),
+		).toBeVisible()
+		expect(await positions()).toEqual(fallback)
+	}
+})
+
 test('Adventure series retain their URLs and standings in initial HTML', async ({
 	page,
 	request,

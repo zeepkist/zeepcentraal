@@ -5,6 +5,32 @@ import { test } from '../support/browser'
 const season = '/super-league/season-777'
 const round = `${season}/round-1`
 
+test('keeps 24px below Super League navigation from first render', async ({ page }) => {
+	await page.addInitScript(() => {
+		const gaps = new Set<number>()
+		Object.assign(window, { showcaseGaps: gaps })
+		function measure() {
+			const header = document.querySelector('[data-section-page-header]')
+			const card = header?.nextElementSibling
+			if (header && card && header.getBoundingClientRect().height) {
+				gaps.add(card.getBoundingClientRect().top - header.getBoundingClientRect().bottom)
+			}
+			requestAnimationFrame(measure)
+		}
+		requestAnimationFrame(measure)
+	})
+	await page.goto('/super-league')
+	await page.waitForFunction(() => {
+		const root = document.querySelector('#__nuxt') as Element & {
+			__vue_app__?: { config: { globalProperties: { $nuxt?: { isHydrating: boolean } } } }
+		}
+		return root?.__vue_app__?.config.globalProperties.$nuxt?.isHydrating === false
+	})
+	await expect(page.locator('[data-zsl-showcase]')).toBeVisible()
+	const gaps = await page.evaluate(() => Array.from(Reflect.get(window, 'showcaseGaps')))
+	expect(gaps).toEqual([24])
+})
+
 test('server renders Super League showpieces with scoped results and covers', async ({
 	request,
 }) => {

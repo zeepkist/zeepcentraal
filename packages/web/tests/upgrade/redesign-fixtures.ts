@@ -184,6 +184,7 @@ export function applyRedesignFixtures(
 		}
 		const past = {
 			...tournament,
+			id: 2,
 			slug: pastSlug,
 			startAt: new Date(now - 7_200_000).toISOString(),
 			endAt: new Date(now - 3_600_000).toISOString(),
@@ -192,7 +193,12 @@ export function applyRedesignFixtures(
 		}
 		if (isTournamentIndex) {
 			data.active = { nodes: [tournament] }
-			data.history = { edges: [{ cursor: '1', node: past }] }
+			data.history = {
+				edges: [
+					{ cursor: '1', node: tournament },
+					{ cursor: '2', node: past },
+				],
+			}
 		} else if (query.includes('query ZC_TournamentSeasonLevels(')) {
 			data.events = { nodes: [tournament, past] }
 		} else if (variables.slug === currentSlug) {

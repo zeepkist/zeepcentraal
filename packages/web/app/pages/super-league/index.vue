@@ -92,5 +92,5 @@ const paginationLabels = computed(() => ({
 	lastLabel: t('common.last'),
 }))
 
-if (import.meta.server) await result
+await result
 </script>

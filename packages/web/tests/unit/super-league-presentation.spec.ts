@@ -108,6 +108,8 @@ describe('Super League card presentation', () => {
 		expect(levelPage).toContain('superLeagueSeasonPath(parsedSeasonId)')
 		expect(levelPage).toContain('superLeagueRoundPath(parsedSeasonId, parsedRoundNumber)')
 		expect(pageShell).toContain('<SectionNavigation')
+		expect(pageShell).toContain('useScrollableTabs(navigation, () => route.path, links)')
+		expect(pageShell).not.toContain('flex-wrap')
 		expect(pageShell).toContain('<ShowcasePage')
 	})
 

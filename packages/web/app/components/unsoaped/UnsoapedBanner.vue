@@ -40,7 +40,7 @@ onUnmounted(() => clearTimeout(timer))
 				compact ? 'gap-x-3 gap-y-1' : 'gap-x-8 gap-y-4',
 			],
 			title: [
-				'whitespace-normal text-center font-black tracking-tighter text-[#1b1322] motion-safe:transition-[font-size,line-height]',
+				'unsoaped-banner-title whitespace-normal text-center font-black tracking-tighter text-[#1b1322] motion-safe:transition-[font-size,line-height]',
 				compact ? 'text-base' : 'text-3xl sm:text-4xl',
 			],
 			actions: 'pointer-events-none',
@@ -57,3 +57,17 @@ onUnmounted(() => clearTimeout(timer))
 		</template>
 	</UBanner>
 </template>
+
+<style>
+/* Match DINish's narrower title while the web font loads. */
+@font-face {
+	font-family: 'Unsoaped fallback';
+	src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold');
+	font-weight: 900;
+	size-adjust: 85%;
+}
+
+.unsoaped-banner-title {
+	font-family: 'DINish', 'Unsoaped fallback', sans-serif;
+}
+</style>

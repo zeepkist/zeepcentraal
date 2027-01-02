@@ -4,9 +4,7 @@ import { nextTournamentBoundary, tournamentPath } from '~/utils/tournament'
 
 const props = defineProps<{ type: TrackTournamentType; title: string }>()
 const { t } = useAppI18n()
-const { active, future, history, pagination, prefetch, result } = useTrackTournamentIndex(
-	props.type,
-)
+const { active, future, history, pagination, result } = useTrackTournamentIndex(props.type)
 const now = useState(`tournament-countdown-now:${props.type}`, () => new Date().toISOString())
 const countdownStart = computed(
 	() =>
@@ -28,7 +26,7 @@ useSeoMeta({
 	description: () => t('tournaments.seoDescription', { title: props.title }),
 	robots: 'index, follow',
 })
-await prefetch()
+await result
 
 const featuredSlug = computed(() => {
 	const featured = active.value ?? future.value
@@ -56,16 +54,11 @@ defineOgImage('TrackTournament.takumi', { slug: featuredSlug, type: props.type }
 			<TournamentEvent v-if="active" :type="type" :slug="active.slug" :title="title" />
 			<div v-else class="space-y-4">
 				<TournamentCountdown :title="title" :start-at="countdownStart" />
-				<div class="flex flex-wrap gap-2">
-					<UButton :to="tournamentPath(type, 'archive')">{{
-						t('tournaments.history')
-					}}</UButton>
-					<TournamentPlaylistActions
-						v-if="history.length"
-						:type="type"
-						:format-name="title"
-					/>
-				</div>
+				<TournamentPlaylistActions
+					v-if="history.length"
+					:type="type"
+					:format-name="title"
+				/>
 			</div>
 		</DataState>
 	</ShowcasePage>

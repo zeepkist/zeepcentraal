@@ -27,12 +27,21 @@ const links = computed(() => {
 		active: pathOf(item) === route.path,
 	}))
 })
+const navigation = useTemplateRef<HTMLElement>('navigation')
+const tabsUi = useScrollableTabs(navigation, () => route.path, links)
 </script>
 
 <template>
 	<ShowcasePage>
-		<SectionPageHeader :title="t('nav.zsl')">
-			<SectionNavigation class="flex-wrap" :label="t('zsl.breadcrumbs')" :links="links" />
+		<SectionPageHeader class="mb-6" :title="t('nav.zsl')">
+			<div ref="navigation" class="min-w-0 grow">
+				<SectionNavigation
+					:class="tabsUi.list"
+					class="h-full whitespace-nowrap"
+					:label="t('zsl.breadcrumbs')"
+					:links="links"
+				/>
+			</div>
 		</SectionPageHeader>
 		<slot />
 	</ShowcasePage>

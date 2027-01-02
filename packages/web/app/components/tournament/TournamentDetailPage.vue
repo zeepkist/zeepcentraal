@@ -6,14 +6,14 @@
 			:view="fromOverall ? 'overall' : 'archive'"
 		/>
 		<TournamentEvent :type="type" :slug="slug" :title="title" detail-page>
-			<template #actions>
+			<template v-if="fromOverall" #actions>
 				<UButton
-					:to="tournamentPath(type, fromOverall ? 'overall' : 'archive')"
+					:to="tournamentPath(type, 'overall')"
 					color="neutral"
 					variant="ghost"
 					icon="i-tabler-chevron-left"
 				>
-					{{ t(fromOverall ? 'tournaments.overall.title' : 'tournaments.history') }}
+					{{ t('tournaments.overall.title') }}
 				</UButton>
 			</template>
 		</TournamentEvent>

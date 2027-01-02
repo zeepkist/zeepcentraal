@@ -79,8 +79,5 @@ export function useAdventureLeaderboard(
 	watch(pageVisible, (value) => {
 		if (value) result.executeQuery({ requestPolicy: 'network-only' })
 	})
-	async function prefetch() {
-		if (import.meta.server) await result
-	}
-	return { scope, entries, page, pagination, result, live, prefetch }
+	return { scope, entries, page, pagination, result, live }
 }

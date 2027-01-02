@@ -66,10 +66,8 @@ export function useTrackTournamentOverall(
 		if (hasFocus && visible) result.executeQuery({ requestPolicy: 'network-only' })
 	})
 	async function prefetch() {
-		if (import.meta.server) {
-			await result
-			period.value = result.data.value?.period
-		}
+		await result
+		if (import.meta.server) period.value = result.data.value?.period
 	}
 	return { standings, page, period, pagination, result, prefetch }
 }

@@ -22,6 +22,10 @@
 <script setup lang="ts">
 import { ADVENTURE_SERIES } from '~/utils/adventureSeries'
 
+// Native transitions can scroll the focused series tab to the top of the viewport.
+onBeforeRouteUpdate((to) => {
+	to.meta.viewTransition = false
+})
 usePageSeo('adventure')
 
 const route = useRoute()

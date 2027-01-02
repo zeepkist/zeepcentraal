@@ -207,9 +207,19 @@
 	view-transition-name: page-content;
 }
 
-::view-transition-group(page-content) {
-	animation-duration: 240ms;
-	animation-timing-function: var(--ease-out);
+[data-section-page-header] {
+	view-transition-name: section-header;
+}
+
+/* Keep navigation steady when tab panels have different heights. */
+::view-transition-group(page-content),
+::view-transition-group(section-header),
+::view-transition-new(section-header) {
+	animation: none;
+}
+
+::view-transition-old(section-header) {
+	display: none;
 }
 
 ::view-transition-old(page-content) {

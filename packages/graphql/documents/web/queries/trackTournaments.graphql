@@ -136,8 +136,8 @@ query ZC_TrackTournamentIndex(
 		after: $after
 		last: $last
 		before: $before
-		filter: { type: { equalTo: $type }, endAt: { lessThanOrEqualTo: $now } }
-		orderBy: [ID_DESC]
+		filter: { type: { equalTo: $type }, startAt: { lessThanOrEqualTo: $now } }
+		orderBy: [START_AT_DESC, ID_DESC]
 	) {
 		edges {
 			cursor

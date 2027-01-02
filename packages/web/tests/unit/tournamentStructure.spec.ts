@@ -31,6 +31,22 @@ describe('shared tournament web implementation', () => {
 		}
 	})
 
+	test('lists started events newest first and keeps Past events in navigation only', () => {
+		const query = source('../graphql/documents/web/queries/trackTournaments.graphql')
+		const history = query.split('history: trackTournaments(')[1]?.split('edges {')[0]
+		expect(history).toContain('startAt: { lessThanOrEqualTo: $now }')
+		expect(history).not.toContain('endAt:')
+		expect(history).toContain('orderBy: [START_AT_DESC, ID_DESC]')
+		for (const page of ['IndexPage', 'DetailPage']) {
+			expect(source(`app/components/tournament/Tournament${page}.vue`)).not.toContain(
+				"t('tournaments.history')",
+			)
+		}
+		expect(source('app/components/tournament/TournamentFormatNavigation.vue')).toContain(
+			"t('tournaments.history')",
+		)
+	})
+
 	test('uses 12-card history, 50-row leaderboards, viewer pinning, and page-one live data', () => {
 		const composable = source('app/composables/useTrackTournaments.ts')
 		expect(composable).toContain("useCursorPagination(12, 'history')")
