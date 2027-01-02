@@ -5,26 +5,14 @@
 				<div>
 					<p class="font-semibold text-highlighted">{{ labels.quickComparisons }}</p>
 					<p class="mt-1 text-sm text-muted">{{ labels.quickDescription }}</p>
-					<div class="mt-3 flex flex-wrap gap-2">
-						<UButton
-							v-if="worldRecord?.ghostUrl"
-							color="primary"
-							variant="soft"
-							icon="i-tabler-trophy"
-							@click="$emit('toggle', worldRecord.recordId)"
-						>
-							{{ labels.worldRecord }}
-						</UButton>
-						<UButton
-							v-if="viewerPersonalBest?.ghostUrl"
-							color="neutral"
-							variant="soft"
-							icon="i-tabler-user-star"
-							@click="$emit('toggle', viewerPersonalBest.recordId)"
-						>
-							{{ labels.myPersonalBest }}
-						</UButton>
-					</div>
+					<GhostSelectionShortcuts
+						:world-record="worldRecord"
+						:viewer-personal-best="viewerPersonalBest"
+						:world-record-label="labels.worldRecord"
+						class="mt-3"
+						:personal-best-label="labels.myPersonalBest"
+						@select="$emit('toggle', $event.recordId)"
+					/>
 				</div>
 				<div>
 					<p class="font-semibold text-highlighted">{{ labels.presets }}</p>

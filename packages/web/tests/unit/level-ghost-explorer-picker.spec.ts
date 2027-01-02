@@ -8,6 +8,23 @@ const component = readFileSync(
 )
 
 describe('LevelGhostExplorerPicker', () => {
+	it('shares ghost shortcuts while keeping add and toggle policies separate', () => {
+		const shortcuts = readFileSync(
+			new URL('../../app/components/record/GhostSelectionShortcuts.vue', import.meta.url),
+			'utf8',
+		)
+		const comparison = readFileSync(
+			new URL('../../app/components/record/RecordComparisonPicker.vue', import.meta.url),
+			'utf8',
+		)
+		for (const source of ['worldRecord', 'viewerPersonalBest']) {
+			expect(shortcuts).toContain(source + '?.ghostUrl')
+			expect(shortcuts).toContain('locked || selectedIds?.has(' + source + '.recordId)')
+		}
+		expect(component).toContain(':locked="individualLocked"')
+		expect(component).toContain("$emit('add', $event)")
+		expect(comparison).toContain("$emit('toggle', $event.recordId)")
+	})
 	it('keeps requests outside the presentation component', () => {
 		for (const request of ['useQuery(', 'useFetch(', '$fetch(', 'fetch(']) {
 			expect(component).not.toContain(request)

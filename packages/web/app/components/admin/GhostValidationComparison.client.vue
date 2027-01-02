@@ -10,29 +10,8 @@ import type { LoadedPlaybackGhost } from '~/types/ghost'
 import { parseLevelGeometryBlocks } from '~/utils/ghostLevelGeometry'
 
 const props = defineProps<{ recordId: number; attempts: ValidationAttempt[] }>()
-const { t } = useAppI18n()
 const performance = useGhostPerformancePreferences()
-const performanceLabels = computed(() => ({
-	open: t('pages.recordDetail.performance.open'),
-	title: t('pages.recordDetail.performance.title'),
-	description: t('pages.recordDetail.performance.description'),
-	frameRate: t('pages.recordDetail.performance.frameRate'),
-	quality: t('pages.recordDetail.performance.quality'),
-	auto: t('common.auto'),
-	fps30: t('pages.recordDetail.replay.frameRate', { value: 30 }),
-	fps60: t('pages.recordDetail.replay.frameRate', { value: 60 }),
-	performance: t('pages.recordDetail.performance.performance'),
-	balanced: t('pages.recordDetail.performance.balanced'),
-	qualityHigh: t('pages.recordDetail.performance.qualityHigh'),
-	physicsSurfaces: t('pages.recordDetail.performance.physicsSurfaces'),
-	blockGeometry: t('pages.recordDetail.performance.blockGeometry'),
-	ghostTrails: t('pages.recordDetail.performance.ghostTrails'),
-	cache: t('pages.recordDetail.performance.cache'),
-	cacheValue: (entries: string, size: string) =>
-		t('pages.recordDetail.performance.cacheValue', { entries, size }),
-	clearCache: t('pages.recordDetail.performance.clearCache'),
-	unavailable: t('common.unavailable'),
-}))
+
 const review = shallowRef<ValidationReview | null>(null)
 const ghosts = shallowRef<LoadedPlaybackGhost[]>([])
 const selectedSnapshot = shallowRef('')
@@ -259,19 +238,7 @@ async function compare() {
 					class="min-w-20 flex-1"
 					aria-label="Ghost time"
 				/>
-				<GhostPerformanceSettings
-					:preferences="performance.preferences.value"
-					:cache-stats="performance.cacheStats.value"
-					:cache-pending="performance.cachePending.value"
-					:labels="performanceLabels"
-					@update:frame-rate="performance.setFrameRate"
-					@update:render-quality="performance.setRenderQuality"
-					@update:paint-mode="performance.setPaintMode"
-					@update:show-level-geometry="performance.setShowLevelGeometry"
-					@update:show-ghost-trails="performance.setShowGhostTrails"
-					@update:overlay="performance.setOverlay"
-					@clear-cache="performance.clearCache"
-				/>
+				<GhostPerformanceSettings :performance="performance" />
 			</div>
 			<p v-if="selectedReport" class="text-sm text-muted">
 				{{ selectedReport.status }}: {{ selectedReport.reasons.join(', ') }}

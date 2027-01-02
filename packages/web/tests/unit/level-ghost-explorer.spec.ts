@@ -247,9 +247,10 @@ describe('level bulk ghost rendering', () => {
 			expect(context).toContain('<GhostPerformanceSettings')
 			expect(context).toContain(':show-level-geometry=')
 			expect(context).toContain(':show-ghost-trails=')
-			expect(context).toContain('@update:show-level-geometry=')
-			expect(context).toContain('@update:show-ghost-trails=')
+			expect(context).toContain(':performance=')
 		}
+		expect(settings).toContain('performance.setShowLevelGeometry(')
+		expect(settings).toContain('performance.setShowGhostTrails(')
 		expect(settings).toContain('const canLoadProtectedMeshes = useGhostGeometryAccess()')
 		expect(settings).toContain(':model-value="geometryEnabled"')
 		expect(settings).toContain(':disabled="!canLoadProtectedMeshes"')

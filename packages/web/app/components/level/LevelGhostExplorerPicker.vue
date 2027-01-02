@@ -4,28 +4,16 @@
 			<div class="rounded-2xl border border-border bg-card/60 p-4 sm:p-5">
 				<p class="font-semibold text-highlighted">{{ labels.quickTitle }}</p>
 				<p class="mt-1 text-sm text-muted">{{ labels.quickDescription }}</p>
-				<div class="mt-4 flex flex-wrap gap-2">
-					<UButton
-						v-if="worldRecord?.ghostUrl"
-						color="primary"
-						variant="soft"
-						icon="i-tabler-trophy"
-						:disabled="individualLocked || selectedIds.has(worldRecord.recordId)"
-						@click="$emit('add', worldRecord)"
-					>
-						{{ labels.worldRecord }}
-					</UButton>
-					<UButton
-						v-if="viewerPersonalBest?.ghostUrl"
-						color="neutral"
-						variant="soft"
-						icon="i-tabler-user-star"
-						:disabled="individualLocked || selectedIds.has(viewerPersonalBest.recordId)"
-						@click="$emit('add', viewerPersonalBest)"
-					>
-						{{ labels.viewerPersonalBest }}
-					</UButton>
-				</div>
+				<GhostSelectionShortcuts
+					:world-record="worldRecord"
+					:viewer-personal-best="viewerPersonalBest"
+					:world-record-label="labels.worldRecord"
+					class="mt-4"
+					:personal-best-label="labels.viewerPersonalBest"
+					:locked="individualLocked"
+					:selected-ids="selectedIds"
+					@select="$emit('add', $event)"
+				/>
 
 				<div class="mt-5 border-t border-border pt-5">
 					<p class="font-semibold text-highlighted">{{ labels.searchTitle }}</p>
