@@ -189,36 +189,14 @@
 											/>
 										</template>
 									</DataState>
-									<CursorPagination
+									<ExplorerPagination
 										class="mt-4"
 										:page="levelData.personalBestPage.value"
-										:can-go-previous="
-											levelData.pbPagination.canGoPrevious(
-												levelData.personalBestPage.value,
-											)
-										"
-										:can-go-next="
-											levelData.pbPagination.canGoNext(
-												levelData.personalBestPage.value,
-											)
-										"
+										:pagination="levelData.pbPagination"
 										:pending="
 											levelData.personalBests.fetching.value ||
 											levelData.personalBestRanks.fetching.value
 										"
-										v-bind="paginationLabels"
-										@first="levelData.pbPagination.first()"
-										@previous="
-											levelData.pbPagination.previous(
-												levelData.personalBestPage.value,
-											)
-										"
-										@next="
-											levelData.pbPagination.next(
-												levelData.personalBestPage.value,
-											)
-										"
-										@last="levelData.pbPagination.last()"
 									/>
 								</section>
 
@@ -258,33 +236,11 @@
 											/>
 										</template>
 									</DataState>
-									<CursorPagination
+									<ExplorerPagination
 										class="mt-4"
 										:page="levelData.recentPage.value"
-										:can-go-previous="
-											levelData.recentPagination.canGoPrevious(
-												levelData.recentPage.value,
-											)
-										"
-										:can-go-next="
-											levelData.recentPagination.canGoNext(
-												levelData.recentPage.value,
-											)
-										"
+										:pagination="levelData.recentPagination"
 										:pending="levelData.recent.fetching.value"
-										v-bind="paginationLabels"
-										@first="levelData.recentPagination.first()"
-										@previous="
-											levelData.recentPagination.previous(
-												levelData.recentPage.value,
-											)
-										"
-										@next="
-											levelData.recentPagination.next(
-												levelData.recentPage.value,
-											)
-										"
-										@last="levelData.recentPagination.last()"
 									/>
 								</section>
 								<LevelSimilarSection
@@ -588,14 +544,6 @@ const recordLabels = computed(() => ({
 	openRecord: t('pages.records.table.openRecord', {
 		level: summary.value?.name ?? t('common.level'),
 	}),
-}))
-const paginationLabels = computed(() => ({
-	label: t('common.pagination'),
-	loadingLabel: t('common.loading'),
-	firstLabel: t('common.first'),
-	previousLabel: t('common.previous'),
-	nextLabel: t('common.next'),
-	lastLabel: t('common.last'),
 }))
 
 const { supporters } = useSupporterBadges()

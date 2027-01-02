@@ -60,14 +60,6 @@ async function viewYourLevels() {
 		.getElementById(`adventure-player-${viewerId.value}-levels`)
 		?.scrollIntoView({ block: 'nearest' })
 }
-const paginationLabels = computed(() => ({
-	label: t('common.pagination'),
-	loadingLabel: t('common.loading'),
-	firstLabel: t('common.first'),
-	previousLabel: t('common.previous'),
-	nextLabel: t('common.next'),
-	lastLabel: t('common.last'),
-}))
 useDiscordComponentEmbed(() => ({
 	title: props.series ? `Adventure | ${props.series}` : 'Adventure leaderboard',
 	description: scope.value
@@ -172,16 +164,10 @@ await result
 					variant="soft"
 					:title="t('adventure.leaderboard.liveError')"
 				/>
-				<CursorPagination
+				<ExplorerPagination
 					:page="page"
-					:can-go-previous="pagination.canGoPrevious(page)"
-					:can-go-next="pagination.canGoNext(page)"
+					:pagination="pagination"
 					:pending="result.fetching.value"
-					v-bind="paginationLabels"
-					@first="pagination.first()"
-					@previous="pagination.previous(page)"
-					@next="pagination.next(page)"
-					@last="pagination.last()"
 				/>
 			</section>
 		</DetailColumns>

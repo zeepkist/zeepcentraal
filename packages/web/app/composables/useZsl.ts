@@ -10,26 +10,9 @@ import {
 import type { ComputedRef, Ref } from 'vue'
 
 import { ZslSeasonsShowcaseDocument } from '~/graphql/zslRoundCovers'
-import type { CursorPage, ZslStanding } from '~/types/app'
+import type { ZslStanding } from '~/types/app'
+import { normalizeCursorPage } from '~/utils/cursorPage'
 import { mapZslStanding, mergeViewerStanding, type ZslStandingNode } from '~/utils/zslStandings'
-
-function pageInfo(
-	info?: {
-		startCursor?: unknown
-		endCursor?: unknown
-		hasNextPage: boolean
-		hasPreviousPage: boolean
-	} | null,
-): CursorPage {
-	return info
-		? {
-				startCursor: String(info.startCursor ?? '') || null,
-				endCursor: String(info.endCursor ?? '') || null,
-				hasNextPage: info.hasNextPage,
-				hasPreviousPage: info.hasPreviousPage,
-			}
-		: { hasNextPage: false, hasPreviousPage: false }
-}
 
 function stageStandings(
 	rows: ComputedRef<ZslStanding[]>,
@@ -82,7 +65,7 @@ export function useZslSeasons() {
 	const seasons = computed(
 		() => result.data.value?.zslSeasons?.edges.map(({ node }) => node) ?? [],
 	)
-	const page = computed(() => pageInfo(result.data.value?.zslSeasons?.pageInfo))
+	const page = computed(() => normalizeCursorPage(result.data.value?.zslSeasons?.pageInfo))
 	const latest = computed(() =>
 		pagination.isFirstPage.value ? seasons.value[0] : result.data.value?.latest?.nodes[0],
 	)
@@ -146,7 +129,9 @@ export function useZslSeason(id: Ref<number>, viewerId: Ref<number | undefined>)
 		podiumEdges,
 		computed(() => podiumSource.value.fetching.value),
 	)
-	const page = computed(() => pageInfo(standingsResult.data.value?.zslSeasonResults?.pageInfo))
+	const page = computed(() =>
+		normalizeCursorPage(standingsResult.data.value?.zslSeasonResults?.pageInfo),
+	)
 	const competitorCount = computed(
 		() => standingsResult.data.value?.zslSeasonResults?.totalCount ?? 0,
 	)
@@ -245,7 +230,9 @@ export function useZslRound(
 		podiumEdges,
 		computed(() => podiumSource.value.fetching.value),
 	)
-	const page = computed(() => pageInfo(standingsResult.data.value?.zslRoundResults?.pageInfo))
+	const page = computed(() =>
+		normalizeCursorPage(standingsResult.data.value?.zslRoundResults?.pageInfo),
+	)
 	const competitorCount = computed(
 		() => standingsResult.data.value?.zslRoundResults?.totalCount ?? 0,
 	)
@@ -345,7 +332,9 @@ export function useZslLevel(id: Ref<number>, viewerId: Ref<number | undefined>) 
 		podiumEdges,
 		computed(() => podiumSource.value.fetching.value),
 	)
-	const page = computed(() => pageInfo(standingsResult.data.value?.zslLevelResults?.pageInfo))
+	const page = computed(() =>
+		normalizeCursorPage(standingsResult.data.value?.zslLevelResults?.pageInfo),
+	)
 	const competitorCount = computed(
 		() => standingsResult.data.value?.zslLevelResults?.totalCount ?? 0,
 	)

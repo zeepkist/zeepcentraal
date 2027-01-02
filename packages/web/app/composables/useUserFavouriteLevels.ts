@@ -3,7 +3,8 @@ import { Zc_UserFavouriteLevelsDocument } from '@zeepkist/graphql/generated'
 import type { MaybeRefOrGetter, Ref } from 'vue'
 
 import { mapUserLevel } from '~/composables/useUserLevels'
-import type { CursorPage, LevelSummary } from '~/types/app'
+import type { LevelSummary } from '~/types/app'
+import { normalizeCursorPage } from '~/utils/cursorPage'
 
 export function useUserFavouriteLevels(
 	userId: Ref<number | undefined>,
@@ -35,16 +36,7 @@ export function useUserFavouriteLevels(
 			favouriteState.isFavourited({ ...level, userId: userId.value as number }),
 		)
 	})
-	const favouritesPage = computed<CursorPage>(() =>
-		connection.value?.pageInfo
-			? {
-					startCursor: String(connection.value.pageInfo.startCursor ?? '') || null,
-					endCursor: String(connection.value.pageInfo.endCursor ?? '') || null,
-					hasNextPage: connection.value.pageInfo.hasNextPage,
-					hasPreviousPage: connection.value.pageInfo.hasPreviousPage,
-				}
-			: { hasNextPage: false, hasPreviousPage: false },
-	)
+	const favouritesPage = computed(() => normalizeCursorPage(connection.value?.pageInfo))
 
 	watch(favouriteState.revision, () => {
 		if (userId.value !== viewerId.value || !toValue(active)) return

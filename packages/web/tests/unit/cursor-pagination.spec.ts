@@ -11,10 +11,26 @@ import {
 	isInitialPagePending,
 	replaceCursorQuery,
 } from '../../app/composables/useCursorPagination'
+import { normalizeCursorPage } from '../../app/utils/cursorPage'
 
 const keys: CursorKeys = { after: 'after', before: 'before', last: 'last' }
 
 describe('cursor pagination', () => {
+	it('normalizes opaque cursors and preserves navigation flags', () => {
+		const flags = { hasNextPage: true, hasPreviousPage: false }
+		expect(normalizeCursorPage({ ...flags, startCursor: 0, endCursor: 'abc==' })).toEqual({
+			...flags,
+			startCursor: '0',
+			endCursor: 'abc==',
+		})
+		expect(normalizeCursorPage({ ...flags, startCursor: '', endCursor: null })).toEqual({
+			...flags,
+			startCursor: null,
+			endCursor: null,
+		})
+		expect(normalizeCursorPage()).toEqual({ hasNextPage: false, hasPreviousPage: false })
+	})
+
 	it('builds first, forward, backward, and last-page variables', () => {
 		expect(getCursorVariables(25)).toEqual({ first: 25 })
 		expect(getCursorVariables(25, 'end')).toEqual({ first: 25, after: 'end' })

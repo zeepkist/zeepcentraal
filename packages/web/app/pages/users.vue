@@ -40,16 +40,10 @@
 					transition-scope="users-ranking"
 				/>
 			</DataState>
-			<CursorPagination
+			<ExplorerPagination
 				:page="page"
-				:can-go-previous="pagination.canGoPrevious(page)"
-				:can-go-next="pagination.canGoNext(page)"
+				:pagination="pagination"
 				:pending="result.fetching.value"
-				v-bind="paginationLabels"
-				@first="pagination.first()"
-				@previous="pagination.previous(page)"
-				@next="pagination.next(page)"
-				@last="pagination.last()"
 			/>
 		</div>
 	</ExplorerLayout>
@@ -100,14 +94,6 @@ const tableLabels = computed(() => ({
 	totalPoints: t('users.columns.totalPoints'),
 	worldRecords: t('users.columns.worldRecords'),
 	openPlayer: t('auth.profile'),
-}))
-const paginationLabels = computed(() => ({
-	label: t('common.pagination'),
-	loadingLabel: t('common.loading'),
-	firstLabel: t('common.first'),
-	previousLabel: t('common.previous'),
-	nextLabel: t('common.next'),
-	lastLabel: t('common.last'),
 }))
 
 const { supporters } = useSupporterBadges()

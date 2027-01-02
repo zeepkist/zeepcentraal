@@ -43,16 +43,10 @@
 				transition-scope="zsl-seasons"
 			/>
 		</DataState>
-		<CursorPagination
+		<ExplorerPagination
 			:page="page"
-			:can-go-previous="pagination.canGoPrevious(page)"
-			:can-go-next="pagination.canGoNext(page)"
+			:pagination="pagination"
 			:pending="result.fetching.value"
-			v-bind="paginationLabels"
-			@first="pagination.first()"
-			@previous="pagination.previous(page)"
-			@next="pagination.next(page)"
-			@last="pagination.last()"
 		/>
 	</ZslPage>
 </template>
@@ -82,14 +76,6 @@ const stateLabels = computed(() => ({
 	loadingLabel: t('common.loading'),
 	errorTitle: t('common.error'),
 	emptyTitle: t('common.empty'),
-}))
-const paginationLabels = computed(() => ({
-	label: t('common.pagination'),
-	loadingLabel: t('common.loading'),
-	firstLabel: t('common.first'),
-	previousLabel: t('common.previous'),
-	nextLabel: t('common.next'),
-	lastLabel: t('common.last'),
 }))
 
 await result

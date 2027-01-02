@@ -60,17 +60,11 @@
 				/>
 			</template>
 		</DataState>
-		<CursorPagination
+		<ExplorerPagination
 			class="mt-4"
 			:page="data.page.value"
-			:can-go-previous="data.pagination.canGoPrevious(data.page.value)"
-			:can-go-next="data.pagination.canGoNext(data.page.value)"
+			:pagination="data.pagination"
 			:pending="data.result.fetching.value"
-			v-bind="paginationLabels"
-			@first="data.pagination.first()"
-			@previous="data.pagination.previous(data.page.value)"
-			@next="data.pagination.next(data.page.value)"
-			@last="data.pagination.last()"
 		/>
 	</ShowcasePage>
 </template>
@@ -151,14 +145,6 @@ const liveStatusLabels = computed(() => ({
 	soundOn: t('pages.records.live.soundOn'),
 	soundOff: t('pages.records.live.soundOff'),
 	onlyMine: t('pages.records.live.onlyMine'),
-}))
-const paginationLabels = computed(() => ({
-	label: t('common.pagination'),
-	loadingLabel: t('common.loading'),
-	firstLabel: t('common.first'),
-	previousLabel: t('common.previous'),
-	nextLabel: t('common.next'),
-	lastLabel: t('common.last'),
 }))
 
 const { supporters } = useSupporterBadges()

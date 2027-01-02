@@ -5,7 +5,7 @@ import {
 } from '@zeepkist/graphql/generated'
 import type { Ref } from 'vue'
 
-import type { CursorPage } from '~/types/app'
+import { normalizeCursorPage } from '~/utils/cursorPage'
 
 export function useAdventureLeaderboard(
 	series: Ref<string | undefined>,
@@ -61,15 +61,7 @@ export function useAdventureLeaderboard(
 		return undefined
 	})
 	const entries = computed(() => scope.value?.entries.edges.map((edge) => edge.node) ?? [])
-	const page = computed<CursorPage>(() => {
-		const info = scope.value?.entries.pageInfo
-		return {
-			startCursor: String(info?.startCursor ?? '') || null,
-			endCursor: String(info?.endCursor ?? '') || null,
-			hasNextPage: info?.hasNextPage ?? false,
-			hasPreviousPage: info?.hasPreviousPage ?? false,
-		}
-	})
+	const page = computed(() => normalizeCursorPage(scope.value?.entries.pageInfo))
 	watch(series, () => {
 		if (!pagination.isFirstPage.value) void pagination.reset()
 	})

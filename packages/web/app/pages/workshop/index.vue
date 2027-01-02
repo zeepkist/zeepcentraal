@@ -49,7 +49,7 @@ if (import.meta.server) await result
 			>
 				<WorkshopGrid :pending="pending" :workshops="workshops" :columns="4" />
 			</DataState>
-			<WorkshopPagination
+			<ExplorerPagination
 				:page="page"
 				:pagination="pagination"
 				:pending="result.fetching.value"

@@ -84,6 +84,6 @@ const page = computed(() => mapLobbyPage(data.value?.lobbyPlayedLevels?.pageInfo
 				</LevelCardFrame>
 			</div>
 		</DataState>
-		<WorkshopPagination :page="page" :pagination="pagination" :pending="fetching" />
+		<ExplorerPagination :page="page" :pagination="pagination" :pending="fetching" />
 	</section>
 </template>

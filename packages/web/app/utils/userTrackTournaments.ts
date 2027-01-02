@@ -3,6 +3,7 @@ import type { Zc_UserTrackTournamentResultsQuery } from '@zeepkist/graphql/gener
 import type { CursorPage } from '~/types/app'
 import type { UserTrackTournamentResult } from '~/types/tournament'
 
+import { normalizeCursorPage } from './cursorPage'
 import { getLevelDisplayName } from './levelDisplay'
 
 export function mapUserTrackTournamentResults(
@@ -35,13 +36,5 @@ export function mapUserTrackTournamentResults(
 export function mapUserTrackTournamentPage(
 	connection?: Zc_UserTrackTournamentResultsQuery['trackTournaments'],
 ): CursorPage {
-	const info = connection?.pageInfo
-	return info
-		? {
-				startCursor: String(info.startCursor ?? '') || null,
-				endCursor: String(info.endCursor ?? '') || null,
-				hasNextPage: info.hasNextPage,
-				hasPreviousPage: info.hasPreviousPage,
-			}
-		: { hasNextPage: false, hasPreviousPage: false }
+	return normalizeCursorPage(connection?.pageInfo)
 }

@@ -14,7 +14,8 @@ import {
 import type { MaybeRefOrGetter } from 'vue'
 
 import type { UserProfileSummaryModel } from '~/composables/useUserProfileSummary'
-import type { CursorPage, RecordHistoryRow } from '~/types/app'
+import type { RecordHistoryRow } from '~/types/app'
+import { normalizeCursorPage } from '~/utils/cursorPage'
 import { getLevelDisplayName } from '~/utils/levelDisplay'
 import { resolveRecordPbOrWr } from '~/utils/levelRecordRows'
 import { type MedalFilter, MEDALS, normalizeMedalFilter } from '~/utils/medals'
@@ -24,24 +25,6 @@ const defaultSort = 'valuable-pbs'
 
 function normalizeProfileResultSort(value: unknown): RecordHistorySort {
 	return recordHistorySorts.find((sort) => sort === value) ?? defaultSort
-}
-
-function cursorPage(
-	info?: {
-		startCursor?: unknown
-		endCursor?: unknown
-		hasNextPage: boolean
-		hasPreviousPage: boolean
-	} | null,
-): CursorPage {
-	return info
-		? {
-				startCursor: String(info.startCursor ?? '') || null,
-				endCursor: String(info.endCursor ?? '') || null,
-				hasNextPage: info.hasNextPage,
-				hasPreviousPage: info.hasPreviousPage,
-			}
-		: { hasNextPage: false, hasPreviousPage: false }
 }
 
 function recordMedalFilter(value: MedalFilter): IntFilter | undefined {
@@ -300,20 +283,20 @@ export function useUserResults(
 		computed(() => recent.data.value !== undefined),
 	)
 	const wrPage = computed(() =>
-		cursorPage(
+		normalizeCursorPage(
 			wrSort.value !== 'latest'
 				? wrValuable.data.value?.userPointContributions?.pageInfo
 				: wrRecent.data.value?.records?.pageInfo,
 		),
 	)
 	const pbPage = computed(() =>
-		cursorPage(
+		normalizeCursorPage(
 			pbSort.value !== 'latest'
 				? pbValuable.data.value?.userPointContributions?.pageInfo
 				: pbRecent.data.value?.records?.pageInfo,
 		),
 	)
-	const recentPage = computed(() => cursorPage(recent.data.value?.records?.pageInfo))
+	const recentPage = computed(() => normalizeCursorPage(recent.data.value?.records?.pageInfo))
 
 	return {
 		personalBestsActive: personalBestsPrefetch.active,

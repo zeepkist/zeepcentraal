@@ -41,7 +41,7 @@
 			:pending="pending && records.length === 0"
 			:error="error"
 			:empty="records.length === 0"
-			:loading-label="paginationLabels.loadingLabel"
+			:loading-label="t('common.loading')"
 			:error-title="labels.error"
 			:empty-title="labels.empty"
 			render-pending
@@ -61,18 +61,12 @@
 				/>
 			</template>
 		</DataState>
-		<CursorPagination
+		<ExplorerPagination
 			v-if="records.length > 0"
 			class="mt-4"
 			:page="page"
-			:can-go-previous="canGoPrevious"
-			:can-go-next="canGoNext"
+			:pagination="pagination"
 			:pending="pending"
-			v-bind="paginationLabels"
-			@first="$emit('first')"
-			@previous="$emit('previous')"
-			@next="$emit('next')"
-			@last="$emit('last')"
 		/>
 	</section>
 </template>
@@ -98,8 +92,7 @@ withDefaults(
 		pending: boolean
 		error?: string | null
 		page: CursorPage
-		canGoPrevious: boolean
-		canGoNext: boolean
+		pagination: ReturnType<typeof useCursorPagination>
 		statusMode?: 'none' | 'world-record-only' | 'all'
 		labels: {
 			rank: string
@@ -124,24 +117,12 @@ withDefaults(
 			empty: string
 		}
 		sortOptions?: SortOption<RecordHistorySort>[]
-		paginationLabels: {
-			label: string
-			loadingLabel: string
-			firstLabel: string
-			previousLabel: string
-			nextLabel: string
-			lastLabel: string
-		}
 	}>(),
 	{},
 )
 defineEmits<{
 	'update:medal': [value: MedalFilter]
 	'update:sort': [value: RecordHistorySort]
-	first: []
-	previous: []
-	next: []
-	last: []
 }>()
 
 const { t } = useI18n()

@@ -28,7 +28,7 @@ const error = computed(() => result.error.value?.message)
 			<WorkshopGrid :workshops="workshops" :columns="1" />
 		</DataState>
 		<div class="@container/playlist-results">
-			<WorkshopPagination
+			<ExplorerPagination
 				container-responsive
 				:page="page"
 				:pagination="pagination"

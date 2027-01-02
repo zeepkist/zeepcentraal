@@ -6,8 +6,8 @@ import {
 } from '@zeepkist/graphql/generated'
 import { type Ref, shallowRef } from 'vue'
 
-import type { CursorPage } from '~/types/app'
 import type { TrackTournamentType } from '~/types/tournament'
+import { normalizeCursorPage } from '~/utils/cursorPage'
 import { pinOverallViewer } from '~/utils/tournamentOverall'
 
 export function useTrackTournamentOverall(
@@ -53,15 +53,7 @@ export function useTrackTournamentOverall(
 	const standings = computed(() =>
 		pinOverallViewer(period.value?.standings?.nodes ?? [], period.value?.viewer?.nodes[0]),
 	)
-	const page = computed<CursorPage>(() => {
-		const info = period.value?.standings?.pageInfo
-		return {
-			startCursor: String(info?.startCursor ?? '') || null,
-			endCursor: String(info?.endCursor ?? '') || null,
-			hasNextPage: info?.hasNextPage ?? false,
-			hasPreviousPage: info?.hasPreviousPage ?? false,
-		}
-	})
+	const page = computed(() => normalizeCursorPage(period.value?.standings?.pageInfo))
 	watch([focused, pageVisible], ([hasFocus, visible]) => {
 		if (hasFocus && visible) result.executeQuery({ requestPolicy: 'network-only' })
 	})

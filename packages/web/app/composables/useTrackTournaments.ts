@@ -19,6 +19,7 @@ import type {
 	TournamentSummary,
 	TrackTournamentType,
 } from '~/types/tournament'
+import { normalizeCursorPage } from '~/utils/cursorPage'
 import { mapGhostRecordSource } from '~/utils/ghostRecordSource'
 import { isTrackTournamentActive, mapTournamentFeature } from '~/utils/tournament'
 
@@ -60,27 +61,6 @@ export function mapTournament(
 	}
 }
 
-function pageInfo(
-	info:
-		| {
-				startCursor?: unknown
-				endCursor?: unknown
-				hasNextPage: boolean
-				hasPreviousPage: boolean
-		  }
-		| null
-		| undefined,
-) {
-	return info
-		? {
-				startCursor: String(info.startCursor ?? '') || null,
-				endCursor: String(info.endCursor ?? '') || null,
-				hasNextPage: info.hasNextPage,
-				hasPreviousPage: info.hasPreviousPage,
-			}
-		: { hasNextPage: false, hasPreviousPage: false }
-}
-
 export function useTrackTournamentIndex(type: TrackTournamentType) {
 	const pagination = useCursorPagination(12, 'history')
 	const now = useState(`track-tournament-index-now:${type}`, () => new Date().toISOString())
@@ -96,7 +76,7 @@ export function useTrackTournamentIndex(type: TrackTournamentType) {
 			return tournament ? [tournament] : []
 		}),
 	)
-	const page = computed(() => pageInfo(result.data.value?.history?.pageInfo))
+	const page = computed(() => normalizeCursorPage(result.data.value?.history?.pageInfo))
 	async function prefetch() {
 		if (import.meta.server) await result
 	}
@@ -210,7 +190,7 @@ export function useTrackTournamentDetail(
 			result.data.value?.tournament?.updateFeed?.nodes ??
 			[],
 	)
-	const page = computed(() => pageInfo(connection.value?.pageInfo))
+	const page = computed(() => normalizeCursorPage(connection.value?.pageInfo))
 	const totalCount = computed(() => connection.value?.totalCount ?? 0)
 	const missingGhostCount = computed(() =>
 		Math.max(0, totalCount.value - (ghostConnection.value?.totalCount ?? 0)),

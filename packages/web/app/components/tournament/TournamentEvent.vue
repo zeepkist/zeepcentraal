@@ -106,16 +106,10 @@
 							:transition-scope="`tournament-standings-${transitionId}`"
 						/>
 					</DataState>
-					<CursorPagination
+					<ExplorerPagination
 						:page="page"
-						:can-go-previous="pagination.canGoPrevious(page)"
-						:can-go-next="pagination.canGoNext(page)"
+						:pagination="pagination"
 						:pending="result.fetching.value"
-						v-bind="paginationLabels"
-						@first="pagination.first()"
-						@previous="pagination.previous(page)"
-						@next="pagination.next(page)"
-						@last="pagination.last()"
 					/>
 				</section>
 
@@ -208,14 +202,6 @@ const showHowToJoin = computed(() =>
 	shouldShowTournamentHowTo(active.value, viewerId.value !== undefined, hasViewerTime.value),
 )
 const sounds = useTournamentNotificationSounds(updateFeed, liveEnabled)
-const paginationLabels = computed(() => ({
-	label: t('common.pagination'),
-	loadingLabel: t('common.loading'),
-	firstLabel: t('common.first'),
-	previousLabel: t('common.previous'),
-	nextLabel: t('common.next'),
-	lastLabel: t('common.last'),
-}))
 
 useSeoMeta({
 	title: () =>

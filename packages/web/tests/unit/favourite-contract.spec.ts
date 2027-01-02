@@ -111,7 +111,7 @@ describe('favourite level integration', () => {
 		expect(page).toContain('<LazyUserFavouriteLevelsSection')
 		expect(section).toContain('<DataState')
 		expect(section).toContain('<LevelGrid')
-		expect(section).toContain('<CursorPagination')
+		expect(section).toContain('<ExplorerPagination')
 		expect(composable).toContain("useCursorPagination(24, 'favourites')")
 		expect(composable).toContain(
 			'import.meta.server || userId.value === undefined || !toValue(active)',

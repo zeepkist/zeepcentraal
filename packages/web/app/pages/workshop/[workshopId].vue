@@ -100,7 +100,7 @@ useDiscordComponentEmbed(() =>
 							:transition-scope="`workshop-levels-${workshopId}`"
 						/>
 					</DataState>
-					<WorkshopPagination
+					<ExplorerPagination
 						:page="page"
 						:pagination="pagination"
 						:pending="result.fetching.value"

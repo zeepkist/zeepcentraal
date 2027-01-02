@@ -72,17 +72,11 @@
 							:labels="tableLabels"
 						/>
 					</DataState>
-					<CursorPagination
+					<ExplorerPagination
 						class="mt-4"
 						:page="page"
-						:can-go-previous="pagination.canGoPrevious(page)"
-						:can-go-next="pagination.canGoNext(page)"
+						:pagination="pagination"
 						:pending="standingsResult.fetching.value"
-						v-bind="paginationLabels"
-						@first="pagination.first()"
-						@previous="pagination.previous(page)"
-						@next="pagination.next(page)"
-						@last="pagination.last()"
 					/>
 				</section>
 			</template>
@@ -150,14 +144,6 @@ const tableLabels = computed(() => ({
 	unknown: t('zsl.unknown'),
 	yourStanding: t('zsl.yourStanding'),
 	emptyValue: t('common.unavailable'),
-}))
-const paginationLabels = computed(() => ({
-	label: t('common.pagination'),
-	loadingLabel: t('common.loading'),
-	firstLabel: t('common.first'),
-	previousLabel: t('common.previous'),
-	nextLabel: t('common.next'),
-	lastLabel: t('common.last'),
 }))
 
 const { supporters } = useSupporterBadges()

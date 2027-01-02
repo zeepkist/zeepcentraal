@@ -5,7 +5,8 @@ import {
 	Zc_UsersDocument,
 } from '@zeepkist/graphql/generated'
 
-import type { CursorPage, UserSummary } from '~/types/app'
+import type { UserSummary } from '~/types/app'
+import { normalizeCursorPage } from '~/utils/cursorPage'
 import { mapMedalCounts } from '~/utils/medals'
 
 export const USER_SORTS = {
@@ -78,17 +79,7 @@ export function usePlayers() {
 				: [],
 		),
 	)
-	const page = computed<CursorPage>(() => {
-		const info = result.data.value?.userPoints?.pageInfo
-		return info
-			? {
-					startCursor: String(info.startCursor ?? '') || null,
-					endCursor: String(info.endCursor ?? '') || null,
-					hasNextPage: info.hasNextPage,
-					hasPreviousPage: info.hasPreviousPage,
-				}
-			: { hasNextPage: false, hasPreviousPage: false }
-	})
+	const page = computed(() => normalizeCursorPage(result.data.value?.userPoints?.pageInfo))
 
 	async function applyFilters() {
 		await pagination.reset({ q: search.value || undefined, sort: sort.value })

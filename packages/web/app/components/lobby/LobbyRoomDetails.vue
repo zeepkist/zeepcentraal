@@ -239,7 +239,7 @@ const eventLabel = (value: string) =>
 					{{ t('lobby.analytics.noObservations') }}
 				</p>
 				<div :inert="!mounted">
-					<WorkshopPagination :page="page" :pagination="pagination" :pending="fetching" />
+					<ExplorerPagination :page="page" :pagination="pagination" :pending="fetching" />
 				</div>
 			</section>
 			<UCard

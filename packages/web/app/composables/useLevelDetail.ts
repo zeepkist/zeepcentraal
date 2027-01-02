@@ -16,13 +16,9 @@ import {
 } from '@zeepkist/graphql/generated'
 import type { Ref } from 'vue'
 
-import type {
-	CursorPage,
-	LevelSummary,
-	LevelWorldRecordSummary,
-	RecordHistoryRow,
-} from '~/types/app'
+import type { LevelSummary, LevelWorldRecordSummary, RecordHistoryRow } from '~/types/app'
 import { ADVENTURE_SERIES, adventureLevelNumber } from '~/utils/adventureSeries'
+import { normalizeCursorPage } from '~/utils/cursorPage'
 import { getLevelDisplayName } from '~/utils/levelDisplay'
 import { buildLevelPointsHistory, getLevelPointsHistoryWindow } from '~/utils/levelPointsHistory'
 import {
@@ -406,28 +402,9 @@ export function useLevelDetail(xxHash: Ref<string>, viewerId: Ref<number | undef
 			import.meta.server ? (nextPersonalBestRows.value ?? []) : personalBestRowsSource.value,
 		),
 	)
-	const recentPage = computed<CursorPage>(() =>
-		recent.data.value?.records?.pageInfo
-			? {
-					startCursor:
-						String(recent.data.value.records.pageInfo.startCursor ?? '') || null,
-					endCursor: String(recent.data.value.records.pageInfo.endCursor ?? '') || null,
-					hasNextPage: recent.data.value.records.pageInfo.hasNextPage,
-					hasPreviousPage: recent.data.value.records.pageInfo.hasPreviousPage,
-				}
-			: { hasNextPage: false, hasPreviousPage: false },
-	)
-	const personalBestPage = computed<CursorPage>(() =>
-		personalBests.data.value?.records?.pageInfo
-			? {
-					startCursor:
-						String(personalBests.data.value.records.pageInfo.startCursor ?? '') || null,
-					endCursor:
-						String(personalBests.data.value.records.pageInfo.endCursor ?? '') || null,
-					hasNextPage: personalBests.data.value.records.pageInfo.hasNextPage,
-					hasPreviousPage: personalBests.data.value.records.pageInfo.hasPreviousPage,
-				}
-			: { hasNextPage: false, hasPreviousPage: false },
+	const recentPage = computed(() => normalizeCursorPage(recent.data.value?.records?.pageInfo))
+	const personalBestPage = computed(() =>
+		normalizeCursorPage(personalBests.data.value?.records?.pageInfo),
 	)
 
 	async function prefetchCritical() {

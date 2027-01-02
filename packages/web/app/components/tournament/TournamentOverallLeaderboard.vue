@@ -64,14 +64,6 @@ const discordUpdatedLabel = computed(() =>
 		? `${new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(String(period.value.lastUpdatedAt)))} UTC`
 		: t('common.unavailable'),
 )
-const paginationLabels = computed(() => ({
-	label: t('common.pagination'),
-	loadingLabel: t('common.loading'),
-	firstLabel: t('common.first'),
-	previousLabel: t('common.previous'),
-	nextLabel: t('common.next'),
-	lastLabel: t('common.last'),
-}))
 useDiscordComponentEmbed(() => ({
 	title: `${seasonTitle.value} | ${t('tournaments.overall.title')}`,
 	description: discordUpdatedLabel.value,
@@ -141,16 +133,10 @@ await Promise.all([prefetch(), levels])
 				:supporters="supporters"
 			/>
 		</DataState>
-		<CursorPagination
+		<ExplorerPagination
 			:page="page"
-			:can-go-previous="pagination.canGoPrevious(page)"
-			:can-go-next="pagination.canGoNext(page)"
+			:pagination="pagination"
 			:pending="result.fetching.value"
-			v-bind="paginationLabels"
-			@first="pagination.first()"
-			@previous="pagination.previous(page)"
-			@next="pagination.next(page)"
-			@last="pagination.last()"
 		/>
 		<section class="space-y-3">
 			<h2 class="text-xl font-black text-highlighted">

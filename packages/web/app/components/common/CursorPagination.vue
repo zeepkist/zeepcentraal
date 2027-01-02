@@ -97,16 +97,23 @@ const props = defineProps<{
 	canGoPrevious: boolean
 	canGoNext: boolean
 	pending?: boolean
-	label: string
-	loadingLabel: string
-	firstLabel: string
-	previousLabel: string
-	nextLabel: string
-	lastLabel: string
+	label?: string
+	loadingLabel?: string
+	firstLabel?: string
+	previousLabel?: string
+	nextLabel?: string
+	lastLabel?: string
 	containerResponsive?: boolean
 }>()
 
 const emit = defineEmits<{ first: []; previous: []; next: []; last: [] }>()
+const { t } = useAppI18n()
+const label = computed(() => props.label ?? t('common.pagination'))
+const loadingLabel = computed(() => props.loadingLabel ?? t('common.loading'))
+const firstLabel = computed(() => props.firstLabel ?? t('common.first'))
+const previousLabel = computed(() => props.previousLabel ?? t('common.previous'))
+const nextLabel = computed(() => props.nextLabel ?? t('common.next'))
+const lastLabel = computed(() => props.lastLabel ?? t('common.last'))
 const mounted = ref(false)
 const responsiveButtonClass = computed(() =>
 	props.containerResponsive

@@ -31,7 +31,7 @@ onMounted(() => {
 			<LobbyRoomTable :rooms="rooms" :history="history" />
 		</DataState>
 		<div :inert="!mounted">
-			<WorkshopPagination :page="page" :pagination="pagination" :pending="fetching" />
+			<ExplorerPagination :page="page" :pagination="pagination" :pending="fetching" />
 		</div>
 	</section>
 </template>

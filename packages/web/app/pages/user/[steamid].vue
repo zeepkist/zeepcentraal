@@ -198,23 +198,13 @@
 										:pending="wrPending"
 										:error="data.wrResult.value.error.value?.message"
 										:page="data.wrPage.value"
-										:can-go-previous="
-											data.wrPagination.canGoPrevious(data.wrPage.value)
-										"
-										:can-go-next="
-											data.wrPagination.canGoNext(data.wrPage.value)
-										"
+										:pagination="data.wrPagination"
 										:labels="resultLabels"
 										:sort-label="t('levels.filters.sort')"
 										:sort-options="resultSortOptions"
-										:pagination-labels="paginationLabels"
 										status-mode="none"
 										@update:sort="data.setWrSort"
 										@update:medal="data.setWrMedal"
-										@first="data.wrPagination.first()"
-										@previous="data.wrPagination.previous(data.wrPage.value)"
-										@next="data.wrPagination.next(data.wrPage.value)"
-										@last="data.wrPagination.last()"
 									/>
 
 									<div :ref="data.personalBestsTarget">
@@ -230,24 +220,12 @@
 											:pending="pbPending"
 											:error="data.pbResult.value.error.value?.message"
 											:page="data.pbPage.value"
-											:can-go-previous="
-												data.pbPagination.canGoPrevious(data.pbPage.value)
-											"
-											:can-go-next="
-												data.pbPagination.canGoNext(data.pbPage.value)
-											"
+											:pagination="data.pbPagination"
 											:labels="resultLabels"
 											:sort-options="resultSortOptions"
-											:pagination-labels="paginationLabels"
 											status-mode="world-record-only"
 											@update:sort="data.setPbSort"
 											@update:medal="data.setPbMedal"
-											@first="data.pbPagination.first()"
-											@previous="
-												data.pbPagination.previous(data.pbPage.value)
-											"
-											@next="data.pbPagination.next(data.pbPage.value)"
-											@last="data.pbPagination.last()"
 										/>
 									</div>
 
@@ -262,30 +240,10 @@
 											:pending="recentPending"
 											:error="data.recent.error.value?.message"
 											:page="data.recentPage.value"
-											:can-go-previous="
-												data.recentPagination.canGoPrevious(
-													data.recentPage.value,
-												)
-											"
-											:can-go-next="
-												data.recentPagination.canGoNext(
-													data.recentPage.value,
-												)
-											"
+											:pagination="data.recentPagination"
 											:labels="resultLabels"
-											:pagination-labels="paginationLabels"
 											status-mode="all"
 											@update:medal="data.setRecentMedal"
-											@first="data.recentPagination.first()"
-											@previous="
-												data.recentPagination.previous(
-													data.recentPage.value,
-												)
-											"
-											@next="
-												data.recentPagination.next(data.recentPage.value)
-											"
-											@last="data.recentPagination.last()"
 										/>
 									</div>
 								</div>
@@ -330,28 +288,9 @@
 									:pagination-pending="data.favouritesQuery.fetching.value"
 									:error="data.favouritesQuery.error.value?.message"
 									:page="data.favouritesPage.value"
-									:can-go-previous="
-										data.favouritesPagination.canGoPrevious(
-											data.favouritesPage.value,
-										)
-									"
-									:can-go-next="
-										data.favouritesPagination.canGoNext(
-											data.favouritesPage.value,
-										)
-									"
+									:pagination="data.favouritesPagination"
 									:labels="favouriteLevelLabels"
 									transition-scope="user-favourite-levels"
-									@first="data.favouritesPagination.first()"
-									@previous="
-										data.favouritesPagination.previous(
-											data.favouritesPage.value,
-										)
-									"
-									@next="
-										data.favouritesPagination.next(data.favouritesPage.value)
-									"
-									@last="data.favouritesPagination.last()"
 								/>
 							</template>
 						</DetailSectionTabs>
@@ -625,14 +564,6 @@ const resultSortOptions = computed(() => [
 	{ label: t('pages.records.sort.valuablePbs'), value: 'valuable-pbs' as const },
 	{ label: t('pages.records.sort.valuableLevels'), value: 'valuable-levels' as const },
 ])
-const paginationLabels = computed(() => ({
-	label: t('common.pagination'),
-	loadingLabel: t('common.loading'),
-	firstLabel: t('common.first'),
-	previousLabel: t('common.previous'),
-	nextLabel: t('common.next'),
-	lastLabel: t('common.last'),
-}))
 const stateLabels = computed(() => ({
 	loadingLabel: t('common.loading'),
 	errorTitle: t('common.error'),
@@ -646,11 +577,6 @@ const levelCollectionLabels = computed(() => ({
 const favouriteLevelLabels = computed(() => ({
 	...levelCollectionLabels.value,
 	empty: t('users.profile.favourites.empty'),
-	pagination: t('common.pagination'),
-	first: t('common.first'),
-	previous: t('common.previous'),
-	next: t('common.next'),
-	last: t('common.last'),
 }))
 const levelsPending = computed(() => !data.levelsActive.value || data.levelsQuery.fetching.value)
 const favouritesPending = computed(() =>

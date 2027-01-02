@@ -6,7 +6,8 @@ import {
 } from '@zeepkist/graphql/generated'
 import type { Ref } from 'vue'
 
-import type { CursorPage, LevelSummary } from '~/types/app'
+import type { LevelSummary } from '~/types/app'
+import { normalizeCursorPage } from '~/utils/cursorPage'
 import {
 	buildLevelFilter,
 	getHotLevelSince,
@@ -260,16 +261,7 @@ export function useLevels(viewerId: Ref<number | undefined>) {
 			})),
 		}
 	})
-	const page = computed<CursorPage>(() =>
-		connection.value?.pageInfo
-			? {
-					startCursor: String(connection.value.pageInfo.startCursor ?? '') || null,
-					endCursor: String(connection.value.pageInfo.endCursor ?? '') || null,
-					hasNextPage: connection.value.pageInfo.hasNextPage,
-					hasPreviousPage: connection.value.pageInfo.hasPreviousPage,
-				}
-			: { hasNextPage: false, hasPreviousPage: false },
-	)
+	const page = computed(() => normalizeCursorPage(connection.value?.pageInfo))
 
 	async function applyFilters() {
 		await pagination.reset({

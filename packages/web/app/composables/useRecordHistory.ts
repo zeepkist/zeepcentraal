@@ -13,7 +13,8 @@ import {
 import type { Ref } from 'vue'
 
 import { useRecordRankFallback } from '~/composables/useRecordRankFallback'
-import type { CursorPage, RecordHistoryRow, RecordHistoryUpdate } from '~/types/app'
+import type { RecordHistoryRow, RecordHistoryUpdate } from '~/types/app'
+import { normalizeCursorPage } from '~/utils/cursorPage'
 import { getLevelDisplayName } from '~/utils/levelDisplay'
 import {
 	getNewRecordIds,
@@ -23,24 +24,6 @@ import {
 	type RecordHistorySort,
 	type RecordHistoryView,
 } from '~/utils/recordHistory'
-
-function pageInfo(
-	info?: {
-		startCursor?: unknown
-		endCursor?: unknown
-		hasNextPage: boolean
-		hasPreviousPage: boolean
-	} | null,
-): CursorPage {
-	return info
-		? {
-				startCursor: String(info.startCursor ?? '') || null,
-				endCursor: String(info.endCursor ?? '') || null,
-				hasNextPage: info.hasNextPage,
-				hasPreviousPage: info.hasPreviousPage,
-			}
-		: { hasNextPage: false, hasPreviousPage: false }
-}
 
 function mapRows(edges?: Array<{ node: Zc_RecordHistoryRowFragment }>): RecordHistoryRow[] {
 	return (edges ?? []).flatMap(({ node }) => {
@@ -160,7 +143,7 @@ export function useRecordHistory(options: RecordHistoryOptions) {
 	)
 	const rawRows = computed(() => mapRows(records.value?.edges))
 	const rows = useRecordRankFallback(rawRows)
-	const page = computed(() => pageInfo(records.value?.pageInfo))
+	const page = computed(() => normalizeCursorPage(records.value?.pageInfo))
 
 	function clearHighlights() {
 		for (const timer of highlightTimers.values()) clearTimeout(timer)

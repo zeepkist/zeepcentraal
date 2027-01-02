@@ -23,21 +23,6 @@ if (import.meta.server) await result
 			<template #pending><LevelGridSkeleton /></template>
 			<LevelGrid :levels="levels" :transition-scope="`similar-levels-${xxHash}`" />
 		</DataState>
-		<CursorPagination
-			:page="page"
-			:can-go-previous="pagination.canGoPrevious(page)"
-			:can-go-next="pagination.canGoNext(page)"
-			:pending="pending"
-			:label="t('common.pagination')"
-			:loading-label="t('common.loading')"
-			:first-label="t('common.first')"
-			:previous-label="t('common.previous')"
-			:next-label="t('common.next')"
-			:last-label="t('common.last')"
-			@first="pagination.first()"
-			@previous="pagination.previous(page)"
-			@next="pagination.next(page)"
-			@last="pagination.last()"
-		/>
+		<ExplorerPagination :page="page" :pagination="pagination" :pending="pending" />
 	</section>
 </template>

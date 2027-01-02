@@ -172,7 +172,7 @@ describe('compact level detail layout', () => {
 		expect(recentIndex).toBeGreaterThan(personalBestsIndex)
 		expect(telemetryIndex).toBeGreaterThan(recentIndex)
 		expect(page).not.toContain('grid gap-8 xl:grid-cols-2 xl:items-start')
-		expect(page.match(/<CursorPagination/g)).toHaveLength(2)
+		expect(page.match(/<ExplorerPagination/g)).toHaveLength(2)
 		expect(page).toContain('levelData.recentPagination')
 		expect(page).toContain('levelData.pbPagination')
 		expect(page).not.toContain('recentActive')
