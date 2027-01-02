@@ -201,10 +201,15 @@ describe('level explorer requests and layout', () => {
 	})
 
 	it('renders counts only in filter headers and four explorer columns', () => {
-		expect(levelsPage).toContain(':result-count-label=')
+		const filters = readFileSync(
+			new URL('../../app/components/level/LevelFilterPanel.vue', import.meta.url),
+			'utf8',
+		)
+		expect(levelsPage).toContain('<LevelFilterPanel :explorer="explorer"')
+		expect(filters).toContain(':count=')
 		expect(usersPage).toContain(':result-count-label=')
 		expect(levelsPage).toContain(':columns="4"')
-		expect(levelsPage.match(/levels\.results/g)).toHaveLength(1)
+		expect(filters.match(/levels\.results/g)).toHaveLength(1)
 		expect(usersPage.match(/users\.results/g)).toHaveLength(1)
 	})
 })

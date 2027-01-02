@@ -29,38 +29,17 @@
 					:labels="heroLabels"
 				/>
 				<ZslPodium :standings="podium" :supporters="supporters" />
-				<section>
-					<SectionHeader :title="t('zsl.standings')" />
-					<DataState
-						v-slot="{ pending }"
-						render-pending
-						:pending="
-							pagination.isInitialPending(
-								standingsResult.fetching.value,
-								standings.length,
-							)
-						"
-						:error="standingsResult.error.value?.message"
-						:empty="standings.length === 0"
-						v-bind="stateLabels"
-					>
-						<ZslStandingsTable
-							:supporters="supporters"
-							:pending="pending"
-							:standings="standings"
-							:viewer-user-id="viewerId"
-							:fastest-time="fastestTime"
-							:labels="tableLabels"
-							show-time
-						/>
-					</DataState>
-					<ExplorerPagination
-						class="mt-4"
-						:page="page"
-						:pagination="pagination"
-						:pending="standingsResult.fetching.value"
-					/>
-				</section>
+				<ZslStandingsSection
+					:pagination="pagination"
+					:page="page"
+					:standings="standings"
+					:fetching="standingsResult.fetching.value"
+					:error="standingsResult.error.value?.message"
+					:supporters="supporters"
+					:viewer-user-id="viewerId"
+					show-time
+					:fastest-time="fastestTime"
+				/>
 			</template>
 		</DataState>
 	</ZslPage>
@@ -144,18 +123,6 @@ const stateLabels = computed(() => ({
 	loadingLabel: t('common.loading'),
 	errorTitle: t('common.error'),
 	emptyTitle: t('common.empty'),
-}))
-const tableLabels = computed(() => ({
-	position: t('common.rank'),
-	player: t('common.user'),
-	time: t('common.time'),
-	delta: t('common.delta'),
-	points: t('common.points'),
-	levelsPlayed: t('zsl.levelsPlayed'),
-	openPlayer: t('auth.profile'),
-	unknown: t('zsl.unknown'),
-	yourStanding: t('zsl.yourStanding'),
-	emptyValue: t('common.unavailable'),
 }))
 const heroLabels = computed(() => ({
 	openLevel: t('zsl.openLevel'),

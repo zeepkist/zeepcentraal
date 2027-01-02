@@ -140,11 +140,9 @@ describe('cursor pagination', () => {
 		const pages = [
 			'../../app/pages/levels.vue',
 			'../../app/pages/users.vue',
-			'../../app/pages/records/me.vue',
+			'../../app/components/record/RecordHistoryView.vue',
 			'../../app/pages/super-league/index.vue',
-			'../../app/pages/super-league/[seasonSlug]/index.vue',
-			'../../app/pages/super-league/[seasonSlug]/[roundSlug]/index.vue',
-			'../../app/pages/super-league/[seasonSlug]/[roundSlug]/[levelSlug].vue',
+			'../../app/components/zsl/ZslStandingsSection.vue',
 			'../../app/pages/level/[xxh128].vue',
 		]
 		for (const page of pages) {

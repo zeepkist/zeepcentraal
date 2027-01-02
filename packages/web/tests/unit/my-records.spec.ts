@@ -160,7 +160,7 @@ describe('record history', () => {
 			'utf8',
 		)
 		expect(composable).toContain('countResult.data.value?.records?.totalCount === 0')
-		expect(page).toContain('v-if="data.hasNoRecords.value"')
+		expect(page).toContain(':show-setup="data.hasNoRecords.value"')
 		expect(page).not.toContain('data.totalRecords.value')
 	})
 
@@ -169,10 +169,15 @@ describe('record history', () => {
 			new URL('../../app/pages/records/me.vue', import.meta.url),
 			'utf8',
 		)
-		expect(page).toContain('pages.records.tabs')
-		expect(page).toContain('pages.records.sort')
-		expect(page).toContain('pages.records.table')
-		expect(page).toContain('pages.records.empty')
+		expect(page).toContain('<RecordHistoryView')
+		const history = readFileSync(
+			new URL('../../app/components/record/RecordHistoryView.vue', import.meta.url),
+			'utf8',
+		)
+		expect(history).toContain('pages.records.tabs')
+		expect(history).toContain('pages.records.sort')
+		expect(history).toContain('pages.records.table')
+		expect(history).toContain('pages.records.empty')
 		expect(page).not.toContain('pages.myRecords.tabs')
 		expect(page).not.toContain('pages.myRecords.sort')
 		expect(page).not.toContain('pages.myRecords.table')

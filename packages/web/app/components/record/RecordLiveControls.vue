@@ -40,13 +40,7 @@ import type { RecordLiveStatus } from '~/types/app'
 
 const props = defineProps<{
 	status: RecordLiveStatus
-	labels: Record<RecordLiveStatus, string> & {
-		enableSound: string
-		disableSound: string
-		soundOn: string
-		soundOff: string
-		onlyMine: string
-	}
+
 	soundEnabled: boolean
 	showOnlyMine?: boolean
 	onlyMine?: boolean
@@ -57,5 +51,18 @@ defineEmits<{
 	'update:onlyMine': [value: boolean]
 }>()
 
-const statusLabel = computed(() => props.labels[props.status])
+const { t } = useAppI18n()
+const labels = computed(() => ({
+	connecting: t('pages.records.live.connecting'),
+	live: t('pages.records.live.active'),
+	paused: t('pages.records.live.paused'),
+	error: t('pages.records.live.error'),
+	enableSound: t('pages.records.live.enableSound'),
+	disableSound: t('pages.records.live.disableSound'),
+	soundOn: t('pages.records.live.soundOn'),
+	soundOff: t('pages.records.live.soundOff'),
+	onlyMine: t('pages.records.live.onlyMine'),
+}))
+
+const statusLabel = computed(() => labels.value[props.status])
 </script>
