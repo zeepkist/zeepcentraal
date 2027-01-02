@@ -190,7 +190,9 @@ describe('workshop presentation', () => {
 				user: { steamId: '76561198000000002', steamName: 'Fast author' },
 			},
 		}
+		expect(mapLevelSummary(node, 0).recordCount).toBe(0)
 		expect(mapLevelSummary(node)).toMatchObject({
+			publishedAt: '2026-01-01T00:00:00Z',
 			id: 101,
 			xxHash: 'canonical-hash',
 			name: 'Pack file',

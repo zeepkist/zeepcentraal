@@ -19,6 +19,35 @@ afterEach(() => vi.unstubAllGlobals())
 
 const sum = { distanceOnWood: 10, timeOnWood: 2, distanceOnUnknown: 30, timeOnUnknown: 6 }
 
+it('keeps dashboard and record charts consistent for the same telemetry', () => {
+	const aggregates = {
+		sum: {
+			...sum,
+			distance: 1000,
+			distanceOn4Wheels: 1100,
+			distanceInAir: 200,
+			timeInAir: 60,
+			turnLeftCount: 3,
+			hornCount: 7,
+		},
+	}
+	const dashboard = useDashboardStatisticsModel(
+		ref({ v6DayStatistics: { aggregates } } as Zc_DashboardStatisticsQuery),
+		ref('October'),
+	).value
+	const record = useRecordTelemetryModel(
+		ref({ v6Statistics: { aggregates } } as Zc_LevelStatisticsQuery),
+	).value
+	for (const chart of record.charts) {
+		const daily = dashboard.charts.find((candidate) => candidate.key === chart.key)
+		expect(daily?.data.today).toEqual(chart.entries)
+		expect(daily?.total.today).toBe(chart.totalLabel)
+	}
+	expect(record.charts.find((chart) => chart.key === 'wheels')?.entries.at(-1)?.value).toBe(0)
+	expect(record.driverInputs.steering).toEqual(dashboard.driverInputs.steering.today)
+	expect(record.driverInputs.actions).toEqual(dashboard.driverInputs.actions.today)
+})
+
 describe('Unknown surface charts', () => {
 	it.each([7, 8])('includes grounded V%i gaps on record pages', (ghostVersion) => {
 		const model = useSingleRecordTelemetryModel(

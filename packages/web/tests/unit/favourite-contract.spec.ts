@@ -71,14 +71,10 @@ describe('favourite level integration', () => {
 			expect(source).toContain('$includeViewer')
 		}
 
-		for (const composable of [
-			'useAdventure.ts',
-			'useDashboard.ts',
-			'useUserLevels.ts',
-			'useLevelDetail.ts',
-		]) {
-			expect(appSource(`composables/${composable}`)).toContain('favourited:')
+		for (const composable of ['useAdventure.ts', 'useDashboard.ts', 'useUserLevels.ts']) {
+			expect(appSource(`composables/${composable}`)).toContain('mapLevelSummary(')
 		}
+		expect(appSource('composables/useLevelDetail.ts')).toContain('favourited:')
 		expect(appSource('utils/levelSummary.ts')).toContain('favourited:')
 		expect(appSource('composables/useLevels.ts')).toContain('mapLevelSummary(node)')
 		expect(appSource('composables/useWorkshopDetail.ts')).toContain('mapLevelSummary(')

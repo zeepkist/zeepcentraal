@@ -93,7 +93,6 @@ describe('level card presentation', () => {
 	it('loads PB counts for Adventure level cards', () => {
 		expect(adventureQuery).toContain('personalBestGlobals(first: 0)')
 		expect(adventureQuery).toContain('votes(first: 0)')
-		expect(adventure).toContain('personalBestCount: level.personalBestGlobals.totalCount')
-		expect(adventure).toContain('voteCount: level.votes.totalCount')
+		expect(adventure).toContain('mapLevelSummary(entry.level)')
 	})
 })

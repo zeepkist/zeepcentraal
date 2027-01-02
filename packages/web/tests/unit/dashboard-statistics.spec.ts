@@ -16,6 +16,10 @@ const model = readFileSync(
 	new URL('../../app/composables/useDashboardStatisticsModel.ts', import.meta.url),
 	'utf8',
 )
+const telemetry = readFileSync(
+	new URL('../../app/composables/useTelemetryFormatting.ts', import.meta.url),
+	'utf8',
+)
 const englishLocale = readFileSync(new URL('../../i18n/locales/en.json', import.meta.url), 'utf8')
 const formatters = readFileSync(
 	new URL('../../app/utils/intlFormatters.ts', import.meta.url),
@@ -119,7 +123,7 @@ describe('dashboard statistic aggregates', () => {
 			'ice2',
 			'ice3',
 		]) {
-			expect(model).toContain(`key: '${surface}'`)
+			expect(telemetry).toContain(`key: '${surface}'`)
 		}
 		expect(englishLocale).toContain('"ice1": "Ice 5"')
 		expect(englishLocale).toContain('"ice2": "Ice 10"')
@@ -149,9 +153,9 @@ describe('dashboard statistic presentation', () => {
 		expect(panel).toContain("period = 'today'")
 		expect(panel).toContain("period = 'month'")
 		expect(donutChart).toContain('useMotionDuration(650)')
-		expect(model).toContain('Math.max(')
-		expect(model).toContain('distanceOn4Wheels')
-		expect(model).toContain('distanceOn1Wheel')
+		expect(telemetry).toContain('Math.max(')
+		expect(telemetry).toContain('distanceOn4Wheels')
+		expect(telemetry).toContain('distanceOn1Wheel')
 		expect(model).not.toContain('useQuery(')
 	})
 
@@ -172,9 +176,9 @@ describe('dashboard statistic presentation', () => {
 		expect(model).not.toContain("key: 'steering'")
 		expect(chartTooltip).toContain('entry.formattedValue')
 		expect(chartLegend).toContain('formatPercentage(entry.value)')
-		expect(model).toContain('dashboard.totals.units.metres')
-		expect(model).toContain('dashboard.totals.units.seconds')
-		expect(model).toContain("getNumberFormatter(locale.value, 'two-decimal')")
+		expect(telemetry).toContain('dashboard.totals.units.metres')
+		expect(telemetry).toContain('dashboard.totals.units.seconds')
+		expect(telemetry).toContain("getNumberFormatter(locale.value, 'two-decimal')")
 		expect(formatters).toContain("'two-decimal': { maximumFractionDigits: 2 }")
 	})
 })

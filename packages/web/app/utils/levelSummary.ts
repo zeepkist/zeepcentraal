@@ -1,10 +1,43 @@
-import type { Zc_LevelExplorerCardFragment } from '@zeepkist/graphql/generated'
-
 import type { LevelSummary } from '~/types/app'
 
 import { getLevelDisplayName } from './levelDisplay'
 
-export function mapLevelSummary(node: Zc_LevelExplorerCardFragment): LevelSummary {
+export type LevelSummarySource = {
+	id: number
+	xxHash: string
+	adventure: boolean
+	dateCreated: unknown
+	levelItems: {
+		nodes: Array<{
+			name: string
+			imageUrl: string
+			fileUid: string
+			fileAuthor: string
+			createdAt?: unknown
+			workshopId: unknown
+			validationTimeAuthor: number
+			validationTimeGold: number
+			validationTimeSilver: number
+			validationTimeBronze: number
+			author: { steamId: unknown; steamName: string | null } | null
+		}>
+	}
+	levelPoints?: { points: number; rating: number } | null
+	records?: { totalCount: number }
+	periodRecords?: { totalCount: number }
+	personalBestGlobals?: { totalCount: number }
+	votes?: { totalCount: number }
+	viewerFavourites?: { totalCount: number }
+	worldRecordGlobal?: {
+		record: { id?: number; time: number; medal?: number | null } | null
+		user: { steamId: unknown; steamName: string | null } | null
+	} | null
+}
+
+export function mapLevelSummary(
+	node: LevelSummarySource,
+	recordCount = node.records?.totalCount,
+): LevelSummary {
 	const item = node.levelItems.nodes[0]
 	return {
 		id: node.id,
@@ -19,12 +52,14 @@ export function mapLevelSummary(node: Zc_LevelExplorerCardFragment): LevelSummar
 		workshopId: item?.workshopId == null ? null : String(item.workshopId),
 		adventure: node.adventure,
 		dateCreated: String(node.dateCreated),
-		publishedAt: item?.createdAt == null ? null : String(item.createdAt),
+		...(item && !('createdAt' in item)
+			? {}
+			: { publishedAt: item?.createdAt == null ? null : String(item.createdAt) }),
 		points: node.levelPoints?.points,
 		rating: node.levelPoints?.rating,
-		recordCount: node.records.totalCount,
-		personalBestCount: node.personalBestGlobals.totalCount,
-		voteCount: node.votes.totalCount,
+		recordCount,
+		personalBestCount: node.personalBestGlobals?.totalCount,
+		voteCount: node.votes?.totalCount,
 		worldRecordId: node.worldRecordGlobal?.record?.id,
 		worldRecordTime: node.worldRecordGlobal?.record?.time,
 		worldRecordMedal: node.worldRecordGlobal?.record?.medal,

@@ -1,6 +1,5 @@
 import { useQuery } from '@urql/vue'
 import {
-	type Zc_AdventureLevelCardFragment,
 	Zc_AdventureSeriesCountsDocument,
 	Zc_AdventureSeriesDocument,
 } from '@zeepkist/graphql/generated'
@@ -13,46 +12,7 @@ import {
 	findAdventureSeries,
 	sortAdventureLevels,
 } from '~/utils/adventureSeries'
-import { getLevelDisplayName } from '~/utils/levelDisplay'
-
-function mapLevel(level: Zc_AdventureLevelCardFragment): LevelSummary {
-	const item = level.levelItems.nodes[0]
-	return {
-		id: level.id,
-		xxHash: level.xxHash,
-		favourited: (level.viewerFavourites?.totalCount ?? 0) > 0,
-		fileUid: item?.fileUid,
-		fileAuthor: item?.fileAuthor,
-		name: getLevelDisplayName(item?.name, level.xxHash),
-		imageUrl: item?.imageUrl,
-		authorName: item?.author?.steamName,
-		authorSteamId: item?.author?.steamId == null ? null : String(item.author.steamId),
-		workshopId: item?.workshopId == null ? null : String(item.workshopId),
-		adventure: level.adventure,
-		dateCreated: String(level.dateCreated),
-		points: level.levelPoints?.points,
-		rating: level.levelPoints?.rating,
-		recordCount: level.records.totalCount,
-		personalBestCount: level.personalBestGlobals.totalCount,
-		voteCount: level.votes.totalCount,
-		worldRecordId: level.worldRecordGlobal?.record?.id,
-		worldRecordTime: level.worldRecordGlobal?.record?.time,
-		worldRecordMedal: level.worldRecordGlobal?.record?.medal,
-		worldRecordAuthorName: level.worldRecordGlobal?.user?.steamName,
-		worldRecordAuthorSteamId:
-			level.worldRecordGlobal?.user?.steamId == null
-				? null
-				: String(level.worldRecordGlobal.user.steamId),
-		medals: item
-			? {
-					author: item.validationTimeAuthor,
-					gold: item.validationTimeGold,
-					silver: item.validationTimeSilver,
-					bronze: item.validationTimeBronze,
-				}
-			: null,
-	}
-}
+import { mapLevelSummary } from '~/utils/levelSummary'
 
 export function useAdventure(
 	seriesSlug: Ref<string | undefined>,
@@ -89,7 +49,7 @@ export function useAdventure(
 		const series = ADVENTURE_SERIES.find((entry) => entry.slug === slug)
 		if (!series) return
 		const levels = levelsConnection.nodes.flatMap((entry) =>
-			entry.level ? [mapLevel(entry.level)] : [],
+			entry.level ? [mapLevelSummary(entry.level)] : [],
 		)
 		cache.set(series.slug, sortAdventureLevels(levels, series))
 	}

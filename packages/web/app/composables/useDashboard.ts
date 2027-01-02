@@ -11,80 +11,11 @@ import type { Ref } from 'vue'
 
 import type { LevelSummary, SteamNewsItem } from '~/types/app'
 import { getDashboardLevelWindows, getDashboardMetricWindows } from '~/utils/dashboardMetrics'
-import { getLevelDisplayName } from '~/utils/levelDisplay'
+import { type LevelSummarySource, mapLevelSummary } from '~/utils/levelSummary'
 import { mapTournamentFeature } from '~/utils/tournament'
 
-type DashboardLevelLike = {
-	id: number
-	xxHash: string
-	adventure: boolean
-	dateCreated: unknown
-	levelItems: {
-		nodes: Array<{
-			name: string
-			imageUrl: string
-			fileUid: string
-			fileAuthor: string
-			createdAt?: unknown
-			workshopId: unknown
-			validationTimeAuthor: number
-			validationTimeGold: number
-			validationTimeSilver: number
-			validationTimeBronze: number
-			author: { steamId: unknown; steamName: string | null } | null
-		}>
-	}
-	levelPoints?: { points: number; rating: number } | null
-	records?: { totalCount: number }
-	periodRecords?: { totalCount: number }
-	personalBestGlobals?: { totalCount: number }
-	votes?: { totalCount: number }
-	viewerFavourites?: { totalCount: number }
-	worldRecordGlobal?: {
-		record: { id?: number; time: number; medal?: number | null } | null
-		user: { steamId: unknown; steamName: string | null } | null
-	} | null
-}
-
-function mapLevel(level?: DashboardLevelLike | null): LevelSummary | null {
-	if (!level) return null
-	const item = level.levelItems.nodes[0]
-	return {
-		id: level.id,
-		xxHash: level.xxHash,
-		favourited: (level.viewerFavourites?.totalCount ?? 0) > 0,
-		fileUid: item?.fileUid,
-		fileAuthor: item?.fileAuthor,
-		name: getLevelDisplayName(item?.name, level.xxHash),
-		imageUrl: item?.imageUrl,
-		authorName: item?.author?.steamName,
-		authorSteamId: item?.author?.steamId == null ? null : String(item.author.steamId),
-		workshopId: item?.workshopId == null ? null : String(item.workshopId),
-		adventure: level.adventure,
-		dateCreated: String(level.dateCreated),
-		publishedAt: item?.createdAt == null ? null : String(item.createdAt),
-		points: level.levelPoints?.points,
-		rating: level.levelPoints?.rating,
-		recordCount: level.periodRecords?.totalCount ?? level.records?.totalCount,
-		personalBestCount: level.personalBestGlobals?.totalCount,
-		voteCount: level.votes?.totalCount,
-		worldRecordId: level.worldRecordGlobal?.record?.id,
-		worldRecordTime: level.worldRecordGlobal?.record?.time,
-		worldRecordMedal: level.worldRecordGlobal?.record?.medal,
-		worldRecordAuthorName: level.worldRecordGlobal?.user?.steamName,
-		worldRecordAuthorSteamId:
-			level.worldRecordGlobal?.user?.steamId == null
-				? null
-				: String(level.worldRecordGlobal.user.steamId),
-		medals: item
-			? {
-					author: item.validationTimeAuthor,
-					gold: item.validationTimeGold,
-					silver: item.validationTimeSilver,
-					bronze: item.validationTimeBronze,
-				}
-			: null,
-	}
+function mapLevel(level?: LevelSummarySource | null) {
+	return level ? mapLevelSummary(level, level.periodRecords?.totalCount) : null
 }
 
 export function useDashboard(viewerId: Ref<number | undefined>) {
